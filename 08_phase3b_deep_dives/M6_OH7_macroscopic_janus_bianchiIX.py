@@ -726,7 +726,7 @@ def analyse_pair(pr, n_need):
 # =====================================================================================================
 # FLOQUET (MONODROMY) ANALYSIS OF THE ISOTROPIC POLYMER CYCLE: exact linear criterion for Janus
 # =====================================================================================================
-def isotropic_cycle_floquet(model, gamma, Mr, pchi, n_cycles=1, rtol=1e-12, atol=1e-13, U0=0.0, cc=4.0, V_start=None):
+def isotropic_cycle_floquet(model, gamma, Mr, pchi, n_cycles=1, rtol=1e-12, atol=1e-13, U0=0.0, cc=4.0, V_start=None, scale_M_atol=False):
     """Integrate the isotropic closed cycle bounce -> bounce together with the variational equation of the
     anisotropic block, dM/dtau = (E^T J E) M, E = {d(x1-x2), d(h1-h2)}/sqrt2.  On the isotropic manifold the Jacobian
     is exactly block-diagonal (iso/aniso decouple by the permutation symmetry; checked numerically via 'leak'), so the
@@ -776,7 +776,8 @@ def isotropic_cycle_floquet(model, gamma, Mr, pchi, n_cycles=1, rtol=1e-12, atol
     while bounces < n_cycles:
         t_end = t_cur + (1e-3 if first else 4.0)
         av = atol_vector(model, state[:13], P, atol)
-        avM = np.array([atol, atol * av[3] / atol, atol, atol * av[3] / atol]) if False else np.full(4, atol)
+        # rows of M: (d xi_-, d h_-); with scale_M_atol the d h_- row gets the same natural-scale atol as h itself
+        avM = np.array([atol, atol, av[3], av[3]]) if scale_M_atol else np.full(4, atol)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             sol = solve_ivp(fun, (t_cur, t_end), state, method="DOP853", rtol=rtol, atol=np.concatenate([av, avM]),
@@ -1293,6 +1294,34 @@ def obs_confrontation(res):
     return out
 
 
+def floq_prec_job(a):
+    Mr, rt, sc = a
+    t0 = time.time()
+    try:
+        f = isotropic_cycle_floquet(MODELS["K"], GAMMA_MAIN, Mr, 0.0, rtol=rt, atol=rt / 10, scale_M_atol=sc)
+        out = dict(Mr=Mr, rtol=rt, scaled=sc, trace=f["trace"], det=f["det"], mu=f["mu_per_cycle"], ok=True)
+    except Exception as exc:
+        out = dict(Mr=Mr, rtol=rt, scaled=sc, ok=False, error=repr(exc)[:200])
+    out["dt"] = time.time() - t0
+    return out
+
+
+def floquet_precision_test(workers):
+    """Is the erratic high-M_r Floquet trace physical or precision loss?  Recompute tr M (K-type, gamma = 0.2375) with
+    (i) the production setting, (ii) natural-scale atol on the d h_- row of M, (iii) (ii) with rtol 1e-13."""
+    import multiprocessing as mp
+    V("\n=== FLOQUET PRECISION TEST (K-type, gamma=0.2375, pure radiation) ===")
+    tasks = [(M, rt, sc) for M in (1e10, 1e12, 1e14, 1e16, 1e20, 1e24, 1e28) for rt, sc in ((1e-12, False), (1e-12, True), (1e-13, True))]
+    with mp.get_context("fork").Pool(workers) as pool:
+        out = pool.map(floq_prec_job, tasks, chunksize=1)
+    for o in out:
+        V(f"  M_r={o['Mr']:.0e} rtol={o['rtol']:.0e} scaled_M_atol={o['scaled']}: "
+          + (f"tr = {o['trace']:+.9f}, 2-tr = {2-o['trace']:+.3e}, det = {o['det']:.9f}" if o["ok"] else "ERR " + o["error"][:100]))
+    RES_DIR.mkdir(exist_ok=True)
+    (RES_DIR / "M6_floquet_precision.json").write_text(json.dumps(to_json(out), indent=1))
+    (RES_DIR / "M6_floquet_precision_log.txt").write_text("\n".join(LOG) + "\n")
+
+
 # =====================================================================================================
 # MAIN
 # =====================================================================================================
@@ -1324,6 +1353,7 @@ def main():
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2)))
     ap.add_argument("--skip-coordinate-check", action="store_true")
     ap.add_argument("--smoke", action="store_true", help="tiny end-to-end test of every section")
+    ap.add_argument("--floquet-precision", action="store_true", help="precision test of the high-M_r Floquet traces only")
     args = ap.parse_args()
     fast = args.fast or args.smoke
     smoke = args.smoke
@@ -1342,6 +1372,8 @@ def main():
           f" = {64*math.pi**2*gp['rho_c']:.2f} M_Pl^4")
     assert abs(gamma_params(0.2375)["rho_c"] - math.sqrt(3) / (32 * math.pi**2 * 0.2375**3)) < 1e-14
     res["part1"] = dict(log=list(LOG))
+    if args.floquet_precision:
+        return floquet_precision_test(args.workers)
     save(res)
     ctx = mp.get_context("fork")
     with ctx.Pool(args.workers) as pool:
