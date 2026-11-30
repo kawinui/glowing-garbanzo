@@ -14,3 +14,4 @@ M8 OH-10 deep dive — started 2026-11-30 22:48:33 (fast=False, workers=4)
 [M8-S2] IBP-regularised vertex V_reg = V - D[b w]: max IBP residual = 1.1e-41; max_P |V_reg| at t_gamma +- 1e-3 .. 1e-6 (equilateral): +1e-3: 1.4076e+04, +1e-4: 1.4083e+04, +1e-5: 1.4084e+04, +1e-6: 1.4084e+04, -1e-3: 1.4090e+04, -1e-4: 1.4084e+04, -1e-5: 1.4084e+04, -1e-6: 1.4084e+04
 
 === PART 3: strong-coupling scales Lambda_a(t), E_B window ===
+[M8-S3] M2a minimal cubic data: E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 5.413e-09 at t = -0.5743 (((1, 1, 0), 0)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [143s]
