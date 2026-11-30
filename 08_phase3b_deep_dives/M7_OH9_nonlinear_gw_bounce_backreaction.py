@@ -1500,7 +1500,9 @@ def main():
     res = {}
     if args.resume and (RES_DIR / "M7_results.json").exists():
         res = json.loads((RES_DIR / "M7_results.json").read_text())
-        V(f"[resume] sections present: {sorted(res.keys())}")
+        if (RES_DIR / "M7_log.txt").exists():
+            LOG.extend((RES_DIR / "M7_log.txt").read_text().splitlines())       # keep the production log, append the resume pass
+        V(f"\n[resume] sections present: {sorted(res.keys())}")
     V(f"M7 OH-9 deep dive — started {time.strftime('%Y-%m-%d %H:%M:%S')}  (fast={args.fast}, workers={args.workers})")
     V(f"LQC: gamma=0.2375 -> rho_c = {LQC['0.2375']['rho_c_M4']:.2f} M^4, eps = {LQC['0.2375']['eps']:.3f}, E_B = {LQC['0.2375']['E_B_GeV']:.3e} GeV;  "
       f"gamma=0.274 -> rho_c = {LQC['0.274']['rho_c_M4']:.2f} M^4, eps = {LQC['0.274']['eps']:.3f}, E_B = {LQC['0.274']['E_B_GeV']:.3e} GeV")
@@ -1560,7 +1562,7 @@ def main():
     if "convergence" not in res:
         res["convergence"] = convergence(P1, res["part2"], args.workers, args.fast)
         save(res)
-    res["wall_total_s"] = time.time() - T_START
+    res["wall_resume_s" if args.resume and "wall_total_s" in res else "wall_total_s"] = time.time() - T_START
     V(f"\nM7 done in {time.time() - T_START:.0f}s")
     save(res)
 

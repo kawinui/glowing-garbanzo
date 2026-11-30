@@ -81,7 +81,7 @@ for bg in ("BG-1", "BG-2", "BG-3"):
     xs = np.array(P1[bg]["x"]); ns = np.array(P1[bg]["n"])
     kap = f"{f(st.get('kappa_local_tail'),'{:.4f}')} / {f(st.get('kappa_exact'),'{:.4f}')}" if "kappa_exact" in st else f"{f(st.get('kappa_local_tail'),'{:.4f}')} / (ไม่มี closed form)"
     P(f"| **exact {BGNAME[bg]}** | {kap} | {f(s_['lqc']['0.2375']['PTprim_max'],'{:.1f}')} | {e(s_['lqc']['0.2375']['OmGW_h2_exact'])} | "
-      f"{f(s_['exact_over_sharp'],'{:.1f}')} | {f(ns[0] * xs[0]**2,'{:.3f}')} (slope {f(s_['IR_slope'],'{:+.2f}')}) | "
+      f"{f(s_['exact_over_sharp'],'{:.1f}')} | {f(ns[0] * xs[0]**2,'{:.3g}')} (slope {f(s_['IR_slope'],'{:+.2f}')}) | "
       f"{f(rr.get('1.0'),'{:+.2f}')} [{f(rr.get('0.1'),'{:+.2f}')} … {f(rr.get('10.0'),'{:+.2f}')}] | "
       f"{f(P4.get('entropy', {}).get(bg, {}).get('lqc', {}).get('0.2375', {}).get('dS_over_S'),'{:.3f}')} |")
 s4 = P1["BG-4"]["summary"]
@@ -213,6 +213,7 @@ if P4:
     P("\n(ค่า 50 = ขอบบนของการสแกน m = 1…50 ก่อนช่วง 100…1e6; ค่าในตาราง M ใช้ตรวจ m ใหญ่)\n")
     co = P4["coherent_BG1"]
     P("### ตาราง M3 — วัฏจักรแบบ coherent (Floquet) vs decohered: อัตราการโตของ $n$ ต่อรอบ (BG-1)\n")
+    P("(คอลัมน์สุดท้าย = $(1/m)\\ln\\langle U_{m-1}(x)^2\\rangle_\\theta$ ที่ m = 50: รวมการโตแบบ secular $\\propto m^2$ ใกล้ขอบ band ด้วย จึงอาจเกินค่า max ของ band เมื่อ band แคบมาก — เปรียบเทียบกับ decohered ที่โต $\\propto m$ ในกรณีเดียวกัน)\n")
     P("| $x$ | $\\lvert\\beta\\rvert^2$ | band fraction $(2/\\pi)\\arccos(1/\\lvert\\alpha\\rvert)$ | decohered $\\ln(1+2\\lvert\\beta\\rvert^2)$ | coherent max $2\\ln(\\lvert\\alpha\\rvert+\\lvert\\beta\\rvert)$ | coherent เฉลี่ยเฟส (m=50) |")
     P("|:---:|:---:|:---:|:---:|:---:|:---:|")
     xs = np.array(co["x"]); n1 = np.array(P1["BG-1"]["n"])
@@ -345,7 +346,9 @@ def values():
     # back-reaction
     br = P2["backreaction"]
     conv = [r for k_, r in br.items() if "unfiltered" not in k_ and r["status"] == "CONVERGED"]
-    div = [r for k_, r in br.items() if "unfiltered" not in k_ and r["status"] != "CONVERGED"]
+    div = [r for k_, r in br.items() if "unfiltered" not in k_ and r["status"].startswith(("DIVERGED", "NO BOUNCE"))]
+    nc = [r for k_, r in br.items() if "unfiltered" not in k_ and r["status"] == "not converged"]
+    Vv["br_eps_nc"] = ", ".join(f(r["eps"], "{:.3g}") for r in nc) if nc else "—"
     Vv["br_eps_conv"] = f(max(r["eps"] for r in conv), "{:.3g}") if conv else "—"
     Vv["br_EB_conv"] = e(max(r["E_B_GeV"] for r in conv)) if conv else "—"
     Vv["br_eps_div"] = f(min(r["eps"] for r in div), "{:.3g}") if div else "—"
@@ -373,6 +376,19 @@ def values():
     co = P4["coherent_BG1"]["at_x1"]
     Vv["coh_x"] = f(co["x"], "{:.2f}"); Vv["coh_band"] = f(co["band_fraction"], "{:.2f}")
     Vv["coh_dec"] = f(co["g_dec"], "{:.2f}"); Vv["coh_max"] = f(co["g_coh_max"], "{:.2f}"); Vv["coh_avg"] = f(co["g_coh_avg"], "{:.2f}")
+    xs1 = np.array(P1["BG-1"]["x"]); n1 = np.array(P1["BG-1"]["n"])
+    from scipy.integrate import simpson
+    w_ = xs1**4 * n1
+    I_tot = simpson(w_, x=np.log(xs1)); m_ = xs1 <= 0.5
+    I_below = simpson(w_[m_], x=np.log(xs1[m_]))
+    Vv["I3_above_cut_pct"] = f((1 - I_below / I_tot) * 100, "{:.0f}")
+    Vv["IR_ratio"] = f(R["symbolic"]["IR_bg1"]["n_x2_limit"] / P4["entropy"]["BG-1"]["sharp"]["IR_nx2"], "{:.1f}")
+    pr = P2["BG-1"]["profile"]; ts_ = np.array(pr["t"]); rr_ = np.array(pr["rho_mu1.0"]); aa_ = np.array(pr["a"])
+    for g_, tag in (("0.2375", "g1"), ("0.274", "g2")):
+        rg = LQC[g_]["eps"] / 3 * rr_
+        j_ = int(np.argmax(rg))
+        Vv[f"rhoGWmax_{tag}"] = f(rg[j_], "{:.2f}"); Vv[f"t_rhoGWmax_{tag}"] = f(ts_[j_] / 0.5, "{:+.1f}")
+        Vv[f"Rtotmax_{tag}"] = f(float(np.max(rg + 1 / aa_**4)), "{:.2f}")
     nm = {r["log10_EB"]: r for r in P4["nmax_vs_EB_BG1"]}
     for lg in (16.0, 17.0, 18.0):
         r = nm.get(lg)

@@ -219,3 +219,68 @@ LQC: gamma=0.2375 -> rho_c = 258.58 M^4, eps = 86.194, E_B = 9.766e+18 GeV;  gam
   DHOST Ia E_B=1e16 GeV [BG-4]: Omega_GW h^2 = 7.508e-17 (BBN x6.09e-11 PASS), dN_eff = 1.341e-11, z(Planck) = +0.32 PASS, z(P-ACT) = +1.42 PASS, f_peak = 1.51e+08 Hz, r = 3.2e-50
   DHOST Ia E_B=1e17 GeV [BG-4]: Omega_GW h^2 = 7.508e-13 (BBN x6.09e-07 PASS), dN_eff = 1.341e-07, z(Planck) = +0.32 PASS, z(P-ACT) = +1.42 PASS, f_peak = 1.51e+09 Hz, r = 3.2e-48
   DHOST Ia E_B=1e18 GeV [BG-4]: Omega_GW h^2 = 7.508e-09 (BBN x6.09e-03 PASS), dN_eff = 1.341e-03, z(Planck) = +0.33 PASS, z(P-ACT) = +1.43 PASS, f_peak = 1.51e+10 Hz, r = 3.2e-46
+
+=== CONVERGENCE & CROSS-CHECKS ===
+  Radau vs DOP853 BG-1 x=0.05: n = 6.856965540951e+02 vs 6.856965541009e+02  rel 8.5e-12
+  Radau vs DOP853 BG-1 x=1.0: n = 8.096317512842e-01 vs 8.096317512849e-01  rel 8.4e-13
+  Radau vs DOP853 BG-1 x=5.0: n = 2.465284693817e-05 vs 2.465284693780e-05  rel 1.5e-11
+  Radau vs DOP853 BG-2 x=0.05: n = 7.365241006137e+00 vs 7.365241006656e+00  rel 7.0e-11
+  Radau vs DOP853 BG-2 x=1.0: n = 5.304740320651e-01 vs 5.304740321069e-01  rel 7.9e-11
+  Radau vs DOP853 BG-2 x=5.0: n = 9.313869787929e-04 vs 9.313869788539e-04  rel 6.6e-11
+  Radau vs DOP853 BG-3 x=0.05: n = 3.167969317867e+01 vs 3.167969317893e+01  rel 8.2e-12
+  Radau vs DOP853 BG-3 x=1.0: n = 3.448344687629e-01 vs 3.448344687661e-01  rel 9.3e-12
+  Radau vs DOP853 BG-3 x=5.0: n = 6.882546492070e-03 vs 6.882546492120e-03  rel 7.3e-12
+  BG-1: N_k=120,kmax=30: dI3 +0.0e+00, drho0 +0.0e+00; N_k=240,kmax=30: dI3 +9.1e-10, drho0 -1.9e-05; N_k=120,kmax=20: dI3 +1.4e-09, drho0 +2.8e-04; N_k=120,kmax=40: dI3 +1.3e-09, drho0 -4.9e-05; N_k=120,kmax=30,rtol=1e-11: dI3 -3.9e-11, drho0 -2.4e-05; N_k=120,kmax=30,eta=1e-7: dI3 +2.3e-09, drho0 -2.2e-06
+  BG-2: N_k=120,kmax=30: dI3 +0.0e+00, drho0 +0.0e+00; N_k=240,kmax=30: dI3 +4.9e-13, drho0 -3.7e-04; N_k=120,kmax=20: dI3 -6.9e-09, drho0 +6.6e-03; N_k=120,kmax=40: dI3 +4.5e-13, drho0 -8.5e-04; N_k=120,kmax=30,rtol=1e-11: dI3 -9.7e-10, drho0 -1.3e-04; N_k=120,kmax=30,eta=1e-7: dI3 -3.6e-10, drho0 -3.9e-05
+  BG-3: N_k=120,kmax=30: dI3 +0.0e+00, drho0 +0.0e+00; N_k=240,kmax=30: dI3 +6.9e-07, drho0 -1.4e-02; N_k=120,kmax=20: dI3 -2.0e-04, drho0 +1.4e-01; N_k=120,kmax=40: dI3 +1.0e-06, drho0 -2.6e-02; N_k=120,kmax=30,rtol=1e-11: dI3 -8.0e-11, drho0 -1.2e-05; N_k=120,kmax=30,eta=1e-7: dI3 +4.0e-10, drho0 -2.2e-06
+
+M7 done in 1613s
+
+[resume pass]
+[resume] sections present: ['constants', 'convergence', 'part1', 'part2', 'part3', 'part4', 'part5', 'symbolic', 'wall_total_s']
+M7 OH-9 deep dive — started 2026-11-30 13:17:06  (fast=False, workers=4)
+LQC: gamma=0.2375 -> rho_c = 258.58 M^4, eps = 86.194, E_B = 9.766e+18 GeV;  gamma=0.274 -> rho_c = 168.40 M^4, eps = 56.133, E_B = 8.773e+18 GeV
+[M7-S1 VERIFIED] Tensor action (e.e = 2) per polarisation: L = (M^2/4) a^3 (hdot^2 - k^2 h^2/a^2) => hddot + 3H hdot + k^2/a^2 h = 0.
+[M7-S1 VERIFIED] mu = M a h/sqrt2 obeys mu'' + (k^2 - a''/a) mu = 0 exactly on-shell; a''/a = a^2 (2H^2 + Hdot).
+[M7-S1 VERIFIED] P_T = (4 k^3/(pi^2 M^2 a^2))|mu_k|^2 (two polarisations, unit-Wronskian mu) -> de Sitter 2*H_dS**2/(pi**2*M**2) (standard, r = 16 eps).
+  NOTE: the mission text's coefficient 2 would give H_dS**2/(pi**2*M**2) in de Sitter (= sum over polarisations without e.e = 2); the standard 4 is used.
+[M7-S1 VERIFIED] Bogoliubov projections with W[f,f*] = i:  alpha = -i(mu f*' - mu' f*),  beta = i(mu f' - mu' f).
+[M7-S1 VERIFIED] BG-1 (w=1/3) and BG-2 (w=1): a = a_b(1+Ct^2)^{1/(3(1+w))}, rho = rho_c/(1+Ct^2) solve H^2 = (rho/3M^2)(1-rho/rho_c),
+                 Raychaudhuri and continuity exactly; H_max = H_cl/2 for every w (max of rho(1-rho/rho_c) at rho_c/2).
+[M7-S1 VERIFIED] BG-4 (DHOST Ia, a = (1+t^2/t_B^2)^{1/4}, c_T = 1, alpha_M = 0) == BG-1 with t_B = 1/(2 H_cl):
+                 identical tensor mode equation => identical |beta_k|^2(k/k_B); BG-4 differs only in allowing any E_B (rho_eff not fixed by gamma).
+[M7-S1 VERIFIED] BG-1 conformal potential a''/a = 2/(4*t**2 + 1)**(3/2)  (decays as tau^-6: radiation is conformally trivial away from the bounce).
+[M7-S1 VERIFIED] Stokes (BG-1): a(t) = 0 at t_s = i/sqrt(C); near tau_s  a ~ (tau-tau_s)^1/3,  a''/a ~ -2/9/(tau-tau_s)^2;
+                 Im(tau_s) k_B = 0.5990701174 => kappa_stokes = 4 Im(tau_s) k_B = 4*sqrt(pi)*gamma(3/4)/gamma(1/4) = 2.3962804695
+[M7-S1 VERIFIED] Stokes (BG-2): a(t) = 0 at t_s = i/sqrt(C); near tau_s  a ~ (tau-tau_s)^1/5,  a''/a ~ -4/25/(tau-tau_s)^2;
+                 Im(tau_s) k_B = 0.3734171001 => kappa_stokes = 4 Im(tau_s) k_B = 2*sqrt(pi)*gamma(5/6)/gamma(1/3) = 1.4936684004
+[M7-S1 VERIFIED] IR limit (BG-1): transfer matrix of the zero modes (det = 1) => |beta_k|^2 -> D^2 (k_B/k)^2,
+                 D = int_0^inf dt/a^3 = sqrt(pi)*gamma(1/4)/(4*gamma(3/4)) = 1.3110287771;  D^2 = 1.7187964545
+[M7-S1 VERIFIED] Omega_GW(k) per ln k = eps x^4 n_k/(3 pi^2) = P_T^prim/24 with P_T^prim = (8 eps/pi^2) x^4 n_k  (x = k/k_B, radiation era);
+                 Isaacson (M^2/4)<hdot^2> = quanta k^4 n/(pi^2 a^4)  <=>  P_prim = h0^2 = 8*kk**2*n_k/(pi**2*M**2*a_k**2) (with a_k = a_b k_B/k => (8/pi^2)(H_cl/M)^2 x^4 n).
+[M7-S2 VERIFIED] each adiabatic order is separately conserved: E_n' = Hc (E_n - 3 E_n^p) for n = 0, 2, 4 (residual 0)
+[M7-S2 VERIFIED] 4th-order WKB derived from the exact WKB recursion: W = k - V/(2k) + (V'' - V^2)/(8 k^3), V = a''/a.
+  E_rho: E_0 = k, E_2 = H0**2/(2*k), E_4 = (3*H0**4 - 2*H0*H2 + H1**2)/(8*k**3)
+  E_p  : E_0 = k/3, E_2 = (H0**2 - 2*H1)/(6*k), E_4 = (3*H0**4 - 12*H0**2*H1 - 2*H0*H2 + H1**2 + 2*H3)/(24*k**3)
+[M7-S2 VERIFIED] radiation (a''=0): E_0+E_2 reproduce the exact mode identically, E_4 = 0 (rho and p);
+                 de Sitter Bunch-Davies mode: I - (E_0+E_2+E_4) = O(k^-5) for rho and p => int k^2 dk UV-convergent.
+[M7-S4 VERIFIED] decohered (stimulated) recursion n_{m+1} = (1+2|b|^2) n_m + |b|^2  <=>  n_m = [(1+2|b|^2)^m - 1]/2 (residual 0).
+[M7-S4 VERIFIED] random-phase average of the coherent composition B R(theta) B_m reproduces the decohered recursion exactly.
+[M7-S4 VERIFIED] periodic identical cycles: T^m = U_{m-1}(x) T - U_{m-2}(x) 1, |beta_m|^2 = |beta|^2 U_{m-1}(x)^2, x = Re(alpha e^{-i theta})
+                 => Floquet band |x| > 1: growth lambda^(2m), lambda = |x| + sqrt(x^2-1) <= |alpha| + |beta|; band fraction (2/pi) arccos(1/|alpha|).
+[M7-P1 VERIFIED] BG-1 numerics reproduce the closed-form IR limit n x^2 -> D^2 = 1.7187964545 to 1.9e-06
+[M7-P1 VERIFIED] BG-1: Stokes kappa from the UV tail 2.40698 vs closed form 2.39628 (4.5e-03 < 2%)
+[M7-P1 VERIFIED] BG-2: Stokes kappa from the UV tail 1.49574 vs closed form 1.49367 (1.4e-03 < 2%)
+  back-reaction reference: rho~(0) = +0.033420 (unfiltered), +0.032228 (low-pass sigma = 0.05)
+
+=== PART 5: observational confrontation ===
+  LQC gamma=0.2375 [BG-1]: Omega_GW h^2 = 6.829e-05 (BBN x5.54e+01 FALSIFIED), dN_eff = 1.220e+01, z(Planck) = +72.05 FALSIFIED, z(P-ACT) = +95.22 FALSIFIED, f_peak = 1.48e+11 Hz, r = 3.0e-44
+  LQC gamma=0.2375 [BG-2]: Omega_GW h^2 = 1.085e-04 (BBN x8.80e+01 FALSIFIED), dN_eff = 1.937e+01, z(Planck) = +114.25 FALSIFIED, z(P-ACT) = +150.41 FALSIFIED, f_peak = 2.79e+11 Hz, r = 1.4e-92
+  LQC gamma=0.2375 [BG-3]: Omega_GW h^2 = 4.052e-04 (BBN x3.29e+02 FALSIFIED), dN_eff = 7.236e+01, z(Planck) = +425.97 FALSIFIED, z(P-ACT) = +558.04 FALSIFIED, f_peak = 5.85e+11 Hz, r = 4.4e-53
+  LQC gamma=0.274 [BG-1]: Omega_GW h^2 = 4.448e-05 (BBN x3.61e+01 FALSIFIED), dN_eff = 7.942e+00, z(Planck) = +47.04 FALSIFIED, z(P-ACT) = +62.51 FALSIFIED, f_peak = 1.33e+11 Hz, r = 2.4e-44
+  DHOST Ia E_B=1e15 GeV [BG-4]: Omega_GW h^2 = 7.508e-21 (BBN x6.09e-15 PASS), dN_eff = 1.341e-15, z(Planck) = +0.32 PASS, z(P-ACT) = +1.42 PASS, f_peak = 1.51e+07 Hz, r = 3.2e-52
+  DHOST Ia E_B=1e16 GeV [BG-4]: Omega_GW h^2 = 7.508e-17 (BBN x6.09e-11 PASS), dN_eff = 1.341e-11, z(Planck) = +0.32 PASS, z(P-ACT) = +1.42 PASS, f_peak = 1.51e+08 Hz, r = 3.2e-50
+  DHOST Ia E_B=1e17 GeV [BG-4]: Omega_GW h^2 = 7.508e-13 (BBN x6.09e-07 PASS), dN_eff = 1.341e-07, z(Planck) = +0.32 PASS, z(P-ACT) = +1.42 PASS, f_peak = 1.51e+09 Hz, r = 3.2e-48
+  DHOST Ia E_B=1e18 GeV [BG-4]: Omega_GW h^2 = 7.508e-09 (BBN x6.09e-03 PASS), dN_eff = 1.341e-03, z(Planck) = +0.33 PASS, z(P-ACT) = +1.43 PASS, f_peak = 1.51e+10 Hz, r = 3.2e-46
+
+M7 done in 6s
