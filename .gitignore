@@ -1,5 +1,2 @@
 08_phase3b_deep_dives/results/M6_stdout.txt
 __pycache__/
-# live outputs of the running M6 production job; re-tracked when the run finishes
-08_phase3b_deep_dives/results/M6_results.json
-08_phase3b_deep_dives/results/M6_log.txt

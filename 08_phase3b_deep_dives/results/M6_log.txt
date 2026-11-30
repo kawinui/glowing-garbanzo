@@ -1,0 +1,336 @@
+M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode=production
+
+=== PART 1: SYMBOLIC DERIVATION FROM THE METRIC ===
+[M6-S1 VERIFIED] SU(2) Euler one-forms: d sigma^i = +(1/2) eps_ijk sigma^j ^ sigma^k (exact).
+[M6-S1 VERIFIED] Cartan frame: G_00 = sum_(i<j) a_i' a_j'/(a_i a_j) + (1/2) R3, R3 = -2*k_0*(a1(t) - a2(t) - a3(t))*(a1(t) - a2(t) + a3(t))*(a1(t) + a2(t) - a3(t))*(a1(t) + a2(t) + a3(t))/(a1(t)**2*a2(t)**2*a3(t)**2); G_ab diagonal (class A, no momentum constraint).
+  [t=2.3s]
+[M6-S1 VERIFIED] Minisuperspace L_grav: E-L_i = -(V0/8pi)(a1a2a3/a_i) G_ii and energy function = -V G_00/(8pi) (exact, all i).
+[M6-S1 VERIFIED] With radiation (rho_r = M_r/V^(4/3)) + scalar: E-L_i <=> G_ii = 8 pi (P_r + P_chi) exactly.
+  [t=4.4s]
+[M6-S1 VERIFIED] Legendre: momentum pi_i = dL/dp_i' satisfies c_i := -8 pi gamma pi_i = gamma l0 a_i' (=> {c_i, p_j} = 8 pi gamma delta_ij).
+[M6-S1 VERIFIED] Exact classical Hamiltonian H = -(1/(8 pi gamma^2 V)) sum_(i<j) p_i p_j c_i c_j - V R3(p)/(16 pi) + V rho  (no c_i^2 terms).
+  R3(p) = -2*2**(2/3)*pi**(4/3)*(P1*P2 - P1*P3 - P2*P3)*(P1*P2 - P1*P3 + P2*P3)*(P1*P2 + P1*P3 - P2*P3)*(P1*P2 + P1*P3 + P2*P3)/(P1**3*P2**3*P3**3)
+  [t=5.5s]
+[M6-S1 VERIFIED] Spin connection (Cartan I, 3D): Gamma_1 = -1*sqrt(k0)(a2/a3 + a3/a2 - a1^2/(a2 a3)) (+cyclic); isotropic Gamma = -1*sqrt(k0).
+[M6-S1 VERIFIED] d(l0 Gamma_i)/dp_j symmetric => c^A_i = c_i + l0 Gamma_i(p) is canonical: {c^A_i, c^A_j} = 0, {c^A_i, p_j} = 8 pi gamma delta_ij.
+[M6-S1 VERIFIED] A-type classical H(c^A,p): linear term = (2 sqrt(k0) l0/(8 pi gamma^2 V)) (p2p3 c1 + p1p3 c2 + p1p2 c3) * sign  (Wilson-Ewing structure).
+  [t=7.5s]
+[M6-S1 VERIFIED] lambda->0 (sin(mubar c)/mubar -> c): K-type and A-type effective H reduce EXACTLY to the classical H.
+[M6-S1 VERIFIED] A-type H = sum -(p_i p_j/(8 pi g^2 V)) [s_i s_j/(mu_i mu_j) - G_j s_i/mu_i - G_i s_j/mu_j + G_i G_j] - V R3/16pi + V rho;
+                 orientation flip (Gamma -> -Gamma, c^A -> -c^A) is an exact symmetry => sign of Gamma only maps t -> -t.
+[M6-S1 VERIFIED] K-type isotropic closed limit: H^2 = (8pi/3)(rho - rho_k)(1 - (rho - rho_k)/rho_c), rho_k = 3k0/(8 pi a^2),
+                 rho_c = 3/(8 pi gamma^2 Delta) = sqrt(3)/(32 pi^2 gamma^3) rho_Pl  (bounce at rho - rho_k = rho_c, recollapse at rho = rho_k).
+[M6-S1 VERIFIED] A-type isotropic closed limit: rho = rho_c [sin^2 h - 2 D sin h + (1+gamma^2) D^2],  D = sgn*lambda*sqrt(k0)/a
+                 (connection-based k=+1 LQC form; max density rho_c (1 + 2|D| + (1+gamma^2) D^2) -> rho_c as a >> l_Pl).
+[M6-S1 VERIFIED] (x, h) Hamilton equations agree with the (p, c) flow (30-digit finite-difference check, |diff| < 1e-9).
+  gamma=0.2375: Delta = 5.1693 l_Pl^2, lambda = 2.2736, rho_c = 0.4094 rho_Pl = 258.58 M_Pl^4
+  gamma=0.274: Delta = 5.9638 l_Pl^2, lambda = 2.4421, rho_c = 0.2666 rho_Pl = 168.40 M_Pl^4
+  [resume] reusing: floquet=116, ensembles=['K:A', 'K:B1'], threshold=[]
+
+=== PART 2a/3: FLOQUET MONODROMY OF THE ISOTROPIC POLYMER CYCLE (linear Janus criterion) ===
+  A gamma=0.2375 M_r=1.00e+02 p_chi=0: tr M = +38877729677.958031, det = -3200807.55994079, mu/cycle = 12.1918, HYPERBOLIC, a_max/a_b = 1.41, R_b^-1/2 = 0.7456 l_Pl, T_cyc = 9.481
+  A gamma=0.2375 M_r=1.00e+03 p_chi=0: tr M = -22.797572, det = 1.00000000, mu/cycle = 1.5624, HYPERBOLIC, a_max/a_b = 3.201, R_b^-1/2 = 0.4192 l_Pl, T_cyc = 25.71
+  A gamma=0.2375 M_r=1.00e+04 p_chi=0: tr M = +2.530971, det = 1.00000000, mu/cycle = 0.3567, HYPERBOLIC, a_max/a_b = 6.745, R_b^-1/2 = 0.2800 l_Pl, T_cyc = 79.53
+  A gamma=0.2375 M_r=1.00e+05 p_chi=0: tr M = +1.116516, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 13.29, R_b^-1/2 = 0.2184 l_Pl, T_cyc = 250.7
+  A gamma=0.2375 M_r=1.00e+06 p_chi=0: tr M = +0.192385, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 25.08, R_b^-1/2 = 0.1888 l_Pl, T_cyc = 792.6
+  A gamma=0.2375 M_r=1.00e+07 p_chi=0: tr M = -2.140175, det = 1.00000000, mu/cycle = 0.1861, HYPERBOLIC, a_max/a_b = 46.12, R_b^-1/2 = 0.1737 l_Pl, T_cyc = 2506
+  A gamma=0.2375 M_r=1.00e+08 p_chi=0: tr M = -0.141117, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 83.59, R_b^-1/2 = 0.1657 l_Pl, T_cyc = 7926
+  A gamma=0.2375 M_r=1.00e+09 p_chi=0: tr M = +1.207638, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 150.3, R_b^-1/2 = 0.1613 l_Pl, T_cyc = 2.506e+04
+  A gamma=0.2375 M_r=1.00e+10 p_chi=0: tr M = +1.733044, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 268.8, R_b^-1/2 = 0.1589 l_Pl, T_cyc = 7.926e+04
+  A gamma=0.2375 M_r=1.00e+11 p_chi=0: tr M = +1.934091, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 479.6, R_b^-1/2 = 0.1576 l_Pl, T_cyc = 2.506e+05
+  A gamma=0.2375 M_r=1.00e+12 p_chi=0: tr M = +1.772275, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 854.6, R_b^-1/2 = 0.1568 l_Pl, T_cyc = 7.926e+05
+  A gamma=0.2375 M_r=1.00e+13 p_chi=0: tr M = +1.973108, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1521, R_b^-1/2 = 0.1564 l_Pl, T_cyc = 2.506e+06
+  A gamma=0.2375 M_r=1.00e+14: NOT COMPUTED (RuntimeError('Floquet integration step budget (3000) exceeded: precision lost'))
+  A gamma=0.2375 M_r=0.00e+00 p_chi=300: tr M = +17.056583, det = 1.00000000, mu/cycle = 1.4165, HYPERBOLIC, a_max/a_b = 1.585, R_b^-1/2 = 0.4374 l_Pl, T_cyc = 7.329
+  A gamma=0.274 M_r=1.00e+02 p_chi=0: tr M = -2123066417.613296, det = -173.04581722, mu/cycle = 10.7381, HYPERBOLIC, a_max/a_b = 1.315, R_b^-1/2 = 0.8577 l_Pl, T_cyc = 9.506
+  A gamma=0.274 M_r=1.00e+03 p_chi=0: tr M = +20.536337, det = 1.00000000, mu/cycle = 1.5099, HYPERBOLIC, a_max/a_b = 2.926, R_b^-1/2 = 0.4996 l_Pl, T_cyc = 25.75
+  A gamma=0.274 M_r=1.00e+04 p_chi=0: tr M = +1.330320, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 6.116, R_b^-1/2 = 0.3395 l_Pl, T_cyc = 79.55
+  A gamma=0.274 M_r=1.00e+05 p_chi=0: tr M = +1.808184, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 12, R_b^-1/2 = 0.2674 l_Pl, T_cyc = 250.8
+  A gamma=0.274 M_r=1.00e+06 p_chi=0: tr M = -0.309445, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 22.59, R_b^-1/2 = 0.2324 l_Pl, T_cyc = 792.6
+  A gamma=0.274 M_r=1.00e+07 p_chi=0: tr M = -2.045608, det = 1.00000000, mu/cycle = 0.1066, HYPERBOLIC, a_max/a_b = 41.5, R_b^-1/2 = 0.2145 l_Pl, T_cyc = 2506
+  A gamma=0.274 M_r=1.00e+08 p_chi=0: tr M = -0.018977, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 75.16, R_b^-1/2 = 0.2049 l_Pl, T_cyc = 7926
+  A gamma=0.274 M_r=1.00e+09 p_chi=0: tr M = +1.259153, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 135, R_b^-1/2 = 0.1997 l_Pl, T_cyc = 2.506e+04
+  A gamma=0.274 M_r=1.00e+10 p_chi=0: tr M = +1.754993, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 241.5, R_b^-1/2 = 0.1968 l_Pl, T_cyc = 7.926e+04
+  A gamma=0.274 M_r=1.00e+11 p_chi=0: tr M = +1.928968, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 430.9, R_b^-1/2 = 0.1952 l_Pl, T_cyc = 2.506e+05
+  A gamma=0.274 M_r=1.00e+12 p_chi=0: tr M = +1.900364, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 767.7, R_b^-1/2 = 0.1943 l_Pl, T_cyc = 7.926e+05
+  A gamma=0.274 M_r=1.00e+13 p_chi=0: tr M = +1.415268, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1367, R_b^-1/2 = 0.1938 l_Pl, T_cyc = 2.506e+06
+  A gamma=0.274 M_r=1.00e+14: NOT COMPUTED (RuntimeError('Floquet integration step budget (3000) exceeded: precision lost'))
+  A gamma=0.274 M_r=0.00e+00 p_chi=300: tr M = -9.209179, det = 1.00000000, mu/cycle = 1.1041, HYPERBOLIC, a_max/a_b = 1.485, R_b^-1/2 = 0.5336 l_Pl, T_cyc = 7.361
+  K gamma=0.2375 M_r=1.00e+02 p_chi=0: tr M = +1.022160, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.803, R_b^-1/2 = 0.1456 l_Pl, T_cyc = 7.86
+  K gamma=0.2375 M_r=3.16e+02 p_chi=0: tr M = +1.186574, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 3.682, R_b^-1/2 = 0.1500 l_Pl, T_cyc = 14.05
+  K gamma=0.2375 M_r=1.00e+03 p_chi=0: tr M = +1.408981, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4.87, R_b^-1/2 = 0.1526 l_Pl, T_cyc = 25.04
+  K gamma=0.2375 M_r=3.16e+03 p_chi=0: tr M = +1.605133, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 6.463, R_b^-1/2 = 0.1540 l_Pl, T_cyc = 44.55
+  K gamma=0.2375 M_r=1.00e+04 p_chi=0: tr M = +1.750187, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 8.596, R_b^-1/2 = 0.1548 l_Pl, T_cyc = 79.25
+  K gamma=0.2375 M_r=3.16e+04 p_chi=0: tr M = +1.847580, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 11.45, R_b^-1/2 = 0.1553 l_Pl, T_cyc = 140.9
+  K gamma=0.2375 M_r=1.00e+05 p_chi=0: tr M = +1.909246, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 15.25, R_b^-1/2 = 0.1555 l_Pl, T_cyc = 250.6
+  K gamma=0.2375 M_r=3.16e+05 p_chi=0: tr M = +1.946856, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 20.33, R_b^-1/2 = 0.1557 l_Pl, T_cyc = 445.7
+  K gamma=0.2375 M_r=1.00e+06 p_chi=0: tr M = +1.969236, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 27.1, R_b^-1/2 = 0.1558 l_Pl, T_cyc = 792.6
+  K gamma=0.2375 M_r=3.16e+06 p_chi=0: tr M = +1.982334, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 36.13, R_b^-1/2 = 0.1558 l_Pl, T_cyc = 1409
+  K gamma=0.2375 M_r=1.00e+07 p_chi=0: tr M = +1.989913, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 48.18, R_b^-1/2 = 0.1558 l_Pl, T_cyc = 2506
+  K gamma=0.2375 M_r=3.16e+07 p_chi=0: tr M = +1.994264, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 64.24, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4457
+  K gamma=0.2375 M_r=1.00e+08 p_chi=0: tr M = +1.996748, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 85.67, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7926
+  K gamma=0.2375 M_r=3.16e+08 p_chi=0: tr M = +1.998160, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 114.2, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+04
+  K gamma=0.2375 M_r=1.00e+09 p_chi=0: tr M = +1.998961, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 152.3, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+04
+  K gamma=0.2375 M_r=3.16e+09 p_chi=0: tr M = +1.999413, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 203.1, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+04
+  K gamma=0.2375 M_r=1.00e+10 p_chi=0: tr M = +1.999669, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 270.9, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+04
+  K gamma=0.2375 M_r=3.16e+10 p_chi=0: tr M = +1.999812, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 361.3, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+05
+  K gamma=0.2375 M_r=1.00e+11 p_chi=0: tr M = +1.999895, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 481.7, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+05
+  K gamma=0.2375 M_r=3.16e+11 p_chi=0: tr M = +1.999937, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 642.4, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+05
+  K gamma=0.2375 M_r=1.00e+12 p_chi=0: tr M = +1.999959, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 856.7, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+05
+  K gamma=0.2375 M_r=3.16e+12 p_chi=0: tr M = +1.999977, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1142, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+06
+  K gamma=0.2375 M_r=1.00e+13 p_chi=0: tr M = +1.999953, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1523, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+06
+  K gamma=0.2375 M_r=3.16e+13 p_chi=0: tr M = +1.999990, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2031, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+06
+  K gamma=0.2375 M_r=1.00e+14 p_chi=0: tr M = +1.999916, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2709, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+06
+  K gamma=0.2375 M_r=3.16e+14 p_chi=0: tr M = +1.999989, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 3613, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+07
+  K gamma=0.2375 M_r=1.00e+15 p_chi=0: tr M = +1.999944, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4817, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+07
+  K gamma=0.2375 M_r=3.16e+15 p_chi=0: tr M = +1.999948, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 6424, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+07
+  K gamma=0.2375 M_r=1.00e+16 p_chi=0: tr M = +2.000014, det = 1.00000000, mu/cycle = 0.0038, HYPERBOLIC, a_max/a_b = 8567, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+07
+  K gamma=0.2375 M_r=3.16e+16 p_chi=0: tr M = +1.998199, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.142e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+08
+  K gamma=0.2375 M_r=1.00e+17 p_chi=0: tr M = +1.999655, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.523e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+08
+  K gamma=0.2375 M_r=3.16e+17 p_chi=0: tr M = +1.994763, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.031e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+08
+  K gamma=0.2375 M_r=1.00e+18 p_chi=0: tr M = +1.999168, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.709e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+08
+  K gamma=0.2375 M_r=3.16e+18 p_chi=0: tr M = +1.997985, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 3.613e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+09
+  K gamma=0.2375 M_r=1.00e+19 p_chi=0: tr M = +1.996225, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4.817e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+09
+  K gamma=0.2375 M_r=3.16e+19 p_chi=0: tr M = +2.001478, det = 1.00000000, mu/cycle = 0.0384, HYPERBOLIC, a_max/a_b = 6.424e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+09
+  K gamma=0.2375 M_r=1.00e+20 p_chi=0: tr M = +1.908888, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 8.567e+04, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+09
+  K gamma=0.2375 M_r=3.16e+20 p_chi=0: tr M = +1.983737, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.142e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+10
+  K gamma=0.2375 M_r=1.00e+21 p_chi=0: tr M = +1.943212, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.523e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+10
+  K gamma=0.2375 M_r=3.16e+21 p_chi=0: tr M = +1.964546, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.031e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+10
+  K gamma=0.2375 M_r=1.00e+22 p_chi=0: tr M = +1.921353, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.709e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+10
+  K gamma=0.2375 M_r=3.16e+22 p_chi=0: tr M = +1.094569, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 3.613e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+11
+  K gamma=0.2375 M_r=1.00e+23 p_chi=0: tr M = +1.658525, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4.817e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+11
+  K gamma=0.2375 M_r=3.16e+23 p_chi=0: tr M = -3.228639, det = 1.00000000, mu/cycle = 1.0583, HYPERBOLIC, a_max/a_b = 6.424e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+11
+  K gamma=0.2375 M_r=1.00e+24 p_chi=0: tr M = +1.614192, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 8.567e+05, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+11
+  K gamma=0.2375 M_r=3.16e+24 p_chi=0: tr M = -8.617245, det = 1.00000000, mu/cycle = 2.1400, HYPERBOLIC, a_max/a_b = 1.142e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+12
+  K gamma=0.2375 M_r=1.00e+25 p_chi=0: tr M = -1.478235, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.523e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+12
+  K gamma=0.2375 M_r=3.16e+25 p_chi=0: tr M = -11.340519, det = 1.00000000, mu/cycle = 2.4205, HYPERBOLIC, a_max/a_b = 2.031e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+12
+  K gamma=0.2375 M_r=1.00e+26 p_chi=0: tr M = -51.708765, det = 1.00000000, mu/cycle = 3.9453, HYPERBOLIC, a_max/a_b = 2.709e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+12
+  K gamma=0.2375 M_r=3.16e+26 p_chi=0: tr M = -18.108849, det = 1.00000000, mu/cycle = 2.8933, HYPERBOLIC, a_max/a_b = 3.613e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+13
+  K gamma=0.2375 M_r=1.00e+27 p_chi=0: tr M = -373.674560, det = 1.00000000, mu/cycle = 5.9234, HYPERBOLIC, a_max/a_b = 4.817e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.506e+13
+  K gamma=0.2375 M_r=3.16e+27 p_chi=0: tr M = -98.242822, det = 1.00000000, mu/cycle = 4.5873, HYPERBOLIC, a_max/a_b = 6.424e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.457e+13
+  K gamma=0.2375 M_r=1.00e+28 p_chi=0: tr M = -490.005918, det = 0.99999999, mu/cycle = 6.1944, HYPERBOLIC, a_max/a_b = 8.567e+06, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.926e+13
+  K gamma=0.2375 M_r=3.16e+28 p_chi=0: tr M = -2745.400487, det = 0.99999999, mu/cycle = 7.9177, HYPERBOLIC, a_max/a_b = 1.142e+07, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 1.409e+14
+  K gamma=0.2375 M_r=1.00e+29 p_chi=0: tr M = -8421.175499, det = 0.99999999, mu/cycle = 9.0385, HYPERBOLIC, a_max/a_b = 1.524e+07, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 2.507e+14
+  K gamma=0.2375 M_r=3.16e+29 p_chi=0: tr M = -45910.337185, det = 0.99999997, mu/cycle = 10.7344, HYPERBOLIC, a_max/a_b = 2.032e+07, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 4.46e+14
+  K gamma=0.2375 M_r=1.00e+30 p_chi=0: tr M = -209008.934542, det = 1.00000091, mu/cycle = 12.2501, HYPERBOLIC, a_max/a_b = 2.713e+07, R_b^-1/2 = 0.1559 l_Pl, T_cyc = 7.942e+14
+  K gamma=0.2375 M_r=0.00e+00 p_chi=300: tr M = -1.812741, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.194, R_b^-1/2 = 0.1245 l_Pl, T_cyc = 6.65
+  K gamma=0.274 M_r=1.00e+02 p_chi=0: tr M = +1.006899, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.538, R_b^-1/2 = 0.1775 l_Pl, T_cyc = 7.831
+  K gamma=0.274 M_r=1.00e+03 p_chi=0: tr M = +1.326341, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4.386, R_b^-1/2 = 0.1881 l_Pl, T_cyc = 25.02
+  K gamma=0.274 M_r=1.00e+04 p_chi=0: tr M = +1.702234, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 7.728, R_b^-1/2 = 0.1915 l_Pl, T_cyc = 79.24
+  K gamma=0.274 M_r=1.00e+05 p_chi=0: tr M = +1.889657, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 13.7, R_b^-1/2 = 0.1926 l_Pl, T_cyc = 250.6
+  K gamma=0.274 M_r=1.00e+06 p_chi=0: tr M = +1.962246, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 24.35, R_b^-1/2 = 0.1930 l_Pl, T_cyc = 792.6
+  K gamma=0.274 M_r=1.00e+07 p_chi=0: tr M = +1.987564, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 43.28, R_b^-1/2 = 0.1931 l_Pl, T_cyc = 2506
+  K gamma=0.274 M_r=1.00e+08 p_chi=0: tr M = +1.995981, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 76.96, R_b^-1/2 = 0.1931 l_Pl, T_cyc = 7926
+  K gamma=0.274 M_r=1.00e+09 p_chi=0: tr M = +1.998714, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 136.9, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+04
+  K gamma=0.274 M_r=1.00e+10 p_chi=0: tr M = +1.999590, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 243.4, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+04
+  K gamma=0.274 M_r=1.00e+11 p_chi=0: tr M = +1.999870, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 432.8, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+05
+  K gamma=0.274 M_r=1.00e+12 p_chi=0: tr M = +1.999958, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 769.6, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+05
+  K gamma=0.274 M_r=1.00e+13 p_chi=0: tr M = +1.999988, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1369, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+06
+  K gamma=0.274 M_r=1.00e+14 p_chi=0: tr M = +1.999990, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2434, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+06
+  K gamma=0.274 M_r=1.00e+15 p_chi=0: tr M = +1.999907, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4328, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+07
+  K gamma=0.274 M_r=1.00e+16 p_chi=0: tr M = +1.999980, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 7696, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+07
+  K gamma=0.274 M_r=1.00e+17 p_chi=0: tr M = +1.999084, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.369e+04, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+08
+  K gamma=0.274 M_r=1.00e+18 p_chi=0: tr M = +1.998706, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.434e+04, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+08
+  K gamma=0.274 M_r=1.00e+19 p_chi=0: tr M = +1.996857, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4.328e+04, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+09
+  K gamma=0.274 M_r=1.00e+20 p_chi=0: tr M = +1.996137, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 7.696e+04, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+09
+  K gamma=0.274 M_r=1.00e+21 p_chi=0: tr M = +1.983828, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.369e+05, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+10
+  K gamma=0.274 M_r=1.00e+22 p_chi=0: tr M = +1.387995, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.434e+05, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+10
+  K gamma=0.274 M_r=1.00e+23 p_chi=0: tr M = -0.178646, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 4.328e+05, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+11
+  K gamma=0.274 M_r=1.00e+24 p_chi=0: tr M = -4.950607, det = 1.00000000, mu/cycle = 1.5560, HYPERBOLIC, a_max/a_b = 7.696e+05, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+11
+  K gamma=0.274 M_r=1.00e+25 p_chi=0: tr M = +0.496873, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 1.369e+06, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+12
+  K gamma=0.274 M_r=1.00e+26 p_chi=0: tr M = -0.480986, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.434e+06, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+12
+  K gamma=0.274 M_r=1.00e+27 p_chi=0: tr M = -11.585984, det = 1.00000000, mu/cycle = 2.4423, HYPERBOLIC, a_max/a_b = 4.328e+06, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+13
+  K gamma=0.274 M_r=1.00e+28 p_chi=0: tr M = -363.041789, det = 1.00000000, mu/cycle = 5.8945, HYPERBOLIC, a_max/a_b = 7.696e+06, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.926e+13
+  K gamma=0.274 M_r=1.00e+29 p_chi=0: tr M = -3500.563688, det = 1.00000001, mu/cycle = 8.1607, HYPERBOLIC, a_max/a_b = 1.369e+07, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 2.506e+14
+  K gamma=0.274 M_r=1.00e+30 p_chi=0: tr M = -38049.513574, det = 1.00000000, mu/cycle = 10.5466, HYPERBOLIC, a_max/a_b = 2.434e+07, R_b^-1/2 = 0.1932 l_Pl, T_cyc = 7.929e+14
+  K gamma=0.274 M_r=0.00e+00 p_chi=300: tr M = -1.786352, det = 1.00000000, mu/cycle = 0.0000, elliptic, a_max/a_b = 2.047, R_b^-1/2 = 0.1532 l_Pl, T_cyc = 6.635
+
+=== PART 2b: ENSEMBLES (forward + backward, Janus classification, exact BGV quadratures) ===
+  K:A    M_r=0e+00 U0=0.0 c=4.0 dS/S=0.0: Janus 36/40 = 0.900 CI95 [0.769,0.960] | v_max-Janus 0.875 | slope ln v_min fwd/bwd +0.127/+0.084 | ln v_max +0.373/+0.245 | f_shear,b 0.0229 -> 0.735/0.622 | amp 2.42 -> 3.86/3.83 | BGV {'divergent': 33, 'marginal': 7, 'convergent': 0} H_av(past) -1.22e-02 | maxC 1.9e-11 (>1e-11: 1, reruns 6) | status {'done': 80} | 15s
+  K:B1   M_r=1e+02 U0=0.0 c=4.0 dS/S=0.0: Janus 23/40 = 0.575 CI95 [0.422,0.715] | v_max-Janus 0.550 | slope ln v_min fwd/bwd +0.028/+0.037 | ln v_max +0.110/+0.080 | f_shear,b 0.0255 -> 0.282/0.283 | amp 2.73 -> 3.04/3.10 | BGV {'divergent': 20, 'marginal': 20, 'convergent': 0} H_av(past) -1.13e-02 | maxC 1.0e-11 (>1e-11: 0, reruns 5) | status {'done': 80} | 8s
+  K:B2   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.0: Janus 31/31 = 1.000 CI95 [0.890,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +1.520/+1.301 | ln v_max +1.952/+1.752 | f_shear,b 0.305 -> 1/0.999 | amp 7.99 -> 10.18/10.62 | BGV {'divergent': 31, 'marginal': 0, 'convergent': 0} H_av(past) -2.52e-04 | maxC 2.0e-11 (>1e-11: 2, reruns 9) | status {'done': 71, 'step_budget': 9} | 218s
+  K:B3   M_r=1e+08 U0=0.0 c=4.0 dS/S=0.0: Janus 33/33 = 1.000 CI95 [0.896,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +1.910/+1.914 | ln v_max +2.397/+2.541 | f_shear,b 0.623 -> 1/1 | amp 12.48 -> 14.78/15.87 | BGV {'divergent': 32, 'marginal': 1, 'convergent': 0} H_av(past) -3.55e-06 | maxC 9.0e-12 (>1e-11: 0, reruns 2) | status {'done': 73, 'step_budget': 7} | 226s
+  K:B4   M_r=1e+12 U0=0.0 c=4.0 dS/S=0.0: Janus 17/17 = 1.000 CI95 [0.816,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +2.037/+2.292 | ln v_max +2.881/+3.035 | f_shear,b 0.878 -> 1/1 | amp 17.96 -> 20.71/20.89 | BGV {'divergent': 17, 'marginal': 0, 'convergent': 0} H_av(past) -2.68e-08 | maxC 1.3e-11 (>1e-11: 1, reruns 1) | status {'done': 51, 'step_budget': 29} | 303s
+  K:C4   M_r=1e+05 U0=1.0 c=4.0 dS/S=0.0: Janus 37/37 = 1.000 CI95 [0.906,1.000] | v_max-Janus 0.000 | slope ln v_min fwd/bwd +0.358/+0.970 | ln v_max -0.862/-1.000 | f_shear,b 0.136 -> 0.0165/0.164 | amp 6.93 -> 0.05/0.35 | BGV {'divergent': 2, 'marginal': 31, 'convergent': 4} H_av(past) -1.38e-04 | maxC 1.5e-11 (>1e-11: 2, reruns 29) | status {'done': 77, 'step_budget': 3} | 71s
+  K:C6   M_r=1e+05 U0=1.0 c=6.0 dS/S=0.0: Janus 38/38 = 1.000 CI95 [0.908,1.000] | v_max-Janus 0.000 | slope ln v_min fwd/bwd +0.238/+0.854 | ln v_max -0.831/-1.085 | f_shear,b 0.0715 -> 0.00594/0.0723 | amp 6.52 -> 0.01/0.06 | BGV {'divergent': 4, 'marginal': 18, 'convergent': 16} H_av(past) -3.84e-05 | maxC 3.7e-11 (>1e-11: 2, reruns 38) | status {'done': 78, 'step_budget': 2} | 45s
+  K:D0   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.0: Janus 35/35 = 1.000 CI95 [0.901,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +1.244/+1.265 | ln v_max +1.937/+1.942 | f_shear,b 0.17 -> 0.999/0.999 | amp 7.00 -> 9.86/10.75 | BGV {'divergent': 35, 'marginal': 0, 'convergent': 0} H_av(past) -2.32e-04 | maxC 2.9e-11 (>1e-11: 1, reruns 9) | status {'done': 75, 'step_budget': 5} | 145s
+  K:D1   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.001: Janus 29/29 = 1.000 CI95 [0.883,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +1.264/+1.195 | ln v_max +1.771/+1.869 | f_shear,b 0.188 -> 1/0.999 | amp 6.99 -> 9.80/10.94 | BGV {'divergent': 28, 'marginal': 1, 'convergent': 0} H_av(past) -3.18e-04 | maxC 1.0e-11 (>1e-11: 0, reruns 9) | status {'done': 69, 'step_budget': 11} | 179s
+  K:D2   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.01: Janus 31/31 = 1.000 CI95 [0.890,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +1.306/+1.372 | ln v_max +1.904/+2.368 | f_shear,b 0.162 -> 1/1 | amp 7.00 -> 9.72/11.34 | BGV {'divergent': 31, 'marginal': 0, 'convergent': 0} H_av(past) -1.39e-04 | maxC 2.5e-11 (>1e-11: 4, reruns 9) | status {'done': 66, 'entropy_exhausted': 10, 'step_budget': 4} | 170s
+  K:D3   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.1: Janus 2/2 = 1.000 CI95 [0.342,1.000] | v_max-Janus 1.000 | slope ln v_min fwd/bwd +0.425/+1.563 | ln v_max +0.666/+2.531 | f_shear,b 0.169 -> 0.881/1 | amp 7.01 -> 8.01/11.45 | BGV {'divergent': 2, 'marginal': 0, 'convergent': 0} H_av(past) -1.90e-04 | maxC 3.6e-11 (>1e-11: 10, reruns 0) | status {'entropy_exhausted': 38, 'done': 40, 'step_budget': 2} | 104s
+  A:A    M_r=0e+00 U0=0.0 c=4.0 dS/S=0.0: Janus 9/39 = 0.231 CI95 [0.126,0.383] | v_max-Janus 0.103 | slope ln v_min fwd/bwd -0.076/+0.107 | ln v_max -0.148/+0.041 | f_shear,b 0.783 -> 0.92/0.877 | amp 0.65 -> 0.32/0.34 | BGV {'divergent': 0, 'marginal': 35, 'convergent': 4} H_av(past) -6.10e-03 | maxC 2.4e-11 (>1e-11: 5, reruns 36) | status {'done': 79, 'x_cap': 1} | 20s
+  A:B1   M_r=1e+02 U0=0.0 c=4.0 dS/S=0.0: Janus 6/37 = 0.162 CI95 [0.077,0.311] | v_max-Janus 0.027 | slope ln v_min fwd/bwd -0.109/+0.175 | ln v_max -0.238/-0.076 | f_shear,b 0.833 -> 0.981/0.902 | amp 0.44 -> 0.06/0.44 | BGV {'divergent': 3, 'marginal': 28, 'convergent': 6} H_av(past) +1.27e-02 | maxC 3.6e-10 (>1e-11: 7, reruns 30) | status {'done': 77, 'step_budget': 1, 'x_cap': 2} | 41s
+  A:B2   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.0: Janus 19/38 = 0.500 CI95 [0.348,0.652] | v_max-Janus 0.211 | slope ln v_min fwd/bwd +0.173/+0.374 | ln v_max -0.224/-0.110 | f_shear,b 0.18 -> 0.907/0.899 | amp 7.57 -> 6.95/0.71 | BGV {'divergent': 6, 'marginal': 28, 'convergent': 4} H_av(past) +5.91e-05 | maxC 1.6e-08 (>1e-11: 9, reruns 28) | status {'done': 78, 'step_budget': 2} | 66s
+  A:B3   M_r=1e+08 U0=0.0 c=4.0 dS/S=0.0: Janus 26/37 = 0.703 CI95 [0.542,0.825] | v_max-Janus 0.000 | slope ln v_min fwd/bwd +0.454/+0.638 | ln v_max -0.768/-0.733 | f_shear,b 0.514 -> 0.985/0.993 | amp 11.91 -> 1.08/10.36 | BGV {'divergent': 5, 'marginal': 28, 'convergent': 4} H_av(past) -3.63e-06 | maxC 4.9e-09 (>1e-11: 15, reruns 32) | status {'done': 77, 'step_budget': 3} | 89s
+  A:B4   M_r=1e+12 U0=0.0 c=4.0 dS/S=0.0: Janus 20/29 = 0.690 CI95 [0.508,0.827] | v_max-Janus 0.138 | slope ln v_min fwd/bwd +0.379/+0.761 | ln v_max -2.445/-1.230 | f_shear,b 0.784 -> 1/0.999 | amp 16.81 -> 0.36/15.36 | BGV {'divergent': 2, 'marginal': 27, 'convergent': 0} H_av(past) -1.25e-07 | maxC 1.3e-09 (>1e-11: 17, reruns 29) | status {'done': 69, 'step_budget': 11} | 352s
+  A:C4   M_r=1e+05 U0=1.0 c=4.0 dS/S=0.0: Janus 38/40 = 0.950 CI95 [0.835,0.986] | v_max-Janus 0.000 | slope ln v_min fwd/bwd +0.336/+0.704 | ln v_max -0.945/-1.277 | f_shear,b 0.0245 -> 0.00667/0.113 | amp 6.70 -> 0.06/0.36 | BGV {'divergent': 3, 'marginal': 31, 'convergent': 6} H_av(past) +1.43e-04 | maxC 1.4e-11 (>1e-11: 1, reruns 24) | status {'done': 80} | 9s
+  A:C6   M_r=1e+05 U0=1.0 c=6.0 dS/S=0.0: Janus 36/40 = 0.900 CI95 [0.769,0.960] | v_max-Janus 0.000 | slope ln v_min fwd/bwd +0.204/+0.737 | ln v_max -0.847/-1.245 | f_shear,b 0.0143 -> 0.00694/0.0719 | amp 6.29 -> 0.02/0.10 | BGV {'divergent': 4, 'marginal': 24, 'convergent': 12} H_av(past) +1.61e-04 | maxC 1.0e-11 (>1e-11: 1, reruns 40) | status {'done': 80} | 11s
+  A:D0   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.0: Janus 13/39 = 0.333 CI95 [0.206,0.490] | v_max-Janus 0.385 | slope ln v_min fwd/bwd +0.092/+0.185 | ln v_max +0.114/+0.025 | f_shear,b 0.0243 -> 0.741/0.795 | amp 6.72 -> 7.38/7.40 | BGV {'divergent': 11, 'marginal': 28, 'convergent': 0} H_av(past) -8.14e-04 | maxC 4.1e-08 (>1e-11: 8, reruns 28) | status {'done': 79, 'step_budget': 1} | 49s
+  A:D1   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.001: Janus 14/33 = 0.424 CI95 [0.272,0.592] | v_max-Janus 0.455 | slope ln v_min fwd/bwd +0.119/+0.194 | ln v_max +0.052/+0.064 | f_shear,b 0.0261 -> 0.744/0.67 | amp 6.72 -> 7.26/7.37 | BGV {'divergent': 10, 'marginal': 23, 'convergent': 0} H_av(past) -7.87e-04 | maxC 2.7e-07 (>1e-11: 7, reruns 20) | status {'done': 72, 'entropy_exhausted': 7, 'step_budget': 1} | 49s
+  A:D2   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.01: Janus 17/32 = 0.531 CI95 [0.364,0.691] | v_max-Janus 0.406 | slope ln v_min fwd/bwd +0.208/+0.201 | ln v_max +0.134/+0.118 | f_shear,b 0.0242 -> 0.743/0.726 | amp 6.72 -> 7.36/7.73 | BGV {'divergent': 10, 'marginal': 22, 'convergent': 0} H_av(past) -8.68e-04 | maxC 1.6e-09 (>1e-11: 5, reruns 25) | status {'done': 70, 'step_budget': 3, 'entropy_exhausted': 7} | 56s
+  A:D3   M_r=1e+05 U0=0.0 c=4.0 dS/S=0.1: Janus 22/29 = 0.759 CI95 [0.579,0.878] | v_max-Janus 0.103 | slope ln v_min fwd/bwd +0.265/+0.163 | ln v_max +0.181/-0.118 | f_shear,b 0.0185 -> 0.959/0.581 | amp 6.72 -> 7.50/6.83 | BGV {'divergent': 5, 'marginal': 24, 'convergent': 0} H_av(past) -7.96e-04 | maxC 2.4e-07 (>1e-11: 11, reruns 25) | status {'done': 65, 'entropy_exhausted': 9, 'step_budget': 6} | 95s
+
+=== PART 3b: FINITE-AMPLITUDE THRESHOLD OF JANUS (K-type, Case B) ===
+  M_r=1e+02 Omega_shear0=1e-12 |beta|<=5.0e-07: Janus 0/40 = 0.000 | slope ln v_min fwd/bwd -0.0000/-0.0000 | f_shear,b 1.10e-12 -> 4.10e-12 | maxC 1.2e-12
+  M_r=1e+02 Omega_shear0=1e-08 |beta|<=5.0e-05: Janus 18/40 = 0.450 | slope ln v_min fwd/bwd +0.0000/+0.0000 | f_shear,b 1.10e-08 -> 4.10e-08 | maxC 1.3e-12
+  M_r=1e+02 Omega_shear0=1e-06 |beta|<=5.0e-04: Janus 18/40 = 0.450 | slope ln v_min fwd/bwd +0.0000/+0.0000 | f_shear,b 1.10e-06 -> 4.10e-06 | maxC 1.3e-12
+  M_r=1e+02 Omega_shear0=1e-04 |beta|<=5.0e-03: Janus 18/40 = 0.450 | slope ln v_min fwd/bwd +0.0000/+0.0000 | f_shear,b 1.09e-04 -> 4.09e-04 | maxC 1.3e-12
+  M_r=1e+05 Omega_shear0=1e-12 |beta|<=5.0e-07: Janus 40/40 = 1.000 | slope ln v_min fwd/bwd +0.0000/+0.0000 | f_shear,b 4.80e-11 -> 4.69e-13 | maxC 4.6e-12
+  M_r=1e+05 Omega_shear0=1e-08 |beta|<=5.0e-05: Janus 37/40 = 0.925 | slope ln v_min fwd/bwd +0.0000/+0.0000 | f_shear,b 4.81e-07 -> 2.01e-04 | maxC 2.9e-12
+  M_r=1e+05 Omega_shear0=1e-06 |beta|<=5.0e-04: Janus 2/2 = 1.000 | slope ln v_min fwd/bwd +1.3436/+1.0153 | f_shear,b 4.73e-05 -> 9.58e-01 | maxC 1.5e-11
+  M_r=1e+05 Omega_shear0=1e-04 |beta|<=5.0e-03: Janus 32/32 = 1.000 | slope ln v_min fwd/bwd +1.5808/+1.4218 | f_shear,b 4.46e-03 -> 9.99e-01 | maxC 2.4e-11
+  M_r=1e+08 Omega_shear0=1e-12 |beta|<=5.0e-07: Janus 18/40 = 0.450 | slope ln v_min fwd/bwd +0.0000/+0.0000 | f_shear,b 3.30e-10 -> 1.30e-09 | maxC 9.8e-12
+  M_r=1e+08 Omega_shear0=1e-08 |beta|<=5.0e-05: Janus 24/24 = 1.000 | slope ln v_min fwd/bwd +1.5161/+1.1052 | f_shear,b 3.30e-06 -> 9.98e-01 | maxC 9.1e-12
+  M_r=1e+08 Omega_shear0=1e-06 |beta|<=5.0e-04: Janus 31/31 = 1.000 | slope ln v_min fwd/bwd +1.8386/+1.8967 | f_shear,b 3.29e-04 -> 1.00e+00 | maxC 2.3e-11
+  M_r=1e+08 Omega_shear0=1e-04 |beta|<=5.0e-03: Janus 26/26 = 1.000 | slope ln v_min fwd/bwd +2.0352/+2.1419 | f_shear,b 3.33e-02 -> 1.00e+00 | maxC 1.3e-11
+  M_r=1e+12 Omega_shear0=1e-12 |beta|<=5.0e-07: Janus 40/40 = 1.000 | slope ln v_min fwd/bwd +0.6340/+0.3398 | f_shear,b 3.41e-09 -> 8.84e-01 | maxC 2.3e-13
+  M_r=1e+12 Omega_shear0=1e-08 |beta|<=5.0e-05: Janus 28/28 = 1.000 | slope ln v_min fwd/bwd +2.4444/+2.3997 | f_shear,b 3.41e-05 -> 1.00e+00 | maxC 1.3e-11
+  M_r=1e+12 Omega_shear0=1e-06 |beta|<=5.0e-04: Janus 15/15 = 1.000 | slope ln v_min fwd/bwd +2.4226/+2.6837 | f_shear,b 3.46e-03 -> 1.00e+00 | maxC 6.5e-12
+  M_r=1e+12 Omega_shear0=1e-04 |beta|<=5.0e-03: Janus 20/20 = 1.000 | slope ln v_min fwd/bwd +2.6645/+2.5143 | f_shear,b 2.97e-01 -> 1.00e+00 | maxC 2.0e-11
+
+=== PART 5: CONVERGENCE & INDEPENDENT CROSS-CHECKS ===
+  K:A k=0 horizon: rel diff v_min per bounce = 1.9e-11, 2.6e-10, 1.0e-09, 5.8e-08, 6.9e-06, 8.8e-05, 4.1e-03, 2.1e-04 | maxC base 4.8e-12
+  K:A k=0 tol2x  : rel diff v_min per bounce = 8.2e-13, 2.0e-12, 4.8e-13, 2.5e-10, 3.0e-08, 3.8e-07, 8.4e-05, 1.4e-03 | maxC base 4.8e-12
+  K:A k=0 radau  : rel diff v_min per bounce = 9.8e-13, 1.6e-12, 1.5e-12 | maxC base 4.8e-12
+  K:A k=1 horizon: rel diff v_min per bounce = 8.3e-12, 2.6e-11, 2.5e-11, 9.9e-11, 2.0e-10, 1.2e-09, 2.4e-09, 8.5e-09 | maxC base 6.7e-12
+  K:A k=1 tol2x  : rel diff v_min per bounce = 1.2e-12, 4.0e-13, 1.0e-12, 4.5e-12, 7.2e-12, 5.6e-11, 9.0e-11, 1.7e-10 | maxC base 6.7e-12
+  K:A k=1 radau  : rel diff v_min per bounce = 2.1e-12, 7.0e-13, 1.2e-13 | maxC base 6.7e-12
+  K:A k=2 horizon: rel diff v_min per bounce = 3.8e-12, 8.6e-11, 1.4e-10, 3.9e-09, 2.3e-08, 1.9e-06, 2.9e-05, 2.2e-03 | maxC base 7.5e-12
+  K:A k=2 tol2x  : rel diff v_min per bounce = 1.0e-12, 8.7e-13, 2.3e-12, 4.1e-11, 2.4e-10, 2.1e-08, 3.2e-07, 2.2e-05 | maxC base 7.5e-12
+  K:A k=2 radau  : rel diff v_min per bounce = 1.8e-12, 2.1e-12, 4.6e-12 | maxC base 7.5e-12
+  K:A k=3 horizon: rel diff v_min per bounce = 2.1e-12, 2.3e-11, 3.2e-12, 7.9e-11, 2.7e-10, 3.7e-10, 3.0e-07, 3.7e-06 | maxC base 6.2e-12
+  K:A k=3 tol2x  : rel diff v_min per bounce = 2.1e-12, 1.9e-12, 1.4e-12, 2.1e-12, 2.3e-11, 5.6e-11, 1.7e-08, 2.1e-07 | maxC base 6.2e-12
+  K:A k=4 horizon: rel diff v_min per bounce = 2.0e-11, 4.0e-10, 1.5e-08, 1.1e-07, 7.5e-05, 5.0e-03, 5.6e-02, 2.4e-01 | maxC base 6.5e-12
+  K:A k=4 tol2x  : rel diff v_min per bounce = 1.6e-12, 4.0e-12, 2.9e-11, 9.2e-10, 4.4e-07, 2.6e-05, 3.6e-03, 1.2e-01 | maxC base 6.5e-12
+  K:A k=5 horizon: rel diff v_min per bounce = 2.9e-11, 3.0e-10, 9.1e-09, 6.1e-07, 5.4e-04, 1.3e-02, 3.0e-01, 5.1e-02 | maxC base 2.3e-12
+  K:A k=5 tol2x  : rel diff v_min per bounce = 2.5e-14, 1.3e-12, 9.5e-12, 5.4e-10, 4.8e-07, 1.7e-05, 6.9e-03, 2.3e-01 | maxC base 2.3e-12
+  K:B2 k=0 horizon: rel diff v_min per bounce = 9.2e-12, 4.7e-09, 2.3e-07, 1.7e-03, 5.7e-01, 9.5e-01 | maxC base 4.0e-12
+  K:B2 k=0 tol2x  : rel diff v_min per bounce = 1.8e-12, 1.2e-10, 7.2e-09, 4.2e-05, 5.7e-02, 1.0e-01 | maxC base 4.0e-12
+  K:B2 k=0 radau  : rel diff v_min per bounce = 2.8e-12, 3.0e-10, 1.6e-08 | maxC base 4.0e-12
+  K:B2 k=1 horizon: rel diff v_min per bounce = 3.3e-12, 3.8e-09, 1.7e-05, 4.1e-02, 5.9e-01, 8.5e-01 | maxC base 2.0e-12
+  K:B2 k=1 tol2x  : rel diff v_min per bounce = 2.3e-13, 1.1e-09, 3.2e-06, 7.0e-03, 3.6e-01, 5.8e-01 | maxC base 2.0e-12
+  K:B2 k=1 radau  : rel diff v_min per bounce = 3.2e-14, 2.8e-09, 8.4e-06 | maxC base 2.0e-12
+  K:B2 k=2 horizon: rel diff v_min per bounce = 1.1e-11, 1.7e-09, 1.6e-07, 2.0e-06, 2.8e-02, 5.1e-01 | maxC base 4.3e-12
+  K:B2 k=2 tol2x  : rel diff v_min per bounce = 1.0e-13, 1.5e-10, 1.5e-08, 1.9e-07, 3.6e-03, 4.1e-01 | maxC base 4.3e-12
+  K:B2 k=2 radau  : rel diff v_min per bounce = 4.4e-13, 2.5e-10, 2.1e-08 | maxC base 4.3e-12
+  K:B2 k=3 horizon: rel diff v_min per bounce = 6.7e-12, 2.2e-10, 7.5e-08, 8.0e-03, 2.8e+00, 1.0e+00 | maxC base 2.8e-11
+  K:B2 k=3 tol2x  : rel diff v_min per bounce = 3.1e-12, 6.5e-11, 6.7e-07, 1.5e-02, 2.6e+00, 5.1e+00 | maxC base 2.8e-11
+  K:B2 k=4 horizon: rel diff v_min per bounce = 7.1e-12, 1.1e-08, 1.9e-05, 7.9e-02, 5.3e-01, 6.3e-01 | maxC base 1.9e-12
+  K:B2 k=4 tol2x  : rel diff v_min per bounce = 1.9e-13, 2.7e-08, 2.0e-05, 1.7e-02, 1.3e+00, 4.2e+00 | maxC base 1.9e-12
+  K:B2 k=5 horizon: rel diff v_min per bounce = 4.2e-12, 1.4e-09, 2.5e-07, 1.4e-05, 1.4e-02, 3.6e-01 | maxC base 1.0e-12
+  K:B2 k=5 tol2x  : rel diff v_min per bounce = 1.1e-12, 1.4e-11, 2.9e-09, 1.6e-07, 1.6e-04, 2.2e-02 | maxC base 1.0e-12
+  K:C4 k=0 horizon: rel diff v_min per bounce = 2.4e-11, 2.2e-10, 1.1e-10, 1.1e-10, 1.5e-10, 1.6e-10 | maxC base 1.2e-11
+  K:C4 k=0 tol2x  : rel diff v_min per bounce = 1.5e-12, 1.1e-12, 1.5e-11, 1.3e-11, 1.5e-11, 1.6e-11 | maxC base 1.2e-11
+  K:C4 k=0 radau  : rel diff v_min per bounce = 2.3e-12, 1.1e-11, 4.9e-11 | maxC base 1.2e-11
+  K:C4 k=1 horizon: rel diff v_min per bounce = 1.6e-12, 6.6e-11, 6.4e-11, 6.9e-11, 7.1e-11, 7.2e-11 | maxC base 1.1e-11
+  K:C4 k=1 tol2x  : rel diff v_min per bounce = 6.5e-13, 1.5e-11, 9.1e-12, 1.1e-11, 1.1e-11, 1.2e-11 | maxC base 1.1e-11
+  K:C4 k=1 radau  : rel diff v_min per bounce = 1.8e-12, 4.5e-11, 2.5e-11 | maxC base 1.1e-11
+  K:C4 k=2 horizon: rel diff v_min per bounce = 1.5e-11, 3.6e-11, 6.3e-11, 6.9e-11, 7.1e-11, 7.1e-11 | maxC base 2.8e-12
+  K:C4 k=2 tol2x  : rel diff v_min per bounce = 3.6e-15, 5.6e-12, 8.0e-12, 8.3e-12, 8.5e-12, 8.7e-12 | maxC base 2.8e-12
+  K:C4 k=2 radau  : rel diff v_min per bounce = 8.9e-14, 7.9e-12, 9.6e-12 | maxC base 2.8e-12
+  K:C4 k=3 horizon: rel diff v_min per bounce = 6.2e-12, 1.9e-11, 1.7e-12, 1.1e-11, 1.3e-11, 1.3e-11 | maxC base 1.0e-11
+  K:C4 k=3 tol2x  : rel diff v_min per bounce = 2.3e-12, 5.1e-11, 5.2e-11, 5.1e-11, 5.2e-11, 5.2e-11 | maxC base 1.0e-11
+  K:C4 k=4 horizon: rel diff v_min per bounce = 9.6e-12, 1.7e-10, 2.0e-10, 2.6e-10, 2.8e-10, 2.8e-10 | maxC base 1.1e-11
+  K:C4 k=4 tol2x  : rel diff v_min per bounce = 3.1e-13, 4.5e-12, 8.2e-11, 3.2e-12, 1.9e-11, 2.1e-11 | maxC base 1.1e-11
+  K:C4 k=5 horizon: rel diff v_min per bounce = 3.3e-12, 1.1e-10, 2.1e-10, 2.0e-10, 2.2e-10, 2.3e-10 | maxC base 6.8e-12
+  K:C4 k=5 tol2x  : rel diff v_min per bounce = 1.5e-12, 4.4e-11, 1.7e-11, 1.5e-11, 2.0e-11, 2.1e-11 | maxC base 6.8e-12
+  A:B2 k=0 horizon: rel diff v_min per bounce = 1.4e-11, 6.4e-11, 5.7e-10, 7.8e-09, 5.8e-08, 5.7e-05 | maxC base 1.1e-11
+  A:B2 k=0 tol2x  : rel diff v_min per bounce = 3.4e-13, 9.3e-12, 1.6e-10, 1.8e-09, 1.4e-08, 1.3e-05 | maxC base 1.1e-11
+  A:B2 k=0 radau  : rel diff v_min per bounce = 1.4e-12, 1.6e-11, 3.5e-10 | maxC base 1.1e-11
+  A:B2 k=1 horizon: rel diff v_min per bounce = 1.4e-11, 6.7e-11, 2.3e-10, 1.1e-07, 1.3e-07, 1.4e-07 | maxC base 1.8e-10
+  A:B2 k=1 tol2x  : rel diff v_min per bounce = 1.6e-12, 4.7e-11, 5.3e-10, 1.6e-07, 1.8e-07, 1.9e-07 | maxC base 1.8e-10
+  A:B2 k=1 radau  : rel diff v_min per bounce = 2.9e-12, 3.7e-11, 5.9e-10 | maxC base 1.8e-10
+  A:B2 k=2 horizon: rel diff v_min per bounce = 2.0e-11, 1.5e-10, 2.1e-10, 4.4e-09, 1.5e-07, 5.2e-06 | maxC base 6.6e-11
+  A:B2 k=2 tol2x  : rel diff v_min per bounce = 2.1e-13, 5.5e-11, 6.2e-11, 7.0e-10, 2.7e-08, 9.0e-07 | maxC base 6.6e-11
+  A:B2 k=2 radau  : rel diff v_min per bounce = 4.1e-13, 1.7e-10, 1.9e-10 | maxC base 6.6e-11
+  A:B2 k=3 horizon: rel diff v_min per bounce = 1.4e-11, 1.1e-11, 2.7e-11, 1.9e-09, 3.3e-08, 9.3e-07 | maxC base 9.8e-12
+  A:B2 k=3 tol2x  : rel diff v_min per bounce = 4.6e-13, 4.2e-12, 4.8e-11, 1.8e-10, 2.4e-09, 3.9e-08 | maxC base 9.8e-12
+  A:B2 k=4 horizon: rel diff v_min per bounce = 1.2e-11, 9.5e-11, 1.6e-07, 3.0e-06, 1.1e-05, 3.3e-05 | maxC base 1.9e-11
+  A:B2 k=4 tol2x  : rel diff v_min per bounce = 1.2e-11, 2.6e-12, 2.9e-09, 5.3e-08, 2.0e-07, 5.8e-07 | maxC base 1.9e-11
+  A:B2 k=5 horizon: rel diff v_min per bounce = 8.9e-14, 1.5e-09, 1.7e-07, 1.2e-05, 1.1e-05, 4.0e-05 | maxC base 2.9e-10
+  A:B2 k=5 tol2x  : rel diff v_min per bounce = 3.5e-13, 1.0e-11, 1.5e-09, 1.0e-07, 1.0e-07, 3.6e-07 | maxC base 2.9e-10
+  ENSEMBLE K:A: Janus fraction 0.900 (rtol 1e-12) vs 0.900 (rtol 5e-13); median slope bwd +0.084 vs +0.084
+  ENSEMBLE K:B2: Janus fraction 1.000 (rtol 1e-12) vs 1.000 (rtol 5e-13); median slope bwd +1.301 vs +1.471
+  ENSEMBLE K:C4: Janus fraction 1.000 (rtol 1e-12) vs 1.000 (rtol 5e-13); median slope bwd +0.970 vs +0.970
+  waiting for the 4D coordinate-basis cross-check of G_00 ...
+[M6-X0 VERIFIED] Independent coordinate-basis (Christoffel/Ricci, rational chart) G_00 == Cartan result: residual = 0 (401 s).
+
+=== PART 4: OBSERVATIONAL CONFRONTATION (OBSERVATIONAL_BENCHMARKS_2026.md) ===
+  [FALSIFIED] Omega_K for SIMULATED universes (M_r <= 1e+30): pred = recollapse at T = 1.48e+11 GeV (>> T_0) | obs = 0.0007 +/- 0.0019 | z = n/a | closed cycles turn around long before T_CMB,0 = 2.35e-13 GeV: these universes never become our universe
+  [CONDITIONAL] Omega_K (closed Bianchi IX, macroscopic requirement): pred = Omega_K = -(c/H0 R)^2 < 0 | obs = 0.0007 +/- 0.0019 | z = -2.00 at the edge | requires total entropy S >= 8.55e+92 (Planck H0) <=> M_r >= 10^123.2 (Planck units, g*=106.75); NOT produced by the model
+  [PASS] Omega_shear(BBN, T=1 MeV) [K:B2, rho_sig/rho_r at bounce 4.31e-01 -> 2.76e+03]: pred = 3.14e-45 -> 2.92e-39 | obs = <~ 1e-2 | z = one-sided | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle)
+  [PASS] (sigma/H)_0 [K:B2]: pred = 1.42e-34 -> 1.37e-31 | obs = <~ 1e-10 | z = one-sided | Omega_shear,0 = 6.71e-69 -> 6.23e-63; CMB(z=1100) 2.00e-53
+  [PASS] Omega_shear(BBN, T=1 MeV) [K:B3, rho_sig/rho_r at bounce 1.82e+00 -> 2.06e+05]: pred = 2.20e-44 -> 2.09e-36 | obs = <~ 1e-2 | z = one-sided | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle)
+  [PASS] (sigma/H)_0 [K:B3]: pred = 3.75e-34 -> 3.66e-30 | obs = <~ 1e-10 | z = one-sided | Omega_shear,0 = 4.69e-68 -> 4.46e-60; CMB(z=1100) 1.43e-50
+  [PASS] Omega_shear(BBN, T=1 MeV) [K:B4, rho_sig/rho_r at bounce 4.53e+00 -> 4.86e+05]: pred = 2.10e-43 -> 3.48e-35 | obs = <~ 1e-2 | z = one-sided | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle)
+  [PASS] (sigma/H)_0 [K:B4]: pred = 1.16e-33 -> 1.49e-29 | obs = <~ 1e-10 | z = one-sided | Omega_shear,0 = 4.47e-67 -> 7.43e-59; CMB(z=1100) 2.39e-49
+  [PASS] Omega_shear(BBN, T=1 MeV) [K:C4, rho_sig/rho_r at bounce 6.78e-01 -> 1.18e+00]: pred = 8.72e-45 -> 6.56e-44 | obs = <~ 1e-2 | z = one-sided | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle)
+  [PASS] (sigma/H)_0 [K:C4]: pred = 2.36e-34 -> 6.48e-34 | obs = <~ 1e-10 | z = one-sided | Omega_shear,0 = 1.86e-68 -> 1.40e-67; CMB(z=1100) 4.50e-58
+  [PASS] Omega_shear(BBN, T=1 MeV) [K:C6, rho_sig/rho_r at bounce 7.50e-01 -> 3.89e-01]: pred = 1.27e-44 -> 2.18e-44 | obs = <~ 1e-2 | z = one-sided | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle)
+  [PASS] (sigma/H)_0 [K:C6]: pred = 2.85e-34 -> 3.73e-34 | obs = <~ 1e-10 | z = one-sided | Omega_shear,0 = 2.72e-68 -> 4.64e-68; CMB(z=1100) 1.49e-58
+[M6-O VERIFIED] SymPy: V_M(beta/sqrt6) = -1 + (4/3)(beta_+^2 + beta_-^2) + O(beta^3) => dW/dbeta = 8 (k/a^2) beta (canonical beta).
+[M6-O VERIFIED] DOP853 & Radau agree (<1e-8): (sigma/H)_0 = 9.083e-03 x beta_canonical for Omega_K = -0.0031 => CMB (sigma/H)_0 < 1e-10 requires |beta_Misner| < 4.49e-09
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:A] (CMB via anisotropic curvature): pred = median 2.07e-01 (min 4.46e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 4.6e+07 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:B1] (CMB via anisotropic curvature): pred = median 1.04e-01 (min 4.32e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 2.3e+07 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:B2] (CMB via anisotropic curvature): pred = median 6.30e-01 (min 1.31e-02) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 1.4e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:B3] (CMB via anisotropic curvature): pred = median 1.08e+00 (min 8.17e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 2.4e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:B4] (CMB via anisotropic curvature): pred = median 1.38e+00 (min 3.24e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 3.1e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:C4] (CMB via anisotropic curvature): pred = median 5.44e-01 (min 3.86e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 1.2e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:C6] (CMB via anisotropic curvature): pred = median 3.93e-01 (min 3.81e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 8.8e+07 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:D0] (CMB via anisotropic curvature): pred = median 6.14e-01 (min 4.01e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 1.4e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:D1] (CMB via anisotropic curvature): pred = median 5.94e-01 (min 4.72e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 1.3e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:D2] (CMB via anisotropic curvature): pred = median 5.90e-01 (min 9.70e-03) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 1.3e+08 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| of the cycles [K:D3] (CMB via anisotropic curvature): pred = median 4.36e-01 (min 3.04e-02) | obs = |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | z = ratio 9.7e+07 | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input)
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-12, Janus fraction 0.00]: pred = median 3.43e-07 | obs = < 4.5e-09 | z = ratio 7.6e+01 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-08, Janus fraction 0.45]: pred = median 3.43e-05 | obs = < 4.5e-09 | z = ratio 7.6e+03 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-06, Janus fraction 0.45]: pred = median 3.43e-04 | obs = < 4.5e-09 | z = ratio 7.6e+04 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-04, Janus fraction 0.45]: pred = median 3.44e-03 | obs = < 4.5e-09 | z = ratio 7.7e+05 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-12, Janus fraction 1.00]: pred = median 1.32e-05 | obs = < 4.5e-09 | z = ratio 2.9e+03 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-08, Janus fraction 0.93]: pred = median 1.71e-03 | obs = < 4.5e-09 | z = ratio 3.8e+05 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-06, Janus fraction 1.00]: pred = median 5.29e-02 | obs = < 4.5e-09 | z = ratio 1.2e+07 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-04, Janus fraction 1.00]: pred = median 5.01e-01 | obs = < 4.5e-09 | z = ratio 1.1e+08 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-12, Janus fraction 0.45]: pred = median 4.63e-05 | obs = < 4.5e-09 | z = ratio 1.0e+04 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-08, Janus fraction 1.00]: pred = median 3.58e-02 | obs = < 4.5e-09 | z = ratio 8.0e+06 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-06, Janus fraction 1.00]: pred = median 4.24e-01 | obs = < 4.5e-09 | z = ratio 9.4e+07 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-04, Janus fraction 1.00]: pred = median 9.06e-01 | obs = < 4.5e-09 | z = ratio 2.0e+08 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-12, Janus fraction 1.00]: pred = median 2.70e-04 | obs = < 4.5e-09 | z = ratio 6.0e+04 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-08, Janus fraction 1.00]: pred = median 3.57e-01 | obs = < 4.5e-09 | z = ratio 7.9e+07 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-06, Janus fraction 1.00]: pred = median 9.60e-01 | obs = < 4.5e-09 | z = ratio 2.1e+08 | 
+  [FALSIFIED] Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-04, Janus fraction 1.00]: pred = median 9.77e-01 | obs = < 4.5e-09 | z = ratio 2.2e+08 | 
+  [TENSION] Omega_GW h^2 at bounce [g=0.2375|radiation contraction (Case B, w=1/3)|H_max]: pred = 1.468e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 1.19 | P_T(k_B) = 4.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.091
+  [TENSION] Omega_GW h^2 at bounce [g=0.2375|radiation contraction (Case B, w=1/3)|H_cl]: pred = 5.872e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 4.77 | P_T(k_B) = 17.5 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.364
+  [PASS] Omega_GW h^2 at bounce [g=0.2375|stiff/shear contraction (Case A, Janus runaway, w=1)|H_max]: pred = 9.787e-07 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 0.79 | P_T(k_B) = 4.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.061
+  [TENSION] Omega_GW h^2 at bounce [g=0.2375|stiff/shear contraction (Case A, Janus runaway, w=1)|H_cl]: pred = 3.915e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 3.18 | P_T(k_B) = 17.5 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.243
+  [TENSION] Omega_GW h^2 at bounce [g=0.2375|ekpyrotic c=4 (Case C)|H_max]: pred = 1.285e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 1.04 | P_T(k_B) = 4.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.080
+  [TENSION] Omega_GW h^2 at bounce [g=0.2375|ekpyrotic c=4 (Case C)|H_cl]: pred = 5.138e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 4.17 | P_T(k_B) = 17.5 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.318
+  [PASS] Omega_GW h^2 at bounce [g=0.274|radiation contraction (Case B, w=1/3)|H_max]: pred = 9.561e-07 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 0.78 | P_T(k_B) = 2.8 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.059
+  [TENSION] Omega_GW h^2 at bounce [g=0.274|radiation contraction (Case B, w=1/3)|H_cl]: pred = 3.824e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 3.10 | P_T(k_B) = 11.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.237
+  [PASS] Omega_GW h^2 at bounce [g=0.274|stiff/shear contraction (Case A, Janus runaway, w=1)|H_max]: pred = 6.374e-07 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 0.52 | P_T(k_B) = 2.8 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.039
+  [TENSION] Omega_GW h^2 at bounce [g=0.274|stiff/shear contraction (Case A, Janus runaway, w=1)|H_cl]: pred = 2.550e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 2.07 | P_T(k_B) = 11.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.158
+  [PASS] Omega_GW h^2 at bounce [g=0.274|ekpyrotic c=4 (Case C)|H_max]: pred = 8.366e-07 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 0.68 | P_T(k_B) = 2.8 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.052
+  [TENSION] Omega_GW h^2 at bounce [g=0.274|ekpyrotic c=4 (Case C)|H_cl]: pred = 3.346e-06 | obs = <= 1.23e-6 (BBN dN_eff<=0.22) | z = ratio 2.72 | P_T(k_B) = 11.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.207
+  [PASS] N_eff [Planck 2018] (one bounce, gamma=0.2375, H_max, face value): pred = 3.306 | obs = 2.99 +/- 0.17 | z = +1.86 | 3.044 + Delta N_eff(GW), Delta N_eff = 0.262
+  [FALSIFIED] N_eff [P-ACT-LB 2025] (one bounce, gamma=0.2375, H_max, face value): pred = 3.306 | obs = 2.86 +/- 0.13 | z = +3.43 | 3.044 + Delta N_eff(GW), Delta N_eff = 0.262
+  [PASS] N_eff [Planck 2018] (one bounce, gamma=0.274, H_max, face value): pred = 3.215 | obs = 2.99 +/- 0.17 | z = +1.32 | 3.044 + Delta N_eff(GW), Delta N_eff = 0.171
+  [TENSION] N_eff [P-ACT-LB 2025] (one bounce, gamma=0.274, H_max, face value): pred = 3.215 | obs = 2.86 +/- 0.13 | z = +2.73 | 3.044 + Delta N_eff(GW), Delta N_eff = 0.171
+  [FALSIFIED] GW accumulated over n bounces since the Janus point (gamma=0.2375, H_max): pred = Delta N_eff ~ n x 0.262 | obs = <= 0.22 (BBN 95%) | z = n_max = 0 | past-eternal cycling without dilution accumulates GW radiation; eps per bounce = 0.091; P_T(k_B) > 1 => linear estimate only
+  [TENSION] GW accumulated over n bounces since the Janus point (gamma=0.274, H_max): pred = Delta N_eff ~ n x 0.171 | obs = <= 0.22 (BBN 95%) | z = n_max = 1 | past-eternal cycling without dilution accumulates GW radiation; eps per bounce = 0.059; P_T(k_B) > 1 => linear estimate only
+  [FALSIFIED] n_s [Planck 2018] Case A (stiff contraction): pred = 4.0000 | obs = 0.9649 +/- 0.0042 | z = +723 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [P-ACT-LB 2025] Case A (stiff contraction): pred = 4.0000 | obs = 0.9743 +/- 0.0034 | z = +890 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [Planck 2018] Case B (radiation contraction): pred = 3.0000 | obs = 0.9649 +/- 0.0042 | z = +485 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [P-ACT-LB 2025] Case B (radiation contraction): pred = 3.0000 | obs = 0.9743 +/- 0.0034 | z = +596 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [Planck 2018] Case C c=4 (single-field ekpyrotic): pred = 3.2857 | obs = 0.9649 +/- 0.0042 | z = +553 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [P-ACT-LB 2025] Case C c=4 (single-field ekpyrotic): pred = 3.2857 | obs = 0.9743 +/- 0.0034 | z = +680 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [Planck 2018] Case C c=6 (single-field ekpyrotic): pred = 3.1176 | obs = 0.9649 +/- 0.0042 | z = +513 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [FALSIFIED] n_s [P-ACT-LB 2025] Case C c=6 (single-field ekpyrotic): pred = 3.1176 | obs = 0.9743 +/- 0.0034 | z = +630 | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase
+  [PASS (moot)] alpha_s [Planck 2018] (exact power law): pred = 0 | obs = -0.0045 +/- 0.0067 | z = +0.67 | irrelevant once n_s is falsified
+  [PASS (moot)] alpha_s [P-ACT-LB 2025] (exact power law): pred = 0 | obs = 0.0062 +/- 0.0052 | z = -1.19 | irrelevant once n_s is falsified
+  [FALSIFIED] ln(1e10 A_s) at k* = 0.05/Mpc: pred = ~ ln(1e10 P(k_B) (k*/k_B)^(n_s-1)) << 3 | obs = 3.044 +/- 0.014 | z = n/a | blue spectrum normalised at the bounce scale k_B ~ 1e25/Mpc gives P(k*) ~ 1e-50
+  [MOOT] r_0.05 [BK18]: pred = O(1-10) x tiny (same blue index) | obs = < 0.036 / < 0.035 | z = n/a | both P_T and P_zeta are ~1e-50 at k*; r is not the discriminating observable
+  [MOOT] f_NL^local [Planck 2018 IX]: pred = not predicted (no CMB-scale signal) | obs = -0.9 +/- 5.1 | z = n/a | 
+  [CONDITIONAL / INCOMPATIBLE] Two-field entropic module (Phase 3 M2a: n_s = 0.9743 fit, alpha_s = 0, f_NL = -1.25): pred = not derivable here | obs = - | z = - | requires an ekpyrotic contraction every cycle; Case C shows the pure exponential potential traps the closed polymer BIX at Planck density
+  [PASS] T_bounce/T_c [EW (159.5 GeV), gamma=0.2375]: pred = 2.52e+16 | obs = >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | z = n/a | T_bounce = 4.01e+18 GeV for a radiation-dominated K-type bounce
+  [PASS] T_bounce/T_c [GUT (1e16 GeV), gamma=0.2375]: pred = 4.01e+02 | obs = >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | z = n/a | T_bounce = 4.01e+18 GeV for a radiation-dominated K-type bounce
+  [PASS] T_bounce/T_c [EW (159.5 GeV), gamma=0.274]: pred = 2.26e+16 | obs = >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | z = n/a | T_bounce = 3.60e+18 GeV for a radiation-dominated K-type bounce
+  [PASS] T_bounce/T_c [GUT (1e16 GeV), gamma=0.274]: pred = 3.60e+02 | obs = >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | z = n/a | T_bounce = 3.60e+18 GeV for a radiation-dominated K-type bounce
+  [PASS] G mu [NANOGrav 15-yr]: pred = 0 (no stable strings in SM; T_b > v restores symmetry each cycle) | obs = <~ 1e-10 | z = n/a | any post-bounce U(1) must have v <= 6.89e+13 GeV
+[Part 4 recomputed from results/M6_results.json with --observations-only]
