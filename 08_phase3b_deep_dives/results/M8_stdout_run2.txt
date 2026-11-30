@@ -1,0 +1,33 @@
+
+[resume] sections present: ['conventions', 'part1', 'part2']
+M8 OH-10 deep dive — started 2026-11-30 22:48:33 (fast=False, workers=4)
+
+=== PART 1: covariant DHOST Ia -> ADM, degeneracy, EFT map, background ===
+[M8-S1 VERIFIED] M2a bounce (minimal cubic data): covariant minisuperspace equations on (N=1, phi=t, a(t)) at 40 digits, 8 times incl. t=0 and t_gamma: Friedmann (N) 6.9e-41, a-equation 9.2e-41, phi-EOM 3.7e-40
+
+=== PART 2: exact cubic action S3[zeta~], covariant cross-check, Laurent audit at t_gamma ===
+[M8-S2] minimal model: local pole orders (equilateral, d = 1e-6..1e-12): (0, 0, 0): 0.00, (0, 0, 1): 2.00, (0, 1, 0): 2.00, (0, 1, 1): 3.00, (1, 0, 0): 2.00, (1, 0, 1): 3.00, (1, 1, 0): 3.00, (1, 1, 1): 4.00
+[M8-S2] minimal model, optimal IBP residual of the principal parts: equilateral 6.8e-03, flattened 6.1e-03, folded 9.2e-03, scalene 8.3e-03, scalene-2 6.7e-03
+[M8-S2 VERIFIED] exact gamma-crossing conditions (P_XXX only; Q_XX = Q_XXX = f_XX = f_XXX = 0): p3^(0)(t_gamma) = 0.3985143881690756917056618429095836775658, p3^(1)(t_gamma) = 0.6562109198509482715183375229680194366567, p3^(2)(t_gamma) = 1.965843466081180184158822493687660618582  (joint residual 6.2e-49, rank [131, 131, 160])
+[M8-S1 VERIFIED] M2a + tuned P_XXX: covariant minisuperspace equations on (N=1, phi=t, a(t)) at 40 digits, 8 times incl. t=0 and t_gamma: Friedmann (N) 6.9e-41, a-equation 9.2e-41, phi-EOM 3.7e-40
+[M8-S2 VERIFIED] tuned model: optimal-IBP residual of all t_gamma principal parts (incl. the shape 'scalene-2' NOT used in the tuning): equilateral 8.8e-49, flattened 6.0e-49, folded 6.8e-49, scalene 7.9e-49, scalene-2 1.2e-48
+[M8-S2] IBP-regularised vertex V_reg = V - D[b w]: max IBP residual = 1.1e-41; max_P |V_reg| at t_gamma +- 1e-3 .. 1e-6 (equilateral): +1e-3: 1.4076e+04, +1e-4: 1.4083e+04, +1e-5: 1.4084e+04, +1e-6: 1.4084e+04, -1e-3: 1.4090e+04, -1e-4: 1.4084e+04, -1e-5: 1.4084e+04, -1e-6: 1.4084e+04
+
+=== PART 3: strong-coupling scales Lambda_a(t), E_B window ===
+[M8-S3] M2a minimal cubic data: E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 5.413e-09 at t = -0.5743 (((1, 1, 0), 0)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [143s]
+[M8-S3] M2a minimal (2x grid): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 1.827e-08 at t = -0.5744 (((0, 1, 1), 0)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [237s]
+[M8-S3] M2a + tuned P_XXX (IBP-regularised vertex): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 2.714e+00 at t = -0.9300 (((1, 1, 0), 2)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [147s]
+[M8-S3] M2a + tuned P_XXX (2x grid): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 2.713e+00 at t = -0.9250 (((1, 1, 0), 2)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [234s]
+
+=== PART 4: in-in diagnostics, conversion C2, ekpyrotic -> DHOST -> radiation matching ===
+Traceback (most recent call last):
+  File "/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py", line 2237, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py", line 1754, in main
+    P4["c2"] = derive_c2_fnl()
+               ~~~~~~~~~~~~~^^
+  File "/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py", line 1059, in derive_c2_fnl
+    assert sp.simplify(fnl_r - target) == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

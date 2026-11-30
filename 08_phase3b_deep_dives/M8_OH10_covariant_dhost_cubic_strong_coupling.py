@@ -1041,7 +1041,8 @@ G_STAR = 106.75
 def derive_c2_fnl():
     """(1 - Om) e^{4(z_r - z)} + Om e^{3(z_chi - z)} = 1 on the decay surface, z_r = 0 (radiation from the adiabatic sector
     is unperturbed on CMB scales in the entropic scenario), e^{3 z_chi} = rho_chi(x)/rho_chi_bar = (1 + s)^2 (s = dchi/chi).
-    Solve z = z1 + z2 to second order in s; zeta_chi,1 = 2s/3; f_NL = (5/6) z2 / z1^2 with z1 = r zeta_chi,1."""
+    Solve z = z1 + z2 to second order in s; zeta_chi,1 = 2s/3; local form zeta = zeta_1 + (3/5) f_NL zeta_1^2 => f_NL = (5/3) z2/z1^2
+    (same convention as the in-in B = (6/5) f_NL (P1 P2 + perms))."""
     Om, s, e = sp.symbols("Omega s epsilon", positive=True)
     z1, z2 = sp.symbols("z1 z2")
     z = e * z1 + e**2 * z2
@@ -1052,7 +1053,7 @@ def derive_c2_fnl():
     r = sp.Symbol("r", positive=True)
     rdef = 3 * Om / (4 - Om)
     assert sp.simplify(s1 - rdef * 2 * s / 3) == 0
-    fnl = sp.simplify(sp.Rational(5, 6) * s2 / s1**2)
+    fnl = sp.simplify(sp.Rational(5, 3) * s2 / s1**2)
     Omr = sp.solve(sp.Eq(r, rdef), Om)[0]
     fnl_r = sp.simplify(fnl.subs(Om, Omr))
     target = sp.Rational(5, 4) / r - sp.Rational(5, 3) - 5 * r / 6
