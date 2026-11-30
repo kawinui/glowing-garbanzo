@@ -23,3 +23,5 @@ M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode
 [M6-S1 VERIFIED] A-type isotropic closed limit: rho = rho_c [sin^2 h - 2 D sin h + (1+gamma^2) D^2],  D = sgn*lambda*sqrt(k0)/a
                  (connection-based k=+1 LQC form; max density rho_c (1 + 2|D| + (1+gamma^2) D^2) -> rho_c as a >> l_Pl).
 [M6-S1 VERIFIED] (x, h) Hamilton equations agree with the (p, c) flow (30-digit finite-difference check, |diff| < 1e-9).
+  gamma=0.2375: Delta = 5.1693 l_Pl^2, lambda = 2.2736, rho_c = 0.4094 rho_Pl = 258.58 M_Pl^4
+  gamma=0.274: Delta = 5.9638 l_Pl^2, lambda = 2.4421, rho_c = 0.2666 rho_Pl = 168.40 M_Pl^4
