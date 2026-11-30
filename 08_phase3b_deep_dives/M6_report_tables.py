@@ -48,6 +48,28 @@ for key, s in R.get("ensembles", {}).items():
       f"{f(s['maxC_max'],'{:.1e}')} [{s['n_maxC_above_1e11']}] |")
 P("")
 
+# ---------------------------------------------------------------- past wing (all trajectories with a complete backward run)
+P("### ตาราง E1b — ปีกอดีต (ทุกวิถีที่อินทิเกรตถอยหลังครบ nb bounce ไม่ว่าทิศอนาคตจะจบอย่างไร)\n")
+P("| กรณี | n (bwd ครบ) | frac slope $\\ln v_{\\min}$(bwd) > 0 | median slope $\\ln v_{\\min}$ / $\\ln v_{\\max}$ (bwd) | BGV ปีกอดีต div/marg/conv | สถานะทิศอนาคต |")
+P("|:---|:---:|:---:|:---:|:---:|:---|")
+for key, rows in R.get("ensemble_rows", {}).items():
+    nb = R["ensembles"][key]["config"]["nb"]
+    rr = [r for r in rows if not r.get("failed") and len(r.get("lnvmin_bwd", [])) >= nb and r["status"][1] == "done"]
+    if not rr:
+        continue
+    sl = np.array([r["slope_lnvmin_bwd"] for r in rr], float)
+    sm = np.array([r["slope_lnvmax_bwd"] for r in rr], float)
+    cls = {"divergent": 0, "marginal": 0, "convergent": 0}
+    for r in rr:
+        s_, e_ = r["slope_ln_dLam"], r["slope_ln_dLam_err"]
+        cls["divergent" if s_ - 2 * e_ > 0 else ("convergent" if s_ + 2 * e_ < 0 else "marginal")] += 1
+    fst = {}
+    for r in rr:
+        fst[r["status"][0]] = fst.get(r["status"][0], 0) + 1
+    P(f"| {key} | {len(rr)} | {np.mean(sl > 0):.2f} | {np.nanmedian(sl):+.3f} / {np.nanmedian(sm):+.3f} | {cls['divergent']}/{cls['marginal']}/{cls['convergent']} | "
+      + ", ".join(f"{k}:{v}" for k, v in fst.items()) + " |")
+P("")
+
 # ---------------------------------------------------------------- threshold
 if R.get("threshold"):
     P("### ตาราง E2 — เกณฑ์แอมพลิจูดของ Janus (K-type, Case B)\n")
