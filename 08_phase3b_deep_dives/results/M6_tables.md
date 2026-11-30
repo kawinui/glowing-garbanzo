@@ -69,6 +69,9 @@
 | 1e+08 | 1e-06 | 5.0e-04 | 31/31 = 1.00 [0.89, 1.00] | +1.8386 / +1.8967 | 3.29e-04 → 1.00e+00 | 4.24e-01 | done:70, step_budget:10 |
 | 1e+08 | 1e-04 | 5.0e-03 | 26/26 = 1.00 [0.87, 1.00] | +2.0352 / +2.1419 | 3.33e-02 → 1.00e+00 | 9.06e-01 | step_budget:17, done:63 |
 | 1e+12 | 1e-12 | 5.0e-07 | 40/40 = 1.00 [0.91, 1.00] | +0.6340 / +0.3398 | 3.41e-09 → 8.84e-01 | 2.70e-04 | done:80 |
+| 1e+12 | 1e-08 | 5.0e-05 | 28/28 = 1.00 [0.88, 1.00] | +2.4444 / +2.3997 | 3.41e-05 → 1.00e+00 | 3.57e-01 | done:67, step_budget:13 |
+| 1e+12 | 1e-06 | 5.0e-04 | 15/15 = 1.00 [0.80, 1.00] | +2.4226 / +2.6837 | 3.46e-03 → 1.00e+00 | 9.60e-01 | step_budget:28, done:52 |
+| 1e+12 | 1e-04 | 5.0e-03 | 20/20 = 1.00 [0.84, 1.00] | +2.6645 / +2.5143 | 2.97e-01 → 1.00e+00 | 9.77e-01 | step_budget:22, done:58 |
 
 ### ตาราง F — Floquet monodromy ของวัฏจักร isotropic (บล็อกแอนไอโซโทรปี 2×2)
 
@@ -291,9 +294,119 @@
 
 | กรณี | การทดสอบ | n traj | rel. diff ของ $v_{\min}$ ที่ bounce 1 / 2 / 3 / สุดท้าย (max over traj) | max constraint | ผล |
 |:---|:---|:---:|:---:|:---:|:---|
+| K:A | perturb $V_0$ by $10^{-9}$ | 6 | 2.9e-11 / 4.0e-10 / 1.5e-08 / 2.4e-01 | 7.5e-12 | horizon (bounce แรกที่ diff > 1e-6): 5, >8, 6, 8, 5, 5 |
+| K:A | 2× tolerance | 6 | 2.1e-12 / 4.0e-12 / 2.9e-11 / 2.3e-01 | 7.5e-12 | PASS ภายใน predictability horizon ของแต่ละวิถี (32 bounce-comparisons, เกณฑ์ 1e-6); rtol 5e-13 vs 1e-12 |
+| K:A | Radau vs DOP853 | 3 | 2.1e-12 / 2.1e-12 / 4.6e-12 / 4.6e-12 | 7.5e-12 | PASS ภายใน predictability horizon ของแต่ละวิถี (9 bounce-comparisons, เกณฑ์ 1e-6); Radau (analytic Jacobian, 3 bounces) |
+| K:B2 | perturb $V_0$ by $10^{-9}$ | 6 | 1.1e-11 / 1.1e-08 / 1.9e-05 / 1.0e+00 | 2.8e-11 | horizon (bounce แรกที่ diff > 1e-6): 4, 3, 4, 4, 3, 4 |
+| K:B2 | 2× tolerance | 6 | 3.1e-12 / 2.7e-08 / 2.0e-05 / 5.1e+00 | 2.8e-11 | PASS ภายใน predictability horizon ของแต่ละวิถี (16 bounce-comparisons, เกณฑ์ 1e-6); rtol 5e-13 vs 1e-12 |
+| K:B2 | Radau vs DOP853 | 3 | 2.8e-12 / 2.8e-09 / 8.4e-06 / 8.4e-06 | 4.3e-12 | PASS ภายใน predictability horizon ของแต่ละวิถี (8 bounce-comparisons, เกณฑ์ 1e-6); Radau (analytic Jacobian, 3 bounces) |
+| K:C4 | perturb $V_0$ by $10^{-9}$ | 6 | 2.4e-11 / 2.2e-10 / 2.1e-10 / 2.8e-10 | 1.2e-11 | horizon (bounce แรกที่ diff > 1e-6): >6, >6, >6, >6, >6, >6 |
+| K:C4 | 2× tolerance | 6 | 2.3e-12 / 5.1e-11 / 8.2e-11 / 5.2e-11 | 1.2e-11 | PASS ภายใน predictability horizon ของแต่ละวิถี (36 bounce-comparisons, เกณฑ์ 1e-6); rtol 5e-13 vs 1e-12 |
+| K:C4 | Radau vs DOP853 | 3 | 2.3e-12 / 4.5e-11 / 4.9e-11 / 4.9e-11 | 1.2e-11 | PASS ภายใน predictability horizon ของแต่ละวิถี (9 bounce-comparisons, เกณฑ์ 1e-6); Radau (analytic Jacobian, 3 bounces) |
+| A:B2 | perturb $V_0$ by $10^{-9}$ | 6 | 2.0e-11 / 1.5e-09 / 1.7e-07 / 5.7e-05 | 2.9e-10 | horizon (bounce แรกที่ diff > 1e-6): 6, >6, 6, >6, 4, 4 |
+| A:B2 | 2× tolerance | 6 | 1.2e-11 / 5.5e-11 / 2.9e-09 / 1.3e-05 | 2.9e-10 | PASS ภายใน predictability horizon ของแต่ละวิถี (28 bounce-comparisons, เกณฑ์ 1e-6); rtol 5e-13 vs 1e-12 |
+| A:B2 | Radau vs DOP853 | 3 | 2.9e-12 / 1.7e-10 / 5.9e-10 / 5.9e-10 | 1.8e-10 | PASS ภายใน predictability horizon ของแต่ละวิถี (9 bounce-comparisons, เกณฑ์ 1e-6); Radau (analytic Jacobian, 3 bounces) |
+| K:A | ensemble 2× tolerance (N=40) | 40 | Janus 0.900 → 0.900; median slope bwd +0.084 → +0.084 (16–84% ของ rtol 1e-12: +0.02…+0.24) | 1.1e-10 | PASS (สถิติ ensemble เสถียร; วิถีเดี่ยวเกิน horizon จึงต่างกันได้) |
+| K:B2 | ensemble 2× tolerance (N=33) | 33 | Janus 1.000 → 1.000; median slope bwd +1.301 → +1.471 (16–84% ของ rtol 1e-12: +0.85…+1.96) | 1.6e-11 | PASS (สถิติ ensemble เสถียร; วิถีเดี่ยวเกิน horizon จึงต่างกันได้) |
+| K:C4 | ensemble 2× tolerance (N=37) | 37 | Janus 1.000 → 1.000; median slope bwd +0.970 → +0.970 (16–84% ของ rtol 1e-12: +0.67…+1.26) | 8.0e-11 | PASS (สถิติ ensemble เสถียร; วิถีเดี่ยวเกิน horizon จึงต่างกันได้) |
+
+#### ตาราง X2 — Hamiltonian constraint $\max_t\lvert C\rvert/(V\rho_c)$ ตลอดทุกวิถี (หลังนโยบาย rerun rtol 1e-13 อัตโนมัติ)
+
+| scheme | n วิถี (คู่ fwd+bwd) | n ที่ > 1e-11 | max | median ของ max ต่อ ensemble | จำนวน rerun |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| K | 440 | 23 (5.2%) | 3.7e-11 | 4.0e-12 | 117 |
+| A | 440 | 86 (19.5%) | 2.7e-07 | 4.5e-12 | 317 |
+| K (threshold scan) | 640 | 16 (2.5%) | 2.4e-11 | 2.8e-12 | 58 |
+
+| — | $G_{\hat0\hat0}$ แบบ coordinate basis (Christoffel/Ricci, rational chart) | — | residual = 0 | — | PASS (401 s) |
 
 ### ตาราง O — Observational Comparison Scorecard
 
 | หมวด | ปริมาณ | คำทำนาย | ค่าสังเกต (2026) | z / อัตราส่วน | สถานะ | หมายเหตุ |
 |:---:|:---|:---|:---|:---:|:---|:---|
+| 3 | Omega_K for SIMULATED universes (M_r <= 1e+30) | recollapse at T = 1.48e+11 GeV (>> T_0) | 0.0007 +/- 0.0019 | n/a | **FALSIFIED** | closed cycles turn around long before T_CMB,0 = 2.35e-13 GeV: these universes never become our universe |
+| 3 | Omega_K (closed Bianchi IX, macroscopic requirement) | Omega_K = -(c/H0 R)^2 < 0 | 0.0007 +/- 0.0019 | -2.00 at the edge | **CONDITIONAL** | requires total entropy S >= 8.55e+92 (Planck H0) <=> M_r >= 10^123.2 (Planck units, g*=106.75); NOT produced by the model |
+| 3 | Omega_shear(BBN, T=1 MeV) [K:B2, rho_sig/rho_r at bounce 4.31e-01 -> 2.76e+03] | 3.14e-45 -> 2.92e-39 | <~ 1e-2 | one-sided | **PASS** | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle) |
+| 3 | (sigma/H)_0 [K:B2] | 1.42e-34 -> 1.37e-31 | <~ 1e-10 | one-sided | **PASS** | Omega_shear,0 = 6.71e-69 -> 6.23e-63; CMB(z=1100) 2.00e-53 |
+| 3 | Omega_shear(BBN, T=1 MeV) [K:B3, rho_sig/rho_r at bounce 1.82e+00 -> 2.06e+05] | 2.20e-44 -> 2.09e-36 | <~ 1e-2 | one-sided | **PASS** | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle) |
+| 3 | (sigma/H)_0 [K:B3] | 3.75e-34 -> 3.66e-30 | <~ 1e-10 | one-sided | **PASS** | Omega_shear,0 = 4.69e-68 -> 4.46e-60; CMB(z=1100) 1.43e-50 |
+| 3 | Omega_shear(BBN, T=1 MeV) [K:B4, rho_sig/rho_r at bounce 4.53e+00 -> 4.86e+05] | 2.10e-43 -> 3.48e-35 | <~ 1e-2 | one-sided | **PASS** | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle) |
+| 3 | (sigma/H)_0 [K:B4] | 1.16e-33 -> 1.49e-29 | <~ 1e-10 | one-sided | **PASS** | Omega_shear,0 = 4.47e-67 -> 7.43e-59; CMB(z=1100) 2.39e-49 |
+| 3 | Omega_shear(BBN, T=1 MeV) [K:C4, rho_sig/rho_r at bounce 6.78e-01 -> 1.18e+00] | 8.72e-45 -> 6.56e-44 | <~ 1e-2 | one-sided | **PASS** | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle) |
+| 3 | (sigma/H)_0 [K:C4] | 2.36e-34 -> 6.48e-34 | <~ 1e-10 | one-sided | **PASS** | Omega_shear,0 = 1.86e-68 -> 1.40e-67; CMB(z=1100) 4.50e-58 |
+| 3 | Omega_shear(BBN, T=1 MeV) [K:C6, rho_sig/rho_r at bounce 7.50e-01 -> 3.89e-01] | 1.27e-44 -> 2.18e-44 | <~ 1e-2 | one-sided | **PASS** | classical a^-6 vs a^-4 scaling from the simulated bounce (Janus point -> last simulated cycle) |
+| 3 | (sigma/H)_0 [K:C6] | 2.85e-34 -> 3.73e-34 | <~ 1e-10 | one-sided | **PASS** | Omega_shear,0 = 2.72e-68 -> 4.64e-68; CMB(z=1100) 1.49e-58 |
+| 3 | Misner anisotropy |beta| of the cycles [K:A] (CMB via anisotropic curvature) | median 2.07e-01 (min 4.46e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 4.6e+07 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:B1] (CMB via anisotropic curvature) | median 1.04e-01 (min 4.32e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 2.3e+07 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:B2] (CMB via anisotropic curvature) | median 6.30e-01 (min 1.31e-02) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 1.4e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:B3] (CMB via anisotropic curvature) | median 1.08e+00 (min 8.17e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 2.4e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:B4] (CMB via anisotropic curvature) | median 1.38e+00 (min 3.24e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 3.1e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:C4] (CMB via anisotropic curvature) | median 5.44e-01 (min 3.86e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 1.2e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:C6] (CMB via anisotropic curvature) | median 3.93e-01 (min 3.81e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 8.8e+07 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:D0] (CMB via anisotropic curvature) | median 6.14e-01 (min 4.01e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 1.4e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:D1] (CMB via anisotropic curvature) | median 5.94e-01 (min 4.72e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 1.3e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:D2] (CMB via anisotropic curvature) | median 5.90e-01 (min 9.70e-03) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 1.3e+08 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| of the cycles [K:D3] (CMB via anisotropic curvature) | median 4.36e-01 (min 3.04e-02) | |beta| < 4.5e-09  [(sigma/H)_0 < 1e-10, |Omega_K| = 0.0031] | ratio 9.7e+07 | **FALSIFIED** | (sigma/H)_0 = 9.083e-03 x beta_canonical at Omega_K = -0.0031 (DOP853/Radau transfer, LCDM input) |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-12, Janus fraction 0.00] | median 3.43e-07 | < 4.5e-09 | ratio 7.6e+01 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-08, Janus fraction 0.45] | median 3.43e-05 | < 4.5e-09 | ratio 7.6e+03 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-06, Janus fraction 0.45] | median 3.43e-04 | < 4.5e-09 | ratio 7.6e+04 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+02_1e-04, Janus fraction 0.45] | median 3.44e-03 | < 4.5e-09 | ratio 7.7e+05 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-12, Janus fraction 1.00] | median 1.32e-05 | < 4.5e-09 | ratio 2.9e+03 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-08, Janus fraction 0.93] | median 1.71e-03 | < 4.5e-09 | ratio 3.8e+05 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-06, Janus fraction 1.00] | median 5.29e-02 | < 4.5e-09 | ratio 1.2e+07 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+05_1e-04, Janus fraction 1.00] | median 5.01e-01 | < 4.5e-09 | ratio 1.1e+08 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-12, Janus fraction 0.45] | median 4.63e-05 | < 4.5e-09 | ratio 1.0e+04 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-08, Janus fraction 1.00] | median 3.58e-02 | < 4.5e-09 | ratio 8.0e+06 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-06, Janus fraction 1.00] | median 4.24e-01 | < 4.5e-09 | ratio 9.4e+07 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+08_1e-04, Janus fraction 1.00] | median 9.06e-01 | < 4.5e-09 | ratio 2.0e+08 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-12, Janus fraction 1.00] | median 2.70e-04 | < 4.5e-09 | ratio 6.0e+04 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-08, Janus fraction 1.00] | median 3.57e-01 | < 4.5e-09 | ratio 7.9e+07 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-06, Janus fraction 1.00] | median 9.60e-01 | < 4.5e-09 | ratio 2.1e+08 | **FALSIFIED** |  |
+| 3 | Misner anisotropy |beta| [threshold scan Bthr_1e+12_1e-04, Janus fraction 1.00] | median 9.77e-01 | < 4.5e-09 | ratio 2.2e+08 | **FALSIFIED** |  |
+| 3 | Omega_GW h^2 at bounce [g=0.2375|radiation contraction (Case B, w=1/3)|H_max] | 1.468e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 1.19 | **TENSION** | P_T(k_B) = 4.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.091 |
+| 3 | Omega_GW h^2 at bounce [g=0.2375|radiation contraction (Case B, w=1/3)|H_cl] | 5.872e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 4.77 | **TENSION** | P_T(k_B) = 17.5 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.364 |
+| 3 | Omega_GW h^2 at bounce [g=0.2375|stiff/shear contraction (Case A, Janus runaway, w=1)|H_max] | 9.787e-07 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 0.79 | **PASS** | P_T(k_B) = 4.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.061 |
+| 3 | Omega_GW h^2 at bounce [g=0.2375|stiff/shear contraction (Case A, Janus runaway, w=1)|H_cl] | 3.915e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 3.18 | **TENSION** | P_T(k_B) = 17.5 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.243 |
+| 3 | Omega_GW h^2 at bounce [g=0.2375|ekpyrotic c=4 (Case C)|H_max] | 1.285e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 1.04 | **TENSION** | P_T(k_B) = 4.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.080 |
+| 3 | Omega_GW h^2 at bounce [g=0.2375|ekpyrotic c=4 (Case C)|H_cl] | 5.138e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 4.17 | **TENSION** | P_T(k_B) = 17.5 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.318 |
+| 3 | Omega_GW h^2 at bounce [g=0.274|radiation contraction (Case B, w=1/3)|H_max] | 9.561e-07 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 0.78 | **PASS** | P_T(k_B) = 2.8 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.059 |
+| 3 | Omega_GW h^2 at bounce [g=0.274|radiation contraction (Case B, w=1/3)|H_cl] | 3.824e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 3.10 | **TENSION** | P_T(k_B) = 11.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.237 |
+| 3 | Omega_GW h^2 at bounce [g=0.274|stiff/shear contraction (Case A, Janus runaway, w=1)|H_max] | 6.374e-07 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 0.52 | **PASS** | P_T(k_B) = 2.8 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.039 |
+| 3 | Omega_GW h^2 at bounce [g=0.274|stiff/shear contraction (Case A, Janus runaway, w=1)|H_cl] | 2.550e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 2.07 | **TENSION** | P_T(k_B) = 11.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.158 |
+| 3 | Omega_GW h^2 at bounce [g=0.274|ekpyrotic c=4 (Case C)|H_max] | 8.366e-07 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 0.68 | **PASS** | P_T(k_B) = 2.8 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.052 |
+| 3 | Omega_GW h^2 at bounce [g=0.274|ekpyrotic c=4 (Case C)|H_cl] | 3.346e-06 | <= 1.23e-6 (BBN dN_eff<=0.22) | ratio 2.72 | **TENSION** | P_T(k_B) = 11.4 (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = 0.207 |
+| 3 | N_eff [Planck 2018] (one bounce, gamma=0.2375, H_max, face value) | 3.306 | 2.99 +/- 0.17 | +1.86 | **PASS** | 3.044 + Delta N_eff(GW), Delta N_eff = 0.262 |
+| 3 | N_eff [P-ACT-LB 2025] (one bounce, gamma=0.2375, H_max, face value) | 3.306 | 2.86 +/- 0.13 | +3.43 | **FALSIFIED** | 3.044 + Delta N_eff(GW), Delta N_eff = 0.262 |
+| 3 | N_eff [Planck 2018] (one bounce, gamma=0.274, H_max, face value) | 3.215 | 2.99 +/- 0.17 | +1.32 | **PASS** | 3.044 + Delta N_eff(GW), Delta N_eff = 0.171 |
+| 3 | N_eff [P-ACT-LB 2025] (one bounce, gamma=0.274, H_max, face value) | 3.215 | 2.86 +/- 0.13 | +2.73 | **TENSION** | 3.044 + Delta N_eff(GW), Delta N_eff = 0.171 |
+| 3 | GW accumulated over n bounces since the Janus point (gamma=0.2375, H_max) | Delta N_eff ~ n x 0.262 | <= 0.22 (BBN 95%) | n_max = 0 | **FALSIFIED** | past-eternal cycling without dilution accumulates GW radiation; eps per bounce = 0.091; P_T(k_B) > 1 => linear estimate only |
+| 3 | GW accumulated over n bounces since the Janus point (gamma=0.274, H_max) | Delta N_eff ~ n x 0.171 | <= 0.22 (BBN 95%) | n_max = 1 | **TENSION** | past-eternal cycling without dilution accumulates GW radiation; eps per bounce = 0.059; P_T(k_B) > 1 => linear estimate only |
+| 3 | n_s [Planck 2018] Case A (stiff contraction) | 4.0000 | 0.9649 +/- 0.0042 | +723 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [P-ACT-LB 2025] Case A (stiff contraction) | 4.0000 | 0.9743 +/- 0.0034 | +890 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [Planck 2018] Case B (radiation contraction) | 3.0000 | 0.9649 +/- 0.0042 | +485 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [P-ACT-LB 2025] Case B (radiation contraction) | 3.0000 | 0.9743 +/- 0.0034 | +596 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [Planck 2018] Case C c=4 (single-field ekpyrotic) | 3.2857 | 0.9649 +/- 0.0042 | +553 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [P-ACT-LB 2025] Case C c=4 (single-field ekpyrotic) | 3.2857 | 0.9743 +/- 0.0034 | +680 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [Planck 2018] Case C c=6 (single-field ekpyrotic) | 3.1176 | 0.9649 +/- 0.0042 | +513 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | n_s [P-ACT-LB 2025] Case C c=6 (single-field ekpyrotic) | 3.1176 | 0.9743 +/- 0.0034 | +630 | **FALSIFIED** | n_s - 1 = 3 - 2|q - 1/2|, q = p/(1-p): exact power-law Mukhanov-Sasaki index of the contracting phase |
+| 3 | alpha_s [Planck 2018] (exact power law) | 0 | -0.0045 +/- 0.0067 | +0.67 | **PASS (moot)** | irrelevant once n_s is falsified |
+| 3 | alpha_s [P-ACT-LB 2025] (exact power law) | 0 | 0.0062 +/- 0.0052 | -1.19 | **PASS (moot)** | irrelevant once n_s is falsified |
+| 3 | ln(1e10 A_s) at k* = 0.05/Mpc | ~ ln(1e10 P(k_B) (k*/k_B)^(n_s-1)) << 3 | 3.044 +/- 0.014 | n/a | **FALSIFIED** | blue spectrum normalised at the bounce scale k_B ~ 1e25/Mpc gives P(k*) ~ 1e-50 |
+| 3 | r_0.05 [BK18] | O(1-10) x tiny (same blue index) | < 0.036 / < 0.035 | n/a | **MOOT** | both P_T and P_zeta are ~1e-50 at k*; r is not the discriminating observable |
+| 3 | f_NL^local [Planck 2018 IX] | not predicted (no CMB-scale signal) | -0.9 +/- 5.1 | n/a | **MOOT** |  |
+| 3 | Two-field entropic module (Phase 3 M2a: n_s = 0.9743 fit, alpha_s = 0, f_NL = -1.25) | not derivable here | - | - | **CONDITIONAL / INCOMPATIBLE** | requires an ekpyrotic contraction every cycle; Case C shows the pure exponential potential traps the closed polymer BIX at Planck density |
+| 2/3 | T_bounce/T_c [EW (159.5 GeV), gamma=0.2375] | 2.52e+16 | >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | n/a | **PASS** | T_bounce = 4.01e+18 GeV for a radiation-dominated K-type bounce |
+| 2/3 | T_bounce/T_c [GUT (1e16 GeV), gamma=0.2375] | 4.01e+02 | >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | n/a | **PASS** | T_bounce = 4.01e+18 GeV for a radiation-dominated K-type bounce |
+| 2/3 | T_bounce/T_c [EW (159.5 GeV), gamma=0.274] | 2.26e+16 | >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | n/a | **PASS** | T_bounce = 3.60e+18 GeV for a radiation-dominated K-type bounce |
+| 2/3 | T_bounce/T_c [GUT (1e16 GeV), gamma=0.274] | 3.60e+02 | >= 4 (Step 5A V4b: trace < 1e-2 dphi_IR) | n/a | **PASS** | T_bounce = 3.60e+18 GeV for a radiation-dominated K-type bounce |
+| 3 | G mu [NANOGrav 15-yr] | 0 (no stable strings in SM; T_b > v restores symmetry each cycle) | <~ 1e-10 | n/a | **PASS** | any post-bounce U(1) must have v <= 6.89e+13 GeV |
 
+- Ω_K window (Planck H0): R_curv ≥ 79.9 Gpc, S ≥ 8.549e+92, M_r ≥ 10^123.23
+- Ω_K window (P-ACT+DESI H0): R_curv ≥ 78.7 Gpc, S ≥ 8.169e+92, M_r ≥ 10^123.20
+- d ln(ρ_σ/ρ_r)_bounce / d(cycle) [K:B1, M_r=1e+02]: median +0.353 (16–84%: +0.001 … +0.920)
+- d ln(ρ_σ/ρ_r)_bounce / d(cycle) [K:B2, M_r=1e+05]: median +1.960 (16–84%: +1.103 … +2.785)
+- d ln(ρ_σ/ρ_r)_bounce / d(cycle) [K:B3, M_r=1e+08]: median +2.481 (16–84%: +1.670 … +3.227)
+- d ln(ρ_σ/ρ_r)_bounce / d(cycle) [K:B4, M_r=1e+12]: median +2.749 (16–84%: +2.075 … +3.888)
+- Ω_K = -0.0031: (σ/H)_0 = 9.083e-03 × β_canonical ⇒ |β_Misner| < 4.49e-09
+- Ω_K = -0.001: (σ/H)_0 = 2.965e-03 × β_canonical ⇒ |β_Misner| < 1.38e-08
+- Ω_K = -0.0003: (σ/H)_0 = 8.932e-04 × β_canonical ⇒ |β_Misner| < 4.57e-08

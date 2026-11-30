@@ -1259,19 +1259,22 @@ def obs_confrontation(res):
         row("3", f"Omega_GW h^2 at bounce [{key}]", "%.3e" % g_["OmGW_h2"], "<= 1.23e-6 (BBN dN_eff<=0.22)",
             "ratio %.2f" % (g_["OmGW_h2"] / OBS["OmGW_bbn"]), st,
             "P_T(k_B) = %.1f (>1: linear theory invalid at k_B); per-bounce GW energy fraction eps = %.3f" % (g_["PT_kB"], g_["eps_GW_per_bounce"]))
-    for key in ("g=0.2375|radiation contraction (Case B, w=1/3)|H_max",):
+    for gkey in ("0.2375", "0.274"):
+        key = f"g={gkey}|radiation contraction (Case B, w=1/3)|H_max"
         dN = gw[key]["dNeff"]
         for lab, (o, sg) in (("Planck 2018", OBS["Neff_planck"]), ("P-ACT-LB 2025", OBS["Neff_pact"])):
             pred = 3.044 + dN
             z = (pred - o) / sg
-            row("3", f"N_eff [{lab}] (single bounce, face value)", "%.3f" % pred, "%.2f +/- %.2f" % (o, sg), "%+.2f" % z,
-                "PASS" if abs(z) < 2 else ("TENSION" if abs(z) < 3 else "FALSIFIED"), "3.044 + Delta N_eff(GW)")
+            row("3", f"N_eff [{lab}] (one bounce, gamma={gkey}, H_max, face value)", "%.3f" % pred, "%.2f +/- %.2f" % (o, sg), "%+.2f" % z,
+                "PASS" if abs(z) < 2 else ("TENSION" if abs(z) < 3 else "FALSIFIED"), "3.044 + Delta N_eff(GW), Delta N_eff = %.3f" % dN)
     # accumulation over a past-eternal sequence of bounces (no dilution without entropy production)
-    eps = gw["g=0.2375|radiation contraction (Case B, w=1/3)|H_max"]["eps_GW_per_bounce"]
     out["gw"] = gw
-    row("3", "Accumulated GW from n past bounces (past-eternal, no entropy production)", "Delta N_eff ~ n x %.3f" % (gw["g=0.2375|radiation contraction (Case B, w=1/3)|H_max"]["dNeff"]),
-        "<= 0.22", "n >= 2 exceeds", "FALSIFIED",
-        "either GW production is irreversible (=> entropy growth, Case D/Tolman arrow) or linear GW estimate fails; eps per bounce = %.3f" % eps)
+    for gkey in ("0.2375", "0.274"):
+        g_ = gw[f"g={gkey}|radiation contraction (Case B, w=1/3)|H_max"]
+        nmax = int(math.floor(OBS["dNeff_bbn"] / g_["dNeff"]))
+        row("3", f"GW accumulated over n bounces since the Janus point (gamma={gkey}, H_max)", "Delta N_eff ~ n x %.3f" % g_["dNeff"],
+            "<= 0.22 (BBN 95%)", "n_max = %d" % nmax, "FALSIFIED" if nmax == 0 else "TENSION",
+            "past-eternal cycling without dilution accumulates GW radiation; eps per bounce = %.3f; P_T(k_B) > 1 => linear estimate only" % g_["eps_GW_per_bounce"])
     # ---------- 4.4 Primordial perturbations of the single-field (adiabatic) channel ----------
     ns_cases = {"Case A (stiff contraction)": 1 + 3.0, "Case B (radiation contraction)": 1 + 2.0,
                 "Case C c=4 (single-field ekpyrotic)": 1 + 16.0 / 7.0, "Case C c=6 (single-field ekpyrotic)": 1 + 36.0 / 17.0}
@@ -1443,9 +1446,21 @@ def main():
     ap.add_argument("--resume", action="store_true", help="reuse finished sections of results/M6_results.json")
     ap.add_argument("--linear-longrun", action="store_true", help="30-bounce runs at tiny anisotropy vs the Floquet prediction")
     ap.add_argument("--linearity-test", action="store_true", help="same IC at Omega_shear0 = 1e-14 ... 1e-8: nonlinear onset")
+    ap.add_argument("--observations-only", action="store_true", help="recompute Part 4 from results/M6_results.json")
     args = ap.parse_args()
     fast = args.fast or args.smoke
     smoke = args.smoke
+    if args.observations_only:
+        res = json.loads((RES_DIR / "M6_results.json").read_text())
+        lines = (RES_DIR / "M6_log.txt").read_text().splitlines()
+        cut = next((i for i, l in enumerate(lines) if "=== PART 4" in l), len(lines))
+        LOG.extend(lines[:cut])
+        while LOG and not LOG[-1].strip():
+            LOG.pop()
+        res["observations"] = obs_confrontation(res)
+        V("[Part 4 recomputed from results/M6_results.json with --observations-only]")
+        save(res)
+        return
     V(f"M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy {sp.__version__} | NumPy {np.__version__} | mode={'fast' if fast else 'production'}")
     res = dict(meta=dict(mode="fast" if fast else "production", sympy=sp.__version__, numpy=np.__version__, workers=args.workers,
                          gamma_main=GAMMA_MAIN, rtol=1e-12, atol=1e-13))

@@ -200,6 +200,12 @@ P("|:---|:---|:---:|:---:|:---:|:---|")
 groups = {}
 for c in conv:
     groups.setdefault((c["scheme"] + ":" + c["case"], c["mode"]), []).append(c)
+# per-trajectory predictability horizon: first bounce at which a 1e-9 perturbation of V0 exceeds 1e-6
+hor = {}
+for c in conv:
+    if c["mode"] == "horizon":
+        r = c.get("rel_diff_vmin", [])
+        hor[(c["scheme"] + ":" + c["case"], c["k"])] = next((i + 1 for i, d in enumerate(r) if d > 1e-6), len(r) + 1)
 for (case, mode), cs in groups.items():
     rd = [c.get("rel_diff_vmin", []) for c in cs]
     L = max((len(r) for r in rd), default=0)
@@ -211,26 +217,47 @@ for (case, mode), cs in groups.items():
     cols.append(f(max(last), "{:.1e}") if last else "—")
     mc = max(c["base_maxC"] for c in cs)
     if mode == "horizon":
-        hor = []
-        for r in rd:
-            h = next((i + 1 for i, d in enumerate(r) if d > 1e-6), None)
-            hor.append(h)
-        verdict = "predictability horizon (bounce ที่ diff > 1e-6): " + ", ".join(str(h) if h else f">{L}" for h in hor)
+        hs = [hor[(case, c["k"])] for c in cs]
+        verdict = "horizon (bounce แรกที่ diff > 1e-6): " + ", ".join(str(h) if h <= L else f">{L}" for h in hs)
         name = "perturb $V_0$ by $10^{-9}$"
-    elif mode == "radau":
-        ok = all(all(d < 1e-6 for d in r[:3]) for r in rd)
-        verdict = ("PASS" if ok else "FAIL") + " (Radau, analytic Jacobian, 3 bounces, เกณฑ์ 1e-6)"
-        name = "Radau vs DOP853"
     else:
-        ok = all(all(d < 1e-6 for d in r[:2]) for r in rd)
-        verdict = ("PASS" if ok else "FAIL") + " (rtol 5e-13 vs 1e-12, 2 bounces แรก, เกณฑ์ 1e-6)"
-        name = "2× tolerance"
+        okk, tested = True, 0
+        for c in cs:
+            h = hor.get((case, c["k"]), 99)
+            for i, d in enumerate(c.get("rel_diff_vmin", [])):
+                if i + 1 < h:
+                    tested += 1
+                    okk = okk and d < 1e-6
+        lab = "Radau (analytic Jacobian, 3 bounces)" if mode == "radau" else "rtol 5e-13 vs 1e-12"
+        verdict = ("PASS" if okk else "FAIL") + f" ภายใน predictability horizon ของแต่ละวิถี ({tested} bounce-comparisons, เกณฑ์ 1e-6); {lab}"
+        name = "Radau vs DOP853" if mode == "radau" else "2× tolerance"
     P(f"| {case} | {name} | {len(cs)} | {' / '.join(cols)} | {mc:.1e} | {verdict} |")
 for key, s in R.get("ensemble_tol2x", {}).items():
     b = R["ensembles"][key]
+    inside = b["p16_slope_lnvmin_bwd"] <= s["median_slope_lnvmin_bwd"] <= b["p84_slope_lnvmin_bwd"]
     P(f"| {key} | ensemble 2× tolerance (N={s['n_complete']}) | {s['n_complete']} | Janus {f(b['janus_fraction'],'{:.3f}')} → {f(s['janus_fraction'],'{:.3f}')}; "
-      f"median slope bwd {f(b['median_slope_lnvmin_bwd'],'{:+.3f}')} → {f(s['median_slope_lnvmin_bwd'],'{:+.3f}')} | {f(s['maxC_max'],'{:.1e}')} | "
-      f"{'PASS' if abs(b['janus_fraction']-s['janus_fraction']) <= 0.15 else 'CHECK'} (สถิติ ensemble เสถียรภายในความไม่แน่นอนเชิงสถิติ) |")
+      f"median slope bwd {f(b['median_slope_lnvmin_bwd'],'{:+.3f}')} → {f(s['median_slope_lnvmin_bwd'],'{:+.3f}')} (16–84% ของ rtol 1e-12: {f(b['p16_slope_lnvmin_bwd'],'{:+.2f}')}…{f(b['p84_slope_lnvmin_bwd'],'{:+.2f}')}) | {f(s['maxC_max'],'{:.1e}')} | "
+      f"{'PASS' if abs(b['janus_fraction']-s['janus_fraction']) <= 0.15 and inside else 'CHECK'} (สถิติ ensemble เสถียร; วิถีเดี่ยวเกิน horizon จึงต่างกันได้) |")
+P("")
+P("#### ตาราง X2 — Hamiltonian constraint $\\max_t\\lvert C\\rvert/(V\\rho_c)$ ตลอดทุกวิถี (หลังนโยบาย rerun rtol 1e-13 อัตโนมัติ)\n")
+P("| scheme | n วิถี (คู่ fwd+bwd) | n ที่ > 1e-11 | max | median ของ max ต่อ ensemble | จำนวน rerun |")
+P("|:---:|:---:|:---:|:---:|:---:|:---:|")
+for sc in ("K", "A"):
+    ens = [v for k, v in R.get("ensembles", {}).items() if k.startswith(sc + ":")]
+    if not ens:
+        continue
+    ntot = sum(v["n_total"] - v["n_failed_ic"] for v in ens)
+    nov = sum(v["n_maxC_above_1e11"] for v in ens)
+    mx = max(v["maxC_max"] for v in ens)
+    md = float(np.median([v["maxC_median"] for v in ens]))
+    nr = sum(v["n_reruns"] for v in ens)
+    P(f"| {sc} | {ntot} | {nov} ({100*nov/ntot:.1f}%) | {mx:.1e} | {md:.1e} | {nr} |")
+thr = R.get("threshold", {})
+if thr:
+    ntot = sum(v["n_total"] - v["n_failed_ic"] for v in thr.values()); nov = sum(v["n_maxC_above_1e11"] for v in thr.values())
+    P(f"| K (threshold scan) | {ntot} | {nov} ({100*nov/ntot:.1f}%) | {max(v['maxC_max'] for v in thr.values()):.1e} | "
+      f"{float(np.median([v['maxC_median'] for v in thr.values()])):.1e} | {sum(v['n_reruns'] for v in thr.values())} |")
+P("")
 cc = R.get("coordinate_crosscheck")
 if cc:
     P(f"| — | $G_{{\\hat0\\hat0}}$ แบบ coordinate basis (Christoffel/Ricci, rational chart) | — | residual = {cc['residual']} | — | {'PASS' if cc['zero'] else 'FAIL'} ({cc['seconds']:.0f} s) |")
