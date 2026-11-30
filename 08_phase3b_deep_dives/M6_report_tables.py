@@ -70,9 +70,33 @@ for x in sorted(fl, key=lambda q: (q["scheme"], q["gamma"], q["pchi"], q["Mr"]))
     if not x.get("ok"):
         P(f"| {x['scheme']} | {x['gamma']} | {x['Mr']:.1e} | {x['pchi']:g} | {x['n_cycles']} | คำนวณไม่ได้ | — | — | {x['error'][:60]} | — | — | — |")
         continue
+    unres = x["scheme"] == "K" and x["Mr"] > 1.5e14
+    kind = ("unresolved (precision)" if unres else ("hyperbolic" if x['hyperbolic'] else 'elliptic'))
     P(f"| {x['scheme']} | {x['gamma']} | {x['Mr']:.1e} | {x['pchi']:g} | {x['n_cycles']} | {x['trace']:+.6f} | {x['det']:.8f} | {x['mu_per_cycle']:.4f} | "
-      f"{'hyperbolic' if x['hyperbolic'] else 'elliptic'} | {x['a_max']/x['a_bounce']:.4g} | {x['curv_radius_bounce']:.4f} | {x['T_cyc']:.4g} |")
+      f"{kind} | {x['a_max']/x['a_bounce']:.4g} | {x['curv_radius_bounce']:.4f} | {x['T_cyc']:.4g} |")
 P("")
+prec_path = HERE / "results" / "M6_floquet_precision.json"
+if prec_path.exists():
+    pr = json.loads(prec_path.read_text())
+    P("#### ตาราง F2 — Precision test ของ tr M (K-type, γ = 0.2375)\n")
+    P("| $M_r$ | tr (rtol 1e-12, production) | tr (rtol 1e-12, scaled atol) | tr (rtol 1e-13, scaled atol) | max \\|Δtr\\| | power law $2-{\\rm tr}=A M_r^{-1/2}$ | สถานะ |")
+    P("|:---:|:---:|:---:|:---:|:---:|:---:|:---|")
+    byM = {}
+    for o in pr:
+        byM.setdefault(o["Mr"], {})[(o["rtol"], o["scaled"])] = o
+    A_ = None
+    ref = byM.get(1e10, {}).get((1e-13, True))
+    if ref and ref["ok"]:
+        A_ = (2 - ref["trace"]) * math.sqrt(1e10)
+    for M in sorted(byM):
+        d = byM[M]
+        trs = [d[k]["trace"] for k in ((1e-12, False), (1e-12, True), (1e-13, True)) if k in d and d[k]["ok"]]
+        dtr = max(trs) - min(trs) if trs else float("nan")
+        pl = A_ / math.sqrt(M) if A_ else float("nan")
+        st = "converged" if dtr < 0.3 * pl else ("partly converged" if dtr < 3 * pl else "UNRESOLVED (precision-limited)")
+        P(f"| {M:.0e} | " + " | ".join(f"{d[k]['trace']:+.8f}" if k in d and d[k]["ok"] else "—" for k in ((1e-12, False), (1e-12, True), (1e-13, True)))
+          + f" | {dtr:.1e} | 2-tr ≈ {pl:.1e} | {st} |")
+    P("")
 # scaling-law fits (isotropic, pure radiation, K-type)
 for sc, g in (("K", 0.2375), ("K", 0.274), ("A", 0.2375), ("A", 0.274)):
     pts = [x for x in fl if x.get("ok") and x["scheme"] == sc and x["gamma"] == g and x["pchi"] == 0 and 1e5 <= x["Mr"] <= 1e20]
