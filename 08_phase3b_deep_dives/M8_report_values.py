@@ -17,7 +17,8 @@ def values(R):
     br = P1["background_residuals"]
     V["bg_res_max"] = _e(max(br.values()), 1)
     V["bg_res_tuned_max"] = _e(max(P2["tuned_background_residuals"].values()), 1)
-    V["id_max"] = _e(max(max(v for k_, v in r.items() if k_ != "t") for r in P1["covariant_identity_rows"]), 1)
+    V["id_max"] = _e(max(max(v for k_, v in r.items() if k_.endswith("_identity") or k_ in ("sqrtg", "full_Lagrangian"))
+                         for r in P1["covariant_identity_rows"]), 1)
     fd = P2.get("fd", [])
     for i, r in enumerate(fd, 1):
         V[f"fd{i}_S2"] = _e(r["S2_rel"], 1); V[f"fd{i}_S3"] = _e(r["S3_rel"], 1); V[f"fd{i}_S1"] = _e(abs(r["S1_cov"]), 1)

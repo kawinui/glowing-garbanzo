@@ -222,8 +222,9 @@ tu4 = P4.get("inin_tuned", {})
 if tu4:
     L = ["| รูป (k ~ k_B), tuned | f_NL (DOP853, กริด 1×) | กริด 2× | Radau | rel. diff (2× ; Radau) | Wronskian |", "|:---|:---:|:---:|:---:|:---:|:---:|"]
     for sh, v in tu4.items():
-        L.append(f"| {sh} | {f(v['fNL'], '{:+.6e}')} | {f(v['fNL_res2'], '{:+.6e}')} | {f(v['fNL_Radau'], '{:+.6e}')} | "
-                 f"{e(abs(v['fNL_res2'] / v['fNL'] - 1), 1)} ; {e(abs(v['fNL_Radau'] / v['fNL'] - 1), 1)} | {e(v['wronskian'], 1)} |")
+        rad = float(v["fNL_Radau"])          # NaN (stored as a string) where the Radau check was not run
+        L.append(f"| {sh} | {f(v['fNL'], '{:+.6e}')} | {f(v['fNL_res2'], '{:+.6e}')} | {f(rad, '{:+.6e}') if math.isfinite(rad) else 'ไม่ได้รัน'} | "
+                 f"{e(abs(v['fNL_res2'] / v['fNL'] - 1), 1)} ; {e(abs(rad / v['fNL'] - 1), 1) if math.isfinite(rad) else '—'} | {e(v['wronskian'], 1)} |")
     table("B3", L)
 
 # ------------------------------------------------------------------ K (ekpyrotic)
@@ -274,7 +275,7 @@ if tpl.exists():
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     VAL.update(mod.values(R))
     txt = tpl.read_text()
-    txt = re.sub(r"\{\{TABLE:([A-Za-z0-9]+)\}\}\n", lambda m: T[m.group(1)], txt)
+    txt = re.sub(r"\{\{TABLE:([A-Za-z0-9]+)\}\}\n", lambda m: T[m.group(1)] + "\n", txt)
     def rep(m):
         if m.group(1) not in VAL:
             raise KeyError(f"template placeholder {m.group(1)} has no JSON-derived value")

@@ -177,6 +177,10 @@
 | M2a: p3^(1)(t_gamma) | 0.6562109198509482715183375229680194366567 |
 | M2a: p3^(2)(t_gamma) | 1.965843466081180184158822493687660618582 |
 | M2a: residual ร่วม 4 รูป ; rank | 6.2e-49 ; 131/131 unknowns, 160 สมการ |
+| ekpyrotic → DHOST: p3^(0)(t_gamma) | 0.3971830434407228783810327132088219090802 |
+| ekpyrotic → DHOST: p3^(1)(t_gamma) | 0.6568196768075473931593373909189960339513 |
+| ekpyrotic → DHOST: p3^(2)(t_gamma) | 1.966014444603532027660673763495622503904 |
+| ekpyrotic: residual ; max IBP residual ของ regular vertex | 3.0e-49 ; 6.0e-45 |
 
 ### ตาราง L7
 
@@ -185,17 +189,170 @@
 | equilateral: max_P \|V_reg\| | 1.407572e+04 | 1.408289e+04 | 1.408353e+04 | 1.408359e+04 | 1.408965e+04 | 1.408429e+04 | 1.408367e+04 | 1.408361e+04 |
 | squeezed: max_P \|V_reg\| | 1.426168e+04 | 1.426900e+04 | 1.426965e+04 | 1.426971e+04 | 1.427592e+04 | 1.427042e+04 | 1.426979e+04 | 1.426972e+04 |
 
+### ตาราง S1
+
+| E_B [GeV] | μ = M/H_B | min_t Λ_sc/H_B (minimal) | t ที่ min | ตัวดำเนินการ | Λ_sc/H_B ที่ t = 0 | Λ_sc/H_B ที่จุดกริดใกล้ t_γ ที่สุด | partial-wave min | T_b/H_B | min Λ_sc/T_b | ≥ 10 H_B | T_b < Λ_sc |
+|:---:|:---:|:---:|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+13 | 5.14e+10 | 4.84e-04 | -0.57434 | ζ̃̇ζ̃̇ζ̃̇ · k^0 | 9.65e+02 | 4.84e-04 | 1.29e-03 | 8.66e+04 | 5.59e-09 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+14 | 5.14e+08 | 4.84e-05 | -0.57434 | ζ̃̇ζ̃̇ζ̃̇ · k^0 | 3.24e+02 | 4.84e-05 | 1.29e-04 | 8.66e+03 | 5.59e-09 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+15 | 5.14e+06 | 5.41e-07 | -0.57434 | ζ̃̇ζ̃̇ζ̃ · k^0 | 6.98e+01 | 5.41e-07 | 3.84e-06 | 8.66e+02 | 6.25e-10 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+16 | 5.14e+04 | 5.41e-09 | -0.57434 | ζ̃̇ζ̃̇ζ̃ · k^0 | 1.50e+01 | 5.41e-09 | 3.84e-08 | 8.66e+01 | 6.25e-11 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+17 | 5.14e+02 | 5.41e-11 | -0.57434 | ζ̃̇ζ̃̇ζ̃ · k^0 | 2.37e+00 | 5.41e-11 | 3.84e-10 | 8.66e+00 | 6.25e-12 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+18 | 5.14e+00 | 5.41e-13 | -0.57434 | ζ̃̇ζ̃̇ζ̃ · k^0 | 2.37e-01 | 5.41e-13 | 3.84e-12 | 8.66e-01 | 6.25e-13 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1.09e+18 | 4.32e+00 | 4.56e-13 | -0.57434 | ζ̃̇ζ̃̇ζ̃ · k^0 | 2.17e-01 | 4.56e-13 | 3.23e-12 | 7.95e-01 | 5.73e-13 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+
+### ตาราง S2
+
+| E_B [GeV] | μ = M/H_B | min_t Λ_sc/H_B (tuned P_XXX) | t ที่ min | ตัวดำเนินการ | Λ_sc/H_B ที่ t = 0 | Λ_sc/H_B ที่จุดกริดใกล้ t_γ ที่สุด | partial-wave min | T_b/H_B | min Λ_sc/T_b | ≥ 10 H_B | T_b < Λ_sc |
+|:---:|:---:|:---:|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+13 | 5.14e+10 | 1.32e+02 | -0.91000 | ζ̃̇ζ̃ζ̃ · k^4 | 9.95e+02 | 1.72e+02 | 1.87e+02 | 8.66e+04 | 1.52e-03 | ผ่าน | **ไม่ผ่าน** |
+| 1e+14 | 5.14e+08 | 4.18e+01 | -0.91000 | ζ̃̇ζ̃ζ̃ · k^4 | 3.24e+02 | 5.44e+01 | 6.82e+01 | 8.66e+03 | 4.82e-03 | ผ่าน | **ไม่ผ่าน** |
+| 1e+15 | 5.14e+06 | 1.26e+01 | -0.93000 | ζ̃̇ζ̃̇ζ̃ · k^2 | 6.98e+01 | 1.72e+01 | 2.16e+01 | 8.66e+02 | 1.45e-02 | ผ่าน | **ไม่ผ่าน** |
+| 1e+16 | 5.14e+04 | 2.71e+00 | -0.93000 | ζ̃̇ζ̃̇ζ̃ · k^2 | 1.50e+01 | 4.21e+00 | 5.21e+00 | 8.66e+01 | 3.13e-02 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+17 | 5.14e+02 | 3.86e-01 | -0.96000 | ζ̃̇ζ̃̇ζ̃̇ · k^0 | 2.68e+00 | 9.06e-01 | 1.03e+00 | 8.66e+00 | 4.45e-02 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1e+18 | 5.14e+00 | 1.58e-02 | -0.83000 | ζ̃̇ζ̃ζ̃̇ · k^0 | 2.68e-01 | 1.01e-01 | 1.03e-01 | 8.66e-01 | 1.83e-02 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+| 1.09e+18 | 4.32e+00 | 1.33e-02 | -0.83000 | ζ̃̇ζ̃ζ̃̇ · k^0 | 2.46e-01 | 9.30e-02 | 9.43e-02 | 7.95e-01 | 1.68e-02 | **ไม่ผ่าน** | **ไม่ผ่าน** |
+
+### ตาราง S3
+
+| ตัวดำเนินการ (leg pattern · k^d) | n = #∂ | max_t g·μ (tuned) | g·μ ที่ t = 0 (tuned) | max_t g·μ บนกริด (minimal) |
+|:---|:---:|:---:|:---:|:---:|
+| ζ̃̇ζ̃̇ζ̃̇ · k^0 | 3 | 3.45e+03 | 7.14e+01 | 2.19e+17 |
+| ζ̃̇ζ̃̇ζ̃ · k^2 | 4 | 2.57e+03 | 1.51e+01 | 3.79e+13 |
+| ζ̃̇ζ̃ζ̃̇ · k^2 | 4 | 6.44e+02 | 3.78e+00 | 9.50e+12 |
+| ζ̃ζ̃̇ζ̃̇ · k^2 | 4 | 6.42e+02 | 3.77e+00 | 9.47e+12 |
+| ζ̃̇ζ̃ζ̃̇ · k^0 | 2 | 3.24e+02 | 3.95e+00 | 9.49e+12 |
+| ζ̃ζ̃̇ζ̃̇ · k^0 | 2 | 3.24e+02 | 3.95e+00 | 9.49e+12 |
+| ζ̃̇ζ̃̇ζ̃ · k^0 | 2 | 3.24e+02 | 3.95e+00 | 9.49e+12 |
+| ζ̃̇ζ̃ζ̃ · k^2 | 3 | 3.06e+02 | 4.24e+01 | 2.37e+09 |
+| ζ̃ζ̃̇ζ̃ · k^2 | 3 | 3.06e+02 | 4.24e+01 | 2.37e+09 |
+| ζ̃̇ζ̃ζ̃ · k^4 | 5 | 1.69e+02 | 2.66e-12 | 8.65e+08 |
+| ζ̃ζ̃̇ζ̃ · k^4 | 5 | 1.69e+02 | 2.91e-12 | 8.65e+08 |
+| ζ̃̇ζ̃̇ζ̃̇ · k^2 | 5 | 1.26e+02 | 7.88e-12 | 6.49e+08 |
+| ζ̃ζ̃ζ̃̇ · k^2 | 3 | 1.22e+02 | 1.70e+01 | 9.50e+08 |
+| ζ̃ζ̃ζ̃̇ · k^4 | 5 | 1.06e+02 | 1.44e-12 | 2.17e+08 |
+
 ### ตาราง S4
 
 | E_B [GeV] | min Λ_sc/H_B กริด 1× (tuned) | กริด 2× (tuned) | rel. diff | min Λ_sc/H_B กริด 1× (minimal) | กริด 2× (minimal) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+13 | 1.3211e+02 | 1.2722e+02 | 3.7e-02 | 4.839e-04 | 1.089e-03 |
+| 1e+14 | 4.1775e+01 | 4.1767e+01 | 1.9e-04 | 4.839e-05 | 1.089e-04 |
+| 1e+15 | 1.2596e+01 | 1.2592e+01 | 3.2e-04 | 5.413e-07 | 1.827e-06 |
+| 1e+16 | 2.7138e+00 | 2.7129e+00 | 3.2e-04 | 5.413e-09 | 1.827e-08 |
+| 1e+17 | 3.8584e-01 | 3.8565e-01 | 5.0e-04 | 5.413e-11 | 1.827e-10 |
+| 1e+18 | 1.5829e-02 | 1.5829e-02 | 0.0e+00 | 5.413e-13 | 1.827e-12 |
+| 1.09e+18 | 1.3323e-02 | 1.3323e-02 | 0.0e+00 | 4.556e-13 | 1.538e-12 |
+
+### ตาราง S5
+
+| E_B [GeV] | H_B [GeV] | Λ_sc,min [GeV] (tuned) | T_b [GeV] | T_b/Λ_sc | T_rh,max = min(T_b, Λ_sc) [GeV] | T_rh,max/T_EW | สถานะ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| 1e+13 | 4.74e+07 | 6.26e+09 | 4.11e+12 | 6.56e+02 | 6.26e+09 | 3.93e+07 | Λ_sc ≥ 10 H_B ผ่าน; ต้อง reheat หลัง bounce ที่ T_rh < Λ_sc |
+| 1e+14 | 4.74e+09 | 1.98e+11 | 4.11e+13 | 2.07e+02 | 1.98e+11 | 1.24e+09 | Λ_sc ≥ 10 H_B ผ่าน; ต้อง reheat หลัง bounce ที่ T_rh < Λ_sc |
+| 1e+15 | 4.74e+11 | 5.97e+12 | 4.11e+14 | 6.88e+01 | 5.97e+12 | 3.74e+10 | Λ_sc ≥ 10 H_B ผ่าน; ต้อง reheat หลัง bounce ที่ T_rh < Λ_sc |
+| 1e+16 | 4.74e+13 | 1.29e+14 | 4.11e+15 | 3.19e+01 | 1.29e+14 | 8.07e+11 | **ไม่ผ่าน Λ_sc ≥ 10 H_B** |
+| 1e+17 | 4.74e+15 | 1.83e+15 | 4.11e+16 | 2.25e+01 | 1.83e+15 | 1.15e+13 | **ไม่ผ่าน Λ_sc ≥ 10 H_B** |
+| 1e+18 | 4.74e+17 | 7.51e+15 | 4.11e+17 | 5.47e+01 | 7.51e+15 | 4.71e+13 | **ไม่ผ่าน Λ_sc ≥ 10 H_B** |
+| 1.09e+18 | 5.63e+17 | 7.51e+15 | 4.48e+17 | 5.97e+01 | 7.51e+15 | 4.71e+13 | **ไม่ผ่าน Λ_sc ≥ 10 H_B** |
 
 ### ตาราง P
 
 | k/k_B | μ²P_ζ (vacuum, t_e = 10 t_B) | Wronskian |
 |:---:|:---:|:---:|
+| 0.25 | 1.8235e-03 | 1.0000000000 |
+| 0.5 | 2.2258e-04 | 1.0000000000 |
+| 1.0 | 1.1245e-03 | 1.0000000000 |
+| 2.0 | 3.4122e-03 | 1.0000000000 |
+| 4.0 | 1.0127e-02 | 1.0000000000 |
+
+### ตาราง B1
+
+| รูป (k ~ k_B) | δ = 0.1 | δ = 0.03 | δ = 0.01 | δ = 0.003 | δ = 0.001 | δ = 0.0003 | δ = 0.0001 | p | C (f_NL ≈ C (t_B/δ)^p) |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| equilateral (1, 1, 1) | -1.19e+05 | -3.78e+06 | -1.01e+08 | -3.72e+09 | -1.00e+11 | -3.72e+12 | -1.00e+14 | 3.0000 | -1.0039e+02 |
+| squeezed (1, 1, 0.05) | 9.13e+03 | 2.76e+05 | 7.30e+06 | 2.70e+08 | 7.28e+09 | 2.70e+11 | 7.28e+12 | 3.0000 | +7.2829e+00 |
+| folded (1, 1, 2) | -1.71e+05 | -5.46e+06 | -1.45e+08 | -5.37e+09 | -1.45e+11 | -5.37e+12 | -1.45e+14 | 3.0000 | -1.4502e+02 |
+
+### ตาราง B2
+
+| κ = k/k_B (classical super-horizon, equilateral) | f_NL ที่ δ = 1e-2 | δ = 1e-4 | p | C(κ) ของ δ⁻³ |
+|:---:|:---:|:---:|:---:|:---:|
+| 0.1 | -1.53e+07 | -1.54e+13 | 3.000 | -1.535e+01 |
+| 0.03 | -1.05e+06 | -1.06e+12 | 3.000 | -1.058e+00 |
+| 0.01 | -7.12e+03 | -7.17e+09 | 3.000 | -7.171e-03 |
+
+### ตาราง B3
+
+| รูป (k ~ k_B), tuned | f_NL (DOP853, กริด 1×) | กริด 2× | Radau | rel. diff (2× ; Radau) | Wronskian |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| equilateral | -5.398821e+02 | -5.398821e+02 | -5.398821e+02 | 2.4e-10 ; 2.3e-13 | 6.4e-13 |
+| squeezed | +5.321267e+01 | +5.321267e+01 | ไม่ได้รัน | 1.5e-10 ; — | 6.4e-13 |
+| folded | -5.174384e+02 | -5.174384e+02 | ไม่ได้รัน | 1.4e-10 ; — | 1.2e-12 |
+
+### ตาราง K
+
+| ปริมาณ | ค่า |
+|:---|:---:|
+| w เฟสต้น (ekpyrotic, c = 4) / เฟสปลาย (รังสี) | 4.3333 / 0.3333 |
+| min G_S = min F_S (c_s² = c_T² = 1 ทุก t) | 1.0005 |
+| t_γ ; 𝒩(t_γ) | -0.57480965625 ; 3.2e-17 |
+| tuned P_XXX: min_t Λ_sc/H_B ที่ E_B = 1e+14 GeV (t, ตัวดำเนินการ) | 2.80e+01 (-10.0000, ζ̃̇ζ̃ζ̃ · k^4) |
+| tuned P_XXX: min_t Λ_sc/H_B ที่ E_B = 1e+16 GeV (t, ตัวดำเนินการ) | 2.71e+00 (-0.9250, ζ̃̇ζ̃̇ζ̃ · k^2) |
+| tuned P_XXX: min_t Λ_sc/H_B ที่ E_B = 1e+18 GeV (t, ตัวดำเนินการ) | 1.59e-02 (-0.8250, ζ̃̇ζ̃ζ̃̇ · k^0) |
+| ζ̃ transfer k/k_B = 0.001: T − 1 (DOP853 ; Radau), Wronskian | -9.211e-04 ; -9.211e-04, 3.3e-16 |
+| ζ̃ transfer k/k_B = 0.01: T − 1 (DOP853 ; Radau), Wronskian | -9.191e-02 ; -9.191e-02, 1.6e-15 |
+| ζ̃ transfer k/k_B = 0.1: T − 1 (DOP853 ; Radau), Wronskian | -7.343e+00 ; -7.343e+00, 8.0e-14 |
+| χ entropic: κ (n_s เป้า 0.9743) | 1.65464 |
+| n_s ก่อน bounce / หลัง bounce (DOP853) / หลัง (Radau) | 0.97430 / 0.97430 / 0.97430 |
+| Wronskian χ (max dev) | 8.4e-04 |
+| tensor (ตัวแก้ M7): I₃ = ∫x³n_x dx ; max Wronskian rel. | 9.5478e-02 ; 1.6e-11 |
+| Ω_GW h² (E_B = 1e+14 GeV) | 7.89e-25 |
+| Ω_GW h² (E_B = 1e+15 GeV) | 7.89e-21 |
+| Ω_GW h² (E_B = 1e+16 GeV) | 7.89e-17 |
+| Ω_GW h² (E_B = 1e+17 GeV) | 7.89e-13 |
+| Ω_GW h² (E_B = 1e+18 GeV) | 7.89e-09 |
+| C2 sudden decay (δN อันดับสอง, SymPy): f_NL^local(r) ; r → 1 | `-5*r/6 - 5/3 + 5/(4*r)` ; -1.2500 |
 
 ### ตาราง O
 
 | หมวด | ปริมาณ | คำทำนาย | ค่าสังเกต / เกณฑ์ | z | สถานะ | หมายเหตุ |
 |:---|:---|:---:|:---:|:---:|:---:|:---|
+| GW170817 | c_T - 1 | 0 | (-3e-15, +7e-16) | — | **PASS** | A1 = A2 = 0 => c_T^2 = f/(f - A1 X) = 1 identically (all t, all X) |
+| GW170817 | alpha_H + 2 beta_1 (GW decay) | 0 | = 0 required | — | **PASS** | A3 = 0 (derived EFT map, residual 0) |
+| PPN/WEP | |beta_1(t_0)| (E_B=1e+14) | 1.02e-103 | gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15 | — | **PASS** | M2a DHOST functions decay as (t_B/t)^2 (P_XXX tuning term ~ exp(-(t/0.5 t_B)^6)); upper bound on any PPN/WEP deviation |
+| strong coupling | minimal: min_t Lambda_sc/H_B (E_B=1e+14) | 4.84e-05 | >= 10 (t = 0 and t_gamma) | — | **FALSIFIED** | genuine t_gamma poles: Lambda_sc -> 0 as |t - t_gamma| -> 0 (grid minimum at t = -0.57434) |
+| strong coupling | tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+14) | 41.775 | >= 10 | — | **PASS** | at t = -0.9100 (((1, 0, 0), 4)); Lambda(t=0)/H_B = 324, Lambda(t_gamma)/H_B = 54.4 |
+| strong coupling | tuned: T_b/Lambda_sc (E_B=1e+14) | 207.39 | < 1 (else reheat after bounce) | — | **CONDITIONAL** | T_b = 4.11e+13 GeV, Lambda_min = 1.98e+11 GeV; T_rh <= 1.98e+11 GeV |
+| KZ/non-identical | T_rh,max/T_c(EW) (E_B=1e+14) | 1.24e+09 | >> 4 | — | **PASS** | T_rh,max/(4 v_PTA,max) = 7.19e-04 (high-scale PT with v <= 6.89e13 GeV restored iff > 1) |
+| BBN/N_eff | Omega_GW h^2 exact (E_B=1e+14) | 7.89e-25 | <= 1.232e-6 | — | **PASS** | dN_eff = 1.41e-19; z(Planck) = +0.32, z(P-ACT) = +1.42 (SM 3.044 itself gives +1.42 vs P-ACT) |
+| PPN/WEP | |beta_1(t_0)| (E_B=1e+15) | 1.02e-107 | gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15 | — | **PASS** | M2a DHOST functions decay as (t_B/t)^2 (P_XXX tuning term ~ exp(-(t/0.5 t_B)^6)); upper bound on any PPN/WEP deviation |
+| strong coupling | minimal: min_t Lambda_sc/H_B (E_B=1e+15) | 5.41e-07 | >= 10 (t = 0 and t_gamma) | — | **FALSIFIED** | genuine t_gamma poles: Lambda_sc -> 0 as |t - t_gamma| -> 0 (grid minimum at t = -0.57434) |
+| strong coupling | tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+15) | 12.596 | >= 10 | — | **PASS** | at t = -0.9300 (((1, 1, 0), 2)); Lambda(t=0)/H_B = 69.8, Lambda(t_gamma)/H_B = 17.2 |
+| strong coupling | tuned: T_b/Lambda_sc (E_B=1e+15) | 68.778 | < 1 (else reheat after bounce) | — | **CONDITIONAL** | T_b = 4.11e+14 GeV, Lambda_min = 5.97e+12 GeV; T_rh <= 5.97e+12 GeV |
+| KZ/non-identical | T_rh,max/T_c(EW) (E_B=1e+15) | 3.74e+10 | >> 4 | — | **PASS** | T_rh,max/(4 v_PTA,max) = 2.17e-02 (high-scale PT with v <= 6.89e13 GeV restored iff > 1) |
+| BBN/N_eff | Omega_GW h^2 exact (E_B=1e+15) | 7.89e-21 | <= 1.232e-6 | — | **PASS** | dN_eff = 1.41e-15; z(Planck) = +0.32, z(P-ACT) = +1.42 (SM 3.044 itself gives +1.42 vs P-ACT) |
+| PPN/WEP | |beta_1(t_0)| (E_B=1e+16) | 1.02e-111 | gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15 | — | **PASS** | M2a DHOST functions decay as (t_B/t)^2 (P_XXX tuning term ~ exp(-(t/0.5 t_B)^6)); upper bound on any PPN/WEP deviation |
+| strong coupling | minimal: min_t Lambda_sc/H_B (E_B=1e+16) | 5.41e-09 | >= 10 (t = 0 and t_gamma) | — | **FALSIFIED** | genuine t_gamma poles: Lambda_sc -> 0 as |t - t_gamma| -> 0 (grid minimum at t = -0.57434) |
+| strong coupling | tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+16) | 2.7138 | >= 10 | — | **FALSIFIED** | at t = -0.9300 (((1, 1, 0), 2)); Lambda(t=0)/H_B = 15, Lambda(t_gamma)/H_B = 4.21 |
+| strong coupling | tuned: T_b/Lambda_sc (E_B=1e+16) | 31.924 | < 1 (else reheat after bounce) | — | **CONDITIONAL** | T_b = 4.11e+15 GeV, Lambda_min = 1.29e+14 GeV; T_rh <= 1.29e+14 GeV |
+| KZ/non-identical | T_rh,max/T_c(EW) (E_B=1e+16) | 8.07e+11 | >> 4 | — | **PASS** | T_rh,max/(4 v_PTA,max) = 4.67e-01 (high-scale PT with v <= 6.89e13 GeV restored iff > 1) |
+| BBN/N_eff | Omega_GW h^2 exact (E_B=1e+16) | 7.89e-17 | <= 1.232e-6 | — | **PASS** | dN_eff = 1.41e-11; z(Planck) = +0.32, z(P-ACT) = +1.42 (SM 3.044 itself gives +1.42 vs P-ACT) |
+| PPN/WEP | |beta_1(t_0)| (E_B=1e+17) | 1.02e-115 | gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15 | — | **PASS** | M2a DHOST functions decay as (t_B/t)^2 (P_XXX tuning term ~ exp(-(t/0.5 t_B)^6)); upper bound on any PPN/WEP deviation |
+| strong coupling | minimal: min_t Lambda_sc/H_B (E_B=1e+17) | 5.41e-11 | >= 10 (t = 0 and t_gamma) | — | **FALSIFIED** | genuine t_gamma poles: Lambda_sc -> 0 as |t - t_gamma| -> 0 (grid minimum at t = -0.57434) |
+| strong coupling | tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+17) | 0.38584 | >= 10 | — | **FALSIFIED** | at t = -0.9600 (((1, 1, 1), 0)); Lambda(t=0)/H_B = 2.68, Lambda(t_gamma)/H_B = 0.906 |
+| strong coupling | tuned: T_b/Lambda_sc (E_B=1e+17) | 22.454 | < 1 (else reheat after bounce) | — | **CONDITIONAL** | T_b = 4.11e+16 GeV, Lambda_min = 1.83e+15 GeV; T_rh <= 1.83e+15 GeV |
+| KZ/non-identical | T_rh,max/T_c(EW) (E_B=1e+17) | 1.15e+13 | >> 4 | — | **PASS** | T_rh,max/(4 v_PTA,max) = 6.64e+00 (high-scale PT with v <= 6.89e13 GeV restored iff > 1) |
+| BBN/N_eff | Omega_GW h^2 exact (E_B=1e+17) | 7.89e-13 | <= 1.232e-6 | — | **PASS** | dN_eff = 1.41e-07; z(Planck) = +0.32, z(P-ACT) = +1.42 (SM 3.044 itself gives +1.42 vs P-ACT) |
+| PPN/WEP | |beta_1(t_0)| (E_B=1e+18) | 1.02e-119 | gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15 | — | **PASS** | M2a DHOST functions decay as (t_B/t)^2 (P_XXX tuning term ~ exp(-(t/0.5 t_B)^6)); upper bound on any PPN/WEP deviation |
+| strong coupling | minimal: min_t Lambda_sc/H_B (E_B=1e+18) | 5.41e-13 | >= 10 (t = 0 and t_gamma) | — | **FALSIFIED** | genuine t_gamma poles: Lambda_sc -> 0 as |t - t_gamma| -> 0 (grid minimum at t = -0.57434) |
+| strong coupling | tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+18) | 0.015829 | >= 10 | — | **FALSIFIED** | at t = -0.8300 (((1, 0, 1), 0)); Lambda(t=0)/H_B = 0.268, Lambda(t_gamma)/H_B = 0.101 |
+| strong coupling | tuned: T_b/Lambda_sc (E_B=1e+18) | 54.731 | < 1 (else reheat after bounce) | — | **CONDITIONAL** | T_b = 4.11e+17 GeV, Lambda_min = 7.51e+15 GeV; T_rh <= 7.51e+15 GeV |
+| KZ/non-identical | T_rh,max/T_c(EW) (E_B=1e+18) | 4.71e+13 | >> 4 | — | **PASS** | T_rh,max/(4 v_PTA,max) = 2.72e+01 (high-scale PT with v <= 6.89e13 GeV restored iff > 1) |
+| BBN/N_eff | Omega_GW h^2 exact (E_B=1e+18) | 7.89e-09 | <= 1.232e-6 | — | **PASS** | dN_eff = 1.41e-03; z(Planck) = +0.33, z(P-ACT) = +1.43 (SM 3.044 itself gives +1.42 vs P-ACT) |
+| CMB | n_s (entropic chi, after the DHOST bounce) vs P-ACT-LB | 0.9743 | 0.9743+-0.0034 | -0.00 | **PASS** | kappa fitted to P-ACT-LB before the bounce (0.97430); bounce shifts n_s by -1.7e-06 |
+| CMB | n_s vs Planck 2018 | 0.9743 | 0.9649+-0.0042 | +2.24 | **TENSION** | same prediction; the two data sets differ by 1.7 sigma |
+| CMB | alpha_s | 0 | +0.0062+-0.0052 (P-ACT-LB) | -1.19 | **PASS** | power-law ekpyrotic tachyonic mass => scale-free tilt |
+| CMB | f_NL^local (C2, r_dec -> 1) | -1.25 | -0.9+-5.1 | -0.07 | **PASS** | bounce part on CMB scales: |C(kappa)| ~ kappa^4.5 (Ward identity verified), kappa = k_CMB/k_B ~ e^-50 => negligible if finite (tuned); formally divergent coefficient in the minimal model |
+| CMB | f_NL^equil | 0 | -26+-47 | +0.55 | **PASS** | chi -> -chi symmetric ekpyrotic potential; bounce part kappa^4-suppressed |
+| CMB | r_0.05 | 0 | < 0.036 (BK18) | — | **PASS** | blue tensor spectrum of the contracting phase (n_T ~ 2): r ~ (k_*/k_B)^2 ~ 0 |

@@ -17088,6 +17088,23 @@
    ],
    "I3": 0.09547817293414024,
    "wronskian_rel_max": 1.62427768033266e-11
+  },
+  "chi": {
+   "kappa": 1.6546412656640628,
+   "ns_target": 0.9743,
+   "ns_before": 0.9743000620165366,
+   "ns_after": 0.9742983308532326,
+   "ns_after_Radau": 0.974298325815164,
+   "wronskian": 0.0008425057385925694,
+   "P_ratio": [
+    40.664187560405594,
+    40.66418537838824,
+    40.66418069237315,
+    40.6641705955242,
+    40.66414884842106,
+    40.66410198592052,
+    40.66400162494992
+   ]
   }
  },
  "part5": {
@@ -17383,19 +17400,19 @@
    {
     "category": "CMB",
     "quantity": "n_s (entropic chi, after the DHOST bounce) vs P-ACT-LB",
-    "prediction": "nan",
+    "prediction": 0.9742983308532326,
     "observation": "0.9743+-0.0034",
-    "z": "nan",
-    "status": "FALSIFIED",
-    "note": "kappa fitted to P-ACT-LB before the bounce (0.97175); bounce shifts n_s by +nan"
+    "z": -0.0004909255198438199,
+    "status": "PASS",
+    "note": "kappa fitted to P-ACT-LB before the bounce (0.97430); bounce shifts n_s by -1.7e-06"
    },
    {
     "category": "CMB",
     "quantity": "n_s vs Planck 2018",
-    "prediction": "nan",
+    "prediction": 0.9742983308532326,
     "observation": "0.9649+-0.0042",
-    "z": "nan",
-    "status": "FALSIFIED",
+    "z": 2.2376978221982395,
+    "status": "TENSION",
     "note": "same prediction; the two data sets differ by 1.7 sigma"
    },
    {
@@ -17794,6 +17811,146 @@
     -0.9000000000000004
    ]
   },
+  "bounce_region_tuned": {
+   "1e+13": {
+    "min_Lambda_over_HB": 132.38184394902834,
+    "t_at_min": -0.9000000000000004,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 903.8454390161742,
+    "t_localH": -2.05
+   },
+   "1e+14": {
+    "min_Lambda_over_HB": 41.862814773190884,
+    "t_at_min": -0.9000000000000004,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 285.8210240045929,
+    "t_localH": -2.05
+   },
+   "1e+15": {
+    "min_Lambda_over_HB": 12.730597927419655,
+    "t_at_min": -0.9499999999999993,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 90.38454390161743,
+    "t_localH": -2.05
+   },
+   "1e+16": {
+    "min_Lambda_over_HB": 2.7427241799680906,
+    "t_at_min": -0.9499999999999993,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 28.58210240045929,
+    "t_localH": -2.05
+   },
+   "1e+17": {
+    "min_Lambda_over_HB": 0.38691671713489606,
+    "t_at_min": -0.9499999999999993,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 6.219485661654588,
+    "t_localH": -2.05
+   },
+   "1e+18": {
+    "min_Lambda_over_HB": 0.016104645538690034,
+    "t_at_min": -0.8175767678350407,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 0.873089617579975,
+    "t_localH": -2.05
+   },
+   "1.09e+18": {
+    "min_Lambda_over_HB": 0.013554957948564962,
+    "t_at_min": -0.8175767678350407,
+    "operator_at_min": "(bounce region, M2a tuned)",
+    "min_Lambda_over_localH_outside": 0.8009996491559404,
+    "t_localH": -2.05
+   }
+  },
+  "E_B_max_bounce_region": {
+   "E_B_max": 1436392745133039.5,
+   "bracket": [
+    1000000000000000.0,
+    1e+16
+   ],
+   "Lambda_bracket": [
+    12.730597927419655,
+    2.7427241799680906
+   ],
+   "operators": [
+    "(bounce region, M2a tuned)",
+    "(bounce region, M2a tuned)"
+   ],
+   "t": [
+    -0.9499999999999993,
+    -0.9499999999999993
+   ]
+  },
+  "bounce_region_ekp": {
+   "1e+13": {
+    "min_Lambda_over_HB": 132.3795758866876,
+    "t_at_min": -0.9000000000000004,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 932.5606418415191,
+    "t_localH": -2.05
+   },
+   "1e+14": {
+    "min_Lambda_over_HB": 41.8620975489037,
+    "t_at_min": -0.9000000000000004,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 294.9015684447722,
+    "t_localH": -2.05
+   },
+   "1e+15": {
+    "min_Lambda_over_HB": 12.722629805028204,
+    "t_at_min": -0.9499999999999993,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 93.25606418415194,
+    "t_localH": -2.05
+   },
+   "1e+16": {
+    "min_Lambda_over_HB": 2.7410075000386347,
+    "t_at_min": -0.9499999999999993,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 29.490156844477216,
+    "t_localH": -2.05
+   },
+   "1e+17": {
+    "min_Lambda_over_HB": 0.3862583014026426,
+    "t_at_min": -0.9499999999999993,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 6.394784517572928,
+    "t_localH": -2.05
+   },
+   "1e+18": {
+    "min_Lambda_over_HB": 0.015943401980456285,
+    "t_at_min": -0.8249999999999993,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 0.8585002637799614,
+    "t_localH": -2.05
+   },
+   "1.09e+18": {
+    "min_Lambda_over_HB": 0.013419242471556505,
+    "t_at_min": -0.8249999999999993,
+    "operator_at_min": "(bounce region, ekpyrotic tuned)",
+    "min_Lambda_over_localH_outside": 0.787614920899047,
+    "t_localH": -2.05
+   }
+  },
+  "E_B_max_bounce_region_ekp": {
+   "E_B_max": 1435044391879775.2,
+   "bracket": [
+    1000000000000000.0,
+    1e+16
+   ],
+   "Lambda_bracket": [
+    12.722629805028204,
+    2.7410075000386347
+   ],
+   "operators": [
+    "(bounce region, ekpyrotic tuned)",
+    "(bounce region, ekpyrotic tuned)"
+   ],
+   "t": [
+    -0.9499999999999993,
+    -0.9499999999999993
+   ]
+  },
   "E_B_max_crit1_ekp": {
    "E_B_max": 781705238277139.1,
    "bracket": [
@@ -17814,5 +17971,5 @@
    ]
   }
  },
- "wall_total_s": 2047.8623747825623
+ "wall_total_s": 13.917419910430908
 }
