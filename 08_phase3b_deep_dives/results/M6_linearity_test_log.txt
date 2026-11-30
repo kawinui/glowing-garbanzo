@@ -3,18 +3,18 @@ M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode
 === PART 1: SYMBOLIC DERIVATION FROM THE METRIC ===
 [M6-S1 VERIFIED] SU(2) Euler one-forms: d sigma^i = +(1/2) eps_ijk sigma^j ^ sigma^k (exact).
 [M6-S1 VERIFIED] Cartan frame: G_00 = sum_(i<j) a_i' a_j'/(a_i a_j) + (1/2) R3, R3 = -2*k_0*(a1(t) - a2(t) - a3(t))*(a1(t) - a2(t) + a3(t))*(a1(t) + a2(t) - a3(t))*(a1(t) + a2(t) + a3(t))/(a1(t)**2*a2(t)**2*a3(t)**2); G_ab diagonal (class A, no momentum constraint).
-  [t=2.6s]
+  [t=2.7s]
 [M6-S1 VERIFIED] Minisuperspace L_grav: E-L_i = -(V0/8pi)(a1a2a3/a_i) G_ii and energy function = -V G_00/(8pi) (exact, all i).
 [M6-S1 VERIFIED] With radiation (rho_r = M_r/V^(4/3)) + scalar: E-L_i <=> G_ii = 8 pi (P_r + P_chi) exactly.
-  [t=5.0s]
+  [t=5.2s]
 [M6-S1 VERIFIED] Legendre: momentum pi_i = dL/dp_i' satisfies c_i := -8 pi gamma pi_i = gamma l0 a_i' (=> {c_i, p_j} = 8 pi gamma delta_ij).
 [M6-S1 VERIFIED] Exact classical Hamiltonian H = -(1/(8 pi gamma^2 V)) sum_(i<j) p_i p_j c_i c_j - V R3(p)/(16 pi) + V rho  (no c_i^2 terms).
   R3(p) = -2*2**(2/3)*pi**(4/3)*(P1*P2 - P1*P3 - P2*P3)*(P1*P2 - P1*P3 + P2*P3)*(P1*P2 + P1*P3 - P2*P3)*(P1*P2 + P1*P3 + P2*P3)/(P1**3*P2**3*P3**3)
-  [t=6.5s]
+  [t=6.4s]
 [M6-S1 VERIFIED] Spin connection (Cartan I, 3D): Gamma_1 = -1*sqrt(k0)(a2/a3 + a3/a2 - a1^2/(a2 a3)) (+cyclic); isotropic Gamma = -1*sqrt(k0).
 [M6-S1 VERIFIED] d(l0 Gamma_i)/dp_j symmetric => c^A_i = c_i + l0 Gamma_i(p) is canonical: {c^A_i, c^A_j} = 0, {c^A_i, p_j} = 8 pi gamma delta_ij.
 [M6-S1 VERIFIED] A-type classical H(c^A,p): linear term = (2 sqrt(k0) l0/(8 pi gamma^2 V)) (p2p3 c1 + p1p3 c2 + p1p2 c3) * sign  (Wilson-Ewing structure).
-  [t=8.6s]
+  [t=8.3s]
 [M6-S1 VERIFIED] lambda->0 (sin(mubar c)/mubar -> c): K-type and A-type effective H reduce EXACTLY to the classical H.
 [M6-S1 VERIFIED] A-type H = sum -(p_i p_j/(8 pi g^2 V)) [s_i s_j/(mu_i mu_j) - G_j s_i/mu_i - G_i s_j/mu_j + G_i G_j] - V R3/16pi + V rho;
                  orientation flip (Gamma -> -Gamma, c^A -> -c^A) is an exact symmetry => sign of Gamma only maps t -> -t.
@@ -26,28 +26,53 @@ M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode
   gamma=0.2375: Delta = 5.1693 l_Pl^2, lambda = 2.2736, rho_c = 0.4094 rho_Pl = 258.58 M_Pl^4
   gamma=0.274: Delta = 5.9638 l_Pl^2, lambda = 2.4421, rho_c = 0.2666 rho_Pl = 168.40 M_Pl^4
 
-=== LINEARITY TEST (K-type, M_r = 1e5, 6 bounces forward) ===
-  p_chi=300 k=0 Omega0=1e-14: f_shear/Omega0 = 43 35.4 23.1 10.4 1.87 0.398 | |beta| = 6.2e-07 1.7e-06 2.7e-06 3.4e-06 3.8e-06 3.8e-06
-  p_chi=300 k=0 Omega0=1e-12: f_shear/Omega0 = 43 35.4 23.1 10.5 1.98 0.462 | |beta| = 6.2e-06 1.7e-05 2.7e-05 3.4e-05 3.8e-05 3.8e-05
-  p_chi=300 k=0 Omega0=1e-10: f_shear/Omega0 = 43 35.4 23.7 12.5 6.48 6.73 | |beta| = 6.2e-05 1.7e-04 2.7e-04 3.4e-04 3.8e-04 4.1e-04
-  p_chi=300 k=0 Omega0=1e-08: f_shear/Omega0 = 43 37 51.2 180 965 1.21e+04 | |beta| = 6.2e-04 1.7e-03 2.8e-03 4.4e-03 8.2e-03 2.0e-02
-  p_chi=300 k=1 Omega0=1e-14: f_shear/Omega0 = 39.9 32.9 21.6 9.91 1.87 0.288 | |beta| = 5.7e-07 1.6e-06 2.5e-06 3.2e-06 3.6e-06 3.7e-06
-  p_chi=300 k=1 Omega0=1e-12: f_shear/Omega0 = 39.9 33 21.9 10.5 2.3 0.106 | |beta| = 5.7e-06 1.6e-05 2.5e-05 3.2e-05 3.6e-05 3.7e-05
-  p_chi=300 k=1 Omega0=1e-10: f_shear/Omega0 = 39.9 33.9 25.4 17 10 5.04 | |beta| = 5.7e-05 1.6e-04 2.6e-04 3.4e-04 4.0e-04 4.5e-04
-  p_chi=300 k=1 Omega0=1e-08: f_shear/Omega0 = 39.9 43.8 82.2 308 2.31e+03 4.53e+04 | |beta| = 5.7e-04 1.7e-03 3.1e-03 5.4e-03 1.1e-02 3.4e-02
-  p_chi=300 k=2 Omega0=1e-14: f_shear/Omega0 = 54.7 44.4 28.5 12.5 2.01 0.692 | |beta| = 7.7e-07 2.0e-06 3.1e-06 3.8e-06 4.3e-06 4.3e-06
-  p_chi=300 k=2 Omega0=1e-12: f_shear/Omega0 = 54.7 44.4 28.5 12.5 2.08 0.787 | |beta| = 7.7e-06 2.0e-05 3.1e-05 3.8e-05 4.3e-05 4.3e-05
-  p_chi=300 k=2 Omega0=1e-10: f_shear/Omega0 = 54.7 44.5 29 15 8.57 10.8 | |beta| = 7.7e-05 2.0e-04 3.1e-04 3.8e-04 4.3e-04 4.6e-04
-  p_chi=300 k=2 Omega0=1e-08: f_shear/Omega0 = 54.7 46.7 74.4 306 2.01e+03 3.66e+04 | |beta| = 7.7e-04 2.0e-03 3.2e-03 5.3e-03 1.1e-02 3.1e-02
-  p_chi=0 k=0 Omega0=1e-14: f_shear/Omega0 = 43.1 35.3 22.9 10.2 1.72 0.494 | |beta| = 6.2e-07 1.7e-06 2.7e-06 3.3e-06 3.7e-06 3.8e-06
-  p_chi=0 k=0 Omega0=1e-12: f_shear/Omega0 = 43.1 35.3 22.9 10.3 1.82 0.552 | |beta| = 6.2e-06 1.7e-05 2.7e-05 3.3e-05 3.7e-05 3.8e-05
-  p_chi=0 k=0 Omega0=1e-10: f_shear/Omega0 = 43.1 35.4 23.5 12.3 6.25 6.6 | |beta| = 6.2e-05 1.7e-04 2.7e-04 3.4e-04 3.8e-04 4.0e-04
-  p_chi=0 k=0 Omega0=1e-08: f_shear/Omega0 = 43 36.9 51 179 956 1.2e+04 | |beta| = 6.2e-04 1.7e-03 2.8e-03 4.4e-03 8.1e-03 2.0e-02
-  p_chi=0 k=1 Omega0=1e-14: f_shear/Omega0 = 39.9 32.9 21.4 9.68 1.72 0.368 | |beta| = 5.7e-07 1.6e-06 2.5e-06 3.2e-06 3.6e-06 3.7e-06
-  p_chi=0 k=1 Omega0=1e-12: f_shear/Omega0 = 39.9 33 21.8 10.2 2.13 0.157 | |beta| = 5.7e-06 1.6e-05 2.5e-05 3.2e-05 3.6e-05 3.7e-05
-  p_chi=0 k=1 Omega0=1e-10: f_shear/Omega0 = 39.9 33.9 25.2 16.7 9.65 4.64 | |beta| = 5.7e-05 1.6e-04 2.6e-04 3.4e-04 4.0e-04 4.5e-04
-  p_chi=0 k=1 Omega0=1e-08: f_shear/Omega0 = 39.9 43.7 81.9 306 2.3e+03 4.48e+04 | |beta| = 5.7e-04 1.7e-03 3.1e-03 5.4e-03 1.1e-02 3.3e-02
-  p_chi=0 k=2 Omega0=1e-14: f_shear/Omega0 = 54.7 44.4 28.3 12.2 1.83 0.836 | |beta| = 7.7e-07 2.0e-06 3.0e-06 3.8e-06 4.2e-06 4.3e-06
-  p_chi=0 k=2 Omega0=1e-12: f_shear/Omega0 = 54.7 44.4 28.3 12.2 1.9 0.927 | |beta| = 7.7e-06 2.0e-05 3.0e-05 3.8e-05 4.2e-05 4.3e-05
-  p_chi=0 k=2 Omega0=1e-10: f_shear/Omega0 = 54.7 44.4 28.8 14.7 8.29 10.7 | |beta| = 7.7e-05 2.0e-04 3.1e-04 3.8e-04 4.3e-04 4.5e-04
-  p_chi=0 k=2 Omega0=1e-08: f_shear/Omega0 = 54.7 46.6 74.2 305 1.99e+03 3.61e+04 | |beta| = 7.7e-04 2.0e-03 3.2e-03 5.3e-03 1.1e-02 3.1e-02
+=== LINEARITY TEST (K-type, 6 bounces forward; M_r = 1e5 and 1e12) ===
+  M_r=1e+05 p_chi=300 k=0 Omega0=1e-14: f_shear/Omega0 = 43 35.4 23.1 10.4 1.87 0.398 | |beta| = 6.2e-07 1.7e-06 2.7e-06 3.4e-06 3.8e-06 3.8e-06
+  M_r=1e+05 p_chi=300 k=0 Omega0=1e-12: f_shear/Omega0 = 43 35.4 23.1 10.5 1.98 0.462 | |beta| = 6.2e-06 1.7e-05 2.7e-05 3.4e-05 3.8e-05 3.8e-05
+  M_r=1e+05 p_chi=300 k=0 Omega0=1e-10: f_shear/Omega0 = 43 35.4 23.7 12.5 6.48 6.73 | |beta| = 6.2e-05 1.7e-04 2.7e-04 3.4e-04 3.8e-04 4.1e-04
+  M_r=1e+05 p_chi=300 k=0 Omega0=1e-08: f_shear/Omega0 = 43 37 51.2 180 965 1.21e+04 | |beta| = 6.2e-04 1.7e-03 2.8e-03 4.4e-03 8.2e-03 2.0e-02
+  M_r=1e+05 p_chi=300 k=1 Omega0=1e-14: f_shear/Omega0 = 39.9 32.9 21.6 9.91 1.87 0.288 | |beta| = 5.7e-07 1.6e-06 2.5e-06 3.2e-06 3.6e-06 3.7e-06
+  M_r=1e+05 p_chi=300 k=1 Omega0=1e-12: f_shear/Omega0 = 39.9 33 21.9 10.5 2.3 0.106 | |beta| = 5.7e-06 1.6e-05 2.5e-05 3.2e-05 3.6e-05 3.7e-05
+  M_r=1e+05 p_chi=300 k=1 Omega0=1e-10: f_shear/Omega0 = 39.9 33.9 25.4 17 10 5.04 | |beta| = 5.7e-05 1.6e-04 2.6e-04 3.4e-04 4.0e-04 4.5e-04
+  M_r=1e+05 p_chi=300 k=1 Omega0=1e-08: f_shear/Omega0 = 39.9 43.8 82.2 308 2.31e+03 4.53e+04 | |beta| = 5.7e-04 1.7e-03 3.1e-03 5.4e-03 1.1e-02 3.4e-02
+  M_r=1e+05 p_chi=300 k=2 Omega0=1e-14: f_shear/Omega0 = 54.7 44.4 28.5 12.5 2.01 0.692 | |beta| = 7.7e-07 2.0e-06 3.1e-06 3.8e-06 4.3e-06 4.3e-06
+  M_r=1e+05 p_chi=300 k=2 Omega0=1e-12: f_shear/Omega0 = 54.7 44.4 28.5 12.5 2.08 0.787 | |beta| = 7.7e-06 2.0e-05 3.1e-05 3.8e-05 4.3e-05 4.3e-05
+  M_r=1e+05 p_chi=300 k=2 Omega0=1e-10: f_shear/Omega0 = 54.7 44.5 29 15 8.57 10.8 | |beta| = 7.7e-05 2.0e-04 3.1e-04 3.8e-04 4.3e-04 4.6e-04
+  M_r=1e+05 p_chi=300 k=2 Omega0=1e-08: f_shear/Omega0 = 54.7 46.7 74.4 306 2.01e+03 3.66e+04 | |beta| = 7.7e-04 2.0e-03 3.2e-03 5.3e-03 1.1e-02 3.1e-02
+  M_r=1e+05 p_chi=0 k=0 Omega0=1e-14: f_shear/Omega0 = 43.1 35.3 22.9 10.2 1.72 0.494 | |beta| = 6.2e-07 1.7e-06 2.7e-06 3.3e-06 3.7e-06 3.8e-06
+  M_r=1e+05 p_chi=0 k=0 Omega0=1e-12: f_shear/Omega0 = 43.1 35.3 22.9 10.3 1.82 0.552 | |beta| = 6.2e-06 1.7e-05 2.7e-05 3.3e-05 3.7e-05 3.8e-05
+  M_r=1e+05 p_chi=0 k=0 Omega0=1e-10: f_shear/Omega0 = 43.1 35.4 23.5 12.3 6.25 6.6 | |beta| = 6.2e-05 1.7e-04 2.7e-04 3.4e-04 3.8e-04 4.0e-04
+  M_r=1e+05 p_chi=0 k=0 Omega0=1e-08: f_shear/Omega0 = 43 36.9 51 179 956 1.2e+04 | |beta| = 6.2e-04 1.7e-03 2.8e-03 4.4e-03 8.1e-03 2.0e-02
+  M_r=1e+05 p_chi=0 k=1 Omega0=1e-14: f_shear/Omega0 = 39.9 32.9 21.4 9.68 1.72 0.368 | |beta| = 5.7e-07 1.6e-06 2.5e-06 3.2e-06 3.6e-06 3.7e-06
+  M_r=1e+05 p_chi=0 k=1 Omega0=1e-12: f_shear/Omega0 = 39.9 33 21.8 10.2 2.13 0.157 | |beta| = 5.7e-06 1.6e-05 2.5e-05 3.2e-05 3.6e-05 3.7e-05
+  M_r=1e+05 p_chi=0 k=1 Omega0=1e-10: f_shear/Omega0 = 39.9 33.9 25.2 16.7 9.65 4.64 | |beta| = 5.7e-05 1.6e-04 2.6e-04 3.4e-04 4.0e-04 4.5e-04
+  M_r=1e+05 p_chi=0 k=1 Omega0=1e-08: f_shear/Omega0 = 39.9 43.7 81.9 306 2.3e+03 4.48e+04 | |beta| = 5.7e-04 1.7e-03 3.1e-03 5.4e-03 1.1e-02 3.3e-02
+  M_r=1e+05 p_chi=0 k=2 Omega0=1e-14: f_shear/Omega0 = 54.7 44.4 28.3 12.2 1.83 0.836 | |beta| = 7.7e-07 2.0e-06 3.0e-06 3.8e-06 4.2e-06 4.3e-06
+  M_r=1e+05 p_chi=0 k=2 Omega0=1e-12: f_shear/Omega0 = 54.7 44.4 28.3 12.2 1.9 0.927 | |beta| = 7.7e-06 2.0e-05 3.0e-05 3.8e-05 4.2e-05 4.3e-05
+  M_r=1e+05 p_chi=0 k=2 Omega0=1e-10: f_shear/Omega0 = 54.7 44.4 28.8 14.7 8.29 10.7 | |beta| = 7.7e-05 2.0e-04 3.1e-04 3.8e-04 4.3e-04 4.5e-04
+  M_r=1e+05 p_chi=0 k=2 Omega0=1e-08: f_shear/Omega0 = 54.7 46.6 74.2 305 1.99e+03 3.61e+04 | |beta| = 7.7e-04 2.0e-03 3.2e-03 5.3e-03 1.1e-02 3.1e-02
+  M_r=1e+12 p_chi=300 k=0 Omega0=1e-18: f_shear/Omega0 = 3.4e+03 3.4e+03 3.41e+03 3.43e+03 3.46e+03 3.52e+03 | |beta| = 5.2e-08 1.5e-07 2.6e-07 3.6e-07 4.6e-07 5.6e-07
+  M_r=1e+12 p_chi=300 k=0 Omega0=1e-16: f_shear/Omega0 = 3.41e+03 3.42e+03 3.5e+03 3.69e+03 4.15e+03 5.15e+03 | |beta| = 5.2e-07 1.5e-06 2.6e-06 3.6e-06 4.7e-06 5.9e-06
+  M_r=1e+12 p_chi=300 k=0 Omega0=1e-14: f_shear/Omega0 = 3.41e+03 3.6e+03 4.86e+03 1.13e+04 4.27e+04 2.44e+05 | |beta| = 5.2e-06 1.6e-05 2.7e-05 4.1e-05 6.8e-05 1.3e-04
+  M_r=1e+12 p_chi=300 k=0 Omega0=1e-12: f_shear/Omega0 = 3.41e+03 6.89e+03 9.8e+04 7.43e+06 1.57e+10 9.37e+11 | |beta| = 5.2e-05 1.7e-04 5.1e-04 3.1e-03 1.2e-01 3.9e+00
+  M_r=1e+12 p_chi=300 k=1 Omega0=1e-18: f_shear/Omega0 = 3.41e+03 3.41e+03 3.42e+03 3.46e+03 3.53e+03 3.65e+03 | |beta| = 5.2e-08 1.5e-07 2.6e-07 3.6e-07 4.6e-07 5.7e-07
+  M_r=1e+12 p_chi=300 k=1 Omega0=1e-16: f_shear/Omega0 = 3.41e+03 3.45e+03 3.65e+03 4.13e+03 5.1e+03 6.95e+03 | |beta| = 5.2e-07 1.5e-06 2.6e-06 3.7e-06 4.9e-06 6.2e-06
+  M_r=1e+12 p_chi=300 k=1 Omega0=1e-14: f_shear/Omega0 = 3.4e+03 3.91e+03 6.47e+03 1.69e+04 6.97e+04 4.85e+05 | |beta| = 5.2e-06 1.6e-05 2.8e-05 4.7e-05 8.1e-05 1.6e-04
+  M_r=1e+12 p_chi=300 k=1 Omega0=1e-12: f_shear/Omega0 = 3.4e+03 1.01e+04 1.67e+05 1.9e+07 8.21e+10 7.55e+11 | |beta| = 5.2e-05 1.9e-04 6.4e-04 4.8e-03 2.7e-01 4.0e+00
+  M_r=1e+12 p_chi=300 k=2 Omega0=1e-18: f_shear/Omega0 = 3.43e+03 3.44e+03 3.44e+03 3.43e+03 3.45e+03 3.44e+03 | |beta| = 5.3e-08 1.6e-07 2.6e-07 3.6e-07 4.6e-07 5.7e-07
+  M_r=1e+12 p_chi=300 k=2 Omega0=1e-16: f_shear/Omega0 = 3.42e+03 3.42e+03 3.43e+03 3.49e+03 3.69e+03 4.28e+03 | |beta| = 5.3e-07 1.5e-06 2.6e-06 3.6e-06 4.6e-06 5.7e-06
+  M_r=1e+12 p_chi=300 k=2 Omega0=1e-14: f_shear/Omega0 = 3.42e+03 3.46e+03 4.09e+03 8.72e+03 3.16e+04 1.61e+05 | |beta| = 5.3e-06 1.6e-05 2.6e-05 3.9e-05 6.1e-05 1.1e-04
+  M_r=1e+12 p_chi=300 k=2 Omega0=1e-12: f_shear/Omega0 = 3.42e+03 5.42e+03 7.17e+04 4.23e+06 5.52e+09 8.26e+11 | |beta| = 5.3e-05 1.6e-04 4.4e-04 2.4e-03 6.9e-02 3.3e+00
+  M_r=1e+12 p_chi=0 k=0 Omega0=1e-18: f_shear/Omega0 = 3.41e+03 3.4e+03 3.41e+03 3.42e+03 3.46e+03 3.49e+03 | |beta| = 5.2e-08 1.5e-07 2.6e-07 3.6e-07 4.6e-07 5.6e-07
+  M_r=1e+12 p_chi=0 k=0 Omega0=1e-16: f_shear/Omega0 = 3.41e+03 3.43e+03 3.5e+03 3.7e+03 4.15e+03 5.16e+03 | |beta| = 5.2e-07 1.5e-06 2.6e-06 3.6e-06 4.7e-06 5.9e-06
+  M_r=1e+12 p_chi=0 k=0 Omega0=1e-14: f_shear/Omega0 = 3.41e+03 3.59e+03 4.86e+03 1.13e+04 4.27e+04 2.44e+05 | |beta| = 5.2e-06 1.6e-05 2.7e-05 4.1e-05 6.8e-05 1.3e-04
+  M_r=1e+12 p_chi=0 k=0 Omega0=1e-12: f_shear/Omega0 = 3.41e+03 6.89e+03 9.8e+04 7.43e+06 1.57e+10 9.37e+11 | |beta| = 5.2e-05 1.7e-04 5.1e-04 3.1e-03 1.2e-01 3.9e+00
+  M_r=1e+12 p_chi=0 k=1 Omega0=1e-18: f_shear/Omega0 = 3.41e+03 3.42e+03 3.44e+03 3.48e+03 3.55e+03 3.67e+03 | |beta| = 5.2e-08 1.5e-07 2.6e-07 3.6e-07 4.6e-07 5.7e-07
+  M_r=1e+12 p_chi=0 k=1 Omega0=1e-16: f_shear/Omega0 = 3.41e+03 3.45e+03 3.65e+03 4.13e+03 5.1e+03 6.95e+03 | |beta| = 5.2e-07 1.5e-06 2.6e-06 3.7e-06 4.9e-06 6.2e-06
+  M_r=1e+12 p_chi=0 k=1 Omega0=1e-14: f_shear/Omega0 = 3.4e+03 3.91e+03 6.47e+03 1.69e+04 6.97e+04 4.85e+05 | |beta| = 5.2e-06 1.6e-05 2.8e-05 4.7e-05 8.1e-05 1.6e-04
+  M_r=1e+12 p_chi=0 k=1 Omega0=1e-12: f_shear/Omega0 = 3.4e+03 1.01e+04 1.67e+05 1.9e+07 8.21e+10 7.55e+11 | |beta| = 5.2e-05 1.9e-04 6.4e-04 4.8e-03 2.7e-01 4.0e+00
+  M_r=1e+12 p_chi=0 k=2 Omega0=1e-18: f_shear/Omega0 = 3.41e+03 3.4e+03 3.39e+03 3.39e+03 3.39e+03 3.39e+03 | |beta| = 5.3e-08 1.5e-07 2.6e-07 3.6e-07 4.6e-07 5.6e-07
+  M_r=1e+12 p_chi=0 k=2 Omega0=1e-16: f_shear/Omega0 = 3.42e+03 3.42e+03 3.43e+03 3.49e+03 3.69e+03 4.29e+03 | |beta| = 5.3e-07 1.5e-06 2.6e-06 3.6e-06 4.6e-06 5.7e-06
+  M_r=1e+12 p_chi=0 k=2 Omega0=1e-14: f_shear/Omega0 = 3.42e+03 3.46e+03 4.09e+03 8.72e+03 3.16e+04 1.61e+05 | |beta| = 5.3e-06 1.6e-05 2.6e-05 3.9e-05 6.1e-05 1.1e-04
+  M_r=1e+12 p_chi=0 k=2 Omega0=1e-12: f_shear/Omega0 = 3.42e+03 5.42e+03 7.17e+04 4.23e+06 5.52e+09 8.26e+11 | |beta| = 5.3e-05 1.6e-04 4.4e-04 2.4e-03 6.9e-02 3.3e+00
+  nonlinear onset |beta_nl| (2% deviation): M_r=1e5: 2.66e-04, M_r=1e12: 1.57e-05  => |beta_nl| ~ M_r^-0.175 (two-point)

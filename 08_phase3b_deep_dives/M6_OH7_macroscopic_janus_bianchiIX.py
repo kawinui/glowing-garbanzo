@@ -1336,23 +1336,41 @@ def linearity_test():
     """Same initial direction (seed 5, k = 0..2) at amplitudes Omega_shear0 = 1e-14..1e-8 (M_r = 1e5, p_chi = 300 and 0):
     in the linear regime f_shear/Omega and |beta|/sqrt(Omega) must coincide; the bounce at which they separate measures the
     nonlinear onset amplitude (separation earlier at LARGER amplitude = nonlinearity, not precision)."""
-    V("\n=== LINEARITY TEST (K-type, M_r = 1e5, 6 bounces forward) ===")
+    V("\n=== LINEARITY TEST (K-type, 6 bounces forward; M_r = 1e5 and 1e12) ===")
     gp = gamma_params(GAMMA_MAIN)
     out = []
-    for pchi in (300.0, 0.0):
-        for k in range(3):
-            for Om in (1e-14, 1e-12, 1e-10, 1e-8):
-                cfg = case_config("lin", "K", Mr=1e5, pchi=pchi, nb=6, N=1, seed=5, om_lo=Om, om_hi=Om, beta_amp=0.5 * math.sqrt(Om))
-                P0 = (GAMMA_MAIN, gp["lam"], 1e5, 0.0, 4.0)
-                y0, P = make_ic(MODELS["K"], P0, *draw_ic(cfg, k))
-                r = integrate(MODELS["K"], P, y0, +1, 6, max_steps=100000)
-                Pa = list(P); Pa[5] = 0.0
-                recs = [event_record(MODELS["K"], Pa, e[1], e[3]) for e in r["events"] if e[2] == "bounce"]
-                o = dict(pchi=pchi, k=k, Om0=Om, status=r["status"], f_over_Om=[x["f_shear"] / Om for x in recs],
-                         beta=[math.hypot(x["beta_p"], x["beta_m"]) for x in recs])
-                out.append(o)
-                V(f"  p_chi={pchi:g} k={k} Omega0={Om:.0e}: f_shear/Omega0 = " + " ".join(f"{v:.3g}" for v in o["f_over_Om"])
-                  + " | |beta| = " + " ".join(f"{v:.1e}" for v in o["beta"]))
+    for Mr, amps in ((1e5, (1e-14, 1e-12, 1e-10, 1e-8)), (1e12, (1e-18, 1e-16, 1e-14, 1e-12))):
+        for pchi in (300.0, 0.0):
+            for k in range(3):
+                for Om in amps:
+                    cfg = case_config("lin", "K", Mr=Mr, pchi=pchi, nb=6, N=1, seed=5, om_lo=Om, om_hi=Om, beta_amp=0.5 * math.sqrt(Om))
+                    P0 = (GAMMA_MAIN, gp["lam"], Mr, 0.0, 4.0)
+                    y0, P = make_ic(MODELS["K"], P0, *draw_ic(cfg, k))
+                    r = integrate(MODELS["K"], P, y0, +1, 6, max_steps=100000)
+                    Pa = list(P); Pa[5] = 0.0
+                    recs = [event_record(MODELS["K"], Pa, e[1], e[3]) for e in r["events"] if e[2] == "bounce"]
+                    o = dict(Mr=Mr, pchi=pchi, k=k, Om0=Om, status=r["status"], f_over_Om=[x["f_shear"] / Om for x in recs],
+                             beta=[math.hypot(x["beta_p"], x["beta_m"]) for x in recs])
+                    out.append(o)
+                    V(f"  M_r={Mr:.0e} p_chi={pchi:g} k={k} Omega0={Om:.0e}: f_shear/Omega0 = " + " ".join(f"{v:.3g}" for v in o["f_over_Om"])
+                      + " | |beta| = " + " ".join(f"{v:.1e}" for v in o["beta"]))
+    # onset amplitude: first (bounce, amplitude) at which f/Omega deviates by > 2% from the smallest-amplitude reference
+    onset = {}
+    for Mr in (1e5, 1e12):
+        devs = []
+        for pchi in (300.0, 0.0):
+            for k in range(3):
+                rows = sorted([o for o in out if o["Mr"] == Mr and o["pchi"] == pchi and o["k"] == k], key=lambda o: o["Om0"])
+                ref = rows[0]["f_over_Om"]
+                for o in rows[1:]:
+                    for i, (a_, b_) in enumerate(zip(o["f_over_Om"], ref)):
+                        if abs(a_ / b_ - 1) > 0.02:
+                            devs.append(o["beta"][i]); break
+        onset[Mr] = dict(median_beta_at_2pct_deviation=float(np.median(devs)), min=float(min(devs)), max=float(max(devs)), n=len(devs))
+    expo = math.log10(onset[1e12]["median_beta_at_2pct_deviation"] / onset[1e5]["median_beta_at_2pct_deviation"]) / 7.0
+    V(f"  nonlinear onset |beta_nl| (2% deviation): M_r=1e5: {onset[1e5]['median_beta_at_2pct_deviation']:.2e}, "
+      f"M_r=1e12: {onset[1e12]['median_beta_at_2pct_deviation']:.2e}  => |beta_nl| ~ M_r^{expo:.3f} (two-point)")
+    out.append(dict(onset=onset, exponent=expo))
     RES_DIR.mkdir(exist_ok=True)
     (RES_DIR / "M6_linearity_test.json").write_text(json.dumps(to_json(out), indent=1))
     (RES_DIR / "M6_linearity_test_log.txt").write_text("\n".join(LOG) + "\n")

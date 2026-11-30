@@ -142,11 +142,27 @@ P("")
 lin_path = HERE / "results" / "M6_linearity_test.json"
 if lin_path.exists():
     lin = json.loads(lin_path.read_text())
-    P("#### ตาราง F4 — Linearity test (IC เดียวกัน, $M_r=10^5$): $f_{\\rm shear}/\\Omega_0$ ที่ bounce 1…6 และ $\\lvert\\beta\\rvert$ ที่ bounce 6\n")
-    P("| $p_\\chi$ | k | $\\Omega_0$ | $f/\\Omega_0$ (bounce 1…6) | $\\lvert\\beta\\rvert_6$ |")
-    P("|:---:|:---:|:---:|:---|:---:|")
+    P("#### ตาราง F4 — Linearity test (ทิศเริ่มต้นเดียวกัน, หลายแอมพลิจูด): $f_{\\rm shear}/\\Omega_0$ ที่ bounce 1…6 และ $\\lvert\\beta\\rvert$ ที่ bounce 6\n")
+    P("| $M_r$ | $p_\\chi$ | k | $\\Omega_0$ | $f/\\Omega_0$ (bounce 1…6) | $\\lvert\\beta\\rvert_6$ |")
+    P("|:---:|:---:|:---:|:---:|:---|:---:|")
     for o in lin:
-        P(f"| {o['pchi']:g} | {o['k']} | {o['Om0']:.0e} | " + " ".join(f"{v:.3g}" for v in o["f_over_Om"]) + f" | {o['beta'][-1]:.1e} |")
+        if "f_over_Om" not in o or o["pchi"] != 300.0:
+            continue
+        P(f"| {o['Mr']:.0e} | {o['pchi']:g} | {o['k']} | {o['Om0']:.0e} | " + " ".join(f"{v:.3g}" for v in o["f_over_Om"]) + f" | {o['beta'][-1]:.1e} |")
+    on = [o for o in lin if "onset" in o]
+    if on:
+        oo = on[0]["onset"]
+        ks = sorted(oo.keys(), key=float)
+        P("")
+        for k_ in ks:
+            v = oo[k_]
+            P(f"- onset ไม่เชิงเส้น (เบี่ยงจากแอมพลิจูดเล็กสุด > 2%, {v['n']} ลำดับ, รวม $p_\\chi$ = 300 และ 0): $M_r$ = {float(k_):.0e}: "
+              f"median $\\lvert\\beta_{{\\rm nl}}\\rvert$ = {v['median_beta_at_2pct_deviation']:.2e} (min {v['min']:.2e}, max {v['max']:.2e})")
+        e_ = on[0]["exponent"]
+        b12 = oo[ks[-1]]["median_beta_at_2pct_deviation"]; m12 = oo[ks[-1]]["min"]; m5 = oo[ks[0]]["min"]
+        e2 = math.log10(m12 / m5) / 7
+        P(f"- two-point scaling: $\\lvert\\beta_{{\\rm nl}}\\rvert\\propto M_r^{{{e_:.3f}}}$ (median) / $M_r^{{{e2:.3f}}}$ (min) ⇒ extrapolation (ติดป้าย EXTRAPOLATION) ที่ $M_r=10^{{123}}$: "
+          f"{b12*10**(e_*111):.1e} … {m12*10**(e2*111):.1e} ≪ ขอบ CMB $4.5\\times10^{{-9}}$")
     P("")
 lr_path = HERE / "results" / "M6_linear_longrun.json"
 if lr_path.exists():
