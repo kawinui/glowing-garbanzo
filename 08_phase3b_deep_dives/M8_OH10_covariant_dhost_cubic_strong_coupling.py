@@ -1166,14 +1166,18 @@ def zeta_transfer(bgf, k, t0=-20.0, t1=20.0, method="DOP853", rtol=1e-12, atol=1
     return dict(k=k, T=float(s.y[0, -1]), wronskian_maxdev=float(np.max(np.abs(W - 1))), nsteps=int(s.t.size))
 
 
-def chi_spectrum(bgf, ks, kappa, t_off=-6.0, w_off=0.5, t_i=-2.0e5, t_mid=-5.0, t_end=20.0, method="DOP853", rtol=1e-11, atol=1e-14):
+def chi_spectrum(bgf, ks, kappa, t_off=-6.0, w_off=0.5, t_i=None, t_mid=-5.0, t_end=20.0, method="DOP853", rtol=1e-11, atol=1e-14):
     """spectator chi with m^2(t) = -kappa/t^2 * (1 - tanh((t - t_off)/w))/2 (tachyonic during ekpyrosis, off before the bounce);
     Bunch-Davies WKB start at t_i; spectrum P(k) = k^3 |dchi|^2 at t_mid (before bounce) and t_end (after); tilt from a fit."""
     from scipy.integrate import solve_ivp
     a, H = bgf["a"], bgf["H"]
-    m2 = lambda x: -kappa / x**2 * (1 - math.tanh((x - t_off) / w_off)) / 2
+    m2 = lambda x: -kappa / max(x * x, t_off * t_off) * (1 - math.tanh((x - t_off) / w_off)) / 2   # exact -kappa/t^2 for t <= t_off; regular at t = 0
     out = {"t_mid": [], "t_end": [], "wronskian": []}
+    t_i_arg = t_i
     for k in ks:
+        # Bunch-Davies start deep inside the horizon for EVERY mode: t_i(k) = -2e4/k  =>  k/(aH) ~ 1e4 (leading-order WKB error
+        # (nu^2 - 1/4)/(k tau)^2 ~ 1e-8; a common t_i would leave the low-k end at k/aH ~ 50 and bias the tilt by ~5e-3)
+        t_i = t_i_arg if t_i_arg is not None else -2.0e4 / k
         aa = a(t_i)
         w = k / aa
         # adiabatic vacuum (leading WKB): dchi = e^{-i int w}/(a sqrt(2 k)) in conformal variables -> cosmic time
@@ -1750,44 +1754,46 @@ def main():
         save(res)
     # ---------------- Part 4
     V("\n=== PART 4: in-in diagnostics, conversion C2, ekpyrotic -> DHOST -> radiation matching ===")
-    if "part4" not in res:
-        P4 = {}
+    P4 = res.setdefault("part4", {})
+    if True:                                    # every Part-4 subsection is resumable on its own
         P4["c2"] = derive_c2_fnl()
-        # (a) minimal model: in-in f_NL at k ~ k_B with |t - t_gamma| > delta excised -> divergence law f_NL = C delta^{-p}
-        dl = (1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4)
-        mi = {}
-        for sh in ("equilateral", "squeezed", "folded"):
-            r = inin_bispectrum(cf, tg, 1.0, shape=sh, deltas=dl)
-            r["C_leading"] = r["fNL_vs_delta"]["0.0001"] * 1e-4**(-r["divergence_exponent"])
-            mi[sh] = r
-        r2 = inin_bispectrum(cf, tg, 1.0, deltas=dl, res=2)
-        rR = inin_bispectrum(cf, tg, 1.0, deltas=dl, method="Radau")
-        rd = inin_bispectrum(cf, tg, 1.0, deltas=dl, damp=0.02)
-        mi["convergence"] = dict(res2_rel=abs(r2["fNL_vs_delta"]["0.0001"] / mi["equilateral"]["fNL_vs_delta"]["0.0001"] - 1),
-                                 radau_rel=abs(rR["fNL_vs_delta"]["0.0001"] / mi["equilateral"]["fNL_vs_delta"]["0.0001"] - 1),
-                                 damp_abs_shift_delta01=abs(rd["fNL_vs_delta"]["0.1"] - mi["equilateral"]["fNL_vs_delta"]["0.1"]))
-        # classical super-horizon modes (CMB-like kappa = k/k_B): coefficient of the delta^{-3} divergence vs kappa
-        cm = {}
-        for kap in (1e-1, 3e-2, 1e-2):
-            r = inin_bispectrum(cf, tg, kap, ic="superhorizon", t_i=-20.0, deltas=(1e-2, 3e-3, 1e-3, 3e-4, 1e-4), amp=1e3)
-            cm[f"{kap:g}"] = dict(fNL_vs_delta=r["fNL_vs_delta"], divergence_exponent=r["divergence_exponent"],
-                                  C_leading=(r["fNL_vs_delta"]["0.0001"] - r["fNL_vs_delta"]["0.01"]) / (1e-4**-3 - 1e-2**-3))
-        kv = np.array([1e-1, 3e-2, 1e-2]); Cv = np.abs([cm[f"{k_:g}"]["C_leading"] for k_ in kv])
-        mi["superhorizon"] = dict(by_kappa=cm, C_kappa_power=float(np.polyfit(np.log(kv[1:]), np.log(Cv[1:]), 1)[0]))
-        P4["inin_minimal"] = mi
-        V("[M8-S4] minimal model, in-in f_NL(k ~ k_B) with |t - t_gamma| > delta: " +
-          ", ".join(f"{sh}: f_NL = {v['C_leading']:+.4e} (t_B/delta)^{-v['divergence_exponent']:.4f}" for sh, v in mi.items() if sh in ("equilateral", "squeezed", "folded")) +
-          f"; 2x quadrature {mi['convergence']['res2_rel']:.1e}, Radau {mi['convergence']['radau_rel']:.1e}; super-horizon C(kappa) ~ kappa^{mi['superhorizon']['C_kappa_power']:.2f}")
-        # (b) tuned model: regular vertex, integrated through t_gamma
-        tu = {}
-        for sh in ("equilateral", "squeezed", "folded"):
-            r1 = inin_bispectrum_reg(cft, tg, rv, 1.0, shape=sh)
-            r2 = inin_bispectrum_reg(cft, tg, rv, 1.0, shape=sh, res=2)
-            rR = inin_bispectrum_reg(cft, tg, rv, 1.0, shape=sh, method="Radau") if sh == "equilateral" else dict(fNL=float("nan"))
-            tu[sh] = dict(fNL=r1["fNL"], fNL_res2=r2["fNL"], fNL_Radau=rR["fNL"], wronskian=r1["wronskian_max"], sides=r1["sides"])
-        P4["inin_tuned"] = tu
-        V("[M8-S4] tuned model, in-in f_NL(k ~ k_B, t_e = 10 t_B) through t_gamma (regular vertex): " +
-          ", ".join(f"{sh}: {v['fNL']:+.5e} (2x {v['fNL_res2']:+.5e}, Radau {v['fNL_Radau']:+.5e})" for sh, v in tu.items()))
+        if "inin_minimal" not in P4:
+            # (a) minimal model: in-in f_NL at k ~ k_B with |t - t_gamma| > delta excised -> divergence law f_NL = C delta^{-p}
+            dl = (1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4)
+            mi = {}
+            for sh in ("equilateral", "squeezed", "folded"):
+                r = inin_bispectrum(cf, tg, 1.0, shape=sh, deltas=dl)
+                r["C_leading"] = r["fNL_vs_delta"]["0.0001"] * 1e-4**(-r["divergence_exponent"])
+                mi[sh] = r
+            r2 = inin_bispectrum(cf, tg, 1.0, deltas=dl, res=2)
+            rR = inin_bispectrum(cf, tg, 1.0, deltas=dl, method="Radau")
+            rd = inin_bispectrum(cf, tg, 1.0, deltas=dl, damp=0.02)
+            mi["convergence"] = dict(res2_rel=abs(r2["fNL_vs_delta"]["0.0001"] / mi["equilateral"]["fNL_vs_delta"]["0.0001"] - 1),
+                                     radau_rel=abs(rR["fNL_vs_delta"]["0.0001"] / mi["equilateral"]["fNL_vs_delta"]["0.0001"] - 1),
+                                     damp_abs_shift_delta01=abs(rd["fNL_vs_delta"]["0.1"] - mi["equilateral"]["fNL_vs_delta"]["0.1"]))
+            # classical super-horizon modes (CMB-like kappa = k/k_B): coefficient of the delta^{-3} divergence vs kappa
+            cm = {}
+            for kap in (1e-1, 3e-2, 1e-2):
+                r = inin_bispectrum(cf, tg, kap, ic="superhorizon", t_i=-20.0, deltas=(1e-2, 3e-3, 1e-3, 3e-4, 1e-4), amp=1e3)
+                cm[f"{kap:g}"] = dict(fNL_vs_delta=r["fNL_vs_delta"], divergence_exponent=r["divergence_exponent"],
+                                      C_leading=(r["fNL_vs_delta"]["0.0001"] - r["fNL_vs_delta"]["0.01"]) / (1e-4**-3 - 1e-2**-3))
+            kv = np.array([1e-1, 3e-2, 1e-2]); Cv = np.abs([cm[f"{k_:g}"]["C_leading"] for k_ in kv])
+            mi["superhorizon"] = dict(by_kappa=cm, C_kappa_power=float(np.polyfit(np.log(kv[1:]), np.log(Cv[1:]), 1)[0]))
+            P4["inin_minimal"] = mi
+            V("[M8-S4] minimal model, in-in f_NL(k ~ k_B) with |t - t_gamma| > delta: " +
+              ", ".join(f"{sh}: f_NL = {v['C_leading']:+.4e} (t_B/delta)^{-v['divergence_exponent']:.4f}" for sh, v in mi.items() if sh in ("equilateral", "squeezed", "folded")) +
+              f"; 2x quadrature {mi['convergence']['res2_rel']:.1e}, Radau {mi['convergence']['radau_rel']:.1e}; super-horizon C(kappa) ~ kappa^{mi['superhorizon']['C_kappa_power']:.2f}")
+        if "inin_tuned" not in P4:
+            # (b) tuned model: regular vertex, integrated through t_gamma
+            tu = {}
+            for sh in ("equilateral", "squeezed", "folded"):
+                r1 = inin_bispectrum_reg(cft, tg, rv, 1.0, shape=sh)
+                r2 = inin_bispectrum_reg(cft, tg, rv, 1.0, shape=sh, res=2)
+                rR = inin_bispectrum_reg(cft, tg, rv, 1.0, shape=sh, method="Radau") if sh == "equilateral" else dict(fNL=float("nan"))
+                tu[sh] = dict(fNL=r1["fNL"], fNL_res2=r2["fNL"], fNL_Radau=rR["fNL"], wronskian=r1["wronskian_max"], sides=r1["sides"])
+            P4["inin_tuned"] = tu
+            V("[M8-S4] tuned model, in-in f_NL(k ~ k_B, t_e = 10 t_B) through t_gamma (regular vertex): " +
+              ", ".join(f"{sh}: {v['fNL']:+.5e} (2x {v['fNL_res2']:+.5e}, Radau {v['fNL_Radau']:+.5e})" for sh, v in tu.items()))
         # ekpyrotic -> DHOST -> radiation
         cfe = ekp_closed_forms()
         ekp = EkpBackground(cfe)
@@ -1803,46 +1809,50 @@ def main():
         assert Gv.min() > 0
         V(f"[M8-S4] ekpyrotic -> DHOST -> radiation: w(early) = {P4['ekp_background']['w_early']:.4f}, w(late) = {P4['ekp_background']['w_late']:.4f}, "
           f"min G_S = min F_S = {Gv.min():.4f} > 0, c_s^2 = c_T^2 = 1, t_gamma = {float(tge):.6f}")
-        prov = bg_derivs_ekp(cfe, ekp)
-        tpe = tune_p3(cfe, tge, args.workers, bgd=prov[1], cache_file=CACHE / "PP_p3_ekp.pkl")
-        cfe_t = dict(cfe, p3=tuned_p3_expr(tpe["coeffs"], tge, sigma_p3))
-        prov_t = bg_derivs_ekp(cfe_t, ekp)
-        rve = RegVertex(cfe_t, tge, bgd_mp=prov_t[1])
-        rve.precompute([tuple(l * x for x in SHAPES_F[sh]) for sh in SHAPES_F for l in LAMS], args.workers)
-        P4["ekp_p3_conditions"] = dict(residual=tpe["residual"], taylor=tpe["taylor"], rv_ibp_residual_max=max(rve.residuals.values()))
-        V(f"[M8-S4] ekpyrotic background: gamma-crossing conditions " + ", ".join(f"{k_} = {v[:14]}" for k_, v in tpe["taylor"].items()) +
-          f" (residual {tpe['residual']:.1e}); regular-vertex IBP residual {max(rve.residuals.values()):.1e}")
-        tgr = np.unique(np.concatenate([np.linspace(-10, 10, 801), float(tge) + np.concatenate([-near_pts, near_pts, -np.geomspace(0.03, 0.3, 10), np.geomspace(0.03, 0.3, 10)])]))
-        P4["ekp_strong_coupling"] = strong_coupling_scan(cfe_t, tge, tgr, "ekpyrotic->DHOST + tuned P_XXX (E_B scan)", bgprov=prov_t, vfun=rve)
-        P4["zeta_transfer"] = {}
-        for k in (1e-3, 1e-2, 1e-1):
-            rD = zeta_transfer(bgfe, k); rR = zeta_transfer(bgfe, k, method="Radau")
-            P4["zeta_transfer"][f"{k:g}"] = dict(T_DOP853=rD["T"], T_Radau=rR["T"], wronskian=rD["wronskian_maxdev"], T_minus_1=rD["T"] - 1)
-        V("[M8-S4] zeta~ transfer through ekpyrosis + bounce (t = -20 -> +20): " +
-          ", ".join(f"k={k}: T-1 = {v['T_minus_1']:+.2e} (Radau {v['T_Radau'] - 1:+.2e}, W {v['wronskian']:.1e})" for k, v in P4["zeta_transfer"].items()))
-        ns_t = 0.9743
-        nu = 1.5 - (ns_t - 1) / 2
-        kappa = (49 / 64) * (nu**2 - 0.25 + 6 / 49)
-        ks = np.geomspace(3e-4, 3e-3, 7)
-        chD = chi_spectrum(bgfe, ks, kappa); chR = chi_spectrum(bgfe, ks, kappa, method="Radau")
-        P4["chi"] = dict(kappa=kappa, ns_target=ns_t, ns_before=chD["ns_before"], ns_after=chD["ns_after"], ns_after_Radau=chR["ns_after"],
-                         wronskian=chD["wronskian_maxdev"], P_ratio=chD["P_ratio"])
-        V(f"[M8-S4] entropic chi (kappa = {kappa:.4f} for n_s = {ns_t}): n_s before bounce {chD['ns_before']:.5f}, after {chD['ns_after']:.5f} "
-          f"(Radau {chR['ns_after']:.5f}); Wronskian {chD['wronskian_maxdev']:.1e}")
-        # tensors: Omega_GW^exact on the ekpyrotic -> DHOST background (M7 solver); M2a background = M7 BG-4
-        xs = np.geomspace(1e-3, 20, 24 if args.fast else 60)
-        ten = tensor_spectrum(ekp, xs)
-        ns_ = np.array([r["n"] for r in ten])
-        I3 = float(np.trapezoid(xs**4 * ns_, np.log(xs)))
-        T = {}
-        for EB in (1e14, 1e15, 1e16, 1e17, 1e18):
-            mu = mu_of_EB(EB)
-            Ob = I3 / (3 * math.pi**2 * mu**2 * ekp.H2a4)
-            T[f"{EB:.0e}"] = dict(mu=mu, Omega_b=Ob, OmGW_h2=OR0H2 * G_DIL * Ob)
-        P4["tensor"] = T
-        P4["tensor_spectrum"] = dict(k=xs.tolist(), n=ns_.tolist(), I3=I3, wronskian_rel_max=float(max(r["wronskian"] for r in ten)))
-        V(f"[M8-S4] tensors on ekpyrotic->DHOST: I3 = int k^3 n dk = {I3:.4e}; Omega_GW h^2 = " +
-          ", ".join(f"{k_}: {v['OmGW_h2']:.2e}" for k_, v in T.items()))
+        if "ekp_strong_coupling" not in P4:
+            prov = bg_derivs_ekp(cfe, ekp)
+            tpe = tune_p3(cfe, tge, args.workers, bgd=prov[1], cache_file=CACHE / "PP_p3_ekp.pkl")
+            cfe_t = dict(cfe, p3=tuned_p3_expr(tpe["coeffs"], tge, sigma_p3))
+            prov_t = bg_derivs_ekp(cfe_t, ekp)
+            rve = RegVertex(cfe_t, tge, bgd_mp=prov_t[1])
+            rve.precompute([tuple(l * x for x in SHAPES_F[sh]) for sh in SHAPES_F for l in LAMS], args.workers)
+            P4["ekp_p3_conditions"] = dict(residual=tpe["residual"], taylor=tpe["taylor"], rv_ibp_residual_max=max(rve.residuals.values()))
+            V(f"[M8-S4] ekpyrotic background: gamma-crossing conditions " + ", ".join(f"{k_} = {v[:14]}" for k_, v in tpe["taylor"].items()) +
+              f" (residual {tpe['residual']:.1e}); regular-vertex IBP residual {max(rve.residuals.values()):.1e}")
+            tgr = np.unique(np.concatenate([np.linspace(-10, 10, 801), float(tge) + np.concatenate([-near_pts, near_pts, -np.geomspace(0.03, 0.3, 10), np.geomspace(0.03, 0.3, 10)])]))
+            P4["ekp_strong_coupling"] = strong_coupling_scan(cfe_t, tge, tgr, "ekpyrotic->DHOST + tuned P_XXX (E_B scan)", bgprov=prov_t, vfun=rve)
+        if "zeta_transfer" not in P4:
+            P4["zeta_transfer"] = {}
+            for k in (1e-3, 1e-2, 1e-1):
+                rD = zeta_transfer(bgfe, k); rR = zeta_transfer(bgfe, k, method="Radau")
+                P4["zeta_transfer"][f"{k:g}"] = dict(T_DOP853=rD["T"], T_Radau=rR["T"], wronskian=rD["wronskian_maxdev"], T_minus_1=rD["T"] - 1)
+            V("[M8-S4] zeta~ transfer through ekpyrosis + bounce (t = -20 -> +20): " +
+              ", ".join(f"k={k}: T-1 = {v['T_minus_1']:+.2e} (Radau {v['T_Radau'] - 1:+.2e}, W {v['wronskian']:.1e})" for k, v in P4["zeta_transfer"].items()))
+        if "chi" not in P4:
+            ns_t = 0.9743
+            nu = 1.5 - (ns_t - 1) / 2
+            kappa = (49 / 64) * (nu**2 - 0.25 + 6 / 49)
+            ks = np.geomspace(3e-5, 3e-4, 7)                  # k/(aH) <= 0.015 at the tachyonic switch-off (t = -6 t_B)
+            chD = chi_spectrum(bgfe, ks, kappa); chR = chi_spectrum(bgfe, ks, kappa, method="Radau")
+            P4["chi"] = dict(kappa=kappa, ns_target=ns_t, ns_before=chD["ns_before"], ns_after=chD["ns_after"], ns_after_Radau=chR["ns_after"],
+                             wronskian=chD["wronskian_maxdev"], P_ratio=chD["P_ratio"])
+            V(f"[M8-S4] entropic chi (kappa = {kappa:.4f} for n_s = {ns_t}): n_s before bounce {chD['ns_before']:.5f}, after {chD['ns_after']:.5f} "
+              f"(Radau {chR['ns_after']:.5f}); Wronskian {chD['wronskian_maxdev']:.1e}")
+        if "tensor" not in P4:
+            # tensors: Omega_GW^exact on the ekpyrotic -> DHOST background (M7 solver); M2a background = M7 BG-4
+            xs = np.geomspace(1e-3, 20, 24 if args.fast else 60)
+            ten = tensor_spectrum(ekp, xs)
+            ns_ = np.array([r["n"] for r in ten])
+            I3 = float(np.trapezoid(xs**4 * ns_, np.log(xs)))
+            T = {}
+            for EB in (1e14, 1e15, 1e16, 1e17, 1e18):
+                mu = mu_of_EB(EB)
+                Ob = I3 / (3 * math.pi**2 * mu**2 * ekp.H2a4)
+                T[f"{EB:.0e}"] = dict(mu=mu, Omega_b=Ob, OmGW_h2=OR0H2 * G_DIL * Ob)
+            P4["tensor"] = T
+            P4["tensor_spectrum"] = dict(k=xs.tolist(), n=ns_.tolist(), I3=I3, wronskian_rel_max=float(max(r["wronskian"] for r in ten)))
+            V(f"[M8-S4] tensors on ekpyrotic->DHOST: I3 = int k^3 n dk = {I3:.4e}; Omega_GW h^2 = " +
+              ", ".join(f"{k_}: {v['OmGW_h2']:.2e}" for k_, v in T.items()))
         res["part4"] = P4
         save(res)
     # ---------------- Part 5
@@ -1860,6 +1870,32 @@ def main():
         farw[k_] = dict(min_Lambda_over_HB=float(lam[i]), t_at_min=float(tt[i]), operator_at_min="(regular region)")
     res["part5"]["far_region"] = farw
     res["part5"]["E_B_max_far"] = eb_crossing(farw)
+    # the criterion of the mission (Lambda_sc >> H_B at t = 0 and t_gamma) applies to the bounce region |t| <= 2 t_B; outside it the
+    # relevant comparison is with the local expansion rate: Lambda_sc(t) / |H(t)|  (H in units of H_B = 1/t_B)
+    def region_stats(scan, Hfun, label):
+        tt_ = np.asarray(scan["t"])[::max(1, len(scan["t"]) // 400)]
+        out = {}
+        for k_, v in scan["EB"].items():
+            lam = np.asarray(v["lam_t"]); t_ = tt_[:len(lam)]
+            inb = np.abs(t_) <= 2.0
+            ib = int(np.argmin(np.where(inb, lam, np.inf)))
+            Hl = np.abs(np.array([Hfun(x) for x in t_]))
+            ratio = np.where(inb, np.inf, lam / np.maximum(Hl, 1e-300))
+            io = int(np.argmin(ratio))
+            out[k_] = dict(min_Lambda_over_HB=float(lam[ib]), t_at_min=float(t_[ib]), operator_at_min=f"(bounce region, {label})",
+                           min_Lambda_over_localH_outside=float(ratio[io]), t_localH=float(t_[io]))
+        return out
+    Hm2a = lambda x: x / (2 * (1 + x * x))
+    res["part5"]["bounce_region_tuned"] = region_stats(res["part3"]["tuned"], Hm2a, "M2a tuned")
+    res["part5"]["E_B_max_bounce_region"] = eb_crossing(res["part5"]["bounce_region_tuned"])
+    if "ekp_strong_coupling" in res.get("part4", {}):
+        ekpH = sp.lambdify(TS, ekp_closed_forms()["H"], "math")
+        res["part5"]["bounce_region_ekp"] = region_stats(res["part4"]["ekp_strong_coupling"], ekpH, "ekpyrotic tuned")
+        res["part5"]["E_B_max_bounce_region_ekp"] = eb_crossing(res["part5"]["bounce_region_ekp"])
+    V(f"[M8-S5] bounce region |t| <= 2 t_B: E_B,max = {res['part5']['E_B_max_bounce_region'].get('E_B_max')} GeV (M2a tuned), "
+      f"{res['part5'].get('E_B_max_bounce_region_ekp', {}).get('E_B_max')} GeV (ekpyrotic tuned); outside: min Lambda_sc/|H(t)| at E_B = 1e16 = "
+      f"{res['part5']['bounce_region_tuned']['1e+16']['min_Lambda_over_localH_outside']:.3e} (M2a), "
+      f"{res['part5'].get('bounce_region_ekp', {}).get('1e+16', {}).get('min_Lambda_over_localH_outside', float('nan')):.3e} (ekpyrotic)")
     if "ekp_strong_coupling" in res.get("part4", {}):
         res["part5"]["E_B_max_crit1_ekp"] = eb_crossing({k_: dict(min_Lambda_over_HB=v["min_Lambda_over_HB"], operator_at_min=v["operator_at_min"],
                                                                   t_at_min=v["t_at_min"]) for k_, v in res["part4"]["ekp_strong_coupling"]["EB"].items()})

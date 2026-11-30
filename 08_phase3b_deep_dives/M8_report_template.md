@@ -12,7 +12,7 @@
 
 ## 0. คำตัดสิน (Executive Verdict)
 
-**คำตอบสั้น: แบบจำลอง minimal พังที่ระดับ cubic (STRONG-COUPLING NO-GO ที่ γ-crossing) แต่ความพังนี้ถูกซ่อมได้อย่างแม่นตรงด้วยเงื่อนไขสามข้อบน $P_{XXX}(\phi)$ ที่ $\phi_\gamma$ — หลังซ่อม DHOST Ia รอดที่ระดับ cubic เฉพาะ $E_B\lesssim$ {{EBmax}} GeV (เกณฑ์ $\min_t\Lambda_{\rm sc}\ge10H_B$, ฐาน operator ที่ใช้ซึ่งให้ค่าอนุรักษ์นิยม) และไม่เกิน {{EBmax_far}} GeV ในทุก completion (ขีดจำกัดจากบริเวณปกติ $\lvert t-t_\gamma\rvert>0.3t_B$); ในหน้าต่างนี้ $T_b>\Lambda_{\rm sc}$ เสมอ ⇒ ต้องเป็น bounce "เย็น" แล้ว reheat หลัง bounce ที่ $T_{\rm rh}<\Lambda_{\rm sc}$**
+**คำตอบสั้น: แบบจำลอง minimal พังที่ระดับ cubic (STRONG-COUPLING NO-GO ที่ γ-crossing) แต่ความพังนี้ถูกซ่อมได้อย่างแม่นตรงด้วยเงื่อนไขสามข้อบน $P_{XXX}(\phi)$ ที่ $\phi_\gamma$ — หลังซ่อม DHOST Ia รอดที่ระดับ cubic เฉพาะ $E_B\lesssim$ {{EBmax_br}} GeV (เกณฑ์ $\Lambda_{\rm sc}\ge10H_B$ ในบริเวณ bounce $\lvert t\rvert\le2t_B$ ซึ่งรวม $t=0$ และ $t_\gamma$; บนพื้นหลัง ekpyrotic → DHOST: {{EBmax_br_ekp}} GeV); ในหน้าต่างนี้ $T_b>\Lambda_{\rm sc}$ เสมอ ⇒ ต้องเป็น bounce "เย็น" แล้ว reheat หลัง bounce ที่ $T_{\rm rh}<\Lambda_{\rm sc}$**
 
 1. **γ-crossing หลีกเลี่ยงไม่ได้ (ทฤษฎีบท):** $\tilde\Theta=H(1+2f_1)-q_1\to H$ เมื่อ $\lvert t\rvert\to\infty$ (GR recovery) และ $H$ เปลี่ยนเครื่องหมายผ่าน bounce ⇒ มี $t_\gamma$ ที่ $\tilde\Theta(t_\gamma)=0$ เสมอ (ที่นี่ $t_\gamma$ = {{tg}} $t_B$); $F_S=\tfrac1a\tfrac{d}{dt}(a\mathcal N/\tilde\Theta)-1$ ปกติได้ก็ต่อเมื่อ $\mathcal N(t_\gamma)=1+2f_X=0$ แม่นตรง (⇒ $\beta_1(t_\gamma)=1$)
 2. **Action โคแวเรียนต์และพื้นหลัง: ผ่าน.** $P,Q,f,A_4$ แบบปิด, $c_T=1$ ทุกเวลาและทุก $X$, ไม่มี GW decay, degeneracy class Ia (residual 0), สมการพื้นหลังไม่เชิงเส้นเต็ม residual ≤ {{bg_res_max}} (40 หลัก รวม $t=0$ และ $t_\gamma$), กลับสู่ GR ($f_X,Q,A_i\propto t^{-2}$)
@@ -29,12 +29,12 @@
 | $S^{(3)}$ ถูกต้อง? | **ใช่** — FD โคแวเรียนต์ {{fd_S3_max}}, Ward {{ward_max}} | ตาราง F, W |
 | pole จริงที่ $t_\gamma$ (minimal)? | **ใช่** — ลบด้วย IBP ไม่ได้ ({{ibp_min_eq}}), $f_{\rm NL}\propto\delta^{-{{p_eq}}}$ | ตาราง L1–L3, B1 |
 | ซ่อมได้? เงื่อนไข? | **ได้ แม่นตรง** — 3 เงื่อนไขบน $P_{XXX}$ ที่ $\phi_\gamma$ (residual {{res_p3}}) | ตาราง L4–L7 |
-| $\Lambda_{\rm sc}\ge10H_B$ (tuned) | $E_B\lesssim$ {{EBmax}} GeV (ฐานที่ใช้), ขอบบนทุก completion ≤ {{EBmax_far}} GeV | ตาราง S2, S4, S5 |
+| $\Lambda_{\rm sc}\ge10H_B$ (tuned) | $E_B\lesssim$ {{EBmax_br}} GeV (M2a) / {{EBmax_br_ekp}} GeV (ekpyrotic); ความไวต่อรูปการขยาย $P_{XXX}$: ไม่ขยายเลย ({{EBmax_far}} GeV) | ตาราง S2, S4, S5 |
 | $T_b<\Lambda_{\rm sc}$? | **ไม่ผ่านทุก $E_B$** ⇒ CONDITIONAL: reheat หลัง bounce ที่ $T_{\rm rh}\le\Lambda_{\rm sc}$ (เช่น $E_B$ = 1e15: $T_{\rm rh}\le$ {{Trh_1e15}} GeV) | ตาราง S5 |
 | ข้อมูล 2026 | ผ่านทั้งหมดภายในหน้าต่าง (ตาราง O) | ตาราง O |
-| คำแนะนำ Mission 4 | ดำเนินต่อด้วย **tuned DHOST Ia** ที่ $E_B\lesssim$ {{EBmax}} GeV + reheating หลัง bounce — ส่วน 9 | ส่วน 9 |
+| คำแนะนำ Mission 4 | ดำเนินต่อด้วย **tuned DHOST Ia** ที่ $E_B\lesssim$ {{EBmax_br_ekp}} GeV + reheating หลัง bounce — ส่วน 9 | ส่วน 9 |
 
-**สถานะใหม่:** `OH-10` → **CONDITIONAL-SURVIVES (ระดับ cubic)**: minimal completion = **FALSIFIED (strong coupling ที่ γ-crossing)**; completion ที่มี $P_{XXX}$ ปรับแม่นตรง = รอดในหน้าต่าง $E_B\lesssim$ {{EBmax}}–{{EBmax_far}} GeV โดยต้อง reheat หลัง bounce; ระดับ quartic ขึ้นไปยังเปิด (ส่วน 8)
+**สถานะใหม่:** `OH-10` → **CONDITIONAL-SURVIVES (ระดับ cubic)**: minimal completion = **FALSIFIED (strong coupling ที่ γ-crossing)**; completion ที่มี $P_{XXX}$ ปรับแม่นตรง = รอดในหน้าต่าง $10^{13}\le E_B\lesssim$ {{EBmax_br}} GeV โดยต้อง reheat หลัง bounce; $E_B\ge10^{16}$ GeV (รวมขอบ BBN ของ M7 ที่ 1.09e18) **ไม่ผ่าน** เกณฑ์ strong coupling; ระดับ quartic ขึ้นไปยังเปิด (ส่วน 8)
 
 ---
 
@@ -128,7 +128,7 @@ principal parts เป็นฟังก์ชัน affine ของข้อ�
 {{TABLE:S3}}
 {{TABLE:S4}}
 
-**หน้าต่าง $E_B$ (ตาราง S5):** เกณฑ์ (1) ผ่านเมื่อ $E_B\lesssim$ {{EBmax}} GeV (interpolation log-log ระหว่างจุดสแกน); ขอบบนที่ไม่ขึ้นกับรูปแบบการขยาย $P_{XXX}$ (บริเวณ $\lvert t-t_\gamma\rvert>0.3$, เหมือนกันทุก completion ที่ tuning อยู่ภายในบริเวณนั้น) = {{EBmax_far}} GeV; ในฐาน operator อื่น ค่า $\Lambda_{\rm sc}$ ใกล้ $t_\gamma$ อาจสูงกว่า (total derivative เปลี่ยนการแยก operator แต่ไม่เปลี่ยนพลวัต) ⇒ หน้าต่างจริงอยู่ระหว่างสองค่านี้. เกณฑ์ (2) **ไม่ผ่านที่ $E_B$ ใด** ($T_b/H_B\propto\mu^{1/2}$ โตเร็วกว่า $\Lambda_{\rm sc}/H_B\propto\mu^{1/(n-1)}$, $n\ge3$) ⇒ ต้องเป็น bounce ที่ไม่มีพลาสมาร้อนระดับ $T_b$ และ reheat หลัง bounce ที่ $T_{\rm rh}\le\Lambda_{\rm sc}$ — ถ้าช่วงระหว่าง bounce กับ reheating เป็นแบบ $w=0$ ความถี่สเกล bounce วันนี้ลดจาก {{fBr_1e15}} Hz เป็น {{fBm_1e15}} Hz และ $\Omega_{\rm GW}$ ถูกเจือจาง ×{{dil_1e15}} (ที่ $E_B$ = 1e15 GeV); $k_B=a_BH_B$ เองไม่เปลี่ยน
+**หน้าต่าง $E_B$ (ตาราง S5):** เกณฑ์ (1) ในบริเวณ bounce ($\lvert t\rvert\le2t_B$) ผ่านเมื่อ $E_B\lesssim$ {{EBmax_br}} GeV (M2a; interpolation log-log ระหว่างจุดสแกน, ตัวดำเนินการเดียวกันที่ทั้งสองปลาย; ทั้งกริด $[-10,10]t_B$ ให้ {{EBmax}} GeV) และ {{EBmax_br_ekp}} GeV บนพื้นหลัง ekpyrotic; จุดอ่อนที่สุดอยู่ที่ $t\approx$ {{tmin_1e15}} $t_B$ ($\lvert t-t_\gamma\rvert\approx0.35t_B$) ไม่ใช่ที่ $t_\gamma$ เอง ($\Lambda_{\rm sc}(t_\gamma)/H_B$ = {{Ltg_1e15}} ที่ $E_B$ = 1e15). ที่เวลาเดียวกัน minimal model (ไม่มี $P_{XXX}$) ให้ {{Lfar_1e15}} แทน {{Lt_1e15}} ⇒ รูปการขยาย $P_{XXX}$ นอก $\phi_\gamma$ เปลี่ยน $E_{B,\max}$ เพียง ~15% ({{EBmax_far}} vs {{EBmax}} GeV). นอกบริเวณ bounce เกณฑ์ที่เหมาะคือเทียบกับอัตราขยายท้องถิ่น: $\min\Lambda_{\rm sc}/\lvert H(t)\rvert$ = {{locH_1e16}} (M2a) / {{locHe_1e16}} (ekpyrotic) ที่ $E_B$ = 1e16 GeV ⇒ เฟส ekpyrotic/รังสีห่างไกลจาก strong coupling. เกณฑ์ (2) **ไม่ผ่านที่ $E_B$ ใด** ($T_b/H_B\propto\mu^{1/2}$ โตเร็วกว่า $\Lambda_{\rm sc}/H_B\propto\mu^{1/(n-1)}$, $n\ge3$) ⇒ ต้องเป็น bounce ที่ไม่มีพลาสมาร้อนระดับ $T_b$ และ reheat หลัง bounce ที่ $T_{\rm rh}\le\Lambda_{\rm sc}$ — ถ้าช่วงระหว่าง bounce กับ reheating เป็นแบบ $w=0$ ความถี่สเกล bounce วันนี้ลดจาก {{fBr_1e15}} Hz เป็น {{fBm_1e15}} Hz และ $\Omega_{\rm GW}$ ถูกเจือจาง ×{{dil_1e15}} (ที่ $E_B$ = 1e15 GeV); $k_B=a_BH_B$ เองไม่เปลี่ยน
 
 {{TABLE:S5}}
 
@@ -183,13 +183,13 @@ principal parts เป็นฟังก์ชัน affine ของข้อ�
 1. **ระดับ quartic ขึ้นไป:** $\delta N^n\sim\tilde\Theta^{-n}$ จะสร้าง pole อันดับสูงขึ้นที่ทุกอันดับ $n$; แต่ละอันดับมีฟังก์ชันอิสระใหม่ $P_{X^n}(\phi)$ ที่เข้าแบบ $2^n n!\,a^3p_n\dot{\tilde\zeta}^n/\tilde\Theta^n$ — คาดว่าปรับได้ทีละอันดับ แต่ยังไม่ได้พิสูจน์ และการลู่เข้าของอนุกรม $P(\phi_\gamma,X)$ ที่ได้เป็นคำถามเปิด
 2. **lapse เชิงเส้น:** $\delta X=2\dot{\tilde\zeta}/\tilde\Theta$ ไดเวอร์จที่ $t_\gamma$ แม้ใน tuned model — ไม่กระทบ observable ที่สร้างจาก $\tilde\zeta$ แต่สสารที่ couple กับ $X$ โดยตรงจะเห็น
 3. **ค่าสัมบูรณ์ของ $f_{\rm NL}$:** vertex on-shell ได้มาจาก field redefinition; พจน์ขอบเขต $\langle\delta\tilde\zeta\,\tilde\zeta\tilde\zeta\rangle$ ที่ $t_e$ (และ $t_i$ สำหรับสถานะเริ่มต้นคลาสสิก) ยังไม่ได้ใส่ — ตรวจแล้วว่าส่วนจำกัดบนสเกล super-horizon ขึ้นกับ $(t_i,t_e)$ จึงไม่รายงานเป็นคำทำนาย; ส่วนไดเวอร์จ (minimal) เป็นท้องถิ่นที่ $t_\gamma$ ไม่ขึ้นกับเรื่องนี้
-4. **ฐาน operator:** $\Lambda_{\rm sc}$ ใกล้ $t_\gamma$ ใน tuned model ขึ้นกับการเลือก $w$ ($\sigma_b$ = 0.3) และรูปการขยาย $P_{XXX}$ ($\sigma$ = {{p3sigma}}); ค่าที่รายงานเป็นแบบอนุรักษ์นิยม; ขอบบน {{EBmax_far}} GeV ไม่ขึ้นกับตัวเลือกเหล่านี้
+4. **ฐาน operator และรูปการขยาย:** $\Lambda_{\rm sc}$ ใกล้ $t_\gamma$ ใน tuned model ขึ้นกับการเลือก $w$ ($\sigma_b$ = 0.3) และรูปการขยาย $P_{XXX}$ ($\sigma$ = {{p3sigma}}) เพราะ total derivative เปลี่ยนการแยก operator (ไม่เปลี่ยนพลวัต) — การประมาณด้วยฐานใดฐานหนึ่งจึงเป็นค่าอนุรักษ์นิยม; ความไวที่วัดได้ ~15% ใน $E_{B,\max}$ (ส่วน 4); การหาค่าเหมาะที่สุดเหนือ $P_{XXX}(\phi)$ ทั้งฟังก์ชันยังไม่ได้ทำ
 
 ---
 
 ## 9. คำแนะนำ Mission 4
 
-DHOST Ia **รอด** (แบบมีเงื่อนไข) ⇒ แนะนำ **Mission 4 = initial conditions สำหรับ Bounded Cyclic Ekpyrotic + การเจือจาง GW/entropy ต่อวัฏจักร (`OH-7`)** บนพื้นหลัง ekpyrotic → tuned DHOST Ia ที่ $E_B\lesssim$ {{EBmax}} GeV โดย:
+DHOST Ia **รอด** (แบบมีเงื่อนไข) ⇒ แนะนำ **Mission 4 = initial conditions สำหรับ Bounded Cyclic Ekpyrotic + การเจือจาง GW/entropy ต่อวัฏจักร (`OH-7`)** บนพื้นหลัง ekpyrotic → tuned DHOST Ia ที่ $E_B\lesssim$ {{EBmax_br_ekp}} GeV โดย:
 1. ใช้ $P_{XXX}$ ที่ปรับแม่นตรงที่ $\phi_\gamma$ ของแต่ละวัฏจักร (เงื่อนไขขึ้นกับพื้นหลัง: ตาราง L6 แสดงทั้ง M2a และ ekpyrotic) และขยายการตรวจไปที่ quartic ($P_{XXXX}$) เป็นงานแรก
 2. ใส่ช่วง reheating หลัง bounce ($T_{\rm rh}\le\Lambda_{\rm sc}$) อย่างชัดเจน — ช่วง $w\approx0$ ระหว่าง bounce กับ reheating ให้การเจือจาง GW ต่อวัฏจักร ×$(\rho_{\rm rh}/E_B^4)^{1/3}$ ซึ่งเป็นกลไกเจือจางตามธรรมชาติที่ M7 ต้องการสำหรับวัฏจักรจำนวนมาก
 3. คำนวณ entropy ต่อวัฏจักรจาก $T_{\rm rh}$ (ไม่ใช่ $T_b$) และเงื่อนไข non-identicality ($T_{\rm rh}/T_c^{\rm EW}\gg4$ ผ่านทุก $E_B$ ในหน้าต่าง: ตาราง S5)

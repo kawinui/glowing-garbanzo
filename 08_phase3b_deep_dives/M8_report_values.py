@@ -82,6 +82,17 @@ def values(R):
     em = P5.get("E_B_max_crit1", {})
     V["EBmax"] = _e(em.get("E_B_max")); V["EBmax_ekp"] = _e(P5.get("E_B_max_crit1_ekp", {}).get("E_B_max"))
     V["EBmax_far"] = _e(P5.get("E_B_max_far", {}).get("E_B_max"))
+    V["EBmax_br"] = _e(P5.get("E_B_max_bounce_region", {}).get("E_B_max"))
+    V["EBmax_br_ekp"] = _e(P5.get("E_B_max_bounce_region_ekp", {}).get("E_B_max"))
+    br_ = P5.get("bounce_region_tuned", {}); bre = P5.get("bounce_region_ekp", {})
+    for k_ in br_:
+        tag = k_.replace("e+", "e").replace(".", "p")
+        V[f"locH_{tag}"] = _e(br_[k_]["min_Lambda_over_localH_outside"]); V[f"locHe_{tag}"] = _e(bre.get(k_, {}).get("min_Lambda_over_localH_outside"))
+        V[f"Lbre_{tag}"] = _e(bre.get(k_, {}).get("min_Lambda_over_HB"))
+    fr = P5.get("far_region", {})
+    for k_ in fr:
+        V[f"Lfar_{k_.replace('e+', 'e').replace('.', 'p')}"] = _e(fr[k_]["min_Lambda_over_HB"])
+    V["tfar"] = _f(fr.get("1e+15", {}).get("t_at_min"), "{:+.2f}")
     V["n_pass"] = str(sum(1 for w in W.values() if w["crit1"]))
     V["n_crit2"] = str(sum(1 for w in W.values() if w["crit2"]))
     eb = P4["ekp_background"]

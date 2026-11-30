@@ -1,0 +1,141 @@
+
+[resume] sections present: ['conventions', 'part1', 'part2', 'part3']
+M8 OH-10 deep dive — started 2026-11-30 23:04:44 (fast=False, workers=4)
+
+=== PART 1: covariant DHOST Ia -> ADM, degeneracy, EFT map, background ===
+[M8-S1 VERIFIED] M2a bounce (minimal cubic data): covariant minisuperspace equations on (N=1, phi=t, a(t)) at 40 digits, 8 times incl. t=0 and t_gamma: Friedmann (N) 6.9e-41, a-equation 9.2e-41, phi-EOM 3.7e-40
+
+=== PART 2: exact cubic action S3[zeta~], covariant cross-check, Laurent audit at t_gamma ===
+[M8-S2] minimal model: local pole orders (equilateral, d = 1e-6..1e-12): (0, 0, 0): 0.00, (0, 0, 1): 2.00, (0, 1, 0): 2.00, (0, 1, 1): 3.00, (1, 0, 0): 2.00, (1, 0, 1): 3.00, (1, 1, 0): 3.00, (1, 1, 1): 4.00
+[M8-S2] minimal model, optimal IBP residual of the principal parts: equilateral 6.8e-03, flattened 6.1e-03, folded 9.2e-03, scalene 8.3e-03, scalene-2 6.7e-03
+[M8-S2 VERIFIED] exact gamma-crossing conditions (P_XXX only; Q_XX = Q_XXX = f_XX = f_XXX = 0): p3^(0)(t_gamma) = 0.3985143881690756917056618429095836775658, p3^(1)(t_gamma) = 0.6562109198509482715183375229680194366567, p3^(2)(t_gamma) = 1.965843466081180184158822493687660618582  (joint residual 6.2e-49, rank [131, 131, 160])
+[M8-S1 VERIFIED] M2a + tuned P_XXX: covariant minisuperspace equations on (N=1, phi=t, a(t)) at 40 digits, 8 times incl. t=0 and t_gamma: Friedmann (N) 6.9e-41, a-equation 9.2e-41, phi-EOM 3.7e-40
+[M8-S2 VERIFIED] tuned model: optimal-IBP residual of all t_gamma principal parts (incl. the shape 'scalene-2' NOT used in the tuning): equilateral 8.8e-49, flattened 6.0e-49, folded 6.8e-49, scalene 7.9e-49, scalene-2 1.2e-48
+[M8-S2] IBP-regularised vertex V_reg = V - D[b w]: max IBP residual = 1.1e-41; max_P |V_reg| at t_gamma +- 1e-3 .. 1e-6 (equilateral): +1e-3: 1.4076e+04, +1e-4: 1.4083e+04, +1e-5: 1.4084e+04, +1e-6: 1.4084e+04, -1e-3: 1.4090e+04, -1e-4: 1.4084e+04, -1e-5: 1.4084e+04, -1e-6: 1.4084e+04
+
+=== PART 3: strong-coupling scales Lambda_a(t), E_B window ===
+
+=== PART 4: in-in diagnostics, conversion C2, ekpyrotic -> DHOST -> radiation matching ===
+[M8-S4 VERIFIED] conversion C2 (sudden decay, delta-N to 2nd order): f_NL^local = 5*(-2*r*(r + 2) + 3)/(12*r)  (r = 3 Om/(4 - Om)); r -> 1: -5/4 ;  Planck 2-sigma (|f + 0.9| <= 10.2) needs r >= 0.1130
+[M8-S4] minimal model, in-in f_NL(k ~ k_B) with |t - t_gamma| > delta: equilateral: f_NL = -1.0039e+02 (t_B/delta)^3.0000, squeezed: f_NL = +7.2829e+00 (t_B/delta)^3.0000, folded: f_NL = -1.4502e+02 (t_B/delta)^3.0000; 2x quadrature 1.5e-11, Radau 9.1e-13; super-horizon C(kappa) ~ kappa^4.55
+[M8-S4] tuned model, in-in f_NL(k ~ k_B, t_e = 10 t_B) through t_gamma (regular vertex): equilateral: -5.39882e+02 (2x -5.39882e+02, Radau -5.39882e+02), squeezed: +5.32127e+01 (2x +5.32127e+01, Radau +nan), folded: -5.17438e+02 (2x -5.17438e+02, Radau +nan)
+[M8-S4] ekpyrotic -> DHOST -> radiation: w(early) = 4.3333, w(late) = 0.3333, min G_S = min F_S = 1.0005 > 0, c_s^2 = c_T^2 = 1, t_gamma = -0.574810
+[M8-S4] ekpyrotic background: gamma-crossing conditions p3^(0)(t_gamma) = 0.397183043440, p3^(1)(t_gamma) = 0.656819676807, p3^(2)(t_gamma) = 1.966014444603 (residual 3.0e-49); regular-vertex IBP residual 6.0e-45
+[M8-S3] ekpyrotic->DHOST + tuned P_XXX (E_B scan): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 2.712e+00 at t = -0.9250 (((1, 1, 0), 2)); Lambda/H_B(t=0) = 1.505e+01; T_b/H_B = 8.664e+01  [90s]
+[M8-S4] zeta~ transfer through ekpyrosis + bounce (t = -20 -> +20): k=0.001: T-1 = -9.21e-04 (Radau -9.21e-04, W 3.3e-16), k=0.01: T-1 = -9.19e-02 (Radau -9.19e-02, W 1.6e-15), k=0.1: T-1 = -7.34e+00 (Radau -7.34e+00, W 8.0e-14)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py:1193: RuntimeWarning: invalid value encountered in scalar subtract
+  W = a(t_end)**3 * (y[0] * y[3] - y[1] * y[2]) * 2 * k / (a(t_i)**3 * (c0 * (cd.imag) * 2 * k)) if False else a(t_end)**3 * 2 * (y[1] * y[2] - y[0] * y[3])
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py:1193: RuntimeWarning: invalid value encountered in scalar subtract
+  W = a(t_end)**3 * (y[0] * y[3] - y[1] * y[2]) * 2 * k / (a(t_i)**3 * (c0 * (cd.imag) * 2 * k)) if False else a(t_end)**3 * 2 * (y[1] * y[2] - y[0] * y[3])
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py:1193: RuntimeWarning: invalid value encountered in scalar subtract
+  W = a(t_end)**3 * (y[0] * y[3] - y[1] * y[2]) * 2 * k / (a(t_i)**3 * (c0 * (cd.imag) * 2 * k)) if False else a(t_end)**3 * 2 * (y[1] * y[2] - y[0] * y[3])
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py:1193: RuntimeWarning: invalid value encountered in scalar subtract
+  W = a(t_end)**3 * (y[0] * y[3] - y[1] * y[2]) * 2 * k / (a(t_i)**3 * (c0 * (cd.imag) * 2 * k)) if False else a(t_end)**3 * 2 * (y[1] * y[2] - y[0] * y[3])
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:761: RuntimeWarning: overflow encountered in multiply
+  y *= 1 - x
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/rk.py:759: RuntimeWarning: overflow encountered in multiply
+  y *= x
+/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py:1193: RuntimeWarning: invalid value encountered in scalar subtract
+  W = a(t_end)**3 * (y[0] * y[3] - y[1] * y[2]) * 2 * k / (a(t_i)**3 * (c0 * (cd.imag) * 2 * k)) if False else a(t_end)**3 * 2 * (y[1] * y[2] - y[0] * y[3])
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+  return bound(*args, **kwds)
+/usr/local/lib/python3.13/site-packages/scipy/integrate/_ivp/radau.py:572: RuntimeWarning: invalid value encountered in dot
+  y = np.dot(self.Q, p)
+[M8-S4] entropic chi (kappa = 1.6546 for n_s = 0.9743): n_s before bounce 0.97175, after nan (Radau nan); Wronskian inf
+[M8-S4] tensors on ekpyrotic->DHOST: I3 = int k^3 n dk = 9.5478e-02; Omega_GW h^2 = 1e+14: 7.89e-25, 1e+15: 7.89e-21, 1e+16: 7.89e-17, 1e+17: 7.89e-13, 1e+18: 7.89e-09
+
+=== PART 5: observational scorecard ===
+[M8-S5] tuned model: E_B,max (min_t Lambda_sc >= 10 H_B) = 1413751117060578.8 GeV; ekpyrotic background: 781705238277139.1 GeV
+  [E_B window, tuned] E_B = 1e+13 GeV: min Lambda_sc/H_B = 1.321e+02 (PASS >= 10), T_b/Lambda = 6.558e+02, T_rh,max = 6.264e+09 GeV
+  [E_B window, tuned] E_B = 1e+14 GeV: min Lambda_sc/H_B = 4.178e+01 (PASS >= 10), T_b/Lambda = 2.074e+02, T_rh,max = 1.981e+11 GeV
+  [E_B window, tuned] E_B = 1e+15 GeV: min Lambda_sc/H_B = 1.260e+01 (PASS >= 10), T_b/Lambda = 6.878e+01, T_rh,max = 5.973e+12 GeV
+  [E_B window, tuned] E_B = 1e+16 GeV: min Lambda_sc/H_B = 2.714e+00 (FAIL >= 10), T_b/Lambda = 3.192e+01, T_rh,max = 1.287e+14 GeV
+  [E_B window, tuned] E_B = 1e+17 GeV: min Lambda_sc/H_B = 3.858e-01 (FAIL >= 10), T_b/Lambda = 2.245e+01, T_rh,max = 1.829e+15 GeV
+  [E_B window, tuned] E_B = 1e+18 GeV: min Lambda_sc/H_B = 1.583e-02 (FAIL >= 10), T_b/Lambda = 5.473e+01, T_rh,max = 7.505e+15 GeV
+  [E_B window, tuned] E_B = 1.09e+18 GeV: min Lambda_sc/H_B = 1.332e-02 (FAIL >= 10), T_b/Lambda = 5.966e+01, T_rh,max = 7.505e+15 GeV
+  GW170817   c_T - 1                                          pred          0.0 -> PASS
+  GW170817   alpha_H + 2 beta_1 (GW decay)                    pred          0.0 -> PASS
+  PPN/WEP    |beta_1(t_0)| (E_B=1e+14)                        pred 1.0159535437 -> PASS
+  strong coupling minimal: min_t Lambda_sc/H_B (E_B=1e+14)         pred 4.8388633224 -> FALSIFIED
+  strong coupling tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+14)     pred 41.775297871 -> PASS
+  strong coupling tuned: T_b/Lambda_sc (E_B=1e+14)                 pred 207.38679003 -> CONDITIONAL
+  KZ/non-identical T_rh,max/T_c(EW) (E_B=1e+14)                     pred 1241857113.7 -> PASS
+  BBN/N_eff  Omega_GW h^2 exact (E_B=1e+14)                   pred 7.8911182510 -> PASS
+  PPN/WEP    |beta_1(t_0)| (E_B=1e+15)                        pred 1.0159535437 -> PASS
+  strong coupling minimal: min_t Lambda_sc/H_B (E_B=1e+15)         pred 5.4131520813 -> FALSIFIED
+  strong coupling tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+15)     pred 12.596463736 -> PASS
+  strong coupling tuned: T_b/Lambda_sc (E_B=1e+15)                 pred 68.778389790 -> CONDITIONAL
+  KZ/non-identical T_rh,max/T_c(EW) (E_B=1e+15)                     pred 37445593200. -> PASS
+  BBN/N_eff  Omega_GW h^2 exact (E_B=1e+15)                   pred 7.8911182510 -> PASS
+  PPN/WEP    |beta_1(t_0)| (E_B=1e+16)                        pred 1.0159535437 -> PASS
+  strong coupling minimal: min_t Lambda_sc/H_B (E_B=1e+16)         pred 5.4131520813 -> FALSIFIED
+  strong coupling tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+16)     pred 2.7138258445 -> FALSIFIED
+  strong coupling tuned: T_b/Lambda_sc (E_B=1e+16)                 pred 31.924100604 -> CONDITIONAL
+  KZ/non-identical T_rh,max/T_c(EW) (E_B=1e+16)                     pred 806740849801 -> PASS
+  BBN/N_eff  Omega_GW h^2 exact (E_B=1e+16)                   pred 7.8911182510 -> PASS
+  PPN/WEP    |beta_1(t_0)| (E_B=1e+17)                        pred 1.0159535437 -> PASS
+  strong coupling minimal: min_t Lambda_sc/H_B (E_B=1e+17)         pred 5.4131520813 -> FALSIFIED
+  strong coupling tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+17)     pred 0.3858447853 -> FALSIFIED
+  strong coupling tuned: T_b/Lambda_sc (E_B=1e+17)                 pred 22.453704852 -> CONDITIONAL
+  KZ/non-identical T_rh,max/T_c(EW) (E_B=1e+17)                     pred 114700341078 -> PASS
+  BBN/N_eff  Omega_GW h^2 exact (E_B=1e+17)                   pred 7.8911182510 -> PASS
+  PPN/WEP    |beta_1(t_0)| (E_B=1e+18)                        pred 1.0159535437 -> PASS
+  strong coupling minimal: min_t Lambda_sc/H_B (E_B=1e+18)         pred 5.4131520813 -> FALSIFIED
+  strong coupling tuned P_XXX: min_t Lambda_sc/H_B (E_B=1e+18)     pred 0.0158294613 -> FALSIFIED
+  strong coupling tuned: T_b/Lambda_sc (E_B=1e+18)                 pred 54.731141662 -> CONDITIONAL
+  KZ/non-identical T_rh,max/T_c(EW) (E_B=1e+18)                     pred 470563472067 -> PASS
+  BBN/N_eff  Omega_GW h^2 exact (E_B=1e+18)                   pred 7.8911182510 -> PASS
+  CMB        n_s (entropic chi, after the DHOST bounce) vs P-ACT-LB pred          nan -> FALSIFIED
+  CMB        n_s vs Planck 2018                               pred          nan -> FALSIFIED
+  CMB        alpha_s                                          pred          0.0 -> PASS
+  CMB        f_NL^local (C2, r_dec -> 1)                      pred        -1.25 -> PASS
+  CMB        f_NL^equil                                       pred          0.0 -> PASS
+  CMB        r_0.05                                           pred          0.0 -> PASS
