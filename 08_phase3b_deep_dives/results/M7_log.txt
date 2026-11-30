@@ -1,0 +1,51 @@
+M7 OH-9 deep dive — started 2026-11-30 12:50:05  (fast=False, workers=4)
+LQC: gamma=0.2375 -> rho_c = 258.58 M^4, eps = 86.194, E_B = 9.766e+18 GeV;  gamma=0.274 -> rho_c = 168.40 M^4, eps = 56.133, E_B = 8.773e+18 GeV
+[M7-S1 VERIFIED] Tensor action (e.e = 2) per polarisation: L = (M^2/4) a^3 (hdot^2 - k^2 h^2/a^2) => hddot + 3H hdot + k^2/a^2 h = 0.
+[M7-S1 VERIFIED] mu = M a h/sqrt2 obeys mu'' + (k^2 - a''/a) mu = 0 exactly on-shell; a''/a = a^2 (2H^2 + Hdot).
+[M7-S1 VERIFIED] P_T = (4 k^3/(pi^2 M^2 a^2))|mu_k|^2 (two polarisations, unit-Wronskian mu) -> de Sitter 2*H_dS**2/(pi**2*M**2) (standard, r = 16 eps).
+  NOTE: the mission text's coefficient 2 would give H_dS**2/(pi**2*M**2) in de Sitter (= sum over polarisations without e.e = 2); the standard 4 is used.
+[M7-S1 VERIFIED] Bogoliubov projections with W[f,f*] = i:  alpha = -i(mu f*' - mu' f*),  beta = i(mu f' - mu' f).
+[M7-S1 VERIFIED] BG-1 (w=1/3) and BG-2 (w=1): a = a_b(1+Ct^2)^{1/(3(1+w))}, rho = rho_c/(1+Ct^2) solve H^2 = (rho/3M^2)(1-rho/rho_c),
+                 Raychaudhuri and continuity exactly; H_max = H_cl/2 for every w (max of rho(1-rho/rho_c) at rho_c/2).
+[M7-S1 VERIFIED] BG-4 (DHOST Ia, a = (1+t^2/t_B^2)^{1/4}, c_T = 1, alpha_M = 0) == BG-1 with t_B = 1/(2 H_cl):
+                 identical tensor mode equation => identical |beta_k|^2(k/k_B); BG-4 differs only in allowing any E_B (rho_eff not fixed by gamma).
+[M7-S1 VERIFIED] BG-1 conformal potential a''/a = 2/(4*t**2 + 1)**(3/2)  (decays as tau^-6: radiation is conformally trivial away from the bounce).
+[M7-S1 VERIFIED] Stokes (BG-1): a(t) = 0 at t_s = i/sqrt(C); near tau_s  a ~ (tau-tau_s)^1/3,  a''/a ~ -2/9/(tau-tau_s)^2;
+                 Im(tau_s) k_B = 0.5990701174 => kappa_stokes = 4 Im(tau_s) k_B = 4*sqrt(pi)*gamma(3/4)/gamma(1/4) = 2.3962804695
+[M7-S1 VERIFIED] Stokes (BG-2): a(t) = 0 at t_s = i/sqrt(C); near tau_s  a ~ (tau-tau_s)^1/5,  a''/a ~ -4/25/(tau-tau_s)^2;
+                 Im(tau_s) k_B = 0.3734171001 => kappa_stokes = 4 Im(tau_s) k_B = 2*sqrt(pi)*gamma(5/6)/gamma(1/3) = 1.4936684004
+[M7-S1 VERIFIED] IR limit (BG-1): transfer matrix of the zero modes (det = 1) => |beta_k|^2 -> D^2 (k_B/k)^2,
+                 D = int_0^inf dt/a^3 = sqrt(pi)*gamma(1/4)/(4*gamma(3/4)) = 1.3110287771;  D^2 = 1.7187964545
+[M7-S1 VERIFIED] Omega_GW(k) per ln k = eps x^4 n_k/(3 pi^2) = P_T^prim/24 with P_T^prim = (8 eps/pi^2) x^4 n_k  (x = k/k_B, radiation era);
+                 Isaacson (M^2/4)<hdot^2> = quanta k^4 n/(pi^2 a^4)  <=>  P_prim = h0^2 = 8*kk**2*n_k/(pi**2*M**2*a_k**2) (with a_k = a_b k_B/k => (8/pi^2)(H_cl/M)^2 x^4 n).
+[M7-S2 VERIFIED] each adiabatic order is separately conserved: E_n' = Hc (E_n - 3 E_n^p) for n = 0, 2, 4 (residual 0)
+[M7-S2 VERIFIED] 4th-order WKB derived from the exact WKB recursion: W = k - V/(2k) + (V'' - V^2)/(8 k^3), V = a''/a.
+  E_rho: E_0 = k, E_2 = H0**2/(2*k), E_4 = (3*H0**4 - 2*H0*H2 + H1**2)/(8*k**3)
+  E_p  : E_0 = k/3, E_2 = (H0**2 - 2*H1)/(6*k), E_4 = (3*H0**4 - 12*H0**2*H1 - 2*H0*H2 + H1**2 + 2*H3)/(24*k**3)
+[M7-S2 VERIFIED] radiation (a''=0): E_0+E_2 reproduce the exact mode identically, E_4 = 0 (rho and p);
+                 de Sitter Bunch-Davies mode: I - (E_0+E_2+E_4) = O(k^-5) for rho and p => int k^2 dk UV-convergent.
+[M7-S4 VERIFIED] decohered (stimulated) recursion n_{m+1} = (1+2|b|^2) n_m + |b|^2  <=>  n_m = [(1+2|b|^2)^m - 1]/2 (residual 0).
+[M7-S4 VERIFIED] random-phase average of the coherent composition B R(theta) B_m reproduces the decohered recursion exactly.
+[M7-S4 VERIFIED] periodic identical cycles: T^m = U_{m-1}(x) T - U_{m-2}(x) 1, |beta_m|^2 = |beta|^2 U_{m-1}(x)^2, x = Re(alpha e^{-i theta})
+                 => Floquet band |x| > 1: growth lambda^(2m), lambda = |x| + sqrt(x^2-1) <= |alpha| + |beta|; band fraction (2/pi) arccos(1/|alpha|).
+
+=== PART 1: exact Bogoliubov spectra across smooth bounces ===
+  BG-3 background built in 0.6s; constraint max |H^2 - R(1-R)| = 3.13e-14
+  BG-3 late-time radiation normalisation rho_r a^4/(rho_c a_b^4) = 0.7041978197
+  BG-1: N_k=120  0.9s  max|W-i| = 1.0e-10 (max rel 6.4e-12; |W-i|<1e-10 for 117/120, rel<1e-10 for 120/120); max norm err 2.6e-12
+     I3 = int x^3 n dx = 1.453680e+00 (IR tail 5.9e-09), IR slope dln n/dln x = -2.0000, max x^4 n = 9.2214e-01 at x = 1.388
+     Stokes: kappa fit (2-par) = 2.41580, (3-par A x^p e^-kx) = 2.38348, tail-local = 2.40698;  exact 4 Im(tau_s) k_B = 2.396280
+  BG-2: N_k=120  11.1s  max|W-i| = 8.5e-11 (max rel 7.5e-11; |W-i|<1e-10 for 120/120, rel<1e-10 for 120/120); max norm err 7.5e-11
+     I3 = int x^3 n dx = 2.308840e+00 (IR tail 5.1e-16), IR slope dln n/dln x = -0.1958, max x^4 n = 1.7152e+00 at x = 2.621
+     Stokes: kappa fit (2-par) = 1.49868, (3-par A x^p e^-kx) = 1.48933, tail-local = 1.49574;  exact 4 Im(tau_s) k_B = 1.493668
+  BG-3: N_k=120  17.5s  max|W-i| = 5.0e-09 (max rel 1.0e-11; |W-i|<1e-10 for 84/120, rel<1e-10 for 120/120); max norm err 8.1e-12
+     I3 = int x^3 n dx = 6.074088e+00 (IR tail 8.1e-12), IR slope dln n/dln x = -1.7125, max x^4 n = 4.2963e+00 at x = 5.504
+     Stokes: kappa fit (2-par) = 0.75106, (3-par A x^p e^-kx) = 0.75037, tail-local = 0.75085
+  BG-3 t_w = 0.1: I3 = 6.6302e+00, max x^4 n = 4.0137e+00, kappa fit = 0.5520
+  BG-3 t_w = 1.0: I3 = 5.9181e+00, max x^4 n = 4.5384e+00, kappa fit = 0.8481
+  BG-4 (DHOST Ia, conformal-time solver): max rel |n_conf/n_cosmic(BG-1) - 1| = 1.35e-05 (n>1e-18), 5.10e-10 (x<=10); max|W-i| 1.4e-09
+  BG-2 conformal-time cross-check (12 k): max rel diff 7.05e-11
+  BG-1: Omega_exact/Omega_sharp = 46.5178;  LQC g=0.2375: Omega_GW h^2 exact = 6.829e-05 (sharp 1.468e-06), max P_T^prim = 64.43;  E_B(max P_T<1e-2) = 1.090e+18 GeV
+  BG-2: Omega_exact/Omega_sharp = 110.8243;  LQC g=0.2375: Omega_GW h^2 exact = 1.085e-04 (sharp 9.787e-07), max P_T^prim = 119.84;  E_B(max P_T<1e-2) = 9.334e+17 GeV
+  BG-3: Omega_exact/Omega_sharp = 315.4484;  LQC g=0.2375: Omega_GW h^2 exact = 4.052e-04 (sharp 1.285e-06), max P_T^prim = 300.17;  E_B(max P_T<1e-2) = 7.419e+17 GeV
+  BG-4: Omega_exact/Omega_sharp = 46.5178;  LQC g=0.2375: Omega_GW h^2 exact = 6.829e-05 (sharp 1.468e-06), max P_T^prim = 64.43;  E_B(max P_T<1e-2) = 1.090e+18 GeV
