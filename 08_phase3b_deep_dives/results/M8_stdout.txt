@@ -17,3 +17,4 @@ M8 OH-10 deep dive — started 2026-11-30 23:04:44 (fast=False, workers=4)
 
 === PART 4: in-in diagnostics, conversion C2, ekpyrotic -> DHOST -> radiation matching ===
 [M8-S4 VERIFIED] conversion C2 (sudden decay, delta-N to 2nd order): f_NL^local = 5*(-2*r*(r + 2) + 3)/(12*r)  (r = 3 Om/(4 - Om)); r -> 1: -5/4 ;  Planck 2-sigma (|f + 0.9| <= 10.2) needs r >= 0.1130
+[M8-S4] minimal model, in-in f_NL(k ~ k_B) with |t - t_gamma| > delta: equilateral: f_NL = -1.0039e+02 (t_B/delta)^3.0000, squeezed: f_NL = +7.2829e+00 (t_B/delta)^3.0000, folded: f_NL = -1.4502e+02 (t_B/delta)^3.0000; 2x quadrature 1.5e-11, Radau 9.1e-13; super-horizon C(kappa) ~ kappa^4.55
