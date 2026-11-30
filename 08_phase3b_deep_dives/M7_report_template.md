@@ -22,7 +22,7 @@
 | **LQC γ = 0.274** | **FALSIFIED** เช่นกัน: $\Omega_{\rm GW}h^2$ = {{Om_g2}} (BBN ×{{BBNx_g2}}), $\Delta N_{\rm eff}$ = {{dN_g2}}, z(P-ACT-LB) = {{zA_g2}}; $\rho^{\rm ren}_{\rm GW}(0)/\rho_c$ = {{rho_g2_mid}} | ตาราง V, O |
 | ทางหนีเดียวที่เหลือของ LQC | **CONDITIONAL (คำนวณไม่ได้ใน EFT):** ถ้ากราวิตอน thermalise กับพลาสมา SM ที่ bounce จะได้เพดาน $\Delta N_{\rm eff}^{\rm eq}$ = {{dNeq}} (z P-ACT = {{zAeq}}, ผ่าน) — แต่ต้องการการกระเจิงที่ $T_b$ = {{Tb_g1}} $M$ (trans-Planckian) และจำนวนปฏิสัมพันธ์ระหว่าง bounce อยู่ในช่วง {{Nint_lo_g1}} … {{Nint_hi_g1}} (ขึ้นกับ $c_\sigma$ ที่ไม่รู้) | ตาราง T |
 | Back-reaction self-consistent | ลู่เข้า (Picard < 1e-8) จนถึง ε = {{br_eps_conv}} ($E_B$ = {{br_EB_conv}} GeV) โดยการเลื่อนของ $r_{\rm GW}(0)$ เพียง {{br01_shift}} % ที่ ε = 0.1; **runaway (ไม่มี bounce)** ที่ ε ≥ {{br_eps_div}} ($E_B$ ≥ {{br_EB_div}} GeV) — LQC อยู่ที่ ε = {{eps_g2}}–{{eps_g1}} ⇒ **NO-GO** | ตาราง B |
-| **$E_{B,\max}$ (bounce เดียว)** | {{EBm1a}} GeV (ข้อจำกัดรวม BBN + P-ACT 2σ + $\max P_T<10^{-2}$; ไม่ขึ้นกับ $x_{\rm IR}$ ที่ m = 1: {{EBm1b}} / {{EBm1c}}) | ตาราง M |
+| **$E_{B,\max}$ (bounce เดียว)** | {{EBm1a}} / {{EBm1b}} / {{EBm1c}} GeV สำหรับ $x_{\rm IR}$ = 1e-4 / 1e-2 / 1 (ข้อจำกัดรวม BBN + P-ACT 2σ + $\max P_T<10^{-2}$) | ตาราง M |
 | **$E_{B,\max}$ (10 วัฏจักร)** | {{EBm10a}} / {{EBm10b}} / {{EBm10c}} GeV สำหรับ $x_{\rm IR}=k_{\rm IR}/k_B$ = 1e-4 / 1e-2 / 1 | ตาราง M |
 | **$E_{B,\max}$ (10³ วัฏจักร)** | {{EBm1e3a}} / {{EBm1e3b}} / {{EBm1e3c}} GeV (identical decohered cycles; ต่ำกว่าสเกลฟิสิกส์ใด ๆ ⇒ **NO-GO สำหรับวัฏจักรซ้ำจำนวนมากที่ไม่มีการเจือจาง GW**) | ตาราง M, M2 |
 | คำแนะนำ Mission 3 | **(ก) Sub-Planckian covariant DHOST Ia + cubic action (`OH-10`)** — เหตุผลในส่วน 9 | ส่วน 9 |
