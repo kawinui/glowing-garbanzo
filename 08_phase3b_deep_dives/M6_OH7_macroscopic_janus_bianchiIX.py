@@ -1318,6 +1318,36 @@ def floq_prec_job(a):
     return out
 
 
+def longrun_job(a):
+    Mr, Om, k, d, nb = a
+    cfg = case_config("Blong", "K", Mr=Mr, pchi=300.0, nb=nb, N=1, seed=7, om_lo=Om, om_hi=Om, beta_amp=0.5 * math.sqrt(Om))
+    gp = gamma_params(GAMMA_MAIN)
+    P0 = (GAMMA_MAIN, gp["lam"], Mr, 0.0, 4.0)
+    y0, P = make_ic(MODELS["K"], P0, *draw_ic(cfg, k))
+    t0 = time.time()
+    r = integrate(MODELS["K"], P, y0, d, nb, max_steps=400000)
+    Pa = list(P); Pa[5] = 0.0
+    bs = [event_record(MODELS["K"], Pa, e[1], e[3]) for e in r["events"] if e[2] == "bounce"]
+    return dict(Mr=Mr, Om0=Om, k=k, direction=d, status=r["status"], ln_fshear=[math.log(max(b_["f_shear"], 1e-300)) for b_ in bs],
+                ln_vmin=[math.log(b_["V"]) for b_ in bs], absbeta=[math.hypot(b_["beta_p"], b_["beta_m"]) for b_ in bs], dt=time.time() - t0)
+
+
+def linear_longrun_test(workers):
+    """Does tiny anisotropy grow without bound (Janus) or oscillate as the elliptic Floquet map predicts?"""
+    import multiprocessing as mp
+    V("\n=== LINEAR-REGIME LONG RUN (K-type, 30 bounces each way, Omega_shear0 = 1e-8) ===")
+    tasks = [(M, 1e-8, k, d, 30) for M in (1e5, 1e8) for k in range(3) for d in (1, -1)]
+    with mp.get_context("fork").Pool(workers) as pool:
+        out = pool.map(longrun_job, tasks, chunksize=1)
+    for o in out:
+        lf = o["ln_fshear"]
+        V(f"  M_r={o['Mr']:.0e} k={o['k']} dir={o['direction']:+d} {o['status']}: ln f_shear(bounce n) = "
+          + " ".join(f"{v:.1f}" for v in lf) + f" | max |beta| = {max(o['absbeta']) if o['absbeta'] else float('nan'):.2e}")
+    RES_DIR.mkdir(exist_ok=True)
+    (RES_DIR / "M6_linear_longrun.json").write_text(json.dumps(to_json(out), indent=1))
+    (RES_DIR / "M6_linear_longrun_log.txt").write_text("\n".join(LOG) + "\n")
+
+
 def floquet_precision_test(workers):
     """Is the erratic high-M_r Floquet trace physical or precision loss?  Recompute tr M (K-type, gamma = 0.2375) with
     (i) the production setting, (ii) natural-scale atol on the d h_- row of M, (iii) (ii) with rtol 1e-13."""
@@ -1367,6 +1397,7 @@ def main():
     ap.add_argument("--smoke", action="store_true", help="tiny end-to-end test of every section")
     ap.add_argument("--floquet-precision", action="store_true", help="precision test of the high-M_r Floquet traces only")
     ap.add_argument("--resume", action="store_true", help="reuse finished sections of results/M6_results.json")
+    ap.add_argument("--linear-longrun", action="store_true", help="30-bounce runs at tiny anisotropy vs the Floquet prediction")
     args = ap.parse_args()
     fast = args.fast or args.smoke
     smoke = args.smoke
@@ -1392,6 +1423,8 @@ def main():
     res["part1"] = dict(log=list(LOG))
     if args.floquet_precision:
         return floquet_precision_test(args.workers)
+    if args.linear_longrun:
+        return linear_longrun_test(args.workers)
     save(res)
     ctx = mp.get_context("fork")
     with ctx.Pool(args.workers) as pool:
