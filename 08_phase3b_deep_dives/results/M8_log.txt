@@ -1,0 +1,33 @@
+M8 OH-10 deep dive — started 2026-11-30 17:39:13 (fast=False, workers=4)
+
+=== PART 1: covariant DHOST Ia -> ADM, degeneracy, EFT map, background ===
+[M8-S1 VERIFIED] covariant -> unitary gauge (phi = t), generic finite-amplitude metric, mpmath 40 digits at 4 points:
+   R = R3 + K_ijK^ij - K^2 + 2 nabla(n K) - 2 nabla.a ;  box phi = -A K - V ;  phi.phi_mr.phi^rn.phi_n = A^4 Y - A^2 V^2 ;
+   (phi^m phi_mn phi^n)^2 = A^4 V^2 ;  X = -A^2 ;  sqrt(-g) L_cov = sqrt(-g) L_unitary + d_mu J^mu   (max residual 9.2e-41)
+[M8-S1 VERIFIED] unitary-gauge kinetic matrix of (zeta_dot, N_dot): det = 12*(a40(t) - a50(t) - 12*f1(t)**2)*a(t)**6 ;  D1 (degeneracy): A4|_bg - A5|_bg = 12 f1^2 = 6 f_X^2/f
+[M8-S1 VERIFIED] tensor sector: (f - A1 X)/4 hdot^2 - f/4 (dh)^2/a^2  => c_T^2 = f/(f - A1 X);  A1 = 0 => c_T = 1 for all t, X
+[M8-S1] background (tadpoles): E_N = p0(t) + 2*p1(t) - Derivative(q0(t), t) + 12*f1(t)*Derivative(a(t), (t, 2))/a(t) - 6*q1(t)*Derivative(a(t), t)/a(t) + 12*f1(t)*Derivative(a(t), t)**2/a(t)**2 + 3*Derivative(a(t), t)**2/a(t)**2 = 0 ;  E_zeta = 3*p0(t) + 3*Derivative(q0(t), t) + 6*Derivative(a(t), (t, 2))/a(t) + 3*Derivative(a(t), t)**2/a(t)**2 = 0
+   q0 enters only through d(q0)/dt together with p0 (q0(phi) box phi = -q0' X up to a total derivative) => q0 = 0 w.l.o.g.
+[M8-S1 VERIFIED] coefficient of N_dot^2 after zeta = zeta~ + b1 delta N: -6*(b1 + 2*f1(t))**2*a(t)**3  => degenerate (perfect square), beta_1 = -2*f1(t)
+[M8-S1 VERIFIED] momentum constraint: zeta~_dot = Theta~ delta N with Theta~ = H(1 + 2 f1) - q1  (=> q1 = (-Th(t)*a(t) + 2*f1(t)*Derivative(a(t), t) + Derivative(a(t), t))/a(t))
+[M8-S1 VERIFIED] zeta~ action  S2 = int a^3 [G_S zeta~_dot^2 - F_S (d zeta~)^2/a^2]  (no zeta~'''', no k^2 zeta~_dot^2, no mass term)
+   F_S = (1/a) d/dt[a N/Theta~] - 1 with N = 1 + 2 f1 = 1 - beta_1 (residual 0);  G_S = (3*(-2*a(t)*Derivative(f1(t), t) + 6*f1(t)*Derivative(a(t), t) - 3*Derivative(a(t), t))*Th(t)*a(t) + 3*Th(t)**2*a(t)**2 + 6*a(t)**2*f1(t)*Derivative(Th(t), t) - 12*a(t)**2*f1(t)*Derivative(f1(t), (t, 2)) + 4*a(t)**2*p2(t) + a(t)**2*Derivative(Th(t), t) - 36*a(t)*f1(t)*Derivative(a(t), t)*Derivative(f1(t), t) - 20*a(t)*f1(t)*Derivative(a(t), (t, 2)) + 24*a(t)*f2(t)*Derivative(a(t), (t, 2)) - 12*a(t)*q2(t)*Derivative(a(t), t) + 4*a(t)*Derivative(a(t), t)*Derivative(f1(t), t) - 2*a(t)*Derivative(a(t), (t, 2)) + 8*f1(t)*Derivative(a(t), t)**2 + 24*f2(t)*Derivative(a(t), t)**2 + 8*Derivative(a(t), t)**2)/(Th(t)**2*a(t)**2)
+[M8-S1 VERIFIED] EFT map (LMNV quadratic action reproduced exactly, Euler-Lagrange operators identical):
+   aK = 2*(3*(q1(t) - 4*q2(t))*a(t)*Derivative(a(t), t) + (12*f1(t) + 24*f2(t) + 1)*Derivative(a(t), t)**2 - (-4*a(t)*p2(t) + a(t)*Derivative(q1(t), t) + 12*f1(t)*Derivative(a(t), (t, 2)) - 24*f2(t)*Derivative(a(t), (t, 2)) + Derivative(a(t), (t, 2)))*a(t))/Derivative(a(t), t)**2
+   aB = (-a(t)*q1(t) - 2*a(t)*Derivative(f1(t), t) + 2*f1(t)*Derivative(a(t), t))/Derivative(a(t), t)
+   aL = 0
+   aT = 0
+   aH = 4*f1(t)
+   b1 = -2*f1(t)
+   b2 = -24*f1(t)**2
+   b3 = 8*(3*f1(t) + 1)*f1(t)
+   alpha_L = 0, alpha_T = 0 (GW170817), alpha_H + 2 beta_1 = 0 (no GW decay), beta_2 = -6 beta_1^2, beta_3 = -2 beta_1[2(1+alpha_H)+beta_1(1+alpha_T)]  (all residual 0)
+[M8-S1 VERIFIED] M2a formulas recovered from the covariant action: Theta~ = H(1+alpha_B) - beta1_dot and A_zeta = [(alpha_K+6alpha_B^2)H^2 - (6/a^3)(a^3 alpha_B H beta1)']/Theta~^2 = 2 G_S (residual 0)
+   [derivation time 5.5s]
+[M8-S1 VERIFIED] M2a bounce (minimal cubic data): covariant minisuperspace equations on (N=1, phi=t, a(t)) at 40 digits, 8 times incl. t=0 and t_gamma: Friedmann (N) 6.9e-41, a-equation 9.2e-41, phi-EOM 3.7e-40
+
+=== PART 2: exact cubic action S3[zeta~], covariant cross-check, Laurent audit at t_gamma ===
+[M8-S2 VERIFIED] linear constraint solutions: delta N = zeta~'/Theta~,  psi = -(N/Theta~) zeta~ - a^2 G_S d^{-2} zeta~'  (residual 0)
+[M8-S2] cubic Lagrangian on a closed triangle with the linear constraint solutions: 5362 terms (delta N = zeta~'/Theta~, zeta = zeta~ + beta1 delta N, psi = -(N/Theta~) zeta~ + Xi zeta~'/k^2)  [35s]
+[M8-S2] on-shell cubic vertex (zeta~'' eliminated with the linear EOM = field redefinition): {(0, 0, 0): 122, (0, 0, 1): 431, (0, 1, 0): 433, (0, 1, 1): 1084, (1, 0, 0): 377, (1, 0, 1): 1397, (1, 1, 0): 1814, (1, 1, 1): 1670} terms per leg pattern  [121s]
+[M8-S2] vertex code generated (1335 kB)  [127s]
