@@ -797,8 +797,8 @@ def isotropic_cycle_floquet(model, gamma, Mr, pchi, n_cycles=1, rtol=1e-12, atol
         ks = round(float(np.mean(state[3:6])) / per)
         if ks:
             state[3:6] -= ks * per
-        if nsteps > 20_000:     # legitimate cycles need 80-1000 steps; beyond this the run has lost precision
-            raise RuntimeError("Floquet integration step budget (20000) exceeded")
+        if nsteps > 3_000:      # legitimate cycles need 80-1000 steps; beyond this the run has lost precision
+            raise RuntimeError("Floquet integration step budget (3000) exceeded: precision lost")
     Mb = state[13:].reshape(2, 2)
     tr = float(np.trace(Mb)); det = float(np.linalg.det(Mb))
     hyper = abs(tr) > 2 * abs(det) ** 0.5
@@ -1355,9 +1355,15 @@ def main():
         else:
             tasks = [("K", 0.2375, 10 ** (k / 2), 0.0, 1) for k in range(4, 61)]
             tasks += [("K", 0.274, 10.0**k, 0.0, 1) for k in range(2, 31)]
-            tasks += [("A", g, 10.0**k, 0.0, 2) for g in (0.2375, 0.274) for k in range(2, 21)]
+            tasks += [("A", g, 10.0**k, 0.0, 2) for g in (0.2375, 0.274) for k in range(2, 15)]
             tasks += [(sc, g, 0.0, 300.0, nc) for sc, nc in (("K", 1), ("A", 2)) for g in (0.2375, 0.274)]
-        fl = pool.map(floq_job, tasks, chunksize=1)
+        fl = []
+        for f in pool.imap_unordered(floq_job, tasks, chunksize=1):
+            fl.append(f)
+            res["floquet"] = fl
+            if len(fl) % 8 == 0:
+                save(res)
+        fl.sort(key=lambda q: (q["scheme"], q["gamma"], q["pchi"], q["Mr"]))
         res["floquet"] = fl
         for f in fl:
             if f["ok"]:
