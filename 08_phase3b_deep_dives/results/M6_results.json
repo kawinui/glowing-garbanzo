@@ -1,0 +1,347 @@
+{
+ "meta": {
+  "mode": "production",
+  "sympy": "1.14.0",
+  "numpy": "2.5.3",
+  "workers": 4,
+  "gamma_main": 0.2375,
+  "rtol": 1e-12,
+  "atol": 1e-13
+ },
+ "part1": {
+  "log": [
+   "M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode=production",
+   "\n=== PART 1: SYMBOLIC DERIVATION FROM THE METRIC ===",
+   "[M6-S1 VERIFIED] SU(2) Euler one-forms: d sigma^i = +(1/2) eps_ijk sigma^j ^ sigma^k (exact).",
+   "[M6-S1 VERIFIED] Cartan frame: G_00 = sum_(i<j) a_i' a_j'/(a_i a_j) + (1/2) R3, R3 = -2*k_0*(a1(t) - a2(t) - a3(t))*(a1(t) - a2(t) + a3(t))*(a1(t) + a2(t) - a3(t))*(a1(t) + a2(t) + a3(t))/(a1(t)**2*a2(t)**2*a3(t)**2); G_ab diagonal (class A, no momentum constraint).",
+   "  [t=2.4s]",
+   "[M6-S1 VERIFIED] Minisuperspace L_grav: E-L_i = -(V0/8pi)(a1a2a3/a_i) G_ii and energy function = -V G_00/(8pi) (exact, all i).",
+   "[M6-S1 VERIFIED] With radiation (rho_r = M_r/V^(4/3)) + scalar: E-L_i <=> G_ii = 8 pi (P_r + P_chi) exactly.",
+   "  [t=4.3s]",
+   "[M6-S1 VERIFIED] Legendre: momentum pi_i = dL/dp_i' satisfies c_i := -8 pi gamma pi_i = gamma l0 a_i' (=> {c_i, p_j} = 8 pi gamma delta_ij).",
+   "[M6-S1 VERIFIED] Exact classical Hamiltonian H = -(1/(8 pi gamma^2 V)) sum_(i<j) p_i p_j c_i c_j - V R3(p)/(16 pi) + V rho  (no c_i^2 terms).",
+   "  R3(p) = -2*2**(2/3)*pi**(4/3)*(P1*P2 - P1*P3 - P2*P3)*(P1*P2 - P1*P3 + P2*P3)*(P1*P2 + P1*P3 - P2*P3)*(P1*P2 + P1*P3 + P2*P3)/(P1**3*P2**3*P3**3)",
+   "  [t=5.5s]",
+   "[M6-S1 VERIFIED] Spin connection (Cartan I, 3D): Gamma_1 = -1*sqrt(k0)(a2/a3 + a3/a2 - a1^2/(a2 a3)) (+cyclic); isotropic Gamma = -1*sqrt(k0).",
+   "[M6-S1 VERIFIED] d(l0 Gamma_i)/dp_j symmetric => c^A_i = c_i + l0 Gamma_i(p) is canonical: {c^A_i, c^A_j} = 0, {c^A_i, p_j} = 8 pi gamma delta_ij.",
+   "[M6-S1 VERIFIED] A-type classical H(c^A,p): linear term = (2 sqrt(k0) l0/(8 pi gamma^2 V)) (p2p3 c1 + p1p3 c2 + p1p2 c3) * sign  (Wilson-Ewing structure).",
+   "  [t=7.3s]",
+   "[M6-S1 VERIFIED] lambda->0 (sin(mubar c)/mubar -> c): K-type and A-type effective H reduce EXACTLY to the classical H.",
+   "[M6-S1 VERIFIED] A-type H = sum -(p_i p_j/(8 pi g^2 V)) [s_i s_j/(mu_i mu_j) - G_j s_i/mu_i - G_i s_j/mu_j + G_i G_j] - V R3/16pi + V rho;",
+   "                 orientation flip (Gamma -> -Gamma, c^A -> -c^A) is an exact symmetry => sign of Gamma only maps t -> -t.",
+   "[M6-S1 VERIFIED] K-type isotropic closed limit: H^2 = (8pi/3)(rho - rho_k)(1 - (rho - rho_k)/rho_c), rho_k = 3k0/(8 pi a^2),",
+   "                 rho_c = 3/(8 pi gamma^2 Delta) = sqrt(3)/(32 pi^2 gamma^3) rho_Pl  (bounce at rho - rho_k = rho_c, recollapse at rho = rho_k).",
+   "[M6-S1 VERIFIED] A-type isotropic closed limit: rho = rho_c [sin^2 h - 2 D sin h + (1+gamma^2) D^2],  D = sgn*lambda*sqrt(k0)/a",
+   "                 (connection-based k=+1 LQC form; max density rho_c (1 + 2|D| + (1+gamma^2) D^2) -> rho_c as a >> l_Pl).",
+   "[M6-S1 VERIFIED] (x, h) Hamilton equations agree with the (p, c) flow (30-digit finite-difference check, |diff| < 1e-9).",
+   "  gamma=0.2375: Delta = 5.1693 l_Pl^2, lambda = 2.2736, rho_c = 0.4094 rho_Pl = 258.58 M_Pl^4",
+   "  gamma=0.274: Delta = 5.9638 l_Pl^2, lambda = 2.4421, rho_c = 0.2666 rho_Pl = 168.40 M_Pl^4"
+  ]
+ },
+ "floquet": [
+  {
+   "Mr": 100.0,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.5110799828303043,
+     -2.0266787873854133
+    ],
+    [
+     0.3645359371929491,
+     0.511079982829262
+    ]
+   ],
+   "trace": 1.0221599656595663,
+   "det": 0.9999999999979027,
+   "mu_per_cycle": 0.0,
+   "theta": 1.0343555291450082,
+   "hyperbolic": false,
+   "jac_block_leak": 1.6252708659083463e-16,
+   "h_return_shift": -2.220446049250313e-16,
+   "normM": 2.1313328271263723,
+   "V_bounce": 55.790578759481726,
+   "a_bounce": 1.4138729158694316,
+   "V_max": 1228.4236425648746,
+   "a_max": 3.962836384491359,
+   "T_cyc": 7.860050608022967,
+   "Lam_cyc": 24.95967204881858,
+   "R_eff_bounce": 47.15763630757707,
+   "curv_radius_bounce": 0.14562099213592328,
+   "rho_r_bounce_over_rhoc": 1.145861468902439,
+   "rho_k_bounce_over_rhoc": 0.14586146890247517,
+   "nsteps": 78,
+   "ok": true,
+   "dt": 4.708705186843872
+  },
+  {
+   "Mr": 316.22776601683796,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.5932871083554487,
+     -2.487361191323026
+    ],
+    [
+     0.2605212340374901,
+     0.5932871083548457
+    ]
+   ],
+   "trace": 1.1865742167102944,
+   "det": 1.0000000000008484,
+   "mu_per_cycle": 0.0,
+   "theta": 0.935660190477337,
+   "hyperbolic": false,
+   "jac_block_leak": 1.6752418328740991e-16,
+   "h_return_shift": -8.881784197001252e-16,
+   "normM": 2.6099840597437773,
+   "V_bounce": 138.34308709381457,
+   "a_bounce": 1.91370903468097,
+   "V_max": 6907.933790551959,
+   "a_max": 7.047030347894441,
+   "T_cyc": 14.051170671429645,
+   "Lam_cyc": 78.51348657771891,
+   "R_eff_bounce": 44.43139008544346,
+   "curv_radius_bounce": 0.15002203408487239,
+   "rho_r_bounce_over_rhoc": 1.0796176800850648,
+   "rho_k_bounce_over_rhoc": 0.07961768008515516,
+   "nsteps": 84,
+   "ok": true,
+   "dt": 5.480615615844727
+  },
+  {
+   "Mr": 1000.0,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.7044904391340353,
+     -2.8355140718764043
+    ],
+    [
+     0.17763735548549167,
+     0.7044904391340163
+    ]
+   ],
+   "trace": 1.4089808782680517,
+   "det": 1.0000000000012752,
+   "mu_per_cycle": 0.0,
+   "theta": 0.7890914181510551,
+   "hyperbolic": false,
+   "jac_block_leak": 1.6106944014886431e-16,
+   "h_return_shift": -8.881784197001252e-16,
+   "normM": 2.9920911352681183,
+   "V_bounce": 336.4153402163114,
+   "a_bounce": 2.5734477203820525,
+   "V_max": 38846.1664210965,
+   "a_max": 12.531588969583842,
+   "T_cyc": 25.03570338816943,
+   "Lam_cyc": 247.48156550999886,
+   "R_eff_bounce": 42.966712875224495,
+   "curv_radius_bounce": 0.15255763065878752,
+   "rho_r_bounce_over_rhoc": 1.0440281698596803,
+   "rho_k_bounce_over_rhoc": 0.0440281698598829,
+   "nsteps": 89,
+   "ok": true,
+   "dt": 5.734894037246704
+  },
+  {
+   "Mr": 3162.2776601683795,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.8025664896437911,
+     -3.0800210019476886
+    ],
+    [
+     0.11554694902316336,
+     0.802566489644515
+    ]
+   ],
+   "trace": 1.6051329792883062,
+   "det": 1.0000000000020606,
+   "mu_per_cycle": 0.0,
+   "theta": 0.6392113448667766,
+   "hyperbolic": false,
+   "jac_block_leak": 1.5878111952100877e-16,
+   "h_return_shift": 4.440892098500626e-16,
+   "normM": 3.2702601254790933,
+   "V_bounce": 809.1285894307364,
+   "a_bounce": 3.4479630403745327,
+   "V_max": 218448.0470391771,
+   "a_max": 22.28466663972041,
+   "T_cyc": 44.55199869373004,
+   "Lam_cyc": 781.271194105382,
+   "R_eff_bounce": 42.16412791216037,
+   "curv_radius_bounce": 0.15400273684046645,
+   "rho_r_bounce_over_rhoc": 1.0245265311703402,
+   "rho_k_bounce_over_rhoc": 0.024526531171052402,
+   "nsteps": 94,
+   "ok": true,
+   "dt": 5.614518404006958
+  },
+  {
+   "Mr": 10000.0,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.8750933274447985,
+     -3.2417801257851315
+    ],
+    [
+     0.07224785740396134,
+     0.8750933274448216
+    ]
+   ],
+   "trace": 1.75018665488962,
+   "det": 1.0000000000011495,
+   "mu_per_cycle": 0.0,
+   "theta": 0.5051677003474282,
+   "hyperbolic": false,
+   "jac_block_leak": 1.581007157247928e-16,
+   "h_return_shift": -8.881784197001252e-16,
+   "normM": 3.4586614621314284,
+   "V_bounce": 1934.0676143504897,
+   "a_bounce": 4.610138475726349,
+   "V_max": 1228423.6425684453,
+   "a_max": 39.62836384495198,
+   "T_cyc": 79.24592053784366,
+   "Lam_cyc": 2468.5334818112206,
+   "R_eff_bounce": 41.719360942560925,
+   "curv_radius_bounce": 0.1548214663201436,
+   "rho_r_bounce_over_rhoc": 1.013719345463107,
+   "rho_k_bounce_over_rhoc": 0.013719345463411267,
+   "nsteps": 101,
+   "ok": true,
+   "dt": 6.890365123748779
+  },
+  {
+   "Mr": 31622.776601683792,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.9237898139845447,
+     -3.3440874743198417
+    ],
+    [
+     0.04384226809439511,
+     0.9237898139821654
+    ]
+   ],
+   "trace": 1.8475796279667103,
+   "det": 0.999999999999641,
+   "mu_per_cycle": 0.0,
+   "theta": 0.39293346120125067,
+   "hyperbolic": false,
+   "jac_block_leak": 1.5769285621849495e-16,
+   "h_return_shift": -2.6645352591003757e-15,
+   "normM": 3.5796055922326464,
+   "V_bounce": 4606.956382456052,
+   "a_bounce": 6.156890831565496,
+   "V_max": 6907933.790927767,
+   "a_max": 70.47030348022231,
+   "T_cyc": 140.93393413414492,
+   "Lam_cyc": 7803.141693793824,
+   "R_eff_bounce": 41.471306459731196,
+   "curv_radius_bounce": 0.1552837968558938,
+   "rho_r_bounce_over_rhoc": 1.0076919849670622,
+   "rho_k_bounce_over_rhoc": 0.007691984970308408,
+   "nsteps": 110,
+   "ok": true,
+   "dt": 7.411868333816528
+  },
+  {
+   "Mr": 100000.0,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.9546229870510692,
+     -3.40671038066084
+    ],
+    [
+     0.026035366286877793,
+     0.9546229870461512
+    ]
+   ],
+   "trace": 1.9092459740972205,
+   "det": 0.9999999999954248,
+   "mu_per_cycle": 0.0,
+   "theta": 0.30240504640164806,
+   "hyperbolic": false,
+   "jac_block_leak": 1.5752703024809536e-16,
+   "h_return_shift": -8.881784197001252e-16,
+   "normM": 3.654323476637508,
+   "V_bounce": 10952.327706763146,
+   "a_bounce": 8.217232269134529,
+   "V_max": 38846166.42145808,
+   "a_max": 125.31588969622722,
+   "T_cyc": 250.62769212345873,
+   "Lam_cyc": 24671.33360812606,
+   "R_eff_bounce": 41.33246225069284,
+   "curv_radius_bounce": 0.15554439323457958,
+   "rho_r_bounce_over_rhoc": 1.0043182741181176,
+   "rho_k_bounce_over_rhoc": 0.0043182741186535405,
+   "nsteps": 115,
+   "ok": true,
+   "dt": 7.6901397705078125
+  },
+  {
+   "Mr": 316227.7660168379,
+   "pchi": 0.0,
+   "gamma": 0.2375,
+   "scheme": "K",
+   "n_cycles": 1,
+   "M": [
+    [
+     0.9734280131447685,
+     -3.4441530539304406
+    ],
+    [
+     0.015225195397941017,
+     0.9734280131382328
+    ]
+   ],
+   "trace": 1.9468560262830013,
+   "det": 0.9999999999951157,
+   "mu_per_cycle": 0.0,
+   "theta": 0.23104331331339992,
+   "hyperbolic": false,
+   "jac_block_leak": 1.5741973809753386e-16,
+   "h_return_shift": 1.3322676295501878e-15,
+   "normM": 3.6992527252720584,
+   "V_bounce": 26008.822683983362,
+   "a_bounce": 10.96302280710638,
+   "V_max": 218448047.0622306,
+   "a_max": 222.8466664050433,
+   "T_cyc": 445.6908460764006,
+   "Lam_cyc": 78011.47268661467,
+   "R_eff_bounce": 41.25458846857224,
+   "curv_radius_bounce": 0.1556911298748345,
+   "rho_r_bounce_over_rhoc": 1.0024260553075486,
+   "rho_k_bounce_over_rhoc": 0.002426055311293182,
+   "nsteps": 122,
+   "ok": true,
+   "dt": 8.338106870651245
+  }
+ ]
+}
