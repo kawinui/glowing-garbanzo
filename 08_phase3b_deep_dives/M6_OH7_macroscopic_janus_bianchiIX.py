@@ -534,7 +534,17 @@ def integrate(model, P, y0, direction, n_bounce, tau_max=4000.0, rtol=1e-12, ato
     kw = dict(method=method, rtol=rtol)
     if method == "Radau":
         kw["jac"] = lambda tt, yy: model.jac(yy, P)
-    fun = lambda tt, yy: model.rhs(yy, P)
+    max_evals = 14 * max_steps          # hard cap enforced INSIDE solve_ivp (a single chunk can be very stiff)
+    evals = [0]
+
+    class _Budget(Exception):
+        pass
+
+    def fun(tt, yy):
+        evals[0] += 1
+        if evals[0] > max_evals:
+            raise _Budget()
+        return model.rhs(yy, P)
 
     def ev_min(tt, yy):
         return model.dlnV(yy, P)
@@ -571,6 +581,8 @@ def integrate(model, P, y0, direction, n_bounce, tau_max=4000.0, rtol=1e-12, ato
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 sol = solve_ivp(fun, (t_cur, t_end), y_cur, events=evs, atol=atol_vector(model, y_cur, P, atol), **kw)
+        except _Budget:
+            status = "step_budget"; break
         except (OverflowError, ValueError, ZeroDivisionError) as exc:
             status = "overflow:" + type(exc).__name__; break
         if sol.status == -1 or not np.all(np.isfinite(sol.y[:, -1])):
@@ -1354,6 +1366,7 @@ def main():
     ap.add_argument("--skip-coordinate-check", action="store_true")
     ap.add_argument("--smoke", action="store_true", help="tiny end-to-end test of every section")
     ap.add_argument("--floquet-precision", action="store_true", help="precision test of the high-M_r Floquet traces only")
+    ap.add_argument("--resume", action="store_true", help="reuse finished sections of results/M6_results.json")
     args = ap.parse_args()
     fast = args.fast or args.smoke
     smoke = args.smoke
@@ -1371,6 +1384,11 @@ def main():
         V(f"  gamma={gam}: Delta = {gp['Delta']:.4f} l_Pl^2, lambda = {gp['lam']:.4f}, rho_c = {gp['rho_c']:.4f} rho_Pl"
           f" = {64*math.pi**2*gp['rho_c']:.2f} M_Pl^4")
     assert abs(gamma_params(0.2375)["rho_c"] - math.sqrt(3) / (32 * math.pi**2 * 0.2375**3)) < 1e-14
+    prev = {}
+    if args.resume and (RES_DIR / "M6_results.json").exists():
+        prev = json.loads((RES_DIR / "M6_results.json").read_text())
+        V(f"  [resume] reusing: floquet={len(prev.get('floquet', []))}, ensembles={list(prev.get('ensembles', {}).keys())}, "
+          f"threshold={list(prev.get('threshold', {}).keys())}")
     res["part1"] = dict(log=list(LOG))
     if args.floquet_precision:
         return floquet_precision_test(args.workers)
@@ -1389,8 +1407,8 @@ def main():
             tasks += [("K", 0.274, 10.0**k, 0.0, 1) for k in range(2, 31)]
             tasks += [("A", g, 10.0**k, 0.0, 2) for g in (0.2375, 0.274) for k in range(2, 15)]
             tasks += [(sc, g, 0.0, 300.0, nc) for sc, nc in (("K", 1), ("A", 2)) for g in (0.2375, 0.274)]
-        fl = []
-        for f in pool.imap_unordered(floq_job, tasks, chunksize=1):
+        fl = list(prev.get("floquet", [])) if len(prev.get("floquet", [])) == len(tasks) else []
+        for f in ([] if fl else pool.imap_unordered(floq_job, tasks, chunksize=1)):
             fl.append(f)
             res["floquet"] = fl
             if len(fl) % 8 == 0:
@@ -1422,8 +1440,12 @@ def main():
         res["ensembles"], res["ensemble_rows"] = {}, {}
         V("\n=== PART 2b: ENSEMBLES (forward + backward, Janus classification, exact BGV quadratures) ===")
         for cfg in cfgs:
-            summ, rows = run_ensemble(pool, cfg)
             key = f"{cfg['scheme']}:{cfg['name']}"
+            if key in prev.get("ensembles", {}) and key in prev.get("ensemble_rows", {}):
+                summ, rows = prev["ensembles"][key], prev["ensemble_rows"][key]
+                summ["resumed"] = True
+            else:
+                summ, rows = run_ensemble(pool, cfg)
             res["ensembles"][key] = summ; res["ensemble_rows"][key] = rows
             V(f"  {key:6s} M_r={cfg['Mr']:.0e} U0={cfg['U0']} c={cfg['cc']} dS/S={cfg['entropy']}: Janus {summ['janus_count']}/{summ['n_complete']}"
               f" = {summ['janus_fraction']:.3f} CI95 [{summ['janus_CI95'][0]:.3f},{summ['janus_CI95'][1]:.3f}] | v_max-Janus {summ['janus_vmax_fraction']:.3f}"
@@ -1443,7 +1465,10 @@ def main():
             for Om in amps:
                 cfg = case_config(f"Bthr_{M:.0e}_{Om:.0e}", "K", Mr=M, pchi=300.0, nb=nbo, N=N, seed=5, om_lo=Om, om_hi=Om,
                                   beta_amp=0.5 * math.sqrt(Om))
-                summ, rows = run_ensemble(pool, cfg)
+                if cfg["name"] in prev.get("threshold", {}):
+                    summ = prev["threshold"][cfg["name"]]
+                else:
+                    summ, rows = run_ensemble(pool, cfg)
                 res["threshold"][cfg["name"]] = summ
                 V(f"  M_r={M:.0e} Omega_shear0={Om:.0e} |beta|<={0.5*math.sqrt(Om):.1e}: Janus {summ['janus_count']}/{summ['n_complete']}"
                   f" = {summ['janus_fraction']:.3f} | slope ln v_min fwd/bwd {summ['median_slope_lnvmin_fwd']:+.4f}/{summ['median_slope_lnvmin_bwd']:+.4f}"
