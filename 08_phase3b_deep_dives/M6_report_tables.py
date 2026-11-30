@@ -119,6 +119,47 @@ if prec_path.exists():
         P(f"| {M:.0e} | " + " | ".join(f"{d[k]['trace']:+.8f}" if k in d and d[k]["ok"] else "—" for k in ((1e-12, False), (1e-12, True), (1e-13, True)))
           + f" | {dtr:.1e} | 2-tr ≈ {pl:.1e} | {st} |")
     P("")
+# linear transient amplification from the monodromy matrices
+P("#### ตาราง F3 — การขยายชั่วคราวเชิงเส้นสูงสุด $A=\\max_n\\lVert M^n\\rVert$ (K-type, คำนวณจาก M ที่เก็บไว้, เฉพาะ $M_r\\le10^{12}$ ที่ converged)\n")
+P("| γ | $M_r$ | θ (rad/รอบ) | $A$ | $A\\cdot\\theta$ |")
+P("|:---:|:---:|:---:|:---:|:---:|")
+amp_rows = []
+for x in sorted([q for q in fl if q.get("ok") and q["scheme"] == "K" and q["pchi"] == 0 and q["Mr"] <= 1.5e12 and abs(q["trace"]) < 2],
+                key=lambda q: (q["gamma"], q["Mr"])):
+    M = np.array(x["M"]); th = math.acos(x["trace"] / 2)
+    Pm = np.eye(2); A = 1.0
+    for n in range(1, int(4 * math.pi / th) + 5):
+        Pm = Pm @ M; A = max(A, np.linalg.norm(Pm, 2))
+    amp_rows.append((x["gamma"], x["Mr"], th, A))
+    if abs(math.log10(x["Mr"]) - round(math.log10(x["Mr"]))) < 1e-6:
+        P(f"| {x['gamma']} | {x['Mr']:.0e} | {th:.4g} | {A:.4g} | {A*th:.3f} |")
+for g in (0.2375, 0.274):
+    rr = [r for r in amp_rows if r[0] == g and r[1] >= 1e4]
+    if len(rr) >= 3:
+        P(f"- γ={g}: fit $A\\propto M_r^{{{np.polyfit(np.log10([r[1] for r in rr]), np.log10([r[3] for r in rr]), 1)[0]:.3f}}}$, "
+          f"$\\theta\\propto M_r^{{{np.polyfit(np.log10([r[1] for r in rr]), np.log10([r[2] for r in rr]), 1)[0]:.3f}}}$ ($10^4\\le M_r\\le10^{{12}}$)")
+P("")
+lin_path = HERE / "results" / "M6_linearity_test.json"
+if lin_path.exists():
+    lin = json.loads(lin_path.read_text())
+    P("#### ตาราง F4 — Linearity test (IC เดียวกัน, $M_r=10^5$): $f_{\\rm shear}/\\Omega_0$ ที่ bounce 1…6 และ $\\lvert\\beta\\rvert$ ที่ bounce 6\n")
+    P("| $p_\\chi$ | k | $\\Omega_0$ | $f/\\Omega_0$ (bounce 1…6) | $\\lvert\\beta\\rvert_6$ |")
+    P("|:---:|:---:|:---:|:---|:---:|")
+    for o in lin:
+        P(f"| {o['pchi']:g} | {o['k']} | {o['Om0']:.0e} | " + " ".join(f"{v:.3g}" for v in o["f_over_Om"]) + f" | {o['beta'][-1]:.1e} |")
+    P("")
+lr_path = HERE / "results" / "M6_linear_longrun.json"
+if lr_path.exists():
+    lr = json.loads(lr_path.read_text())
+    P("#### ตาราง F5 — Long run 30 bounce ที่ $\\Omega_0=10^{-8}$ (K-type)\n")
+    P("| $M_r$ | k | ทิศ | สถานะ | bounce ที่ $f_{\\rm shear}>0.5$ ครั้งแรก | max $\\lvert\\beta\\rvert$ | $\\ln f_{\\rm shear}$ (bounce 1…) |")
+    P("|:---:|:---:|:---:|:---|:---:|:---:|:---|")
+    for o in lr:
+        lf = o["ln_fshear"]
+        first = next((i + 1 for i, v in enumerate(lf) if v > math.log(0.5)), None)
+        P(f"| {o['Mr']:.0e} | {o['k']} | {o['direction']:+d} | {o['status']} | {first if first else '—'} | {max(o['absbeta']):.2g} | "
+          + " ".join(f"{v:.1f}" for v in lf[:12]) + (" …" if len(lf) > 12 else "") + " |")
+    P("")
 # scaling-law fits (isotropic, pure radiation, K-type)
 for sc, g in (("K", 0.2375), ("K", 0.274), ("A", 0.2375), ("A", 0.274)):
     pts = [x for x in fl if x.get("ok") and x["scheme"] == sc and x["gamma"] == g and x["pchi"] == 0 and 1e5 <= x["Mr"] <= 1e20]

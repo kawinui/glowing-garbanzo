@@ -1332,6 +1332,32 @@ def longrun_job(a):
                 ln_vmin=[math.log(b_["V"]) for b_ in bs], absbeta=[math.hypot(b_["beta_p"], b_["beta_m"]) for b_ in bs], dt=time.time() - t0)
 
 
+def linearity_test():
+    """Same initial direction (seed 5, k = 0..2) at amplitudes Omega_shear0 = 1e-14..1e-8 (M_r = 1e5, p_chi = 300 and 0):
+    in the linear regime f_shear/Omega and |beta|/sqrt(Omega) must coincide; the bounce at which they separate measures the
+    nonlinear onset amplitude (separation earlier at LARGER amplitude = nonlinearity, not precision)."""
+    V("\n=== LINEARITY TEST (K-type, M_r = 1e5, 6 bounces forward) ===")
+    gp = gamma_params(GAMMA_MAIN)
+    out = []
+    for pchi in (300.0, 0.0):
+        for k in range(3):
+            for Om in (1e-14, 1e-12, 1e-10, 1e-8):
+                cfg = case_config("lin", "K", Mr=1e5, pchi=pchi, nb=6, N=1, seed=5, om_lo=Om, om_hi=Om, beta_amp=0.5 * math.sqrt(Om))
+                P0 = (GAMMA_MAIN, gp["lam"], 1e5, 0.0, 4.0)
+                y0, P = make_ic(MODELS["K"], P0, *draw_ic(cfg, k))
+                r = integrate(MODELS["K"], P, y0, +1, 6, max_steps=100000)
+                Pa = list(P); Pa[5] = 0.0
+                recs = [event_record(MODELS["K"], Pa, e[1], e[3]) for e in r["events"] if e[2] == "bounce"]
+                o = dict(pchi=pchi, k=k, Om0=Om, status=r["status"], f_over_Om=[x["f_shear"] / Om for x in recs],
+                         beta=[math.hypot(x["beta_p"], x["beta_m"]) for x in recs])
+                out.append(o)
+                V(f"  p_chi={pchi:g} k={k} Omega0={Om:.0e}: f_shear/Omega0 = " + " ".join(f"{v:.3g}" for v in o["f_over_Om"])
+                  + " | |beta| = " + " ".join(f"{v:.1e}" for v in o["beta"]))
+    RES_DIR.mkdir(exist_ok=True)
+    (RES_DIR / "M6_linearity_test.json").write_text(json.dumps(to_json(out), indent=1))
+    (RES_DIR / "M6_linearity_test_log.txt").write_text("\n".join(LOG) + "\n")
+
+
 def linear_longrun_test(workers):
     """Does tiny anisotropy grow without bound (Janus) or oscillate as the elliptic Floquet map predicts?"""
     import multiprocessing as mp
@@ -1398,6 +1424,7 @@ def main():
     ap.add_argument("--floquet-precision", action="store_true", help="precision test of the high-M_r Floquet traces only")
     ap.add_argument("--resume", action="store_true", help="reuse finished sections of results/M6_results.json")
     ap.add_argument("--linear-longrun", action="store_true", help="30-bounce runs at tiny anisotropy vs the Floquet prediction")
+    ap.add_argument("--linearity-test", action="store_true", help="same IC at Omega_shear0 = 1e-14 ... 1e-8: nonlinear onset")
     args = ap.parse_args()
     fast = args.fast or args.smoke
     smoke = args.smoke
@@ -1425,6 +1452,8 @@ def main():
         return floquet_precision_test(args.workers)
     if args.linear_longrun:
         return linear_longrun_test(args.workers)
+    if args.linearity_test:
+        return linearity_test()
     save(res)
     ctx = mp.get_context("fork")
     with ctx.Pool(args.workers) as pool:
