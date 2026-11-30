@@ -155,7 +155,8 @@ if br:
         it = r["iterations"]
         last = it[-1] if it else {}
         P(f"| {f(r['eps'],'{:.4g}')} | {e(r['E_B_GeV'])} | {'σ=' + str(r['sigma_lowpass']) if r.get('sigma_lowpass') else 'ไม่กรอง'} | {r['status']} | {len(it)} | "
-          f"{e(last.get('max_abs_change_rGW'),1)} | {f(r.get('rGW0_first_lowpass', r['rGW0_first']),'{:+.4e}')} → {f(r['rGW0_final'],'{:+.4e}')} | "
+          f"{e(last.get('max_abs_change_rGW'),1)} | {f(r.get('rGW0_first_lowpass', r['rGW0_first']),'{:+.4e}')} → "
+          f"{f(r['rGW0_final'],'{:+.4e}') if r['status'] == 'CONVERGED' else 'ไม่มีคำตอบ (iterate สุดท้ายก่อนหยุด ' + f(r['rGW0_final'],'{:+.3e}') + '; สูงสุด ' + e(max([h['rGW0'] for h in it] or [float('nan')]), 1) + ')'} | "
           f"{f(r['backreaction_shift'] * 100,'{:+.2f}') + ' %' if r.get('backreaction_shift') is not None else '—'} | {e(last.get('constraint_max'),1)} | {f(last.get('late_OmegaGW'),'{:.4f}')} |")
     P("")
 
