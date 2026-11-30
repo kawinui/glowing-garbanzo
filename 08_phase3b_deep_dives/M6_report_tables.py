@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Render the Markdown tables of REPORT_OH7_MACROSCOPIC_JANUS.md directly from results/M6_results.json
+(no number is typed by hand).  Usage: python M6_report_tables.py  ->  results/M6_tables.md"""
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+R = json.loads((HERE / "results" / "M6_results.json").read_text())
+
+
+def f(x, fmt="{:.3g}"):
+    if isinstance(x, str):
+        return x
+    if x is None or (isinstance(x, float) and not math.isfinite(x)):
+        return "—"
+    return fmt.format(x)
+
+
+out = []
+P = out.append
+
+# ---------------------------------------------------------------- ensembles
+P("### ตาราง E1 — Ensemble (N=40 ต่อกรณี, เดินหน้า + ถอยหลัง)\n")
+P("| กรณี | scheme | $M_r$ | อื่น ๆ | Janus ($v_{\\min}$) [CI95] | Janus ($v_{\\max}$) | slope $\\ln v_{\\min}$ fwd / bwd | slope $\\ln v_{\\max}$ fwd / bwd | $f_{\\rm shear}$ ที่ bounce: แรก → สุดท้าย fwd / bwd | แอมพลิจูด $\\ln(v_{\\max}/v_{\\min})$: แรก → fwd / bwd | BGV (div/marg/conv) | $H_{\\rm av}$(past) median [frac<0] | สถานะ | max $\\lvert C\\rvert/(V\\rho_c)$ [n>1e-11] |")
+P("|:---|:---:|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|:---:|")
+for key, s in R.get("ensembles", {}).items():
+    c = s["config"]
+    other = []
+    if c["U0"]:
+        other.append(f"ekpyrotic c={c['cc']:g}")
+    if c["entropy"]:
+        other.append(f"ΔS/S={c['entropy']:g}")
+    if c["pchi"] and not c["U0"]:
+        other.append(f"p_χ={c['pchi']:g}")
+    st = ", ".join(f"{k}:{v}" for k, v in s["status_counts"].items())
+    bgv = s["BGV_class_counts"]
+    P(f"| {c['name']} | {c['scheme']} | {c['Mr']:.0e} | {'; '.join(other)} | {s['janus_count']}/{s['n_complete']} = {f(s['janus_fraction'],'{:.2f}')} "
+      f"[{f(s['janus_CI95'][0],'{:.2f}')}, {f(s['janus_CI95'][1],'{:.2f}')}] | {f(s['janus_vmax_fraction'],'{:.2f}')} | "
+      f"{f(s['median_slope_lnvmin_fwd'],'{:+.3f}')} / {f(s['median_slope_lnvmin_bwd'],'{:+.3f}')} | "
+      f"{f(s['median_slope_lnvmax_fwd'],'{:+.3f}')} / {f(s['median_slope_lnvmax_bwd'],'{:+.3f}')} | "
+      f"{f(s['median_fshear_bounce_first'])} → {f(s['median_fshear_bounce_last_fwd'])} / {f(s['median_fshear_bounce_last_bwd'])} | "
+      f"{f(s['median_amp_first'],'{:.2f}')} → {f(s['median_amp_last_fwd'],'{:.2f}')} / {f(s['median_amp_last_bwd'],'{:.2f}')} | "
+      f"{bgv.get('divergent',0)}/{bgv.get('marginal',0)}/{bgv.get('convergent',0)} | "
+      f"{f(s['median_Hav_past_at_last_recollapse'],'{:+.2e}')} [{f(s['frac_Hav_past_negative_at_last_recollapse'],'{:.2f}')}] | {st} | "
+      f"{f(s['maxC_max'],'{:.1e}')} [{s['n_maxC_above_1e11']}] |")
+P("")
+
+# ---------------------------------------------------------------- threshold
+if R.get("threshold"):
+    P("### ตาราง E2 — เกณฑ์แอมพลิจูดของ Janus (K-type, Case B)\n")
+    P("| $M_r$ | $\\Omega_{\\rm shear}(0)$ | $\\lvert\\beta\\rvert$ เริ่มต้น ≤ | Janus [CI95] | slope $\\ln v_{\\min}$ fwd / bwd | $f_{\\rm shear}$ ที่ bounce แรก → สุดท้าย | median $\\lvert\\beta\\rvert$ (events) | สถานะ |")
+    P("|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|")
+    for nm, s in R["threshold"].items():
+        c = s["config"]
+        P(f"| {c['Mr']:.0e} | {c['om_lo']:.0e} | {c['beta_amp']:.1e} | {s['janus_count']}/{s['n_complete']} = {f(s['janus_fraction'],'{:.2f}')} "
+          f"[{f(s['janus_CI95'][0],'{:.2f}')}, {f(s['janus_CI95'][1],'{:.2f}')}] | {f(s['median_slope_lnvmin_fwd'],'{:+.4f}')} / {f(s['median_slope_lnvmin_bwd'],'{:+.4f}')} | "
+          f"{f(s['median_fshear_bounce_first'],'{:.2e}')} → {f(s['median_fshear_bounce_last_fwd'],'{:.2e}')} | {f(s['median_abs_beta_events'],'{:.2e}')} | "
+          f"{', '.join(f'{k}:{v}' for k, v in s['status_counts'].items())} |")
+    P("")
+
+# ---------------------------------------------------------------- floquet
+fl = [x for x in R.get("floquet", [])]
+P("### ตาราง F — Floquet monodromy ของวัฏจักร isotropic (บล็อกแอนไอโซโทรปี 2×2)\n")
+P("| scheme | γ | $M_r$ | $p_\\chi$ | รอบ | tr M | det M | μ/รอบ | ชนิด | $a_{\\max}/a_b$ | $R_b^{-1/2}/\\ell_{\\rm Pl}$ | $T_{\\rm cyc}$ |")
+P("|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|")
+for x in sorted(fl, key=lambda q: (q["scheme"], q["gamma"], q["pchi"], q["Mr"])):
+    if not x.get("ok"):
+        P(f"| {x['scheme']} | {x['gamma']} | {x['Mr']:.1e} | {x['pchi']:g} | {x['n_cycles']} | คำนวณไม่ได้ | — | — | {x['error'][:60]} | — | — | — |")
+        continue
+    P(f"| {x['scheme']} | {x['gamma']} | {x['Mr']:.1e} | {x['pchi']:g} | {x['n_cycles']} | {x['trace']:+.6f} | {x['det']:.8f} | {x['mu_per_cycle']:.4f} | "
+      f"{'hyperbolic' if x['hyperbolic'] else 'elliptic'} | {x['a_max']/x['a_bounce']:.4g} | {x['curv_radius_bounce']:.4f} | {x['T_cyc']:.4g} |")
+P("")
+# scaling-law fits (isotropic, pure radiation, K-type)
+for sc, g in (("K", 0.2375), ("K", 0.274), ("A", 0.2375), ("A", 0.274)):
+    pts = [x for x in fl if x.get("ok") and x["scheme"] == sc and x["gamma"] == g and x["pchi"] == 0 and 1e5 <= x["Mr"] <= 1e20]
+    if len(pts) < 3:
+        continue
+    lM = np.log10([x["Mr"] for x in pts])
+    fit = lambda arr: float(np.polyfit(lM, np.log10(arr), 1)[0])
+    P(f"- Scaling ({sc}-type, γ={g}, $10^5\\le M_r\\le10^{{20}}$, {len(pts)} จุด): "
+      f"$a_{{\\max}}/a_b\\propto M_r^{{{fit([x['a_max']/x['a_bounce'] for x in pts]):.4f}}}$, "
+      f"$T_{{\\rm cyc}}\\propto M_r^{{{fit([x['T_cyc'] for x in pts]):.4f}}}$, "
+      f"$\\Delta\\lambda_{{\\rm cyc}}=\\oint a\\,dt\\propto M_r^{{{fit([x['Lam_cyc'] for x in pts]):.4f}}}$, "
+      f"$V_b\\propto M_r^{{{fit([x['V_bounce'] for x in pts]):.4f}}}$; "
+      f"$R_b^{{-1/2}}$ = {min(x['curv_radius_bounce'] for x in pts):.4f}–{max(x['curv_radius_bounce'] for x in pts):.4f} $\\ell_{{\\rm Pl}}$; "
+      f"max |tr M| = {max(abs(x['trace']) for x in pts):.6f}, max μ = {max(x['mu_per_cycle'] for x in pts):.4f}")
+P("")
+
+# ---------------------------------------------------------------- convergence
+conv = R.get("convergence", [])
+P("### ตาราง X — Convergence & Independent Cross-Check\n")
+P("| กรณี | การทดสอบ | n traj | rel. diff ของ $v_{\\min}$ ที่ bounce 1 / 2 / 3 / สุดท้าย (max over traj) | max constraint | ผล |")
+P("|:---|:---|:---:|:---:|:---:|:---|")
+groups = {}
+for c in conv:
+    groups.setdefault((c["scheme"] + ":" + c["case"], c["mode"]), []).append(c)
+for (case, mode), cs in groups.items():
+    rd = [c.get("rel_diff_vmin", []) for c in cs]
+    L = max((len(r) for r in rd), default=0)
+    cols = []
+    for i in (0, 1, 2):
+        v = [r[i] for r in rd if len(r) > i]
+        cols.append(f(max(v), "{:.1e}") if v else "—")
+    last = [r[-1] for r in rd if r]
+    cols.append(f(max(last), "{:.1e}") if last else "—")
+    mc = max(c["base_maxC"] for c in cs)
+    if mode == "horizon":
+        hor = []
+        for r in rd:
+            h = next((i + 1 for i, d in enumerate(r) if d > 1e-6), None)
+            hor.append(h)
+        verdict = "predictability horizon (bounce ที่ diff > 1e-6): " + ", ".join(str(h) if h else f">{L}" for h in hor)
+        name = "perturb $V_0$ by $10^{-9}$"
+    elif mode == "radau":
+        ok = all(all(d < 1e-6 for d in r[:3]) for r in rd)
+        verdict = ("PASS" if ok else "FAIL") + " (Radau, analytic Jacobian, 3 bounces, เกณฑ์ 1e-6)"
+        name = "Radau vs DOP853"
+    else:
+        ok = all(all(d < 1e-6 for d in r[:2]) for r in rd)
+        verdict = ("PASS" if ok else "FAIL") + " (rtol 5e-13 vs 1e-12, 2 bounces แรก, เกณฑ์ 1e-6)"
+        name = "2× tolerance"
+    P(f"| {case} | {name} | {len(cs)} | {' / '.join(cols)} | {mc:.1e} | {verdict} |")
+for key, s in R.get("ensemble_tol2x", {}).items():
+    b = R["ensembles"][key]
+    P(f"| {key} | ensemble 2× tolerance (N={s['n_complete']}) | {s['n_complete']} | Janus {f(b['janus_fraction'],'{:.3f}')} → {f(s['janus_fraction'],'{:.3f}')}; "
+      f"median slope bwd {f(b['median_slope_lnvmin_bwd'],'{:+.3f}')} → {f(s['median_slope_lnvmin_bwd'],'{:+.3f}')} | {f(s['maxC_max'],'{:.1e}')} | "
+      f"{'PASS' if abs(b['janus_fraction']-s['janus_fraction']) <= 0.15 else 'CHECK'} (สถิติ ensemble เสถียรภายในความไม่แน่นอนเชิงสถิติ) |")
+cc = R.get("coordinate_crosscheck")
+if cc:
+    P(f"| — | $G_{{\\hat0\\hat0}}$ แบบ coordinate basis (Christoffel/Ricci, rational chart) | — | residual = {cc['residual']} | — | {'PASS' if cc['zero'] else 'FAIL'} ({cc['seconds']:.0f} s) |")
+P("")
+
+# ---------------------------------------------------------------- scorecard
+obs = R.get("observations", {})
+P("### ตาราง O — Observational Comparison Scorecard\n")
+P("| หมวด | ปริมาณ | คำทำนาย | ค่าสังเกต (2026) | z / อัตราส่วน | สถานะ | หมายเหตุ |")
+P("|:---:|:---|:---|:---|:---:|:---|:---|")
+for r in obs.get("rows", []):
+    P(f"| {r['category']} | {r['quantity']} | {r['prediction']} | {r['observed']} | {r['z']} | **{r['status']}** | {r['note']} |")
+P("")
+w = obs.get("Omega_K_window", {})
+for lab, v in w.items():
+    P(f"- Ω_K window ({lab} H0): R_curv ≥ {v['R_curv_min_Gpc']:.1f} Gpc, S ≥ {v['S_min']:.3e}, M_r ≥ 10^{v['log10_Mr_min']:.2f}")
+for nm, g in obs.get("shear_growth_per_cycle", {}).items():
+    P(f"- d ln(ρ_σ/ρ_r)_bounce / d(cycle) [{nm}, M_r={g['Mr']:.0e}]: median {g['median_dlnR_per_cycle']:+.3f} (16–84%: {g['p16']:+.3f} … {g['p84']:+.3f})")
+tr = obs.get("misner_anisotropy_transfer", {})
+for k, v in tr.items():
+    P(f"- Ω_K = {k}: (σ/H)_0 = {v['sigH0_per_unit_beta']:.3e} × β_canonical ⇒ |β_Misner| < {v['betaM_max']:.2e}")
+(HERE / "results" / "M6_tables.md").write_text("\n".join(out) + "\n")
+print("\n".join(out))
