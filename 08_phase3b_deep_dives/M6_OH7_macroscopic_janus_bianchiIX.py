@@ -797,8 +797,8 @@ def isotropic_cycle_floquet(model, gamma, Mr, pchi, n_cycles=1, rtol=1e-12, atol
         ks = round(float(np.mean(state[3:6])) / per)
         if ks:
             state[3:6] -= ks * per
-        if nsteps > 2_000_000:
-            raise RuntimeError("Floquet integration step budget exceeded")
+        if nsteps > 20_000:     # legitimate cycles need 80-1000 steps; beyond this the run has lost precision
+            raise RuntimeError("Floquet integration step budget (20000) exceeded")
     Mb = state[13:].reshape(2, 2)
     tr = float(np.trace(Mb)); det = float(np.linalg.det(Mb))
     hyper = abs(tr) > 2 * abs(det) ** 0.5

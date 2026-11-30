@@ -3,7 +3,7 @@ M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode
 === PART 1: SYMBOLIC DERIVATION FROM THE METRIC ===
 [M6-S1 VERIFIED] SU(2) Euler one-forms: d sigma^i = +(1/2) eps_ijk sigma^j ^ sigma^k (exact).
 [M6-S1 VERIFIED] Cartan frame: G_00 = sum_(i<j) a_i' a_j'/(a_i a_j) + (1/2) R3, R3 = -2*k_0*(a1(t) - a2(t) - a3(t))*(a1(t) - a2(t) + a3(t))*(a1(t) + a2(t) - a3(t))*(a1(t) + a2(t) + a3(t))/(a1(t)**2*a2(t)**2*a3(t)**2); G_ab diagonal (class A, no momentum constraint).
-  [t=2.3s]
+  [t=2.5s]
 [M6-S1 VERIFIED] Minisuperspace L_grav: E-L_i = -(V0/8pi)(a1a2a3/a_i) G_ii and energy function = -V G_00/(8pi) (exact, all i).
 [M6-S1 VERIFIED] With radiation (rho_r = M_r/V^(4/3)) + scalar: E-L_i <=> G_ii = 8 pi (P_r + P_chi) exactly.
   [t=4.6s]
@@ -14,7 +14,7 @@ M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode
 [M6-S1 VERIFIED] Spin connection (Cartan I, 3D): Gamma_1 = -1*sqrt(k0)(a2/a3 + a3/a2 - a1^2/(a2 a3)) (+cyclic); isotropic Gamma = -1*sqrt(k0).
 [M6-S1 VERIFIED] d(l0 Gamma_i)/dp_j symmetric => c^A_i = c_i + l0 Gamma_i(p) is canonical: {c^A_i, c^A_j} = 0, {c^A_i, p_j} = 8 pi gamma delta_ij.
 [M6-S1 VERIFIED] A-type classical H(c^A,p): linear term = (2 sqrt(k0) l0/(8 pi gamma^2 V)) (p2p3 c1 + p1p3 c2 + p1p2 c3) * sign  (Wilson-Ewing structure).
-  [t=7.8s]
+  [t=7.7s]
 [M6-S1 VERIFIED] lambda->0 (sin(mubar c)/mubar -> c): K-type and A-type effective H reduce EXACTLY to the classical H.
 [M6-S1 VERIFIED] A-type H = sum -(p_i p_j/(8 pi g^2 V)) [s_i s_j/(mu_i mu_j) - G_j s_i/mu_i - G_i s_j/mu_j + G_i G_j] - V R3/16pi + V rho;
                  orientation flip (Gamma -> -Gamma, c^A -> -c^A) is an exact symmetry => sign of Gamma only maps t -> -t.
@@ -23,7 +23,3 @@ M6 OH-7 Macroscopic Janus polymer Bianchi IX | SymPy 1.14.0 | NumPy 2.5.3 | mode
 [M6-S1 VERIFIED] A-type isotropic closed limit: rho = rho_c [sin^2 h - 2 D sin h + (1+gamma^2) D^2],  D = sgn*lambda*sqrt(k0)/a
                  (connection-based k=+1 LQC form; max density rho_c (1 + 2|D| + (1+gamma^2) D^2) -> rho_c as a >> l_Pl).
 [M6-S1 VERIFIED] (x, h) Hamilton equations agree with the (p, c) flow (30-digit finite-difference check, |diff| < 1e-9).
-  gamma=0.2375: Delta = 5.1693 l_Pl^2, lambda = 2.2736, rho_c = 0.4094 rho_Pl = 258.58 M_Pl^4
-  gamma=0.274: Delta = 5.9638 l_Pl^2, lambda = 2.4421, rho_c = 0.2666 rho_Pl = 168.40 M_Pl^4
-
-=== PART 2a/3: FLOQUET MONODROMY OF THE ISOTROPIC POLYMER CYCLE (linear Janus criterion) ===
