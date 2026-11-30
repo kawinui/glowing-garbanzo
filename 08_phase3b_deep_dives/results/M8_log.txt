@@ -31,3 +31,19 @@ M8 OH-10 deep dive — started 2026-11-30 17:39:13 (fast=False, workers=4)
 [M8-S2] cubic Lagrangian on a closed triangle with the linear constraint solutions: 5362 terms (delta N = zeta~'/Theta~, zeta = zeta~ + beta1 delta N, psi = -(N/Theta~) zeta~ + Xi zeta~'/k^2)  [35s]
 [M8-S2] on-shell cubic vertex (zeta~'' eliminated with the linear EOM = field redefinition): {(0, 0, 0): 122, (0, 0, 1): 431, (0, 1, 0): 433, (0, 1, 1): 1084, (1, 0, 0): 377, (1, 0, 1): 1397, (1, 1, 0): 1814, (1, 1, 1): 1670} terms per leg pattern  [121s]
 [M8-S2] vertex code generated (1335 kB)  [127s]
+[M8-S2] covariant FD cross-check window t_c=1.5, sigma=0.15: S1 = -4.9e-17 (tadpole); S2 cov/formula - 1 = 5.9e-16; S3 cov/formula - 1 = 1.9e-07  [398s]
+[M8-S2] covariant FD cross-check window t_c=0.2, sigma=0.08: S1 = -3.3e-14 (tadpole); S2 cov/formula - 1 = 1.2e-12; S3 cov/formula - 1 = 3.9e-06  [383s]
+[M8-S2] minimal model: local pole orders (equilateral, d = 1e-6..1e-12): (0, 0, 0): 0.00, (0, 0, 1): 2.00, (0, 1, 0): 2.00, (0, 1, 1): 3.00, (1, 0, 0): 2.00, (1, 0, 1): 3.00, (1, 1, 0): 3.00, (1, 1, 1): 4.00
+[M8-S2] minimal model, optimal IBP residual of the principal parts: equilateral 6.8e-03, flattened 6.1e-03, folded 9.2e-03, scalene 8.3e-03, scalene-2 6.7e-03
+[M8-S2 VERIFIED] Ward identity (zeta~ = const exact solution) on the unreduced cubic action: max |3c0 - c1' + c2''|/max(terms) = 3.3e-11 (finite-difference h = 1e-5)
+[M8-S2] free-function tuning at t_gamma (principal parts of the vertex are affine in the cubic-order covariant data; exact least squares with all total derivatives, jointly over shapes):
+   free cubic data (none: minimal model): best residual of the t_gamma principal parts after optimal IBP: equilateral 6.80e-03 (rank 32/32 unknowns, 40 eqs), all 4 shapes jointly 8.95e-03 (rank 128/128, 160 eqs)
+   free cubic data ['p3']: best residual of the t_gamma principal parts after optimal IBP: equilateral 1.81e-49 (rank 36/36 unknowns, 40 eqs), all 4 shapes jointly 5.26e-49 (rank 132/132, 160 eqs)
+   free cubic data ['p3', 'q3']: best residual of the t_gamma principal parts after optimal IBP: equilateral 3.01e-34 (rank 36/40 unknowns, 40 eqs), all 4 shapes jointly 9.92e-20 (rank 132/136, 160 eqs)
+   free cubic data ['p3', 'q3', 'f3']: best residual of the t_gamma principal parts after optimal IBP: equilateral 5.55e-34 (rank 37/44 unknowns, 40 eqs), all 4 shapes jointly 4.79e-20 (rank 133/140, 160 eqs)
+   free cubic data ['p3', 'q3', 'f3', 'q2']: best residual of the t_gamma principal parts after optimal IBP: equilateral 6.72e-34 (rank 37/48 unknowns, 40 eqs), all 4 shapes jointly 1.01e-20 (rank 133/144, 160 eqs)
+   free cubic data ['p3', 'q3', 'f3', 'q2', 'f2']: best residual of the t_gamma principal parts after optimal IBP: equilateral 4.77e-34 (rank 37/52 unknowns, 40 eqs), all 4 shapes jointly 9.79e-22 (rank 133/148, 160 eqs)
+[M8-S2 VERIFIED] exact gamma-crossing conditions (P_XXX only; Q_XX = Q_XXX = f_XX = f_XXX = 0): p3^(0)(t_gamma) = 0.3985143881690756917056618429095836775658, p3^(1)(t_gamma) = 0.6562109198509482715183375229680194366567, p3^(2)(t_gamma) = 1.965843466081180184158822493687660618582  (joint residual 6.2e-49, rank [131, 131, 160])
+[M8-S1 VERIFIED] M2a + tuned P_XXX: covariant minisuperspace equations on (N=1, phi=t, a(t)) at 40 digits, 8 times incl. t=0 and t_gamma: Friedmann (N) 6.9e-41, a-equation 9.2e-41, phi-EOM 3.7e-40
+[M8-S2 VERIFIED] tuned model: optimal-IBP residual of all t_gamma principal parts (incl. the shape 'scalene-2' NOT used in the tuning): equilateral 8.8e-49, flattened 6.0e-49, folded 6.8e-49, scalene 7.9e-49, scalene-2 1.2e-48
+[M8-S2] IBP-regularised vertex V_reg = V - D[b w]: max IBP residual over 35 triangles = 6.1e-45; max_P |V_reg| at t_gamma +- 1e-3 .. 1e-6 (equilateral): +1e-3: 1.4076e+04, +1e-4: 1.4083e+04, +1e-5: 1.4084e+04, +1e-6: 1.4084e+04, -1e-3: 1.4090e+04, -1e-4: 1.4084e+04, -1e-5: 1.4084e+04, -1e-6: 1.4084e+04
