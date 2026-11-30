@@ -17,3 +17,17 @@ M8 OH-10 deep dive — started 2026-11-30 22:48:33 (fast=False, workers=4)
 [M8-S3] M2a minimal cubic data: E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 5.413e-09 at t = -0.5743 (((1, 1, 0), 0)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [143s]
 [M8-S3] M2a minimal (2x grid): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 1.827e-08 at t = -0.5744 (((0, 1, 1), 0)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [237s]
 [M8-S3] M2a + tuned P_XXX (IBP-regularised vertex): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 2.714e+00 at t = -0.9300 (((1, 1, 0), 2)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [147s]
+[M8-S3] M2a + tuned P_XXX (2x grid): E_B = 1e16 GeV (mu = 5.136e+04): min_t Lambda_sc/H_B = 2.713e+00 at t = -0.9250 (((1, 1, 0), 2)); Lambda/H_B(t=0) = 1.504e+01; T_b/H_B = 8.664e+01  [234s]
+
+=== PART 4: in-in diagnostics, conversion C2, ekpyrotic -> DHOST -> radiation matching ===
+Traceback (most recent call last):
+  File "/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py", line 2237, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py", line 1754, in main
+    P4["c2"] = derive_c2_fnl()
+               ~~~~~~~~~~~~~^^
+  File "/home/user/glowing-garbanzo/08_phase3b_deep_dives/M8_OH10_covariant_dhost_cubic_strong_coupling.py", line 1059, in derive_c2_fnl
+    assert sp.simplify(fnl_r - target) == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
