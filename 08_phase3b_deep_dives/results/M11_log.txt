@@ -1,0 +1,40 @@
+[M11-S1 VERIFIED] B1: constraints (alpha, psi, pi) algebraic, symmetric 3x3 kernel; Dhat = -m*q**4*(6*C2*H**2*W + 4*C2*H**2*q**2 + W*m)/(8*C2)  [4s]
+[M11-S1 VERIFIED] B1+K: constraints (alpha, psi, pi) algebraic, symmetric 3x3 kernel; Dhat = -q**4*(4*C2*H**2*Kap + 6*C2*H**2*W*m + 4*C2*H**2*m*q**2 - 8*C2*H*P**2*PfX*m + W*m**2)/(8*C2)  [11s]
+
+=== PART 1: k-essence signs, B1 theorem, B1+K window, covariant -> ADM, background, B2 / GF screening, tensors, GR recovery ===
+[M11-S1 VERIFIED] k-essence in (-,+,+,+): rho = 2*X*Derivative(P(X), X) - P(X), p = P(X), rho + p = 2 X P_X (the specification's -2 X P_X has the wrong sign); L2 = A dPhi'^2 - B (grad dPhi)^2, A = -(P_X + 2X P_XX), B = -P_X, c_Phi^2 = P_X/(P_X + 2X P_XX), c_Phi^2 - 1 = 2*P2*Phidot**2/(P1 - 2*P2*Phidot**2); forward amplitude of c2 X^2: 4*c2*s**2 => positivity <=> c2 = P_XX(0)/2 > 0 <=> subluminal (P_X < 0, X < 0)
+[M11-S1 VERIFIED] B1 at H = 0: c_s^2(UV) = c2*(4*Hdot + w)/w, c_s^2(IR) = -(-6*Hdot*c2 + 2*Hdot + w)/(3*w); identity c_UV = 1 + (w^2 + 8 Hdot^2)/(6 Hdot w) + c_IR (w + 4 Hdot)/(2 Hdot) => c_s^2(IR) > 0 forces c_s^2(UV) > 1 + 2 sqrt2/3 = 1.942809 for every c_Phi^2 (NO-GO)
+[M11-S1 VERIFIED] B1+K at H = 0 (P_phi X = 0): c_s^2(UV) = c2*(4*Hdot + w)/w (coupling-independent) <= 1 <=> c_Phi^2 <= w/(4*Hdot + w); F_S(q->0) > 0 <=> Kap > w*(2*Hdot + w)*(-6*Hdot*c2 + 2*Hdot + w)/(4*Hdot*c2); G_S(q->0) > 0 <=> Kap > -3*w*(2*Hdot + w)/2
+[M11-S1 VERIFIED] covariant -> ADM (Phi-comoving, phi_c = t + pi, s_c = -1), generic finite-amplitude N, psi, zeta, pi, mpmath 40 digits at 4 points: R = R3 + KK - K^2 + 2 div(nK) - 2 div(a); -X_c = (u^2 - N^2 w)/N^2; sqrt(-g) L_cov = L_ADM + d_mu J^mu  (max residual 1.4e-40)  [4s]
+[M11-S1 VERIFIED] covariant -> ADM for B1+K: M10 C1 identity (max residual 1.4e-40) + new terms beta (X_Phi + Psi)^2, kappa (Phi - Phibar(phi_c))^2 with the exact inverse metric at 4 generic points (40 digits): max residual 7.2e-43; engine form N (1 - N^-2)^2 (1/c^2 - 1) Pd^2/8 exact  [4s]
+[M11-S2 VERIFIED] B1+K: all first variations of the two new terms vanish on the background (they are quadratic in X + Psi and Phi - Phibar(phi_c)) => background = M10 exactly (40-digit residuals <= 3.5e-41 incl. both Hdot = 0 instants)
+[M11-S2 VERIFIED] B1+K background = M10 background: 40-digit residuals (Friedmann, Raychaudhuri, cuscuton, Phi-EOM) <= 3.5e-41 at 9 points incl. t = 0 and both Hdot = 0 instants (-0.996944881605, 1.00005674476); beta = P_XX in [0.000e+00, 1.3455] >= 0 (Adams sign), c_Phi^2 >= 0.3000, Kap in [8.8e-309, 6.000]
+--- resumed (parts 1,2,3,4,5) ---
+
+=== PART 1: k-essence signs, B1 theorem, B1+K window, covariant -> ADM, background, B2 / GF screening, tensors, GR recovery ===
+[M11-S1 VERIFIED] B2 (f(phi_c, X_c) R + 6 f_X^2/f L4 + P + Q box phi_c, phi_c-unitary gauge): DHOST degeneracy det = 0, beta = -f1(t)/f0(t); alpha/psi kernel det = -k^4 Theta^2/f0^2, Theta = a[2 f0 (f0 + f1) H + (f0 - 2 f1) f0' - f0 q1] (= 2 a f0^2 H~ for f1 = q1 = 0); exact 0-DOF condition det K = 0 <=> P_yy = p2* solved for G4phi, fX_noQ, full (rank-1 kinetic matrix verified)
+[M11-S1 VERIFIED] GF[B1canon] at H -> 0 (exact leading terms): c_s^2(UV) = (4*Hd_0 + PH_0**2)/PH_0**2; 0-DOF c200 = (2*Hd(t) + PH(t)**2)/4
+[M11-S1 VERIFIED] GF[B1] at H -> 0 (exact leading terms): c_s^2(UV) = (2*Hd_0 - PH_0**2*c010_0)/(PH_0**2*(2*PH_0**2*c020_0 - c010_0)); 0-DOF c200 = (Hd(t) - PH(t)**2*c010(t))/2
+[M11-S1 VERIFIED] generalised theorem (GF[B1], any P_c(phi_c, X_c) + P_Phi(phi_c, Phi, X_Phi), 0 DOF): c_s^2(UV, H -> 0) = c_Phi^2 (1 + 4 Hdot/w) - coupling-independent; subluminal at the bounce iff c_Phi^2 <= w/(w + 4 Hdot) (P_XX > 0: the Adams sign); B2 with f = f(phi_c) is the conformal image with c_Phi~ = 1 => superluminal at the Einstein-frame bounce H~ = 0 (Theta = 0, which every bounce crosses)
+[M11-S1 VERIFIED] tensor sector (C1 and C2): sqrt(-g), X_c, X_Phi, box phi_c, y independent of gamma to all orders; EH part gives gam'' + 3H gam' + k^2/a^2 gam = 0 (normalisation -a(t)**3/4): c_T^2 = 1, alpha_M = 0; no G4(X), G5 => alpha_H = 0 (the GW -> pi pi decay operator of Creminelli et al. 2018 is absent)  [1s]
+[M11-S1] GR recovery: log10(mu2/H^2) at |t| = 10/20/24/30 t_B: -64.7, -267.7, -387.0, -606.7; today (E_B = 1e+14 GeV, t0/t_B = 3.137e+51): log10 mu2 = -6.6783e+102 => G_eff/G_N - 1, gamma-1, beta-1 < 10^(-6.678e+102); V_c(+inf) = 1.0e-43
+[M11-S1] GR recovery of the new terms today: log10(1 - c_Phi^2) = -1.0685e+106, log10 Kap = -1.8996e+106 (E_B = 1e15 GeV)
+[M11-S4 VERIFIED] plug-in minisuperspace (SymPy EL): E_phi is a pure constraint (no phi', phi''); Hdot = -Phidot**4*beta(Phi) + Phidot**2*Psi(Phi)*beta(Phi) - Phidot**2/2 + phidot*mu2(phi)/2 - r_m/(2*a**3) - 2*r_r/(3*a**4) - r_sig/a**6; coupled H-clock phi_c' = N/C_phi  [1s]
+[M11-S2] escape-window robustness: 34/108 (c_min, tau_c, K0, tau_k) configurations pass G_S, F_S > 0, 0 < c_s^2 <= 1, Dhat > 0 on a 1001x41 grid  [291s]
+
+=== PART 2: (t, k) scans, S3/S4 (2nd-order constraints), covariant 50-digit FD, poles, Ward, Lambda^(3,4) ===
+[M11-S2] B1+K scan (8001x121, |t| <= 20.0, k/k_B in [0.0001,100]): min G_S = 2.689488, min F_S = 0.679433, c_s^2 in [0.09706, 1.000000000000000] (max over |t| <= 6: 0.99991); min Dhat/mu2 = 6.332e-01; 402204 grid points with |c_s^2 - 1| < 1e-15 (GR tail)  [5s]
+[M11-S2 VERIFIED] GR tail at 50 digits (400 unresolved grid points): min (1 - c_s^2) = 2.60405309674083e-44 > 0 at t = (20.0, 100.0); (1 - c_s^2)/(1 - c_Phi^2) in [0.9999999538066766, 1.0000000513184966]  => c_s^2 < 1 strictly
+[M11-S2] B1+K scan (16001x241, |t| <= 20.0, k/k_B in [0.0001,100]): min G_S = 2.689480, min F_S = 0.679433, c_s^2 in [0.09706, 1.000000000000000] (max over |t| <= 6: 0.99991); min Dhat/mu2 = 6.332e-01; 1601686 grid points with |c_s^2 - 1| < 1e-15 (GR tail)  [19s]
+[M11-S2 VERIFIED] GR tail at 50 digits (400 unresolved grid points): min (1 - c_s^2) = 2.60405309674083e-44 > 0 at t = (20.0, 100.0); (1 - c_s^2)/(1 - c_Phi^2) in [0.9999999624529632, 1.0000000513184966]  => c_s^2 < 1 strictly
+[M11-FD] S2: covariant FD (Richardson) 35.0639821916753625016 vs SymPy 35.0639821916753625021: rel diff 1.5e-20 (single h: 1.3e-10)  [58s]
+[M11-FD] S3: covariant FD (Richardson) -362.90992628907336491 vs SymPy -362.90992628907334504: rel diff 5.5e-17 (single h: 6.0e-09)  [97s]
+[M11-FD] S4: covariant FD (Richardson) 92468.7238475064793979 vs SymPy 92468.7238475065073421: rel diff 3.0e-16 (single h: 2.0e-08)  [380s]
+[M11-FD] S4: covariant FD (Richardson) 92468.7238475064793979 vs SymPy 92468.7238475065073421: rel diff 3.0e-16 (single h: 2.0e-08)  [697s]
+[M11-S3] regularity at t=0 (t = 0.0): |V| scale 1.021e+01, max principal part (orders 1..6) 1.9e-51 (rel 1.8e-52), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M11-S3] regularity at Hdot=0 (-) (t = -0.996944881605): |V| scale 1.336e+03, max principal part (orders 1..6) 1.3e-43 (rel 9.6e-47), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M11-S3] regularity at Hdot=0 (+) (t = 1.00005674476): |V| scale 1.301e+03, max principal part (orders 1..6) 1.1e-43 (rel 8.7e-47), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M11-S4] regularity at t=0 (t = 0.0): |V| scale 1.501e+04, max principal part (orders 1..6) 2.1e-48 (rel 1.4e-52), min local slope d ln|V - V(t*)|/d ln delta = +0.999 (>= 1 analytic, < 0 pole)
+[M11-S4] regularity at Hdot=0 (-) (t = -0.996944881605): |V| scale 1.041e+05, max principal part (orders 1..6) 4.6e-41 (rel 4.5e-46), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M11-S4] regularity at Hdot=0 (+) (t = 1.00005674476): |V| scale 1.020e+05, max principal part (orders 1..6) 3.6e-41 (rel 3.5e-46), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M11-S3 VERIFIED] Ward identity (zeta = const exact): max |3c0 - c1' + c2''|/max(terms) = 4.0e-10

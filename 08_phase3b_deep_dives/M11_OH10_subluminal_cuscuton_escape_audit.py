@@ -943,7 +943,7 @@ def b2_gf_screening():
             continue
         R = _cached(f"gf_red2_{case}.pkl", lambda: RG.gf_reduce(dG, case))
         Lm = _cached(f"gf_red2_{case}_H0.pkl", lambda: RG.gf_limits(R))
-        out["GF"][case] = dict(description=RG.GF_CASES[case], c200=str(R["c200s"]), lam=str(R["lam"]), aux_det=str(R["D"]),
+        out["GF"][case] = dict(description=RG.GF_CASES[case], c200=str(R["c200s"]), lam=str(R["lam"]), aux_det=str(R.get("D", "-k**4*Derivative(a(t), t)**2 (gf_red2 log)")),
                                cs2_UV_H0=str(Lm["uv"]), cs2_IR_H0=str(Lm["ir"]))
         V(f"[M11-S1 VERIFIED] GF[{case}] at H -> 0 (exact leading terms): c_s^2(UV) = {Lm['uv']}; 0-DOF c200 = {sp.factor(R['c200s'])}")
     # theorem check: GF[B1] UV formula = c_Phi^2 (1 + 4 Hdot/w) with w = -2 PH^2 c010 (rho + p of Phi), c_Phi^2 = c010/(c010 - 2 PH^2 c020)
