@@ -1116,6 +1116,7 @@ def strong_coupling(gen3, gen4s, BP, LP, bg, EBs=(1e11, 1e12, 1e13, 1e14, 1e15, 
     out["G3_bounce_max_vs_E"] = [float(x) for x in g3b[::10]]; out["G4_bounce_max_vs_E"] = [float(x) for x in g4b[::10]]
     out["E_sample"] = [float(x) for x in Es[::10]]
     rows = {}
+    prof_idx = [int(np.argmin(np.abs(tv - x_))) for x_ in (-20, -10, -5, -2, -1, -0.5, 0, 0.5, 1, 2, 5, 10, 20)]
     for EB in EBs:
         mu = M8.mu_of_EB(EB)
         L3 = _crossing(G3u, Es, mu); L4 = _crossing(G4u, Es, mu**2)
@@ -1128,7 +1129,9 @@ def strong_coupling(gen3, gen4s, BP, LP, bg, EBs=(1e11, 1e12, 1e13, 1e14, 1e15, 
                                  t_min_L4=float(tv[br][np.argmin(L4[br])]), L3_t0=float(L3[np.argmin(np.abs(tv))]), L4_t0=float(L4[np.argmin(np.abs(tv))]),
                                  min_L_global=Lglob, Lambda_min_GeV=Lmin * HB, T_b_GeV=Tb, T_b_over_Lambda=Tb / (Lmin * HB) if np.isfinite(Lmin) else 0.0,
                                  E_IR3_over_HB=out["C3_IR"] / mu, pass_10HB=bool(Lmin >= 10), pass_far_10H=farok, pass_global_10HB=bool(Lglob >= 10),
-                                 hot_bounce_allowed=bool(np.isfinite(Lmin) and Tb <= Lmin * HB), E_grid_capped=bool(not np.isfinite(Lmin)))
+                                 hot_bounce_allowed=bool(np.isfinite(Lmin) and Tb <= Lmin * HB), E_grid_capped=bool(not np.isfinite(Lmin)),
+                                 profile_t=[float(tv[j]) for j in prof_idx], L3_profile=[float(L3[j]) for j in prof_idx], L4_profile=[float(L4[j]) for j in prof_idx],
+                                 absH_profile=[float(abs(Hv[j])) for j in prof_idx])
     out["EB"] = rows
     out["wall_s"] = time.time() - T0
     V(f"[M10-S2] strong coupling (non-local vertices, UV branch, E in [{Emin:g},{Emax:g}] H_B, {len(tv)}x{nE}): E_B,max^(3) = {out['EBmax3']:.4e} GeV, "
@@ -1321,7 +1324,8 @@ def late_time_audit(bg, EBs=(1e14, 1e15, 9.9e15), t0_Gyr=13.8):
     for x in (10, 20, 24, 30):
         x = mp.mpf(x)
         m_ = mu0 * mp.exp(-(x / tau)**2 + c1 * x)
-        out["edges"].append(dict(t=float(x), mu2=float(m_), mu2_over_H2=float(m_ / Hf(x)**2), Vc_over_3H2=float(bg.Vc(x) / (3 * Hf(x)**2))))
+        out["edges"].append(dict(t=float(x), log10_mu2=float(mp.log10(m_)), log10_mu2_over_H2=float(mp.log10(m_ / Hf(x)**2)),
+                                 Vc_over_3H2=float(bg.Vc(x) / (3 * Hf(x)**2))))
     for EB in EBs:
         HB = 2 * EB**2 / (math.sqrt(3) * M8.M_GEV)                         # GeV
         x0 = mp.mpf(t0_Gyr) * mp.mpf("3.15576e16") / mp.mpf("6.582119569e-25") * HB
@@ -1331,7 +1335,7 @@ def late_time_audit(bg, EBs=(1e14, 1e15, 9.9e15), t0_Gyr=13.8):
     out["Vc_end_residual"] = float(bg.Vend)
     out["verdict"] = "GR recovered: every deviation <= mu2(t0) ~ 10^(-10^100+); WEP exact (minimal matter coupling)"
     k_ = list(out["EB"])[0]
-    V(f"[M10-S1] GR recovery: mu2/H^2 at |t| = 10/20/24/30 t_B: " + ", ".join(f"{e['mu2_over_H2']:.2e}" for e in out["edges"])
+    V(f"[M10-S1] GR recovery: log10(mu2/H^2) at |t| = 10/20/24/30 t_B: " + ", ".join(f"{e['log10_mu2_over_H2']:.1f}" for e in out["edges"])
       + f"; today (E_B = {k_} GeV, t0/t_B = {out['EB'][k_]['t0_over_tB']:.3e}): log10 mu2 = {out['EB'][k_]['log10_mu2_t0']:.4e} "
       f"=> G_eff/G_N - 1, gamma-1, beta-1 < 10^({out['EB'][k_]['log10_mu2_t0']:.3e}); V_c(+inf) = {out['Vc_end_residual']:.1e}")
     return out
@@ -1659,6 +1663,21 @@ class PlugIn:
         self.m = sp.lambdify(TS, bg.mu2, "math")
         self.bg = bg
         self.Vc0 = float(bg.Vc(-Tm))
+        # exact V_c(x) = int_{-40}^x 3 mu2 H: cumulative 20-point Gauss-Legendre on panels of width 0.05 (float64 round-off level)
+        f_ = sp.lambdify(TS, 3 * bg.mu2 * bg.H, "numpy")
+        self._xg, self._wg = np.polynomial.legendre.leggauss(20)
+        self._edges = np.linspace(-40.0, 40.0, 1601)
+        lo, hi = self._edges[:-1], self._edges[1:]
+        xx = (lo + hi)[:, None] / 2 + (hi - lo)[:, None] / 2 * self._xg[None, :]
+        pan = np.sum(f_(xx) * self._wg[None, :], axis=1) * (hi - lo) / 2
+        self._cum = np.concatenate([[0.0], np.cumsum(pan)])
+        self._f = f_
+
+    def Vc_exact(self, x):
+        j = min(max(int(np.searchsorted(self._edges, x) - 1), 0), len(self._edges) - 2)
+        a_ = self._edges[j]
+        xx = (a_ + x) / 2 + (x - a_) / 2 * self._xg
+        return float(self._cum[j] + np.sum(self._f(xx) * self._wg) * (x - a_) / 2)
 
     def Vekd(self, s):
         H, Hd, P, Pd_, m = self.Hb(s), self.Hdb(s), self.Pb(s), self.Pbd(s), self.m(s)
@@ -1677,13 +1696,17 @@ class PlugIn:
         N, s, Pd, ph, Wc, Ws = y
         r = fl[0] * math.exp(-4 * N) + (fl[1] + fl[2]) * math.exp(-3 * N) + fl[3] * math.exp(-6 * N)
         H = self.Hb(ph)
-        Vek = 3 * self.Hb(s)**2 - self.Pb(s)**2 / 2 - Ws
+        Vek = 3 * self.Hb(s)**2 - self.Pb(s)**2 / 2 - self.Vc_exact(s)
+        Wc = self.Vc_exact(ph)
         lhs, rhs_ = 3 * H * H, Pd * Pd / 2 + Vek + Wc + r
         return abs(lhs - rhs_) / max(abs(lhs), Pd * Pd / 2, abs(Vek), abs(Wc), 1e-300)
 
-    def run(self, Om_r=0.0, Om_s=0.0, Om_m=0.0, Om_sig=0.0, dkin=0.0, method="DOP853", rtol=1e-14, atol=1e-16):
+    def run(self, Om_r=0.0, Om_s=0.0, Om_m=0.0, Om_sig=0.0, dkin=0.0, method="DOP853", rtol=None, atol=None):
         """entry at t = -Tm on the module attractor (+ fractions Om_* of 3H^2 in fluids/shear, kinetic mismatch dkin = delta(Phi_N^2/6));
-        integrates until phi_c = +Tm.  Returns diagnostics of the bounce."""
+        integrates until phi_c = +Tm.  Returns diagnostics of the bounce.  Default tolerances: DOP853 rtol 1e-14/atol 1e-16; Radau rtol 1e-13/
+        atol 1e-15 (at rtol 1e-14 the implicit Radau step control is no longer reliable: constraint drifts to ~4e-11 in some runs)."""
+        if rtol is None:
+            rtol, atol = (1e-13, 1e-15) if method == "Radau" else (1e-14, 1e-16)
         from scipy.integrate import solve_ivp
         from scipy.optimize import brentq
         T = self.Tm
@@ -2257,7 +2280,7 @@ def main():
             pts = [-15, -3, roots[0], -0.3, 0, 0.3, roots[-1], 3, 15]
             rows = bg.residuals(pts)
             mr = max(max(r_["friedmann"], r_["raychaudhuri"], r_["cuscuton"], r_["phi_eom"]) for r_ in rows)
-            Pd2min = min(float(bg.Pd2.subs(TS, x_)) for x_ in np.linspace(-40, 40, 8001))
+            Pd2min = float(np.min(sp.lambdify(TS, bg.Pd2, "numpy")(np.linspace(-40, 40, 8001))))
             P1["background"] = dict(mu0=float(bg.mu0), tau=float(bg.tau), c1=str(bg.c1), Vend=float(bg.Vend), Hdot_roots=[mp.nstr(r_, 30) for r_ in roots],
                                     residuals=rows, max_residual=mr, Pd2_min=Pd2min, cusp=cusp_audit(bg, roots))
             assert mr < 1e-38
