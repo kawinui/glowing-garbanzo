@@ -1,0 +1,5 @@
+
+=== PART 1: quartic action S4, FD cross-check, Laurent audit, P_XXXX, Lambda^(4), Taylor ratios ===
+[M9-S1 VERIFIED] V4 is a Laurent polynomial in the momentum scale, powers -8..12 (even): 50-digit fit residual 3.7e-46
+[M9-S1] FD4 cross-check: cache not present, skipped in this invocation (run with --fd4 run)
+[M9-S1] cubic IBP regularisation on all 24 pair triangles: max residual 6.0e-45

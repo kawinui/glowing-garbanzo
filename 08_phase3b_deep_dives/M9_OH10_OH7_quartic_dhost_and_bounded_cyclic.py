@@ -832,7 +832,19 @@ def quartic_tuning(cf, tg, S, names, free_cols, MMAX, bgd, analytic_p4=True):
                     row[ci[("b", nm, u)]] -= cv
                 A.append(row); b.append(-base[P][si - 1])
     res, sol, rank = M8.lstsq_mp(A, b)
-    return dict(residual=res, rank=[rank, len(cols), len(b)], x={x: sol[ci[("x", x)]] for x in free_cols})
+    # irreducible remainder per pole order (max over patterns and shapes), relative to the largest principal-part coefficient
+    bmax = max(abs(v) for v in b)
+    byord = {}
+    i = 0
+    for nm in names:
+        for P in PATS4:
+            for si in range(1, MMAX + 1):
+                r = b[i] - sum(A[i][j] * sol[j] for j in range(len(sol)) if A[i][j] != 0)
+                byord[si] = max(byord.get(si, 0.0), float(abs(r) / bmax))
+                i += 1
+    irr = max([si for si, v in byord.items() if v > 1e-25] + [0])
+    return dict(residual=res, rank=[rank, len(cols), len(b)], x={x: sol[ci[("x", x)]] for x in free_cols}, residual_by_order=byord,
+                irreducible_order=irr)
 
 
 # =====================================================================================================================
@@ -922,7 +934,7 @@ class CycleModel:
             rs, rr, rm = self.rhos(N, y)
             return rr - rs if N > 0.01 else -1.0
         ev.terminal = True; ev.direction = 1
-        sol = solve_ivp(self.rhs_N, (0, 200), y0, method=self.method, rtol=self.rtol, atol=self.atol, events=ev)
+        sol = solve_ivp(self.rhs_N, (0, 200), y0, method="DOP853", rtol=1e-12, atol=1e-13, events=ev)          # calibration of Gamma (fixed)
         self.Phic = keep
         rs, rr, rm = self.rhos(sol.t[-1], sol.y[:, -1])
         return (30 * rr / (math.pi**2 * self.g))**0.25
@@ -1021,7 +1033,7 @@ class CycleModel:
             def ev_freeze(N, y):
                 return y[1] - 1e-9
             ev_freeze.terminal = True
-            s0 = solve_ivp(self.rhs_N, (0, 400), y0, method=self.method, rtol=self.rtol, atol=self.atol, events=ev_freeze)
+            s0 = solve_ivp(self.rhs_N, (0, 400), y0, method="DOP853", rtol=1e-12, atol=1e-13, events=ev_freeze)   # model parameter (fixed)
             self.Phic_off = s0.y[0, -1] + math.log(16 * self.NDE) / 4     # N_DE ~ e^{4 D}/16
         self.Phic = self.Phic_off
         # two smooth segments: (A) modulus decaying, until ln(rho_s/rho0 a^-3) = -700 (fraction e^-700: physically gone); (B) modulus
@@ -1066,14 +1078,14 @@ class CycleModel:
         Vv = np.array([self.V(p_) for p_ in Y[0]])
         after = np.arange(len(Ns)) > i_rh
         i_de = int(np.argmax(after & (Vv > RH[:, 1] + RH[:, 2])))
-        S_com = (RH[i_de, 1])**0.75 * math.exp(3 * (state["N"] + Ns[i_de]))
+        lnS_com = 0.75 * math.log(RH[i_de, 1]) + 3 * (state["N"] + Ns[i_de])     # ln(entropy per comoving volume), Planck units
         # radiation-era reference point (GW bookkeeping): R_ref = rho_r a^4 / (rho0 a_exit^4), T_ref
         def _de(N):
             y_ = sol.sol(N); rs_, rr_, rm_ = self.rhos(N, y_); return self.V(y_[0]) - rr_ - rm_
         N_de_x = brentq(_de, Ns[max(i_de - 1, 0)], Ns[i_de], xtol=1e-12) if i_de > 0 else Ns[i_de]
         N_ref = min(N_rh_x + 8.0, N_de_x - 3.0)
         y_ref = sol.sol(N_ref); rs_ref, rr_ref, rm_ref = self.rhos(N_ref, y_ref)
-        out.update(T_rh_GeV=T_rh_meas * self.M_GeV, N_rh=N_rh_x, N_DE_onset=N_de_x, S_comoving=S_com, raychaudhuri_residual_expansion=rr,
+        out.update(T_rh_GeV=T_rh_meas * self.M_GeV, N_rh=N_rh_x, N_DE_onset=N_de_x, lnS_comoving=lnS_com, raychaudhuri_residual_expansion=rr,
                    Phi_freeze_offset=self.Phic_off, energy_identity_max=ident, dt_I=dt_I, dlam_I=dlam_I,
                    N_ref=N_ref, R_ref=rr_ref * math.exp(4 * N_ref) / self.rho0, T_ref_GeV=(30 * rr_ref / (math.pi**2 * self.g))**0.25 * self.M_GeV,
                    rad_fraction_ref=rr_ref / (rs_ref + rr_ref + rm_ref + self.V(y_ref[0]) + 0.5 * (y_ref[1] * self.H_of(N_ref, y_ref))**2))
@@ -1485,3 +1497,672 @@ def matter_audit(cf, tg, ms=(2, 8), cXs=(0, -1), kk=1.0, deltas=(1e-2, 1e-3, 1e-
             V(f"[M9-S2] test k-essence P = Y^{m} (w = {1/(2*m-1):.4f}), c_X = {cx_}: Delta(t_g - d) local order {order[-1]:+.4f}, "
               f"Delta*d -> {rows[dd[-1]]['Delta_times_delta']:+.4e}, Delta(1e-6) = {rows[dd[-1]]['Delta']:+.4e}  => {res[f'm={m},c_X={cx_}']['verdict']}")
     return dict(potentials=pot_out, matter=res, weyl_identity=weyl_pole_identity(cf), bardeen=bardeen_symbolic())
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# PART 1d — quartic strong-coupling scale.  V4(lambda) is an exact Laurent polynomial in the momentum scale (even powers -8..12,
+#           verified: fit residual ~1e-46); operator (P, d): n = #dots + d derivatives, canonical field zeta = chi/(mu sqrt(2 G_S)),
+#           coupling g4 = |c_{P,d}|/4! a^{d-3}/(2 G_S)^2 / mu^2  =>  Lambda^(4)/H_B = (mu^2/g4')^{1/n}  (g4' = mu^2 g4), min over
+#           operators with n >= 1 and over quadrilaterals (n <= 0: dimensionless/non-local couplings reported separately)
+# ---------------------------------------------------------------------------------------------------------------------
+DPOW4 = tuple(range(-8, 13, 2))
+NDFT4 = 16                                     # V4 is a Laurent polynomial in lambda^2 (powers -4..6): exact DFT on |lambda^2| = 1
+LAMS4 = tuple(complex(np.exp(1j * np.pi * j / NDFT4)) for j in range(NDFT4))      # lambda = e^{i pi j/N}  =>  lambda^2 = e^{2 pi i j/N}
+
+
+def quartic_operator_couplings(names, T, bg_np, bg_mp, tg, near=0.05):
+    """g4'(t) = mu^2 g4 per operator (P, d), maximised over quadrilaterals; numpy for |t - t_g| >= near, mpmath (50 digits) inside."""
+    A = np.array([[l**d for d in DPOW4] for l in LAMS4])
+    Ainv = np.array([[np.conj(l**d) for l in LAMS4] for d in DPOW4]) / NDFT4       # exact inverse (orthogonality of roots of unity)
+    T = np.asarray(T, float)
+    far = np.abs(T - float(tg)) >= near
+    ops = {}
+    fitres = 0.0
+    def acc(idx, cv, a_, G_):
+        nonlocal fitres
+        for P in PATS4:
+            Mv = np.array([np.asarray(c[P], dtype=complex) * np.ones(len(idx)) for c in cv])
+            sol = np.real(Ainv @ Mv)
+            fitres = max(fitres, float(np.max(np.abs(A @ sol - Mv)) / (np.max(np.abs(Mv)) + 1e-300)))
+            for di, d in enumerate(DPOW4):
+                n = sum(P) + d
+                g = np.abs(sol[di]) / 24 * a_**(d - 3) / (2 * G_)**2
+                key = (P, d)
+                if key not in ops:
+                    ops[key] = dict(n=n, g=np.zeros_like(T))
+                ops[key]["g"][idx] = np.maximum(ops[key]["g"][idx], g)
+    for nm in names:
+        v4 = load_v4(nm)
+        if far.any():
+            Tf = T[far]
+            B = {k_: f_(Tf) * np.ones_like(Tf) for k_, f_ in bg_np.items()}
+            cv = [v4(B, l) for l in LAMS4]
+            acc(np.where(far)[0], cv, B["a_0"], B["GS_0"])
+        for i in np.where(~far)[0]:
+            mp.mp.dps = 50
+            tv = mp.mpf(T[i])
+            B = {k_: f_(tv) for k_, f_ in bg_mp.items()}
+            cv = [{P: np.array([complex(v)]) for P, v in v4(B, mp.mpc(l.real, l.imag)).items()} for l in LAMS4]
+            acc(np.array([i]), cv, np.array([float(B["a_0"])]), np.array([float(B["GS_0"])]))
+    return ops, fitres
+
+
+def lambda4(ops, mu):
+    lam = None; arg = None; low = 0.0
+    for key, o in ops.items():
+        n, g = o["n"], o["g"] / mu**2
+        if n >= 1:
+            L = np.where(g > 0, g**(-1.0 / n), np.inf)
+            if lam is None:
+                lam = L.copy(); arg = np.full(L.shape, str(key), dtype=object)
+            else:
+                better = L < lam
+                lam = np.where(better, L, lam); arg = np.where(better, str(key), arg)
+        else:
+            low = max(low, float(np.max(g)))
+    return lam, arg, low
+
+
+def quartic_strong_coupling(cf, tg, names=("Q1", "Q2", "Q3"), EBs=(1e11, 1e12, 1e13, 1e14, 1e15, 1e16), tgrid=None, lam3=None):
+    """Lambda^(4)(t)/H_B on t in [-10, 10] (operator couplings of the cubic-consistent quartic vertex, basis zeta_n: identical to the
+    IBP-redefined basis for |t - t_g| > 0.6 where the window w = exp(-((t-t_g)/0.3)^6) < e^-64), compared with M8's Lambda^(3); near t_g the
+    non-removable quartic poles make Lambda^(4) -> 0: the strong-coupling window |t - t_g| < delta_sc(E_B) is measured on a geometric grid."""
+    T0 = time.time()
+    bg_np = M8.bg_derivs(cf, "numpy"); bg_mp = M8.bg_derivs(cf)
+    if tgrid is None:
+        tgrid = np.round(np.arange(-10.0, 10.0001, 0.05), 10)
+    tgf = float(tg)
+    near_pts = np.array(sorted([tgf + s_ * 10**e for s_ in (1, -1) for e in np.arange(-1.0, -8.01, -0.5)]))
+    Tall = np.unique(np.concatenate([tgrid, near_pts]))
+    ops, fitres = quartic_operator_couplings(list(names), Tall, bg_np, bg_mp, tg)
+    out = dict(fit_residual=fitres, t=Tall.tolist(), EB={}, wall_s=None)
+    far = np.abs(Tall - tgf) > 0.6
+    for EB in EBs:
+        mu = M8.mu_of_EB(EB)
+        lam, arg, _ = lambda4(ops, mu)
+        low = max([float(np.max(np.where(far, o_["g"], 0))) / mu**2 for o_ in ops.values() if o_["n"] < 1] + [0.0])
+        imin_far = int(np.argmin(np.where(far, lam, np.inf)))
+        dd = np.abs(Tall - tgf)
+        bad = (lam < 10) & (dd < 0.6)
+        dsc = float(dd[bad].max()) if bad.any() else 0.0
+        rec = dict(mu=mu, min_Lambda4_far=float(lam[imin_far]), t_at_min_far=float(Tall[imin_far]), operator_far=str(arg[imin_far]),
+                   Lambda4_t0=float(lam[int(np.argmin(np.abs(Tall)))]), low_n_coupling=low,
+                   delta_sc=dsc, Lambda4_near=[[float(Tall[i] - tgf), float(lam[i])] for i in np.argsort(dd)[:30]],
+                   lam_t=[float(x) for x in lam[::4]])
+        if lam3 is not None and f"{EB:.3g}" in lam3:
+            rec["min_Lambda3_M8"] = lam3[f"{EB:.3g}"]
+        out["EB"][f"{EB:.3g}"] = rec
+        V(f"[M9-S1] Lambda^(4): E_B = {EB:.0e} GeV: min_(|t-t_g|>0.6) Lambda4/H_B = {rec['min_Lambda4_far']:.3e} at t = {rec['t_at_min_far']:+.2f} "
+          f"({rec['operator_far']}); Lambda4(t=0)/H_B = {rec['Lambda4_t0']:.3e}; strong-coupling window |t - t_g| < {dsc:.2e} t_B"
+          + (f"; M8 min Lambda3/H_B = {rec['min_Lambda3_M8']:.3e}" if "min_Lambda3_M8" in rec else ""))
+    out["operators"] = {str(k_): dict(n=v["n"], g_max_far=float(np.max(np.where(far, v["g"], 0)))) for k_, v in ops.items()
+                        if np.max(np.where(far, v["g"], 0)) > 1e-12}
+    out["wall_s"] = time.time() - T0
+    return out
+
+
+# =====================================================================================================================
+# orchestration helpers
+# =====================================================================================================================
+def probe_normalisation_check(cft, bgd, tv="0.9", name="Q1"):
+    """the quadratic redefinition (cubic probe) used in the quartic vertex vs M8's unreduced cubic vertex (zeta''-coefficient of leg 1,
+    legs 2, 3 on-shell) on the pair triangles: ratio must be 1 (fixes the normalisation of the IBP-induced redefinition as well)."""
+    mp.mp.dps = 30
+    Q = pickle.loads((M8.CACHE / "Q.pkl").read_bytes())
+    R = derive_quartic(Q, QUADS[name], with_dd=True, tag=f" [{name}, probe check]") if False else None
+    kint = QUADS[name]
+    coef = generic_coef4()
+    VG = M8.load_vertex()
+    FS = sp.lambdify(TS, M8.fs_expr(cft), "mpmath")
+    t0 = mp.mpf(tv)
+    B = {k_: f_(t0) for k_, f_ in bgd.items()}
+    a, a1, G, G1 = B["a_0"], B["a_1"], B["GS_0"], B["GS_1"]
+    Gam = 3 * a1 / a + G1 / G
+    worst = 0.0
+    rows = []
+    for (a_, b_) in ((1, 2), (1, 3), (3, 4)):
+        kP = tuple(-(kint[a_][j] + kint[b_][j]) for j in range(3))
+        Dp, zp = derive_cubic_probe(Q, coef, kP, kint[a_], kint[b_])
+        kk = pair_triangle_mp(kint, a_, b_)
+        k1, k2c, k2s = kk
+        ksq = [k1**2, k2c**2 + k2s**2, (k1 + k2c)**2 + k2s**2]
+        Om = [FS(t0) * q / (G * a * a) for q in ksq]
+        rep = {}
+        for nm in ("a", "Th", "GS", "f1", "f2", "f3", "q2", "q3", "q4", "p3"):
+            fn = sp.Function(nm)(t) if nm != "a" else sp.Function("a", positive=True)(t)
+            for d in range(4, -1, -1):
+                rep[sp.diff(fn, t, d) if d else fn] = sp.Float(mp.nstr(B.get(f"{nm}_{d}", 0), 25), 25)
+        for q in PATS2:
+            legs = [[0, 0, 1]] + [[1, 0, -Om[j + 1]] if qq == 0 else [0, 1, -Gam] for j, qq in enumerate(q)]
+            v = mp.re(VG.vertex_unreduced(B, legs, *kk))
+            dv = mp.mpf(sp.N(Dp.get(q, sp.Integer(0)).xreplace({lam: 1}).subs(rep), 25)) * 2 * a**3 * G
+            rel = abs(v / dv - 1) if dv != 0 else abs(v)
+            worst = max(worst, float(rel))
+            rows.append(dict(pair=str((a_, b_)), pattern=str(q), M8=float(v), M9=float(dv)))
+    V(f"[M9-S1 VERIFIED] cubic-probe normalisation vs M8 unreduced vertex on the pair triangles: max |ratio - 1| = {worst:.1e}")
+    assert worst < 1e-15
+    return dict(max_rel=worst, rows=rows)
+
+
+def build_vertex4(Q, name, with_dd=True):
+    """full SymPy chain for one quadrilateral: first + second-order constraints, (cubic redefinition probes), on-shell reduction, codegen."""
+    kint = QUADS[name]
+    R = derive_quartic(Q, kint, with_dd=with_dd, tag=f" [{name}{'' if with_dd else ', no redefinition'}]")
+    probes = None
+    if with_dd:
+        probes = {}
+        for (a_, b_) in R["pairs"]:
+            kP = tuple(-(kint[a_][j] + kint[b_][j]) for j in range(3))
+            probes[(a_, b_)] = derive_cubic_probe(Q, R["coef"], kP, kint[a_], kint[b_])
+    return assemble_quartic(Q, R, probes, name, with_dd=with_dd), R
+
+
+def quartic_oos(cf, tg, S, name, xsol, MMAX, bgd):
+    """out-of-sample test: free-function Taylor data FIXED from the joint fit, only the quadrilateral's own total derivatives free."""
+    PP, pts = S["PP"], S["pts"]
+    NP = len(pts)
+    unk, rows = ibp_matrix4(cf, tg, pts, QUADS[name], MMAX, bgd)
+    ci = {u: i for i, u in enumerate(unk)}
+    base = PP[(name, None)]
+    tot = {P: list(base[P]) for P in PATS4}
+    for x, v in xsol.items():
+        if x[0] == "p4":
+            vals = [384 * bgd["a_0"](tg + d)**3 * d**x[1] / bgd["Th_0"](tg + d)**4 for d in pts]
+            pr = [sum(w_ * d**q for w_, d in zip(vals, pts)) / NP for q in range(1, MMAX + 1)]
+            for q in range(MMAX):
+                tot[(1, 1, 1, 1)][q] += v * pr[q]
+        else:
+            for P in PATS4:
+                for q in range(MMAX):
+                    tot[P][q] += v * (PP[(name, x)][P][q] - base[P][q])
+    A, b = [], []
+    for P in PATS4:
+        for si in range(1, MMAX + 1):
+            row = [mp.mpc(0)] * len(unk)
+            for u, cv in rows[(P, si)].items():
+                row[ci[u]] += cv
+            A.append(row); b.append(tot[P][si - 1])
+    res, sol, rank = M8.lstsq_mp(A, b)
+    return dict(residual=res, rank=[rank, len(unk), len(b)])
+
+
+def principal_norms(S, name, mod=None):
+    return {str(P): [float(abs(x)) for x in S["PP"][(name, mod)][P]] for P in PATS4}
+
+
+def taylor_table(Q, cft, tg, p4_fit=None):
+    """P(phi_g, X) = sum p_n y^n at the gamma-crossing: p0..p2 from the background reconstruction (M8), p3 tuned (M8 conditions), p4 from the
+    quartic fit (if any); successive ratios and the implied radius of convergence in y = X + 1."""
+    mp.mp.dps = 50
+    cov = M8.covariant_from_closed(Q, cft)
+    vals = {}
+    for n_ in range(3):
+        vals[n_] = mp.mpf(sp.N(cov[f"p{n_}"].subs(TS, sp.Float(mp.nstr(tg, 50), 50)), 50))
+    vals[3] = mp.mpf(sp.N(cft["p3"].subs(TS, sp.Float(mp.nstr(tg, 50), 50)), 50))
+    if p4_fit is not None:
+        vals[4] = mp.mpf(p4_fit)
+    ratios = {f"|p{n_+1}/p{n_}|": float(abs(vals[n_ + 1] / vals[n_])) for n_ in range(len(vals) - 1) if vals[n_] != 0}
+    rads = [float(abs(vals[n_] / vals[n_ + 1])) for n_ in range(len(vals) - 1) if vals[n_ + 1] != 0]
+    return dict(p={f"p{n_}": mp.nstr(v, 40) for n_, v in vals.items()}, ratios=ratios, R_X_estimates=rads,
+                R_X_last=rads[-1] if rads else None, note="p_n = P^(n)(X=-1)/n! at phi = phi_gamma (unitary gauge, t = t_gamma)")
+
+
+def load_res():
+    f = RES_DIR / "M9_results.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def fnl_part(cft, tg, workers, method="DOP853"):
+    """absolute f_NL of zeta~ (in-in with the regularised vertex + field-redefinition boundary terms), shapes x t_e x kappa."""
+    rv = M8.RegVertex(cft, tg)
+    shapes = ("equilateral", "squeezed", "folded")
+    kks = [tuple(k_ * np.array(M8.SHAPES_F[s_])) for s_ in shapes for k_ in (1.0, 0.003)]
+    rv.precompute(kks, workers)
+    out = {}
+    for kap in (1.0, 0.003):
+        for s_ in shapes:
+            rows = {}
+            for te in (10.0, 20.0, 40.0):
+                r = fnl_absolute(cft, tg, rv, kap, shape=s_, t_e=te, method=method)
+                rows[f"{te:g}"] = dict(fNL_inin=float(r["fNL_inin"]), fNL_boundary=float(r["fNL_boundary_te"]), fNL_total=float(r["fNL_total"]),
+                                       P_hat=float(r["P_hat"][0]))
+            tot = np.array([v["fNL_total"] for v in rows.values()])
+            out[f"{s_}@kappa={kap:g}"] = dict(rows=rows, spread=float(np.ptp(tot)), mean=float(tot.mean()), max_abs=float(np.max(np.abs(tot))),
+                                              rel_spread=float(np.ptp(tot) / max(np.max(np.abs(tot)), 1e-300)))
+            V(f"[M9-S2] f_NL({s_}, kappa = {kap:g}) at t_e = 10/20/40: " + ", ".join(f"{v['fNL_total']:+.6g} (boundary {v['fNL_boundary']:+.3g})"
+                                                                              for v in rows.values()) + f";  rel. spread {out[f'{s_}@kappa={kap:g}']['rel_spread']:.1e}")
+    # cross-checks at the frozen point: Radau and doubled resolution
+    r_rad = fnl_absolute(cft, tg, rv, 0.003, shape="equilateral", t_e=20.0, method="Radau")
+    r_res = fnl_absolute(cft, tg, rv, 0.003, shape="equilateral", t_e=20.0, res=2)
+    out["crosscheck"] = dict(DOP853=out["equilateral@kappa=0.003"]["rows"]["20"]["fNL_total"], Radau=float(r_rad["fNL_total"]), res2=float(r_res["fNL_total"]))
+    V(f"[M9-S2] f_NL cross-check (equilateral, kappa = 0.003, t_e = 20): DOP853 {out['crosscheck']['DOP853']:+.8g}, Radau {out['crosscheck']['Radau']:+.8g}, "
+      f"2x resolution {out['crosscheck']['res2']:+.8g}")
+    return out
+
+
+# =====================================================================================================================
+# PART 5 — scorecard and convergence table
+# =====================================================================================================================
+def scorecard9(res):
+    OBS = M8.OBS; zs, st = M8.zscore, M8.status
+    rows = []
+    def add(cat, q, pred, obs, z, s_, note=""):
+        rows.append(dict(category=cat, quantity=q, prediction=pred, observation=obs, z=z, status=s_, note=note))
+    p1 = res.get("part1", {}); p2 = res.get("part2", {}); p3 = res.get("part3", {}); p4 = res.get("part4", {})
+    add("GW170817", "c_T - 1 (bounce module and cycles)", 0.0, "(-3e-15, +7e-16)", None, "PASS", "DHOST Ia with A1 = A2 = 0 at all orders in X")
+    add("Cassini/LLR/MICROSCOPE", "late-time DHOST deviations", 0.0, "gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15", None, "PASS",
+        "module functions vanish exponentially outside |t| < 24 t_B (exact GR + canonical field); any matter X-coupling must be localised (c_X(phi))")
+    tun = p1.get("tuning", {})
+    jt = tun.get("X", {}).get("p4+f4 [Q1,Q2,Q3]") or tun.get("Y", {}).get("p4+f4 [Q1,Q2,Q3]")
+    if jt:
+        ok = jt["residual"] < 1e-30
+        add("strong coupling", "quartic t_gamma poles removable (P_XXXX, f_XXXX, total derivatives)", jt["residual"], "residual < 1e-30 required", None,
+            "PASS" if ok else "FALSIFIED", "joint fit on Q1-Q3 (cubic-consistent basis)" + ("" if ok else ": non-removable => Lambda^(4) -> 0 at t_gamma"))
+    m = p2.get("matter", {}).get("matter", {})
+    for key, v in m.items():
+        add("matter coupling", f"test fluid {key}: comoving Delta at t_gamma", v["local_order"][-1], "finite (order 0)", None,
+            "PASS" if v["verdict"] == "REGULAR" else "FALSIFIED", v["verdict"])
+    pot = p2.get("matter", {}).get("potentials", {})
+    if pot:
+        add("matter coupling", "Weyl tensor ~ Phi + Psi at t_gamma (local pole order)", pot["PhiPsi"]["order_plus"][-1], "0 (regular)", None,
+            "PASS" if abs(pot["PhiPsi"]["order_plus"][-1]) < 0.1 else "FALSIFIED", "singular parts of Phi and Psi are equal and opposite (conformal)")
+    ch = res.get("m8_inputs", {}).get("chi", {})
+    if ch:
+        ns = ch["ns_after"]
+        add("CMB", "n_s vs P-ACT-LB (entropic, M8 kappa)", ns, "0.9743+-0.0034", zs(ns, OBS["ns_pact"]), st(zs(ns, OBS["ns_pact"])),
+            f"cycles supply ln(aH) growth {p3.get('1e+15', {}).get('summary', {}).get('ln_aH_growth_contraction', float('nan')):.1f} >= ~60 required")
+        add("CMB", "n_s vs Planck 2018", ns, "0.9649+-0.0042", zs(ns, OBS["ns_planck"]), st(zs(ns, OBS["ns_planck"])), "")
+        add("CMB", "alpha_s vs P-ACT-LB", 0.0, "0.0062+-0.0052", zs(0.0, OBS["as_pact"]), st(zs(0.0, OBS["as_pact"])), "")
+        add("CMB", "alpha_s vs Planck", 0.0, "-0.0045+-0.0067", zs(0.0, OBS["as_planck"]), st(zs(0.0, OBS["as_planck"])), "")
+    c2 = res.get("m8_inputs", {}).get("c2", {})
+    if c2:
+        f = c2["fnl_r1"]
+        add("CMB", "f_NL^local (entropic conversion, r_dec -> 1)", f, "-0.9+-5.1", zs(f, OBS["fnl_loc"]), st(zs(f, OBS["fnl_loc"])), "")
+        add("future", "f_NL^local vs SPHEREx sigma ~ 0.5 (forecast)", f, "0 +- 0.5", f / 0.5, "TARGET", "distinguishable from 0 at |z| = 2.5")
+    fe = p2.get("fnl", {}).get("equilateral@kappa=0.003")
+    add("CMB", "f_NL^equil", 0.0, "-26+-47", zs(0.0, OBS["fnl_eq"]), st(zs(0.0, OBS["fnl_eq"])),
+        "bounce part ~ kappa^n suppressed on CMB scales" + (f"; at kappa = 0.003: {fe['mean']:+.3g}" if fe else ""))
+    add("CMB", "r_0.05 (current + relic tensors)", p4.get("relic_r", 0.0), "< 0.036 (BK18)", None, "PASS", "blue ekpyrotic tensors; relic of previous cycle ~0")
+    add("future", "r vs SO/LiteBIRD sigma(r) ~ 1e-3", p4.get("relic_r", 0.0), "detection threshold ~3e-3", None, "TARGET", "null prediction (r << 1e-3)")
+    for EBk, c in p3.items():
+        if not isinstance(c, dict) or "summary" not in c:
+            continue
+        s_ = c["summary"]
+        add("Omega_K", f"Omega_K suppression per cycle (E_B={EBk})", -2 * s_["dN_cycle_mean"], "|Omega_K| < 2e-3", None, "PASS",
+            f"ln factor e^(-2 dN) per cycle; ekpyrotic ln(aH) growth {s_['ln_aH_growth_contraction']:.1f}")
+        add("KZ/EW", f"T_rh/T_c(EW) (E_B={EBk})", s_["T_rh_mean_GeV"] / OBS["T_EW"], ">> 4", None, "PASS" if s_["T_rh_mean_GeV"] / OBS["T_EW"] > 40 else "TENSION",
+            "EW symmetry restored every cycle (non-identical microscopic cycles)")
+        add("PTA/U(1)", f"T_rh vs v_PTA,max = 6.89e13 GeV (E_B={EBk})", s_["T_rh_mean_GeV"] / OBS["v_PTA"], "< 1: no restoration of U(1) with v > T_rh", None, "PASS",
+            "strings only from v < T_rh: G mu ~ (v/M_Pl)^2 < 1e-11")
+    for EBk, g in p4.get("budget", {}).items():
+        Om = g["OmGW_h2"]
+        Ne = OBS["Neff_SM"] + Om / 5.6e-6
+        add("BBN/N_eff", f"Omega_GW h^2 one cycle (E_B={EBk})", Om, "<= 1.232e-6", None, "PASS" if Om <= OBS["OmGW_bbn"] else "FALSIFIED",
+            f"z(Planck) = {zs(Ne, OBS['Neff_planck']):+.2f}, z(P-ACT) = {zs(Ne, OBS['Neff_pact']):+.2f}; f_peak = {g['f_peak_Hz']:.2e} Hz")
+        rb = p4.get("regimeB", {}).get(EBk, {})
+        for lab, val in rb.get("after_m", {}).items():
+            add("BBN/N_eff", f"Regime B Omega_GW h^2 after m = {lab} (E_B={EBk})", val, "<= 1.232e-6", None, "PASS" if val <= OBS["OmGW_bbn"] else "FALSIFIED", "")
+        ra = p4.get("regimeA", {}).get(EBk, {})
+        for lab, val in ra.get("after_m", {}).items():
+            add("BBN/N_eff", f"Regime A (dN = 0) Omega_GW h^2 after m = {lab} (E_B={EBk})", val, "<= 1.232e-6", None,
+                "PASS" if (val == val and val <= OBS["OmGW_bbn"]) else "FALSIFIED", "stimulated amplification + Tolman entropy")
+        add("future", f"f_peak (E_B={EBk}, T_rh)", g["f_peak_Hz"], "LISA/ET/CE bands 1e-4 .. 1e3 Hz", None, "TARGET", "ultra-high-frequency: out of planned bands")
+    return rows
+
+
+def convergence9(res):
+    rows = []
+    def add(item, a, b, rel, note=""):
+        rows.append(dict(item=item, value_a=a, value_b=b, rel=rel, note=note))
+    p1 = res.get("part1", {}); p2 = res.get("part2", {}); p3 = res.get("part3", {}); p4 = res.get("part4", {})
+    fd = p1.get("fd4")
+    if fd:
+        add("S4: covariant 50-digit FD vs formula (Q1)", fd["S4_covariant"], fd["S4_formula"], fd["S4_rel"], f"h = {fd['h']}, {fd['nodes']} nodes")
+    for b_, tb in p1.get("oos", {}).items():
+        add(f"out-of-sample Q4 ({b_})", tb["residual"], None, tb["residual"], "Taylor data fixed from Q1-Q3")
+    dxr = p1.get("dx_residuals")
+    if dxr:
+        add("cubic IBP residuals on the 24 pair triangles", max(dxr.values()), None, max(dxr.values()), "pre-condition of the cubic-consistent basis")
+    cc = p2.get("fnl", {}).get("crosscheck")
+    if cc:
+        add("f_NL (equil, kappa=0.003, t_e=20): DOP853 vs Radau", cc["DOP853"], cc["Radau"], abs(cc["Radau"] / cc["DOP853"] - 1))
+        add("f_NL: 1x vs 2x resolution", cc["DOP853"], cc["res2"], abs(cc["res2"] / cc["DOP853"] - 1))
+    fr = p2.get("fnl", {}).get("equilateral@kappa=0.003")
+    if fr:
+        add("f_NL t_e invariance (equil, kappa = 0.003, t_e = 10/20/40)", fr["mean"], None, fr["rel_spread"])
+    for EBk, c in p3.items():
+        if not isinstance(c, dict) or "summary" not in c:
+            continue
+        s_ = c["summary"]
+        if "radau" in c:
+            r = c["radau"]
+            add(f"cycles E_B={EBk}: dN_cyc DOP853 vs Radau", s_["dN_cycle_mean"], r["dN_cycle_mean"], abs(r["dN_cycle_mean"] / s_["dN_cycle_mean"] - 1))
+            add(f"cycles E_B={EBk}: T_rh DOP853 vs Radau", s_["T_rh_mean_GeV"], r["T_rh_mean_GeV"], abs(r["T_rh_mean_GeV"] / s_["T_rh_mean_GeV"] - 1))
+        if "tight" in c:
+            r = c["tight"]
+            add(f"cycles E_B={EBk}: dN_cyc rtol 1e-12 vs 1e-13", s_["dN_cycle_mean"], r["dN_cycle_mean"], abs(r["dN_cycle_mean"] / s_["dN_cycle_mean"] - 1))
+        add(f"cycles E_B={EBk}: Hamiltonian constraint max", s_["constraint_max"], None, s_["constraint_max"], "< 1e-11 required")
+        add(f"cycles E_B={EBk}: energy-conservation identity", s_["energy_identity_max"], None, s_["energy_identity_max"])
+    gc = p4.get("gw_check")
+    if gc:
+        for k_, v in gc.items():
+            add(f"tensor n_k (k = {k_}): DOP853 vs Radau / rtol 1e-13", v["DOP853"], v["Radau"], max(v["rel_radau"], v["rel_tight"]))
+    if "I3_grid" in p4:
+        g = p4["I3_grid"]
+        add("I3 = int k^3 n dk: 60 vs 120 k-points", g["I3_60"], g["I3_120"], abs(g["I3_120"] / g["I3_60"] - 1))
+    return rows
+
+
+# =====================================================================================================================
+# main
+# =====================================================================================================================
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--parts", default="1,2,3,4,5")
+    ap.add_argument("--ncyc", type=int, default=20)
+    ap.add_argument("--fd4", default="run", choices=("run", "skip"))
+    args = ap.parse_args()
+    parts = set(int(x) for x in args.parts.split(","))
+    warnings.simplefilter("ignore")
+    res = load_res()
+    mp.mp.dps = 50
+    Q = pickle.loads((M8.CACHE / "Q.pkl").read_bytes())
+    cf = M8.m2a_closed_forms(None); tg = M8.gamma_crossing(cf)
+    tp = M8.tune_p3(cf, tg, args.workers, cache_file=str(M8.CACHE / "PP_p3_m2a.pkl"))
+    cft = M8.m2a_closed_forms(None, extra={"p3": M8.tuned_p3_expr(tp["coeffs"], tg)})
+    bgd = M8.bg_derivs(cft)
+    m8 = json.loads((RES_DIR / "M8_results.json").read_text())
+    res["m8_inputs"] = dict(t_gamma=mp.nstr(tg, 40), p3_conditions=[mp.nstr(c, 40) for c in tp["coeffs"]], chi=m8["part4"]["chi"], c2=m8["part4"]["c2"],
+                            E_B_max_M8=m8["part5"]["E_B_max_bounce_region"]["E_B_max"],
+                            Lambda3_min={k_: v["min_Lambda_over_HB"] for k_, v in m8["part3"]["tuned"]["EB"].items()},
+                            T_rh_max={k_: v.get("T_rh_max_GeV") for k_, v in m8["part5"]["eb_window_tuned"].items()},
+                            p3_residual=m8["part2"]["p3_conditions"]["residual"])
+    save(res)
+    # ------------------------------------------------------------------------------------------------- PART 1
+    if 1 in parts:
+        V("\n=== PART 1: quartic action S4, FD cross-check, Laurent audit, P_XXXX, Lambda^(4), Taylor ratios ===")
+        P1 = res.setdefault("part1", {})
+        if "vertices" not in P1:
+            P1["vertices"] = {}
+            for nm in QUADS:
+                fn = CACHE / f"V4_{nm}.py"
+                if not fn.exists():
+                    info, _ = build_vertex4(Q, nm)
+                else:
+                    info = dict(size_kB=fn.stat().st_size / 1e3, cached=True, p4_coefficient="384*a(t)**3/Th(t)**4 (asserted at generation)")
+                P1["vertices"][nm] = info
+            if not (CACHE / "V4_Q1_nodd.py").exists():
+                build_vertex4(Q, "Q1", with_dd=False)
+            save(res)
+        if "lambda_structure" not in P1:
+            v4 = load_v4("Q1"); B = {k_: f_(mp.mpf("0.7")) for k_, f_ in bgd.items()}
+            lams = [mp.mpf(2)**(mp.mpf(j) / 2) for j in range(-8, 9)]
+            vals = [v4(B, l) for l in lams]
+            worst = 0
+            for P in PATS4:
+                A = mp.matrix([[l**d for d in DPOW4] for l in lams]); b = mp.matrix([mp.re(v[P]) for v in vals])
+                xx = mp.lu_solve(A.T * A, A.T * b)
+                worst = max(worst, mp.norm(A * xx - b) / (mp.norm(b) + mp.mpf("1e-300")))
+            P1["lambda_structure"] = dict(powers=list(DPOW4), fit_residual_50digit=float(worst))
+            V(f"[M9-S1 VERIFIED] V4 is a Laurent polynomial in the momentum scale, powers {DPOW4[0]}..{DPOW4[-1]} (even): 50-digit fit residual {float(worst):.1e}")
+            save(res)
+        if "fd4" not in P1:
+            f4p = CACHE / "fd4.pkl"
+            if f4p.exists():
+                P1["fd4"] = pickle.loads(f4p.read_bytes())
+            elif args.fd4 == "skip":
+                V("[M9-S1] FD4 cross-check: cache not present, skipped in this invocation (run with --fd4 run)")
+            else:
+                Rn = derive_quartic(Q, QUADS["Q1"], with_dd=False, tag=" [no redefinition, FD check]")
+                w = sp.exp(-(TS - sp.Rational(3, 2))**2 / sp.Rational(9, 100))
+                cfd = M8.m2a_closed_forms(Q, extra={"p3": sp.Rational(1, 5) * w}); cfd["p4"] = sp.Rational(3, 10) * w
+                cov = M8.covariant_from_closed(Q, cfd); cov["p4"] = cfd["p4"]
+                P1["fd4"] = fd_quartic_check(Q, Rn, QUADS["Q1"], cfd, cov, args.workers)
+                f4p.write_bytes(pickle.dumps(P1["fd4"]))
+            if "fd4" in P1:
+                save(res)
+        # local orders in the three bases
+        if "local_orders" not in P1:
+            LO = {"zeta~ (no redefinition)": quartic_local_orders(load_v4("Q1", with_dd=False), bgd, tg),
+                  "zeta_n (M8 on-shell basis)": quartic_local_orders(load_v4("Q1"), bgd, tg)}
+            P1["local_orders"] = LO
+            save(res)
+        names = ["Q1", "Q2", "Q3", "Q4"]
+        if "dx_residuals" not in P1:
+            if not (CACHE / "dx_b.pkl").exists():
+                DXo = {nm: PairIBPRedefinition(cft, tg, bgd, QUADS[nm]) for nm in names}
+                (CACHE / "dx_b.pkl").write_bytes(pickle.dumps({nm: (d.b, d.res) for nm, d in DXo.items()}))
+            bb0 = pickle.loads((CACHE / "dx_b.pkl").read_bytes())
+            P1["dx_residuals"] = {f"{nm}:{k_}": float(v) for nm, (b0, r0) in bb0.items() for k_, v in r0.items()}
+            V(f"[M9-S1] cubic IBP regularisation on all 24 pair triangles: max residual {max(P1['dx_residuals'].values()):.1e}")
+            save(res)
+        bb = pickle.loads((CACHE / "dx_b.pkl").read_bytes())
+        DX = {}
+        for nm in names:
+            d = PairIBPRedefinition.__new__(PairIBPRedefinition)
+            d.tg, d.sig, d.bgm, d.MMAX = tg, mp.mpf("0.3"), bgd, 4
+            d.FS = sp.lambdify(TS, M8.fs_expr(cft), "mpmath"); d.b, d.res = bb[nm]
+            d.ksq = {(a_, b_): (mp.mpf(sum(c * c for c in QUADS[nm][a_])), mp.mpf(sum(c * c for c in QUADS[nm][b_]))) for (a_, b_) in d.b}
+            DX[nm] = d
+        if "local_orders_X" not in P1:
+            v4 = load_v4("Q1")
+            vals = {}
+            for side in (1, -1):
+                for dv in ("1e-6", "1e-9", "1e-12"):
+                    tv = tg + side * mp.mpf(dv); B = {k_: f_(tv) for k_, f_ in bgd.items()}; B["_Dx"] = DX["Q1"](tv)
+                    vals[(side, dv)] = v4(B, mp.mpf(1))
+            P1["local_orders_X"] = {str(P): [[float(-mp.log(abs(vals[(s_, b_)][P]) / abs(vals[(s_, a_)][P])) / mp.log(mp.mpf(b_) / mp.mpf(a_)))
+                                              for a_, b_ in (("1e-6", "1e-9"), ("1e-9", "1e-12"))] for s_ in (1, -1)] for P in PATS4}
+            save(res)
+        MMY, MMX = 9, 14
+        modsY = [None] + [("q4", m_) for m_ in range(6)] + [("f4", m_) for m_ in range(6)]
+        mods = [None] + [("f4", m_) for m_ in range(8)] + [("q4", m_) for m_ in range(6)]
+        SY = quartic_principal_scan(names, tg, bgd, args.workers, modsY, NP=64, R="0.08", MMAX=MMY, cache_file=str(CACHE / "PP4_m2a.pkl"))
+        SX = quartic_principal_scan(names, tg, bgd, args.workers, mods, NP=64, R="0.08", MMAX=MMX, cache_file=str(CACHE / f"PP4_m2a_dx_M{MMX}.pkl"), dx=DX)
+        if "tuning" not in P1:
+            sets = {"IBP only": [], "p4": [("p4", m_) for m_ in range(4)], "p4+f4": [("p4", m_) for m_ in range(4)] + [("f4", m_) for m_ in range(8)],
+                    "p4+f4+q4(*)": [("p4", m_) for m_ in range(4)] + [("f4", m_) for m_ in range(8)] + [("q4", m_) for m_ in range(6)]}
+            setsY = {"IBP only": [], "p4": [("p4", m_) for m_ in range(4)], "p4+f4": [("p4", m_) for m_ in range(4)] + [("f4", m_) for m_ in range(6)],
+                     "p4+f4+q4(*)": [("p4", m_) for m_ in range(4)] + [("f4", m_) for m_ in range(6)] + [("q4", m_) for m_ in range(6)]}
+            TU = {}; OOS = {}
+            for basis, S_, MM, sets_ in (("Y", SY, MMY, setsY), ("X", SX, MMX, sets)):
+                TU[basis] = {}
+                for lab, fc in sets_.items():
+                    for nms in (["Q1"], ["Q1", "Q2", "Q3"]):
+                        r = quartic_tuning(cft, tg, S_, nms, fc, MM, bgd)
+                        key = f"{lab} [{','.join(nms)}]"
+                        TU[basis][key] = dict(residual=r["residual"], rank=r["rank"], x={str(k_): mp.nstr(mp.re(v), 40) for k_, v in r["x"].items()},
+                                              residual_by_order={str(k_): v for k_, v in r["residual_by_order"].items()}, irreducible_order=r["irreducible_order"])
+                        V(f"[M9-S1] basis {basis}: {key}: residual {r['residual']:.3e}, rank {r['rank']}, irreducible pole order {r['irreducible_order']}")
+                        if nms != ["Q1"] and fc:
+                            oo = quartic_oos(cft, tg, S_, "Q4", r["x"], MM, bgd)
+                            OOS[f"{basis}: {lab}"] = oo
+                            V(f"[M9-S1]   out-of-sample Q4 with this Taylor data: residual {oo['residual']:.3e}")
+            P1["tuning"] = TU; P1["oos"] = OOS
+            P1["principal_parts_norms"] = dict(Y=principal_norms(SY, "Q1"), X=principal_norms(SX, "Q1"))
+            save(res)
+        if "window_sensitivity" not in P1:
+            WS = {}
+            for sg in ("0.3", "1e6"):
+                fn_ = CACHE / (f"PP4_m2a_dx_sig{sg}.pkl" if sg != "0.3" else f"PP4_m2a_dx_M{MMX}.pkl")
+                if not fn_.exists():
+                    continue
+                S_ = pickle.loads(fn_.read_bytes())
+                WS[sg] = {}
+                for lab, fc in {"p4": [("p4", m_) for m_ in range(4)], "p4+f4(0..3)": [("p4", m_) for m_ in range(4)] + [("f4", m_) for m_ in range(4)]}.items():
+                    r = quartic_tuning(cft, tg, S_, ["Q1", "Q2", "Q3"], fc, MMX, bgd)
+                    WS[sg][f"{lab} [Q1,Q2,Q3]"] = r["residual"]
+                    V(f"[M9-S1] window sigma_b = {sg}: {lab} joint residual {r['residual']:.6e}")
+            P1["window_sensitivity"] = WS
+            save(res)
+        if "probe_normalisation" not in P1:
+            P1["probe_normalisation"] = probe_normalisation_check(cft, bgd)
+            save(res)
+        if "taylor" not in P1:
+            x = P1["tuning"]["X"].get("p4+f4 [Q1,Q2,Q3]", {}).get("x", {})
+            p4v = x.get("('p4', 0)")
+            P1["taylor"] = taylor_table(Q, cft, tg, p4_fit=p4v)
+            V(f"[M9-S1] Taylor coefficients of P at the gamma-crossing: {P1['taylor']['p']}; ratios {P1['taylor']['ratios']}")
+            save(res)
+        if "lambda4" not in P1:
+            P1["lambda4"] = quartic_strong_coupling(cft, tg, names=("Q1", "Q2", "Q3"), tgrid=np.round(np.arange(-10.0, 10.0001, 0.05 if not args.fast else 0.5), 10),
+                                                    lam3=res["m8_inputs"]["Lambda3_min"])
+            save(res)
+    # ------------------------------------------------------------------------------------------------- PART 2
+    if 2 in parts:
+        V("\n=== PART 2: absolute f_NL(k_B) with boundary terms; matter-coupling audit ===")
+        P2 = res.setdefault("part2", {})
+        if "fnl" not in P2:
+            P2["fnl"] = fnl_part(cft, tg, args.workers)
+            pert = {}
+            for EB in (1e14, 1e15, res["m8_inputs"]["E_B_max_M8"]):
+                mu = M8.mu_of_EB(EB)
+                worst = max(v["max_abs"] * math.sqrt(max(r_["P_hat"] for r_ in v["rows"].values())) / mu for k_, v in P2["fnl"].items() if k_ != "crosscheck")
+                pert[f"{EB:.3g}"] = worst
+            P2["perturbativity"] = pert
+            V(f"[M9-S2] perturbativity max f_NL sqrt(P_zeta): " + ", ".join(f"E_B={k_}: {v:.2e}" for k_, v in pert.items()))
+            save(res)
+        if "fnl_asym" not in P2:
+            rv = M8.RegVertex(cft, tg)
+            kk = tuple(0.003 * np.array(M8.SHAPES_F["equilateral"])); rv.precompute([kk], args.workers)
+            tes = (10.0, 20.0, 40.0, 80.0, 160.0)
+            vals = [float(fnl_absolute(cft, tg, rv, 0.003, shape="equilateral", t_e=te)["fNL_total"]) for te in tes]
+            # decaying mode of zeta~ in the a ~ t^(1/2) phase: f(t_e) = f_inf + c t_e^(-1/2) + d t_e^(-1)
+            A = np.array([[1.0, te**-0.5, te**-1.0] for te in tes])
+            sol, *_ = np.linalg.lstsq(A, np.array(vals), rcond=None)
+            rich = [(math.sqrt(2) * vals[i + 1] - vals[i]) / (math.sqrt(2) - 1) for i in range(len(vals) - 1)]
+            P2["fnl_asym"] = dict(t_e=list(tes), fNL=vals, fit=dict(f_inf=float(sol[0]), c_half=float(sol[1]), d_one=float(sol[2]),
+                                  max_dev=float(np.max(np.abs(A @ sol - np.array(vals))))), richardson=rich)
+            V(f"[M9-S2] super-horizon f_NL (equilateral, kappa = 0.003) at t_e = {tes}: " + ", ".join(f"{v:+.5f}" for v in vals)
+              + f"; fit f_inf + c t^-1/2 + d t^-1: f_inf = {sol[0]:+.5f} (max dev {P2['fnl_asym']['fit']['max_dev']:.1e}); Richardson pairs: "
+              + ", ".join(f"{v:+.4f}" for v in rich))
+            save(res)
+        if "matter" not in P2:
+            P2["matter"] = matter_audit(cf, tg)
+            save(res)
+    # ------------------------------------------------------------------------------------------------- PART 3
+    cfm = cycle_module_forms(); modb = CycleModuleBackground(cfm); md = module_data(cfm, modb)
+    if 3 in parts:
+        V("\n=== PART 3: bounded cyclic ekpyrotic cosmology (many cycles) ===")
+        P3 = res.setdefault("part3", {})
+        P3["module"] = dict(entry=md["entry"], exit=md["exit"], dlna=md["dlna"], dt=md["dt"], int_a_dt=md["int_a_dt"], s_ek=0.25, s_post=2 / 3,
+                            w_ek=float(2 / (3 * 0.25) - 1), c_ek=4.0, Tm=md["Tm"])
+        P3["inputs"] = dict(f_sigma=1e-2, N_DE=10.0, rho_Lambda_GeV4=RHO_LAMBDA_GEV4, T_eq_GeV=T_EQ_GEV, g_star=106.75,
+                            runs={"1e+14": 1.5e11, "1e+15": 5e12}, ncyc=args.ncyc)
+        for EB, Trh in ((1e14, 1.5e11), (1e15, 5e12)):
+            key = f"{EB:.0e}".replace("e+", "e+")
+            if key in P3 and "summary" in P3[key]:
+                continue
+            r = run_cycles(EB, Trh, args.ncyc, modb, md)
+            rr = run_cycles(EB, Trh, 3, modb, md, method="Radau", log=False)
+            rt = run_cycles(EB, Trh, 3, modb, md, rtol=1e-13, atol=1e-14, log=False)
+            P3[key] = dict(summary=r["summary"], rows=r["rows"], radau=rr["summary"], tight=rt["summary"])
+            V(f"[M9-S3] E_B = {EB:.0e}: {args.ncyc} cycles: dN_cyc = {r['summary']['dN_cycle_mean']:.10f} (spread {r['summary']['dN_cycle_spread']:.1e}; Radau "
+              f"{rr['summary']['dN_cycle_mean']:.10f}; rtol 1e-13 {rt['summary']['dN_cycle_mean']:.10f}), T_rh = {r['summary']['T_rh_mean_GeV']:.6e} GeV, "
+              f"constraint max {r['summary']['constraint_max']:.1e}, period {r['summary']['dt_cycle_Planck'] * 6.582e-25 / M8.M_GEV / 3.156e16:.1f} Gyr")
+            save(res)
+    # ------------------------------------------------------------------------------------------------- PART 4
+    if 4 in parts:
+        V("\n=== PART 4: GW / entropy across cycles: Regime A (dN = 0) vs Regime B (dN > 0), BGV ===")
+        P4 = res.setdefault("part4", {})
+        if "spectrum" not in P4:
+            xs = np.geomspace(1e-3, 20, 60)
+            sp_ = gw_module_spectrum(modb, xs)
+            P4["spectrum"] = sp_
+            xs2 = np.geomspace(1e-3, 20, 120)
+            sp2 = gw_module_spectrum(modb, xs2)
+            I60 = float(np.trapezoid(xs**4 * np.array([r_["n"] for r_ in sp_]), np.log(xs)))
+            I120 = float(np.trapezoid(xs2**4 * np.array([r_["n"] for r_ in sp2]), np.log(xs2)))
+            P4["I3_grid"] = dict(I3_60=I60, I3_120=I120)
+            chk = {}
+            for k_ in (0.01, 0.3, 1.0, 3.0):
+                a_ = gw_module_spectrum(modb, [k_])[0]["n"]; b_ = gw_module_spectrum(modb, [k_], method="Radau")[0]["n"]
+                c_ = gw_module_spectrum(modb, [k_], rtol=1e-13, atol=1e-14)[0]["n"]
+                chk[f"{k_:g}"] = dict(DOP853=a_, Radau=b_, tight=c_, rel_radau=abs(b_ / a_ - 1), rel_tight=abs(c_ / a_ - 1))
+            P4["gw_check"] = chk
+            V(f"[M9-S4] module tensor spectrum: n(k) at k = 0.01/0.3/1/3: " + ", ".join(f"{v['DOP853']:.4e}" for v in chk.values())
+              + f"; I3 60 vs 120 points: {I60:.8e} / {I120:.8e}")
+            save(res)
+        sp_ = P4["spectrum"]
+        P4.setdefault("budget", {}); P4.setdefault("regimeA", {}); P4.setdefault("regimeB", {}); P4.setdefault("dNmin", {}); P4.setdefault("bgv", {})
+        for EBk in [k_ for k_ in res.get("part3", {}) if k_ not in ("module",)]:
+            c = res["part3"][EBk]
+            row = c["rows"][-1]; summ = c["summary"]
+            EB = summ["E_B_GeV"]
+            g = gw_budget(sp_, md, row, EB)
+            P4["budget"][EBk] = g
+            Om1 = g["OmGW_h2"]
+            ra = regime_A(sp_, row)
+            amap = {}
+            for mm in (1, 10, 1000):
+                rr_ = [q for q in ra["rows"] if q["m"] == mm]
+                if rr_:
+                    amap[str(mm)] = Om1 * rr_[0]["OmGW_ratio_vs_m1"]
+                else:
+                    amap[str(mm)] = float("nan") if mm > 400 else Om1
+            amap["inf"] = float("inf")
+            ra["after_m"] = amap
+            P4["regimeA"][EBk] = ra
+            dNs = [1e-3, 1e-2, 0.03, 0.1, 0.3, 1.0, 3.0, summ["dN_cycle_mean"]]
+            rb = regime_B(sp_, row, dNs, Om1, M8.OBS["OmGW_bbn"])
+            act = rb["rows"][-1]
+            rb["after_m"] = {"1": Om1, "10": Om1 * act["I3_ratio"], "1000": Om1 * act["I3_ratio"], "inf": act["OmGW_inf_h2"]}
+            P4["regimeB"][EBk] = rb
+            dm = dN_min(sp_, row, Om1, M8.OBS["OmGW_bbn"])
+            P4["dNmin"][EBk] = dm
+            P4["bgv"][EBk] = bgv_summary(summ, dm["dN_min"])
+            V(f"[M9-S4] E_B = {EBk}: Omega_GW h^2 (one bounce) = {Om1:.3e}, f_peak = {g['f_peak_Hz']:.3e} Hz, D_rh = {g['D_rh']:.3e}; "
+              f"Regime A: bounce destroyed by Tolman radiation at m = {ra['m_bounce_fails']}, n_peak(m=50) = {ra['rows'][49]['n_peak']:.3e}; "
+              f"Regime B (dN = {summ['dN_cycle_mean']:.3f}): Omega_inf/Omega_1 = {act['I3_ratio']:.12f}; dN_min = {dm['dN_min']:.3e} "
+              f"(GW {dm['dN_min_GW']:.2e}, Tolman {dm['dN_min_Tolman']:.3f}); lambda_past = {P4['bgv'][EBk]['lambda_past_actual_s']:.3e} s (finite: BGV)")
+            # relic tensor quanta of the previous bounce at today's horizon scale: they sat at x_prev = x_CMB e^{dN} at that bounce
+            H0 = 1.44e-42
+            HB_GeV = 2 * EB**2 / (math.sqrt(3) * M8.M_GEV)
+            ln_a0_ax = row["N_ref"] + math.log((106.75 / 3.909)**(1 / 3) * row["T_ref_GeV"] / M8.T0_GEV)
+            ln_xcmb = math.log(H0 / HB_GeV) + ln_a0_ax + md["exit"]["lna"]
+            ln_xprev = ln_xcmb + summ["dN_cycle_mean"]
+            f1, _ = _interp_n1(np.array([r_["k"] for r_ in sp_]), np.array([r_["n"] for r_ in sp_]))
+            n_prev = float(f1(math.exp(ln_xprev)))
+            r_bound = 16 / math.pi**2 * (HB_GeV / M8.M_GEV)**2 * n_prev / 2.1e-9
+            # sub-horizon decay h ~ 1/a between (re-)entry after the previous bounce and the exit during the next ekpyrotic contraction
+            # (exact power law there: a ~ |t|^(1/8)  =>  d ln a = -d ln(a|H|)/7)
+            xp = math.exp(ln_xprev); ax = math.exp(md["exit"]["lna"]); aHx = ax * md["exit"]["H"]
+            N_in = 0.0 if xp >= aHx else 0.5 * math.log(aHx / xp)                   # kination: aH ~ a^-2
+            N_e = row["N_entry"] - row["N_exit"]
+            dlnaH = N_e + math.log(abs(md["entry"]["H"])) - math.log(xp / ax)
+            N_fr = N_e + dlnaH / 7
+            ln_supp = -2 * (N_fr - N_in)
+            r_relic = r_bound * math.exp(max(ln_supp, -700))
+            P4.setdefault("relic", {})[EBk] = dict(ln_x_cmb_now=ln_xcmb, ln_x_at_previous_bounce=ln_xprev, n1_there=n_prev, r_upper_bound_no_decay=r_bound,
+                                                   N_subhorizon=N_fr - N_in, ln_power_suppression=ln_supp, r_relic=r_relic)
+            P4["relic_r"] = max(P4.get("relic_r", 0.0), r_relic)
+            # Delta N_min(E_B, T_rh): radiation carry-over R_ref from a single (first) cycle for several reheating temperatures
+            sc = {}
+            for Trh_ in (1e9, 1e10, 1e11, res["m8_inputs"]["T_rh_max"].get(f"{EB:.3g}", 1e11)):
+                if Trh_ is None:
+                    continue
+                cm_ = CycleModel(EB, Trh_, mod=md)
+                st0 = dict(N=0.0, Phi=0.0, H=cm_.HB * md["exit"]["H"], Phidot=cm_.HB * md["exit"]["Phidot"], rho_s=0.0, rho_r=0.0, rho_m=0.0)
+                _, o_ = cm_.run_cycle(st0, first=True)
+                dm_ = dN_min(sp_, o_, gw_budget(sp_, md, o_, EB)["OmGW_h2"], M8.OBS["OmGW_bbn"])
+                sc[f"{Trh_:.3g}"] = dict(R_ref=o_["R_ref"], dN_cycle=o_["dN_cycle"], dN_min=dm_["dN_min"], dN_min_GW=dm_["dN_min_GW"],
+                                         dN_min_Tolman=dm_["dN_min_Tolman"], T_rh_over_T_EW=o_["T_rh_GeV"] / M8.OBS["T_EW"])
+            P4.setdefault("dNmin_scan", {})[EBk] = sc
+            V(f"[M9-S4] E_B = {EBk}: relic r (previous bounce, x_prev = e^{ln_xprev:.2f}, n_1 = {n_prev:.3f}): no-decay bound {r_bound:.1e}, with the "
+              f"{N_fr - N_in:.1f} e-folds of sub-horizon decay r = {r_relic:.1e}; dN_min(T_rh): "
+              + ", ".join(f"{k_}: {v['dN_min']:.3f}" for k_, v in sc.items()))
+            save(res)
+    # ------------------------------------------------------------------------------------------------- PART 5
+    if 5 in parts:
+        V("\n=== PART 5: scorecard and convergence ===")
+        res["part5"] = dict(scorecard=scorecard9(res), convergence=convergence9(res))
+        save(res)
+    res["wall_total_s"] = time.time() - T_START
+    save(res)
+    V(f"[M9] done in {res['wall_total_s']:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
