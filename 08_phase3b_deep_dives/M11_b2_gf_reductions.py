@@ -321,3 +321,73 @@ def gf_limits(R):
     qq = sp.Symbol("qq", positive=True)
     r = sp.cancel((F0 / G0).subs(q, qq))
     return dict(G0=G0, F0=F0, uv=sp.factor(sp.limit(r, qq, sp.oo)), ir=sp.factor(sp.limit(r, qq, 0)))
+
+
+# ------------------------------------------------------------------------------------------------------------- B2 (f_X != 0) image, Phi-comoving
+def cross_image_phi_comoving():
+    """Einstein-frame image of B2 with f_X != 0 (c_Phi~ = 1): GR + cuscuton + canonical Phi + C110 y_c dX_Phi + the 0-DOF compensator
+    (Delta c200/2) y_c^2 = 2 C110^2 Pd^2 y_c^2 (Delta c200 = 4 C110^2 PH^2 from gf_reduce(case="crosslite") at c010 = -1/2), y_c = 1 + X_c,
+    in Phi-comoving gauge (delta Phi = 0, phi_c = t + pi).  alpha, psi auxiliary -> (zeta', pi') kinetic matrix (rank 1 asserted) ->
+    Z = zeta - lam pi, pi auxiliary -> G_S, F_S -> c_s^2 at H -> 0 (k -> 0, infinity)."""
+    T0 = time.time()
+    MU, PD = M10.MU, M10.PD
+    x, k, e = sp.symbols("x k epsilon", real=True)
+    C = sp.Symbol("C110", real=True)
+    al, ps, ze, pi = [sp.Function(n)(t) for n in ("al", "ps", "ze", "pi")]
+    cx = sp.cos(k * x)
+    N = 1 + e * al * cx
+    xs_, h, Nup, R3, K, KK, sqrtg = _adm_pieces(N, e * ps * cx, e * ze * cx)
+    sqh = h**sp.Rational(3, 2)
+    U = sp.Function("U")(t)
+    PI = e * pi * cx
+    u = 1 + sp.diff(PI, t) - Nup * sp.diff(PI, x)
+    w = N**2 * sp.diff(PI, x)**2 / h
+    yc = 1 - (u**2 - w) / N**2
+    dXPhi = PD**2 * (1 - 1 / N**2)
+    Vcn = lambda n: sp.diff(3 * MU * HH, t, n - 1)
+    mu2f = sum(sp.diff(MU, t, n) * PI**n / sp.factorial(n) for n in range(3))
+    L = (sqrtg * (R3 + KK - K**2) / 2 + sqh * (PD**2 / (2 * N) - N * U) - N * sqh * sum(Vcn(n) * PI**n / sp.factorial(n) for n in (1, 2))
+         - sqh * mu2f * sp.sqrt(u**2 - w) + N * sqh * (C * yc * dXPhi + 2 * C**2 * PD**2 * yc**2))
+    L2 = sp.expand(sp.diff(L, e, 2).subs(e, 0) / 2)
+    L2 = sp.expand(L2.subs({cx**2: sp.Rational(1, 2), sp.sin(k * x)**2: sp.Rational(1, 2)}).subs({cx * sp.sin(k * x): 0}))
+    L2 = sp.expand(L2.subs(sp.sin(k * x), 0).subs(cx, 0))
+    Hd = (MU - PD**2) / 2
+
+    def ared(E):
+        for n in (4, 3, 2):
+            E = E.subs(sp.diff(A_, t, n), sp.diff(A_ * (Hd + HH**2), t, n - 2))
+        return sp.expand(E.doit())
+    L2 = ared(L2.subs(U, 3 * HH**2 - PD**2 / 2).doit())
+    eqs = {q: ared(EL(L2, q)) for q in (al, ps)}
+    for q in (al, ps):
+        assert not [d_ for d_ in eqs[q].atoms(sp.Derivative) if d_.expr in (al, ps)], q
+    Xs = sp.symbols("AL PS"); sb = {al: Xs[0], ps: Xs[1]}
+    M = sp.Matrix([[sp.expand(eqs[q].subs(sb)).coeff(v) for v in Xs] for q in (al, ps)])
+    J = sp.Matrix([sp.expand(eqs[q].subs(sb).subs({v: 0 for v in Xs})) for q in (al, ps)])
+    D = sp.factor(M.det())
+    Lred = ared(L2.subs({al: 0, ps: 0}).doit()) - sp.expand((J.T * M.adjugate() * J)[0]) / (2 * D)
+    Zs, Ps, Z1s, P1s = sp.symbols("Zs Ps Z1s P1s")
+    Ls = sp.expand(ared(Lred).subs({sp.diff(ze, t): Z1s, sp.diff(pi, t): P1s}).subs({ze: Zs, pi: Ps}))
+    Kzz = sp.simplify(Ls.coeff(Z1s, 2)); Kpp = sp.simplify(Ls.coeff(P1s, 2)); Kzp = sp.simplify(Ls.coeff(Z1s).coeff(P1s) / 2)
+    detK = sp.factor(sp.simplify(Kzz * Kpp - Kzp**2))
+    assert detK == 0, "cross-coupled image is not 0-DOF"
+    lam = sp.factor(sp.simplify(-Kpp / Kzp))
+    Zf = sp.Function("Z")(t)
+    Lf = Ls.subs({Z1s: sp.diff(ze, t), P1s: sp.diff(pi, t)}).subs({Zs: ze, Ps: pi})
+    Lc = ared(Lf.subs(ze, Zf + lam * pi))
+    Ac, Bc, Cc, Mx = eliminate_aux(Lc, pi, Zf, ared)
+    GS = sp.factor(sp.simplify(2 * Ac / A_**3)); FS = sp.simplify(ared(-2 * (Cc - sp.diff(Bc, t) / 2) / (A_ * k**2)))
+    Hs, q, P, m, Pdt, mdt = sp.symbols("H q P m Pdot mdot", real=True)
+
+    def tos(E):
+        E = ared(E)
+        E = E.subs({sp.diff(PD, t, 2): sp.Symbol("Pddot"), sp.diff(MU, t, 2): sp.Symbol("mddot")}).subs({sp.diff(PD, t): Pdt, sp.diff(MU, t): mdt})
+        return sp.factor(sp.simplify(E.subs(sp.diff(A_, t), A_ * Hs).subs({PD: P, MU: m}).subs(k, q * A_)))
+    G1, F1 = tos(GS), tos(FS)
+    Hd_ = sp.Symbol("Hdot", positive=True)
+    G0 = low(G1, Hs); F0 = low(F1, Hs)
+    qq = sp.Symbol("qq", positive=True)
+    r = sp.cancel((F0 / G0).subs({m: P**2 + 2 * Hd_}).subs(q, qq))
+    uv = sp.factor(sp.limit(r, qq, sp.oo)); ir = sp.factor(sp.limit(r, qq, 0))
+    return dict(Kzz=Kzz, Kpp=Kpp, Kzp=Kzp, detK=detK, lam=lam, aux_det=D, GS=G1, FS=F1, G0=G0, F0=F0, uv=uv, ir=ir,
+                uv_minus_1=sp.factor(sp.simplify(uv - 1)), wall=time.time() - T0)

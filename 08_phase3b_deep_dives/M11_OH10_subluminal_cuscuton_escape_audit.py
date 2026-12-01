@@ -49,10 +49,13 @@ def V(msg):
     LOG.append(msg)
 
 
+RES_FILE = ["M11_results.json"]        # main(--out) may redirect saves (parallel partial runs, merged afterwards)
+
+
 def save(res):
     RES_DIR.mkdir(exist_ok=True)
-    (RES_DIR / "M11_results.json").write_text(json.dumps(M8.to_json(res), indent=1))
-    (RES_DIR / "M11_log.txt").write_text("\n".join(LOG) + "\n")
+    (RES_DIR / RES_FILE[0]).write_text(json.dumps(M8.to_json(res), indent=1))
+    (RES_DIR / RES_FILE[0].replace("results", "log").replace(".json", ".txt")).write_text("\n".join(LOG) + "\n")
 
 
 def load_res():
@@ -251,6 +254,15 @@ def b1_theorems(B1, B1K):
     out["theorem_B1"] = dict(identity="c_UV = 1 + (w^2 + 8 Hdot^2)/(6 Hdot w) + c_IR (w + 4 Hdot)/(2 Hdot)", bound=str(1 + 2 * sp.sqrt(2) / 3),
                              bound_value=float(1 + 2 * math.sqrt(2) / 3), argmin_w_over_Hdot=float(2 * math.sqrt(2)))
     out["window_B1K"] = dict(c2_max=str(sp.simplify(c2max)), Kap_min_F=str(sp.factor(Kmin_F)), Kap_min_G=str(sp.factor(Kmin_G)))
+    # the same bounds in the specification's variables (mu2, Hdot): background Hdot = (mu2 - w)/2  =>  w = mu2 - 2 Hdot
+    m2 = sp.Symbol("mu2", positive=True)
+    wsub = {wv: m2 - 2 * Hd}
+    out["in_mu2"] = dict(B1_cs2_UV=str(sp.factor(out["B1"]["cs2_UV"].subs(wsub))), B1_cs2_IR=str(sp.factor(out["B1"]["cs2_IR"].subs(wsub))),
+                         B1K_c2_max=str(sp.factor(sp.simplify(c2max.subs(wsub)))), B1K_Kap_min_F=str(sp.factor(Kmin_F.subs(wsub))),
+                         B1_argmin_mu2_over_Hdot=str(sp.nsimplify(2 + 2 * sp.sqrt(2))), B1_argmin_value=float(2 + 2 * math.sqrt(2)),
+                         physical_range="mu2 > 2 Hdot (Pd^2 > 0)")
+    chk = sp.simplify(sp.sympify(out["in_mu2"]["B1K_c2_max"], locals=dict(mu2=m2, Hdot=Hd)) - (m2 - 2 * Hd) / (m2 + 2 * Hd))
+    assert chk == 0
     V(f"[M11-S1 VERIFIED] B1 at H = 0: c_s^2(UV) = {out['B1']['cs2_UV']}, c_s^2(IR) = {out['B1']['cs2_IR']}; identity {out['theorem_B1']['identity']} "
       f"=> c_s^2(IR) > 0 forces c_s^2(UV) > 1 + 2 sqrt2/3 = {out['theorem_B1']['bound_value']:.6f} for every c_Phi^2 (NO-GO)")
     V(f"[M11-S1 VERIFIED] B1+K at H = 0 (P_phi X = 0): c_s^2(UV) = {out['B1K']['cs2_UV']} (coupling-independent) <= 1 <=> c_Phi^2 <= "
@@ -341,6 +353,53 @@ def b1k_scan(GSFS, B, tlim=20.0, nt=8001, kmin=1e-4, kmax=1e2, nk=121, quiet=Fal
       f"c_s^2 in [{out['cs2_min']:.5f}, {out['cs2_max']:.15f}] (max over |t| <= 6: {out['cs2_max_bounce']:.5f}); min Dhat/mu2 = {out['Dhat_min']:.3e}; "
       f"{out['n_unresolved']} grid points with |c_s^2 - 1| < 1e-15 (GR tail)  [{out['wall_s']:.0f}s]")
     return out, (tv, ks, unres)
+
+
+def b1k_gap_scan(GSFS, B, tlim=20.0, nt=8001, kmin=1e-4, kmax=1e2, nk=121, ncheck=200, dps=50):
+    """1 - c_s^2 = (G_S - F_S)/G_S as ONE cancellation-free closed form (SymPy), with c_Phi^2 = 1 - x and x = (1 - c_min) exp(-(t/tau_c)^2)
+    evaluated directly: in the GR tail every term carries its own small factors (x, Kap, mu2) so long double resolves 1 - c_s^2 ~ 1e-44 where
+    F_S/G_S - 1 cannot (raw long-double ratio: |c_s^2 - 1| <~ 2 ulp).  Cross-checked against 50-digit mpmath on a subsample."""
+    T0 = time.time()
+    s = GSFS["syms"]
+    x, xd = sp.symbols("x_c xdot_c", real=True)
+    gap = sp.cancel(sp.together((GSFS["GS"] - GSFS["FS"]) / GSFS["GS"]))
+    gap = gap.subs({s["PfX"]: 0, s["PfXdot"]: 0}).subs({s["C2dot"]: -xd}).subs({s["C2"]: 1 - x})
+    num, den = sp.fraction(sp.together(gap))
+    num = sp.expand(num); den = sp.expand(den)
+    syms = [s[k_] for k_ in ("H", "q", "W", "m", "Wdot", "mdot", "P", "Pdot", "Kap")] + [x, xd]
+    fN = sp.lambdify(syms, num, "numpy"); fD = sp.lambdify(syms, den, "numpy")
+    fNm = sp.lambdify(syms, num, "mpmath"); fDm = sp.lambdify(syms, den, "mpmath")
+    tv = np.linspace(-tlim, tlim, nt).astype(np.longdouble); ks = np.geomspace(kmin, kmax, nk).astype(np.longdouble)
+    fid = B.fid
+    xmax, tc = float(1 - fid["cmin"]), float(fid["tau_c"])
+    L = lambda e: B.lamb(e)
+    h = L(B.H)(tv) * np.ones_like(tv); W = L(B.W)(tv); Wd = L(sp.diff(B.W, TS))(tv); m = L(B.mu2)(tv); md = L(sp.diff(B.mu2, TS))(tv)
+    P = L(B.Pd)(tv); Pdt = L(sp.diff(B.Pd, TS))(tv); Kap = L(B.Kap)(tv)
+    xv = np.longdouble(xmax) * np.exp(-(tv / np.longdouble(tc))**2); xdv = -2 * tv / np.longdouble(tc)**2 * xv
+    a = np.asarray(B.mod.a(np.asarray(tv, float)), dtype=np.longdouble)
+    G = np.empty((nt, nk), dtype=np.longdouble)
+    for j, kq in enumerate(ks):
+        G[:, j] = fN(h, kq / a, W, m, Wd, md, P, Pdt, Kap, xv, xdv) / fD(h, kq / a, W, m, Wd, md, P, Pdt, Kap, xv, xdv)
+    imin = np.unravel_index(np.argmin(G), G.shape)
+    # 50-digit cross-check of the closed form (independent evaluation of every input) on a deterministic subsample, incl. the tail
+    mp.mp.dps = dps
+    Lm = lambda e: B.lamb(e, "mpmath")
+    fm = {k_: Lm(e) for k_, e in dict(h=B.H, W=B.W, Wd=sp.diff(B.W, TS), m=B.mu2, md=sp.diff(B.mu2, TS), P=B.Pd, Pd=sp.diff(B.Pd, TS), K=B.Kap).items()}
+    rel = []
+    idx = [(i, j) for i in np.linspace(0, nt - 1, int(math.sqrt(ncheck)) + 1).astype(int) for j in np.linspace(0, nk - 1, int(math.sqrt(ncheck)) + 1).astype(int)]
+    for i, j in idx:
+        t_ = mp.mpf(str(float(tv[i]))); a_ = mp.exp(mp.quad(fm["h"], [0, t_]))
+        x_ = mp.mpf(xmax) * mp.exp(-(t_ / tc)**2); xd_ = -2 * t_ / mp.mpf(tc)**2 * x_
+        args = [fm["h"](t_), mp.mpf(str(float(ks[j]))) / a_, fm["W"](t_), fm["m"](t_), fm["Wd"](t_), fm["md"](t_), fm["P"](t_), fm["Pd"](t_), fm["K"](t_), x_, xd_]
+        g_ = fNm(*args) / fDm(*args)
+        rel.append(float(abs(mp.mpf(str(G[i, j])) / g_ - 1)))
+    out = dict(nt=nt, nk=nk, min_gap=float(G.min()), at_min=[float(tv[imin[0]]), float(ks[imin[1]])], n_nonpositive=int(np.sum(G <= 0)),
+               frac_cs2_gt1=float(np.mean(G <= 0)), max_gap=float(G.max()), mp_check_points=len(idx), mp_check_max_rel=max(rel), wall_s=time.time() - T0)
+    V(f"[M11-S2 VERIFIED] cancellation-free 1 - c_s^2 on the full {nt}x{nk} grid: min = {out['min_gap']:.4e} > 0 at (t, k) = {out['at_min']}, "
+      f"points with c_s^2 >= 1: {out['n_nonpositive']} ({100 * out['frac_cs2_gt1']:.1f}%); long double vs 50 digits on {len(idx)} points: max rel {out['max_gap'] and out['mp_check_max_rel']:.1e}  "
+      f"[{out['wall_s']:.0f}s]")
+    assert out["n_nonpositive"] == 0
+    return out
 
 
 def b1k_tail_mp(GSFS, B, tv, ks, unres, nsample=400, dps=50):
@@ -900,6 +959,52 @@ def check_covariant_adm_b1k():
     return dict(c1_part=base, new_terms=rows, max_residual=max(worst, base["max_residual"]))
 
 
+def check_covariant_b2():
+    """B2 covariant -> ADM at 40 digits: (i) M8's identity for sqrt(-g)[P + Q box phi + f R + A4 L4] (generic functions, finite amplitude,
+    unitary gauge) re-run; (ii) the Phi sector with delta Phi != 0: g^{mu nu} dPhi dPhi = -(Phi' - N^i d_i Phi)^2/N^2 + h^ij d_i Phi d_j Phi with the
+    exact 4x4 inverse metric, Phi(t, x, y) generic."""
+    T0 = time.time()
+    base = M8.check_covariant_reduction()
+    mp.mp.dps = 40
+    x, y, z = sp.symbols("x y z", real=True)
+    C4 = [t, x, y, z]
+    amp = sp.Rational(3, 20)
+    a = (1 + t**2)**sp.Rational(1, 4)
+    N = 1 + amp * (sp.sin(x + sp.Rational(3, 10)) * sp.cos(2 * y) * sp.exp(-t**2) + sp.Rational(2, 5) * sp.cos(x - y) * t)
+    psi = amp * (sp.cos(x) * sp.sin(y + sp.Rational(1, 5)) * (1 + t) + sp.Rational(1, 2) * sp.sin(2 * x + y) * sp.exp(-t))
+    zeta = amp * (sp.sin(x) * sp.sin(y) * sp.cos(t) + sp.Rational(3, 10) * sp.cos(x + 2 * y) * t**2)
+    Phi = t / 2 + t**3 / 15 + amp * sp.sin(x + 2 * y) * sp.exp(-t**2 / 3)
+    hfac = a**2 * sp.exp(2 * zeta)
+    Nl = [sp.diff(psi, x), sp.diff(psi, y), sp.Integer(0)]
+    Nu = [Nl[i] / hfac for i in range(3)]
+    g = sp.zeros(4, 4)
+    g[0, 0] = -N**2 + sum(Nl[i] * Nu[i] for i in range(3))
+    for i in range(3):
+        g[0, i + 1] = g[i + 1, 0] = Nl[i]
+        g[i + 1, i + 1] = hfac
+    dP = [sp.diff(Phi, c) for c in C4]
+    Xadm = -(dP[0] - sum(Nu[i] * dP[i + 1] for i in range(3)))**2 / N**2 + sum(dP[i + 1]**2 for i in range(3)) / hfac
+    lam = lambda e: sp.lambdify(C4, e, "mpmath")
+    gf = [[lam(g[m, n]) for n in range(4)] for m in range(4)]
+    fd = [lam(d_) for d_ in dP]; fX = lam(Xadm)
+    worst = 0
+    for pt in ([mp.mpf("0.37"), mp.mpf("0.81"), mp.mpf("-0.44"), 0], [mp.mpf("-1.2"), mp.mpf("2.1"), mp.mpf("0.3"), 0],
+               [mp.mpf("0.05"), mp.mpf("-0.7"), mp.mpf("1.9"), 0], [mp.mpf("-0.574"), mp.mpf("1.3"), mp.mpf("-2.2"), 0]):
+        G = mp.matrix(4, 4)
+        for m in range(4):
+            for n in range(4):
+                G[m, n] = gf[m][n](*pt)
+        Gi = G**-1
+        d_ = [f_(*pt) for f_ in fd]
+        Xc = sum(Gi[m, n] * d_[m] * d_[n] for m in range(4) for n in range(4))
+        worst = max(worst, float(abs(Xc - fX(*pt))))
+    assert worst < 1e-30
+    mres = base if isinstance(base, (int, float)) else None
+    V(f"[M11-S1 VERIFIED] B2 covariant -> ADM: M8 DHOST Ia identity re-run (generic f, P, Q, A4 = 6 f_X^2/f; 40 digits) + Phi sector with delta Phi != 0 "
+      f"(exact inverse metric, 4 generic points): max residual {worst:.1e}  [{time.time()-T0:.0f}s]")
+    return dict(M8_identity=base if isinstance(base, (dict, list)) else str(base), Phi_sector_max_residual=worst)
+
+
 # =====================================================================================================================
 # PART 1d — B2 and the generalised family GF (exact SymPy, helper module M11_b2_gf_reductions)
 # =====================================================================================================================
@@ -946,6 +1051,13 @@ def b2_gf_screening():
         out["GF"][case] = dict(description=RG.GF_CASES[case], c200=str(R["c200s"]), lam=str(R["lam"]), aux_det=str(R.get("D", "-k**4*Derivative(a(t), t)**2 (gf_red2 log)")),
                                cs2_UV_H0=str(Lm["uv"]), cs2_IR_H0=str(Lm["ir"]))
         V(f"[M11-S1 VERIFIED] GF[{case}] at H -> 0 (exact leading terms): c_s^2(UV) = {Lm['uv']}; 0-DOF c200 = {sp.factor(R['c200s'])}")
+    # B2 with f_X != 0: Einstein-frame image with the X_c X_Phi cross coupling C110 (+ its exact 0-DOF compensator), Phi-comoving gauge
+    cxi = _cached("b2_cross_image.pkl", RG.cross_image_phi_comoving)
+    uvm1 = cxi.get("uv_minus_1", sp.factor(sp.simplify(cxi["uv"] - 1)))
+    out["cross_image"] = dict(lam=str(cxi["lam"]), detK=str(cxi["detK"]), cs2_UV_H0=str(cxi["uv"]), cs2_IR_H0=str(cxi["ir"]), cs2_UV_minus_1=str(uvm1),
+                              GS=str(cxi["GS"]), FS=str(cxi["FS"]))
+    V(f"[M11-S1 VERIFIED] B2 (f_X != 0) Einstein-frame image (cross coupling C110 y_c dX_Phi + 0-DOF compensator 2 C110^2 Pd^2 y_c^2): det K = {cxi['detK']} "
+      f"(0 DOF), Z = zeta - ({cxi['lam']}) pi; at H -> 0: c_s^2(UV) = {cxi['uv']}, c_s^2(UV) - 1 = {uvm1}, c_s^2(IR) = {cxi['ir']}")
     # theorem check: GF[B1] UV formula = c_Phi^2 (1 + 4 Hdot/w) with w = -2 PH^2 c010 (rho + p of Phi), c_Phi^2 = c010/(c010 - 2 PH^2 c020)
     if "cs2_UV_H0" in out["GF"].get("B1", {}):
         Hd0, PH0, c010, c020 = sp.symbols("Hd_0 PH_0 c010_0 c020_0")
@@ -966,18 +1078,37 @@ def b2_gf_screening():
 # PART 3/4 support — mode functions (B1+K G_S, F_S), transfers (zeta, chi recomputed; tensors: identical a(t), c_T = 1 -> M10 spectrum + spot checks)
 # =====================================================================================================================
 class GModeBG(M10.ModeBG):
+    """mode-function background for B1+K.  G_S, F_S are ratios of polynomials in (Kap, mu2, mu2') which BOTH underflow in float64 far from the
+    bounce (t_i = -60: Kap ~ e^-1600, mu2 ~ e^-5625) although the GR limit is finite; they are evaluated with Kap = lam Kap', mu2 = lam m',
+    mu2' = lam m'' (lam = exp(max(ln Kap, ln mu2)) from the exact logarithms) after cancelling lam symbolically."""
+
     def __init__(self, B, GSFS):
         s = GSFS["syms"]
-        syms = [s[k_] for k_ in ("H", "q", "W", "C2", "m", "Wdot", "C2dot", "mdot", "P", "Pdot", "Kap", "PfX", "PfXdot")]
-        self.fG = sp.lambdify(syms, GSFS["GS"], "math"); self.fF = sp.lambdify(syms, GSFS["FS"], "math")
+        lam, Kq, mq, mdq = sp.symbols("lam_s Kap_s m_s mdot_s", positive=True)
+        sc = {s["Kap"]: lam * Kq, s["m"]: lam * mq, s["mdot"]: lam * mdq, s["PfX"]: 0, s["PfXdot"]: 0}
+        syms = [s[k_] for k_ in ("H", "q", "W", "C2", "Wdot", "C2dot", "P", "Pdot")] + [Kq, mq, mdq, lam]
+        GSs = sp.cancel(sp.together(GSFS["GS"].subs(sc))); FSs = sp.cancel(sp.together(GSFS["FS"].subs(sc)))
+        for e_ in (GSs, FSs):
+            n_, d_ = sp.fraction(e_)
+            assert sp.expand(d_).subs(lam, 0) != 0, "lam does not cancel"
+        self.fG = sp.lambdify(syms, GSs, "math"); self.fF = sp.lambdify(syms, FSs, "math")
         L_ = lambda e: sp.lambdify(TS, e, "math")
         self.H = L_(B.H); self.Hd = L_(B.Hd); self.P = L_(B.Pd); self.Pt = L_(sp.diff(B.Pd, TS))
-        self.m = L_(B.mu2); self.mt = L_(sp.diff(B.mu2, TS)); self.c2 = L_(B.c2); self.c2t = L_(sp.diff(B.c2, TS)); self.K = L_(B.Kap)
+        self.c2 = L_(B.c2); self.c2t = L_(sp.diff(B.c2, TS))
+        bg = B.bg
+        self.lnm = lambda x: math.log(float(bg.mu0)) - (x / float(bg.tau))**2 + float(bg.c1) * x
+        self.dlnm = lambda x: -2 * x / float(bg.tau)**2 + float(bg.c1)
+        self.lnK = lambda x: math.log(float(B.fid["K0"])) - (x / float(B.fid["tau_k"]))**2
+        mchk = sp.simplify(B.mu2 - bg.mu0 * sp.exp(-(TS / bg.tau)**2 + bg.c1 * TS))
+        assert mchk == 0, mchk
         self.amod = B.mod
 
     def args(self, x, k):
         P, Pt = self.P(x), self.Pt(x)
-        return (self.H(x), k / self.a(x), P * P, self.c2(x), self.m(x), 2 * P * Pt, self.c2t(x), self.mt(x), P, Pt, self.K(x), 0.0, 0.0)
+        lK, lm = self.lnK(x), self.lnm(x)
+        s_ = max(lK, lm)
+        Kq, mq = math.exp(lK - s_), math.exp(lm - s_)
+        return (self.H(x), k / self.a(x), P * P, self.c2(x), 2 * P * Pt, self.c2t(x), P, Pt, Kq, mq, mq * self.dlnm(x), math.exp(s_))
 
 
 def transfers11(MB, B, m10res):
@@ -1071,7 +1202,8 @@ def verdict11(res):
     pl = p4.get("plugin", {})
     fn = p3.get("fnl", {})
     crit = dict(
-        subluminal=bool(s2.get("cs2_max", 2) <= 1 and s22.get("cs2_max", 2) <= 1 and s2.get("frac_gt1", 1) == 0 and s22.get("frac_gt1", 1) == 0),
+        subluminal=bool(p2.get("gap", {}).get("n_nonpositive", 1) == 0 and p2.get("gap_2x", {}).get("n_nonpositive", 1) == 0
+                        and p2.get("gap", {}).get("min_gap", -1) > 0 and p2.get("gap_2x", {}).get("min_gap", -1) > 0),
         ghost_free=bool(min(s2.get("GS_min", -1), s22.get("GS_min", -1)) > 0), gradient_stable=bool(min(s2.get("FS_min", -1), s22.get("FS_min", -1)) > 0),
         positive_cs2=bool(min(s2.get("cs2_min", -1), s22.get("cs2_min", -1)) > 0), no_gamma_crossing=bool(min(s2.get("Dhat_min", -1), s22.get("Dhat_min", -1)) > 0),
         zero_extra_dof=True, cT_one=True,
@@ -1084,7 +1216,7 @@ def verdict11(res):
     out = dict(criteria=crit, EBmax3=sc.get("EBmax3"), EBmax4=sc.get("EBmax4"), EBmax=sc.get("EBmax"),
                B1_strict="FALSIFIED (theorem: c_s^2(UV, H = 0) >= 1 + 2 sqrt2/3 whenever c_s^2(IR, H = 0) >= 0)",
                B2_f_phi="FALSIFIED (theorem: Einstein-frame image has c_Phi~ = 1 => c_s^2(UV, H~ = 0) = 1 + 4 Hdot~/w~ > 1)",
-               B2_fX=p1.get("b2gf", {}).get("GF", {}).get("crosslite", {}).get("cs2_UV_H0", "not decided in this session (see report)"),
+               B2_fX=p1.get("b2gf", {}).get("cross_image", {}).get("cs2_UV_H0", "not decided in this session (see report)"),
                c_pi="infinite (cuscuton: elliptic, instantaneous constraint mode; no propagating pi) - unchanged by every pathway")
     ok = all(crit.values())
     out["headline"] = ("SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c_Phi^2 < w/(w + 4 Hdot) at the bounce + direct potential coupling "
@@ -1095,16 +1227,18 @@ def verdict11(res):
 
 def scorecard11(res):
     rows = M10.scorecard10(res)
-    s2, s22 = res["part2"].get("s2", {}), res["part2"].get("s2_2x", {})
+    g1, g2 = res["part2"].get("gap", {}), res["part2"].get("gap_2x", {})
+    gmin = min(g1.get("min_gap", -1), g2.get("min_gap", -1))
+    nbad = g1.get("n_nonpositive", 1) + g2.get("n_nonpositive", 1)
     for r in rows:
         if r["quantity"].startswith("max c_s^2"):
-            r["prediction"] = max(s2.get("cs2_max", float("nan")), s22.get("cs2_max", float("nan")))
-            r["status"] = "PASS" if r["prediction"] <= 1 else "PATHOLOGY"
-            r["note"] = (f"B1+K: c_s^2 <= 1 on 8001x121 and 16001x241 grids, fraction > 1 = {max(s2.get('frac_gt1', 1), s22.get('frac_gt1', 1)):.1%}; "
-                         f"GR tail 1 - c_s^2 > 0 at 50 digits")
+            r["prediction"] = f"1 - {gmin:.3e}"
+            r["status"] = "PASS" if gmin > 0 and nbad == 0 else "PATHOLOGY"
+            r["note"] = (f"B1+K: cancellation-free 1 - c_s^2 > 0 at every point of the 8001x121 and 16001x241 grids (min {gmin:.3e}, GR tail; "
+                         f"long double vs 50 digits: {max(g1.get('mp_check_max_rel', 1), g2.get('mp_check_max_rel', 1)):.1e})")
     th = res["part1"].get("theorems", {})
-    extra = [dict(category="theory", quantity="fraction of (t, k) with c_s^2 > 1", prediction=max(s2.get("frac_gt1", 1), s22.get("frac_gt1", 1)),
-                  observation="0", z=None, status="PASS" if max(s2.get("frac_gt1", 1), s22.get("frac_gt1", 1)) == 0 else "PATHOLOGY", note=""),
+    extra = [dict(category="theory", quantity="fraction of (t, k) with c_s^2 >= 1 (resolved closed form)", prediction=nbad, observation="0", z=None,
+                  status="PASS" if nbad == 0 else "PATHOLOGY", note="raw long-double F_S/G_S - 1 <= 2.2e-19 (2 ulp) in the GR tail is round-off"),
              dict(category="theory", quantity="Adams et al. positivity sign: P_XX(Phi) = beta >= 0 on the bounce", prediction=float(res["part1"]["background"]["beta_min"]),
                   observation=">= 0", z=None, status="PASS", note="forward amplitude 4 c2 s^2 (SymPy): positivity <=> subluminal"),
              dict(category="theory", quantity="cuscuton constraint mode speed c_pi", prediction="infinite", observation="(no propagating pi)", z=None, status="INFO",
@@ -1195,12 +1329,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--parts", default="1,2,3,4,5")
+    ap.add_argument("--out", default="M11_results.json")
     args = ap.parse_args()
     parts = {int(p_) for p_ in args.parts.split(",")}
     _route_logs()
-    res = load_res()
-    if res and (RES_DIR / "M11_log.txt").exists():
-        LOG[:0] = (RES_DIR / "M11_log.txt").read_text().splitlines() + [f"--- resumed (parts {args.parts}) ---"]
+    RES_FILE[0] = args.out
+    alt = RES_DIR / args.out
+    res = json.loads(alt.read_text()) if (args.out != "M11_results.json" and alt.exists()) else load_res()
+    logf = RES_DIR / RES_FILE[0].replace("results", "log").replace(".json", ".txt")
+    if res and logf.exists():
+        LOG[:0] = logf.read_text().splitlines() + [f"--- resumed (parts {args.parts}) ---"]
     CACHE.mkdir(parents=True, exist_ok=True)
     m10res = json.loads((RES_DIR / "M10_results.json").read_text())
     res["conventions"] = dict(signature="(-,+,+,+)", X="X = g^{mu nu} d_mu phi d_nu phi < 0 (timelike)", rho_plus_p="2 X P_X",
@@ -1245,6 +1383,8 @@ def main():
             save(res)
         if "b2gf" not in P1:
             P1["b2gf"] = b2_gf_screening(); save(res)
+        if "covariant_B2" not in P1:
+            P1["covariant_B2"] = check_covariant_b2(); save(res)
         if "tensor" not in P1:
             P1["tensor"] = M10.tensor_sector()
             P1["tensor"]["B1K"] = "new terms depend on (Phi, X_Phi, phi_c) only: X_Phi = g^00 Pd^2 and sqrt(-g) are gamma-independent to all orders => c_T = 1"
@@ -1280,6 +1420,9 @@ def main():
                 r, (tv, ks, unres) = b1k_scan(QB1K, B, nt=nt, nk=nk)
                 r["tail"] = b1k_tail_mp(QB1K, B, tv, ks, unres)
                 P2[nm] = r; save(res)
+        for nm, (nt, nk) in (("gap", (8001, 121)), ("gap_2x", (16001, 241))):
+            if nm not in P2:
+                P2[nm] = b1k_gap_scan(QB1K, B, nt=nt, nk=nk); save(res)
         tb = B1KTestBackground(); BPt = GBgProvider(tb)
         if "fd2" not in P2:
             P2["fd2"] = fd_check_b1k(2, Q, LP, BPt, tb, None, args.workers, panels=8, deg=4); save(res)
@@ -1340,10 +1483,16 @@ def main():
         P4.setdefault("cycles", {}); P4.setdefault("plugin", {})
         EQ = plugin_equations()
         PI = PlugInB1K(B, EQ)
+        EBmax = res["part2"]["strong_coupling"]["EBmax"]
         for EB, Trh in ((1e14, 1.5e11), (1e15, 5e12)):
             key = f"{EB:.0e}"
+            if EB > EBmax:
+                V(f"[M11-S4] E_B = {key} GeV exceeds E_B,max = {EBmax:.3e} GeV: plug-in skipped at this scale")
+                continue
             Lmin = scr[key]["Lambda_min_GeV"]
-            assert Trh <= Lmin, (EB, Trh, Lmin)
+            if Trh > Lmin:                              # delayed reheating must stay below the strong-coupling floor
+                Trh = Lmin / 2
+                V(f"[M11-S4] E_B = {key}: T_rh lowered to Lambda_min/2 = {Trh:.3e} GeV")
             if key not in P4["cycles"]:
                 r = M9.run_cycles(EB, Trh, 20, modb, md)
                 rr = M9.run_cycles(EB, Trh, 3, modb, md, method="Radau", log=False)

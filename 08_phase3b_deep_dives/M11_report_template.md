@@ -13,7 +13,7 @@
 
 | เกณฑ์ตัดสินของ spec | ผล |
 |:---|:---|
-| $0<c_s^2(t,k)\le1$ ทุก $(t,k)$ | กริด {{grid}}: $c_s^2\in[{{cs2min}},\,{{cs2max}}]$; กริด {{grid2}}: $[{{cs2min2}},\,{{cs2max2}}]$; สัดส่วน $c_s^2>1$ = **{{frac}}% / {{frac2}}%** |
+| $0<c_s^2(t,k)\le1$ ทุก $(t,k)$ | กริด {{grid}} และ {{grid2}}: $\min c_s^2$ = {{cs2min}} / {{cs2min2}}; $\min(1-c_s^2)$ จาก closed form ที่ไม่มี cancellation = **{{gapmin}} / {{gapmin2}} > 0 ทุกจุด**; สัดส่วน $c_s^2\ge1$ = **{{frac}}% / {{frac2}}%** |
 | $G_S>0$, $F_S>0$ | $\min G_S$ = {{GSmin}} ({{GSmin2}}), $\min F_S$ = {{FSmin}} ({{FSmin2}}) |
 | 0 extra scalar DOF | ใช่: $\phi_c$ เป็น cuscuton (ไม่มี $\dot\pi^2$), เทอมใหม่ไม่มีอนุพันธ์ของ $\phi_c$; constraint $(\alpha,\psi,\pi)$ เป็น algebraic ทุกอันดับ |
 | ไม่มี γ-crossing ($\hat\Delta>0$) | $\min\hat\Delta/\mu^2$ = {{Dhmin}} > 0 |
@@ -47,6 +47,8 @@ $$S=\int d^4x\sqrt{-g}\Big[\tfrac{R}{2}-\mu^2(\phi_c)\sqrt{-X_c}-V_c(\phi_c)-\tf
 โดย $\Psi=\dot{\bar\Phi}^2$ ตาม background, $\beta=(1/c_\Phi^2-1)/(4\dot{\bar\Phi}^2)\ge0$, $\kappa=-\mathcal K/\dot{\bar\Phi}^2$ และ $\mathcal K\equiv P_{\phi\phi}$
 เทอมใหม่ทั้งสองเป็นกำลังสองของปริมาณที่เป็นศูนย์บน background จึงทำให้ background = M10 ทุกประการ (first variations ทั้งหมดเป็นศูนย์ ดูตาราง PROF)
 Profile ที่ใช้: $c_\Phi^2(t)=1-(1-c_{\min})e^{-(t/\tau_c)^2}$, $\mathcal K(t)=K_0e^{-(t/\tau_k)^2}$ บริเวณ CMB และ $t_0$ จึงเป็น canonical ekpyrosis / GR
+**เครื่องหมายของ $\kappa$:** การหนีใน IR ต้องใช้ $\mathcal K>0$ ซึ่งหมายถึง $\kappa<0$ ศักย์ $V_{\rm int}=\tfrac{\kappa}{2}(\Phi-\bar\Phi(\phi_c))^2$ จึงเป็นลบในทิศ $\Phi-\bar\Phi(\phi_c)$ แต่ทิศนี้**ไม่ใช่ DOF ที่มีพลวัต** เพราะ $\phi_c$ เป็น cuscuton ($\phi_c$ ถูกกำหนดโดย constraint ทันที) จึงไม่มี tachyon ส่วนโหมดพลวัตเดียวมี $G_S,F_S>0$ ทุก $(t,k)$ (Part 2) ใน plug-in branch ทางกายภาพของนาฬิกามี $\partial C/\partial\phi_c<0$ ตลอด (ไม่มี fold, §5.4)
+เทอมศักย์ไม่ส่งผลต่อ forward amplitude ระดับ $s^2$ เงื่อนไข positivity จึงถูกกำหนดโดย $P_{XX}=\beta\ge0$ เท่านั้น
 
 ---
 
@@ -98,7 +100,12 @@ background residual สูงสุดคือ {{bg_res}} (รวม $t=0$ แ�
 
 {{TABLE:S2}}
 
-จุดที่ extended precision แยก $c_s^2$ จาก 1 ไม่ได้ ({{tailn}} จุดในกริด 1×) อยู่ใน GR tail ($\lvert t\rvert\gtrsim8$) เมื่อตรวจที่ 50 หลักได้ $\min(1-c_s^2)$ = {{tailgap}} > 0 และ $(1-c_s^2)/(1-c_\Phi^2)\in$ [{{tailr}}] แปลว่า $c_s^2<1$ **อย่างเคร่งครัด** และความเบี่ยงจาก 1 มาจาก $c_\Phi^2$ ทั้งหมด
+{{TABLE:GAP}}
+
+**ความแม่นยำในช่วง GR tail (ตรงไปตรงมา):** ถ้าคำนวณ $F_S/G_S$ ตรงๆ ด้วย long double จะได้ $c_s^2-1\le$ {{rawmax}} (≈ 2 ulp) ที่ {{frac_raw}}% ของจุด ทั้งหมดอยู่ใน GR tail ($\lvert t\rvert\gtrsim8$) ซึ่งแยก $c_s^2$ จาก 1 ไม่ได้ จึงเป็น round-off ไม่ใช่ฟิสิกส์
+เพื่อตัดสินอย่างเคร่งครัด จึงหาค่า $1-c_s^2=(G_S-F_S)/G_S$ เป็น closed form เดียว (SymPy) แทน $c_\Phi^2=1-x$ ด้วย $x=(1-c_{\min})e^{-(t/\tau_c)^2}$ ที่คำนวณตรง ทำให้ทุกพจน์มีปัจจัยเล็ก ($x$, $\mathcal K$, $\mu^2$) ของตัวเอง ผลบนทุกจุดของทั้งสองกริดคือ $\min(1-c_s^2)$ = {{gapmin}} / {{gapmin2}} > 0 และจำนวนจุดที่ $c_s^2\ge1$ = 0
+ค่า long double เทียบกับ 50 หลักต่างกัน ≤ {{gapmp}}
+การตรวจแยกที่ 50 หลักบนจุดที่ยังแยกไม่ได้ ({{tailn}} จุด, สุ่ม {{tailchk}}) ให้ $\min(1-c_s^2)$ = {{tailgap}} และ $(1-c_s^2)/(1-c_\Phi^2)\in$ [{{tailr}}] ความเบี่ยงจาก 1 จึงมาจาก $c_\Phi^2<1$ ทั้งหมด
 **ความทนทานของหน้าต่าง:** {{win_pass}}/{{win_total}} configurations ของ $(c_{\min},\tau_c,K_0,\tau_k)$ ผ่านทุกเกณฑ์ (ตาราง WIN ใน `results/M11_tables.md`) จึงไม่ใช่การจูนจุดเดียว
 
 ---
@@ -130,7 +137,7 @@ $T_b/\Lambda_{\min}$ ที่ $E_B=10^{15}$ = {{TbL_1e+15}}
 
 {{TABLE:POT}}
 
-สถานะรวม: **{{matter}}**; $\max\lvert\Phi+\Psi\rvert$ (Weyl) = {{weyl}}; source grid 2× เปลี่ยนค่า $\Delta(t=0)$ เพียง {{ma2x}}; constraint coefficients ไม่มี pole (principal part สัมพัทธ์ {{creg}})
+สถานะรวม: **{{matter}}**; $\max\lvert\Phi+\Psi\rvert$ (Weyl) = {{weyl}}; source grid 2× เปลี่ยนค่า $\Delta(t=0)$ เพียง {{ma2x}}; constraint coefficients ไม่มี pole (principal part สัมพัทธ์สูงสุด {{creg}} ซึ่งเกิดที่ $t=0$ จากการหารด้วย floor $10^{-30}$ ของสัมประสิทธิ์ที่เป็นศูนย์พอดีที่ $t=0$ คือ AL1, PS0, PI0; ค่าสัมบูรณ์ ~$10^{-54}$ เหมือน M10 ที่ได้ $2\times10^{-24}$)
 
 ### 5.2 absolute in-in $f_{\rm NL}$ (รวม boundary terms)
 {{TABLE:FN}}

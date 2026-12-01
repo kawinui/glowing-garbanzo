@@ -77,11 +77,11 @@ def tx(s, kess=False):
         return "$" + s.replace("**", "^").replace("*", "\\,") + "$"
     for a_, b_ in (("Derivative(a(t), t)", "ADOT"), ("Derivative(f0(t), t)", "FZD"), ("Derivative(f0(t), (t, 2))", "FZDD"), ("PH(t)", "PHIDOT"),
                    ("a(t)", "a"), ("f0(t)", "f_0"), ("f1(t)", "f_1"), ("f2(t)", "f_2"), ("q1(t)", "q_1"), ("q2(t)", "q_2"), ("Hd(t)", "HDOTX"),
-                   ("c010_0", "P_X"), ("c020_0", "P_{XX}"), ("PH_0", "PHIDOT"), ("Hd_0", "HDOTX"), ("Hdot", "HDOTX"), ("Kap", "KAPX")):
+                   ("c010_0", "P_X"), ("c020_0", "P_{XX}"), ("PH_0", "PHIDOT"), ("Hd_0", "HDOTX"), ("Hdot", "HDOTX"), ("Kap", "KAPX"), ("mu2", "MUSQ")):
         s = s.replace(a_, b_)
     s = s.replace("**", "^").replace("*", "\\,")
     s = s.replace("ADOT", "\\dot a").replace("FZDD", "\\ddot f_0").replace("FZD", "\\dot f_0").replace("PHIDOT", "\\dot\\Phi").replace("HDOTX", "\\dot H")
-    s = s.replace("KAPX", "\\mathcal K").replace("c2", "c_\\Phi^2")
+    s = s.replace("KAPX", "\\mathcal K").replace("c2", "c_\\Phi^2").replace("MUSQ", "\\mu^2")
     s = re.sub(r"\bw\b", "w", s)
     return f"${s}$"
 
@@ -108,6 +108,7 @@ if th:
          f"| $F_S(k\\to0)>0$ | — | $\\mathcal K>$ {tx(wk['Kap_min_F'])} |",
          f"| $G_S(k\\to0)>0$ | — | $\\mathcal K>$ {tx(wk['Kap_min_G'])} |",
          f"| $c_s^2(\\infty)\\le1$ | เป็นไปไม่ได้เมื่อ $c_s^2(0)\\ge0$ | $c_\\Phi^2\\le$ {tx(wk['c2_max'])} |",
+         f"| ในตัวแปร $(\\mu^2,\\dot H)$ ($w=\\mu^2-2\\dot H$) | $c_s^2(\\infty)$ = {tx(th.get('in_mu2', {}).get('B1_cs2_UV'))}, $c_s^2(0)$ = {tx(th.get('in_mu2', {}).get('B1_cs2_IR'))}; ขอบล่างที่ $\\mu^2/\\dot H=2+2\\sqrt2$ | $c_\\Phi^2\\le$ {tx(th.get('in_mu2', {}).get('B1K_c2_max'))}; $\\mathcal K>$ {tx(th.get('in_mu2', {}).get('B1K_Kap_min_F'))} |",
          f"| identity (SymPy, residual 0) | ${t1['identity'].replace('Hdot', chr(92) + 'dot H').replace('c_UV', 'c_{UV}').replace('c_IR', 'c_{IR}')}$ | — |",
          f"| ขอบล่าง (AM–GM, `sp.minimum`) | $c_s^2(\\infty)\\ge1+2\\sqrt2/3$ = **{f(t1['bound_value'], '{:.6f}')}** ที่ $w={f(t1['argmin_w_over_Hdot'], '{:.6f}')}\\dot H$ | หนีได้ |"]
     table("TH", L)
@@ -170,6 +171,15 @@ if s2:
                      f"**{f(s_['cs2_max'], '{:.15f}')}** ({s_['at_cs2_max'][0]:+.2f}, {e(s_['at_cs2_max'][1], 1)}) | {f(s_['cs2_max_bounce'], '{:.6f}')} | **{f(100 * s_['frac_gt1'], '{:.1f}')}%** | "
                      f"{f(s_['Dhat_min'], '{:.4g}')} | {s_['n_unresolved']} | {tl.get('min_gap', '—')[:10] if tl else '—'} ({tl.get('n_checked', 0)} จุด) |")
     table("S2", L)
+    g1, g2 = P2.get("gap", {}), P2.get("gap_2x", {})
+    if g1:
+        L = ["| grid | $\\min(1-c_s^2)$ (closed form, ทุกจุด) | ที่ $(t,k)$ | จำนวนจุดที่ $c_s^2\\ge1$ | long double เทียบ 50 หลัก (max rel) | $\\max(1-c_s^2)$ |",
+             "|:---:|:---:|:---:|:---:|:---:|:---:|"]
+        for g_ in (g1, g2):
+            if g_:
+                L.append(f"| {g_['nt']}×{g_['nk']} | **{e(g_['min_gap'], 4)}** | ({g_['at_min'][0]:+.2f}, {e(g_['at_min'][1], 1)}) | **{g_['n_nonpositive']}** | "
+                         f"{e(g_['mp_check_max_rel'], 1)} ({g_['mp_check_points']} จุด) | {f(g_['max_gap'], '{:.5f}')} |")
+        table("GAP", L)
 
 # ------------------------------------------------------------------ WIN: robustness of the window
 wi = P1.get("window", {})
@@ -404,7 +414,8 @@ def values():
     put("b1k_KF", lambda: tx(th["window_B1K"]["Kap_min_F"])); put("b1k_KG", lambda: tx(th["window_B1K"]["Kap_min_G"]))
     gf = P1.get("b2gf", {}).get("GF", {})
     put("gf_uv_B1", lambda: tx(gf["B1"]["cs2_UV_H0"])); put("gf_uv_canon", lambda: tx(gf["B1canon"]["cs2_UV_H0"]))
-    put("gf_uv_cross", lambda: tx(gf["crosslite"]["cs2_UV_H0"]) if "cs2_UV_H0" in gf.get("crosslite", {}) else gf.get("crosslite", {}).get("status", "—"))
+    put("gf_uv_cross", lambda: tx(P1["b2gf"]["cross_image"]["cs2_UV_H0"]) if "cross_image" in P1.get("b2gf", {}) else "ยังไม่ได้ตัดสินใน session นี้")
+    put("gf_uvm1_cross", lambda: tx(P1["b2gf"]["cross_image"]["cs2_UV_minus_1"]) if "cross_image" in P1.get("b2gf", {}) else "—")
     put("b2_theta", lambda: "$a[2f_0(f_0+f_1)H+(f_0-2f_1)\\dot f_0-f_0q_1]$" if P1["b2gf"]["aux_det"]["det_equals_minus_k4_Theta2_over_f0sq"] else "—")
     for tag, key in (("", "s2"), ("2", "s2_2x")):
         s_ = P2.get(key, {})
