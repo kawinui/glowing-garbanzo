@@ -1,0 +1,31 @@
+
+=== PART 1: covariant -> ADM, background, s_c, cusp, no gamma-crossing, tensors, GR recovery ===
+[M10-S1 VERIFIED] covariant -> ADM (Phi-comoving, phi_c = t + pi, s_c = -1), generic finite-amplitude N, psi, zeta, pi, mpmath 40 digits at 4 points: R = R3 + KK - K^2 + 2 div(nK) - 2 div(a); -X_c = (u^2 - N^2 w)/N^2; sqrt(-g) L_cov = L_ADM + d_mu J^mu  (max residual 1.4e-40)  [4s]
+[M10-S1 VERIFIED] minisuperspace: Hdot = -s_c*mu2(t)/2 - Pd(t)**2/2 => bounce (Hdot > 0 at H = 0) only for s_c = [-1]; cuscuton equation (-3*s_c*mu2(t)*Derivative(a(t), t) - a(t)*Subs(Derivative(Vc(phb(t)), phb(t)), phb(t), t))*a(t)**2 = 0 contains no phi_c'' (0 DOF): True
+
+=== PART 1: covariant -> ADM, background, s_c, cusp, no gamma-crossing, tensors, GR recovery ===
+[M10-S1 VERIFIED] background on the M9 module: mu2 = (3/2) exp(-(t/0.8)^2 + c1 t), c1 = -0.00068413035757793577217 (V_c(+inf) = 1.0e-43); Hdot = 0 at t = -0.996944881605436, 1.00005674475999; 40-digit residuals (Friedmann, Raychaudhuri, cuscuton, Phi-EOM) <= 3.5e-41 at 9 points incl. both roots; min Pd^2 = 1.562e-04 > 0; phi_c' = 1 at the Hdot = 0 instants (no cusp)
+[M10-S1 VERIFIED] H-clock: cuscuton constraint -Derivative(Vc(phb(t)), phb(t)) + 3*mu2(phb(t))*Derivative(a(t), t)/a(t) = 0 (no phi_c''); phi_c' = 3 w_o/(3 mu2 - 2 F') = w_o/(-2*Hdot_bg + m) (= w_o/Pd_bg^2 on the reconstruction), Hdot = F' phi_c'/3: no cusp (phi_c' -> 0) unless w_o = rho + p of all other matter vanishes
+[M10-S1 VERIFIED] tensor sector (C1 and C2): sqrt(-g), X_c, X_Phi, box phi_c, y independent of gamma to all orders; EH part gives gam'' + 3H gam' + k^2/a^2 gam = 0 (normalisation -a(t)**3/4): c_T^2 = 1, alpha_M = 0; no G4(X), G5 => alpha_H = 0 (the GW -> pi pi decay operator of Creminelli et al. 2018 is absent)  [1s]
+[M10-S1] GR recovery: mu2/H^2 at |t| = 10/20/24/30 t_B: 1.89e-65, 1.96e-268, 0.00e+00, 0.00e+00; today (E_B = 1e+14 GeV, t0/t_B = 3.137e+51): log10 mu2 = -6.6783e+102 => G_eff/G_N - 1, gamma-1, beta-1 < 10^(-6.678e+102); V_c(+inf) = 1.0e-43
+[M10-S2 VERIFIED] C1: constraints (alpha, psi, pi) algebraic, symmetric 3x3 kernel; det = -k**4*(4*k**2*Derivative(a(t), t)**2 + Pd(t)**2*a(t)**4*mu2(t) + 6*Pd(t)**2*a(t)**2*Derivative(a(t), t)**2)*a(t)*mu2(t)/8  [6s]
+
+=== PART 2: S2 stability, S3/S4 (2nd-order constraints), covariant FD, poles, Ward, Lambda^(3,4) ===
+[M10-S2 VERIFIED] G_S = P**2*(3*P**2 + 2*q**2)/(6*H**2*P**2 + 4*H**2*q**2 + P**2*m); at H = 0: c_s^2(IR) = (-6*Hdot + m)/(3*(2*Hdot - m)), c_s^2(UV) = (2*Hdot + m)/(-2*Hdot + m) (> 1 for every mu2 > 2Hdot; = 2 at the edge of the all-k stability window mu2 < 6 Hdot)
+[M10-C2] quadratic Lagrangian of C2 derived (one real Fourier mode)  [5s]
+[M10-C2 VERIFIED] auxiliary-derivative couplings vanish (0 extra DOF) iff c1(t) = 0, g1(t) = 4*g2(t) - 12*c2(t)*Derivative(a(t), t)/a(t)  [8s]
+[M10-C2 VERIFIED] with these conditions: G_S(C2) = G_S(C1; mu2 -> mu2_eff = mu2 + 8 g2 - 24 c2 H) exactly; F_S(C2) - F_S(C1; mu2_eff) = 192*H*P**2*c2*(3*P**2 + 2*q**2)*(3*H*c2 - g2)/(6*H**2*P**2 + 4*H**2*q**2 - 24*H*P**2*c2 + 8*P**2*g2 + P**2*m)**2 (vanishes at H = 0); at the bounce c_s^2(UV) = (-2*Hdot - mu2_eff)/(2*Hdot - mu2_eff), c_s^2(IR) = (-6*Hdot + mu2_eff)/(3*(2*Hdot - mu2_eff)): the C1 superluminality theorem holds with mu2 -> mu2_eff  [81s]
+[M10-S2] stability scan t in [-20.0,20.0] x k/k_B in [0.0001,100.0] (8001x121): min G_S = 1.6669e+00, min F_S = 3.3305e-01, c_s^2 in [0.1998, 3.1029] (max at t = +1.405, k = 1.1e-04); min Dhat = 1.465e-07  [8s]
+[M10-S2] stability scan t in [-20.0,20.0] x k/k_B in [0.0001,100.0] (16001x241): min G_S = 1.6669e+00, min F_S = 3.3305e-01, c_s^2 in [0.1998, 3.1029] (max at t = +1.402, k = 1.0e-04); min Dhat = 1.465e-07  [3s]
+[M10-FD] S2: covariant FD (Richardson) 9.75501022150785017428 vs SymPy 9.75501022150785017487: rel diff 6.1e-20 (single h: 2.6e-10)  [14s]
+[M10-FD] S3: covariant FD (Richardson) 95.5925580368635852881 vs SymPy 95.5925580368636040880: rel diff 2.0e-16 (single h: 1.7e-08)  [35s]
+[M10-FD] S4: covariant FD (Richardson) 27683.7132959325863468 vs SymPy 27683.7132959326041001: rel diff 6.4e-16 (single h: 4.8e-08)  [176s]
+[M10-FD] S4: covariant FD (Richardson) 27683.7132959325863468 vs SymPy 27683.7132959326041001: rel diff 6.4e-16 (single h: 4.8e-08)  [346s]
+
+=== PART 1: covariant -> ADM, background, s_c, cusp, no gamma-crossing, tensors, GR recovery ===
+
+=== PART 1: covariant -> ADM, background, s_c, cusp, no gamma-crossing, tensors, GR recovery ===
+[M10-S1] GR recovery: log10(mu2/H^2) at |t| = 10/20/24/30 t_B: -64.7, -267.7, -387.0, -606.7; today (E_B = 1e+14 GeV, t0/t_B = 3.137e+51): log10 mu2 = -6.6783e+102 => G_eff/G_N - 1, gamma-1, beta-1 < 10^(-6.678e+102); V_c(+inf) = 1.0e-43
+
+=== PART 2: S2 stability, S3/S4 (2nd-order constraints), covariant FD, poles, Ward, Lambda^(3,4) ===
+[M10-S3] regularity at t=0 (t = 0.0): |V| scale 6.634e+01, max principal part (orders 1..6) 8.2e-51 (rel 1.2e-52), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
