@@ -649,6 +649,152 @@ def fd_quartic_check(Q, R, kint, cf, cov, workers, tc="1.5", sig="0.15", h="1e-5
     return out
 
 
+_FDA = {}
+
+
+def _fda_point(job):
+    """ADM form of the covariant DHOST Ia density (M8 identity sqrt(-g) L_cov = sqrt(-g) L_ADM + d_mu J^mu, verified pointwise at 40 digits for
+    generic finite-amplitude metrics) on the perturbed metric N = 1 + alpha, N_i = d_i psi, h_ij = a^2 e^{2 zeta} delta_ij; spatial mean
+    over the Ns x Ns periodic grid (exact for the trigonometric polynomials of the e1 e2 e3 e4 coefficient)."""
+    ti, wt, evec = job
+    F, bgv, cofs, Ns = _FDA["F"], _FDA["bg"][ti], _FDA["cof"][ti], _FDA["Ns"]
+    mp.mp.dps = 50
+    tv = _FDA["tn"][ti]
+    a0, a1 = bgv[0], bgv[1]
+    H = a1 / a0
+    pn, qn, qd, fn, fd = cofs
+    tot = 0
+    for i in range(Ns):
+        for j in range(Ns):
+            args = [tv, 2 * mp.pi * i / Ns, 2 * mp.pi * j / Ns] + list(evec) + list(bgv)
+            v = {k_: f_(*args) for k_, f_ in F.items()}
+            N = 1 + v["al"]; Nd = v["al_t"]; Nx = [v["al_x"], v["al_y"], 0]
+            ze = v["ze"]; zd = v["ze_t"]; zx = [v["ze_x"], v["ze_y"], 0]; zxx = [v["ze_xx"], v["ze_yy"], 0]
+            Nl = [v["ps_x"], v["ps_y"], 0]
+            dN = [[v["ps_xx"], v["ps_xy"], 0], [v["ps_xy"], v["ps_yy"], 0], [0, 0, 0]]
+            hf = a0**2 * mp.exp(2 * ze)
+            # Gamma^k_ij = d_ki z_j + d_kj z_i - d_ij z_k (conformally flat h)
+            DN = [[dN[i_][j_] - sum(((1 if k_ == i_ else 0) * zx[j_] + (1 if k_ == j_ else 0) * zx[i_] - (1 if i_ == j_ else 0) * zx[k_]) * Nl[k_]
+                                    for k_ in range(3)) for j_ in range(3)] for i_ in range(3)]
+            Kl = [[((hf * (2 * H + 2 * zd) if i_ == j_ else 0) - DN[i_][j_] - DN[j_][i_]) / (2 * N) for j_ in range(3)] for i_ in range(3)]
+            Ku = [[Kl[i_][j_] / hf for j_ in range(3)] for i_ in range(3)]
+            K = sum(Ku[i_][i_] for i_ in range(3)); KK = sum(Ku[i_][j_] * Ku[j_][i_] for i_ in range(3) for j_ in range(3))
+            R3 = -(4 * sum(zxx) + 2 * sum(q * q for q in zx)) / hf
+            A = 1 / N
+            Ys = sum((q / N)**2 for q in Nx) / hf
+            Vs = (-Nd / N**2 + sum(Nl[k_] / hf * Nx[k_] / N**2 for k_ in range(3))) / N
+            sq = N * hf**mp.mpf(1.5)
+            Ya = 1 - A**2
+            f = sum(fn[n_] * Ya**n_ for n_ in range(len(fn))); fX = sum(n_ * fn[n_] * Ya**(n_ - 1) for n_ in range(1, len(fn)))
+            ft = sum(fd[n_] * Ya**n_ for n_ in range(len(fd)))
+            Fi = [mp.quad(lambda s_: (1 - s_**2)**n_, [0, A]) for n_ in range(len(qn))]
+            Fv = sum(qn[n_] * Fi[n_] for n_ in range(len(qn))); Ftv = sum(qd[n_] * Fi[n_] for n_ in range(len(qn)))
+            Pv = sum(pn[n_] * Ya**n_ for n_ in range(len(pn))); Qv = sum(qn[n_] * Ya**n_ for n_ in range(len(qn)))
+            L = sq * (Pv - Qv * A * K + Fv * K + A * Ftv + f * (R3 + KK - K**2) - 2 * A * K * ft + 4 * A * Vs * K * fX
+                      + 4 * A**2 * fX * Ys + 6 * fX**2 / f * (A**4 * Ys - A**2 * Vs**2))
+            tot += L
+    return wt * tot / Ns**2
+
+
+def fd_quartic_check_adm(Q, R, kint, cf, cov, workers, tc="1.5", sig="0.15", h="1e-7", Ns=5, panels=8, deg=4, half=6, pairs=True):
+    """independent 50-digit check of S4 (first + second-order constraints, no redefinition): the perturbed metric is built from the
+    constraint solutions, the covariant density is evaluated pointwise in its ADM form (identity of M8) and d^4 S/de1..de4 is taken by
+    16-point central differences; formula side = L0 - sum J1^T M^-1 J2 on the same nodes."""
+    T0 = time.time()
+    mp.mp.dps = 50
+    assert all(kint[a_][2] == 0 for a_ in kint), "planar quadrilateral expected (fields independent of z)"
+    x, y = sp.symbols("x y", real=True)
+    es = sp.symbols("e1:5", real=True)
+    tcv, sgv = sp.Rational(tc), sp.Rational(sig)
+    g = sp.exp(-(t - tcv)**2 / sgv**2)
+    coef = R["coef"]; zt = R["zt"]
+    a_f = coef["a"]; f1f = sp.Function("f1")(t)
+    one = {lam: sp.Integer(1)}
+    def onleg(e):
+        return e.xreplace({**{sp.diff(zt[a_], t, d): sp.diff(g, t, d) for a_ in zt for d in range(6, 0, -1)}, **{zt[a_]: g for a_ in zt}})
+    pair_sol = {}
+    for (P1, P2), pc in R["piece"].items():
+        Minv = pc["M"].xreplace(one).inv()
+        pair_sol[P1] = [onleg(e) for e in -(Minv * sp.Matrix(pc["J1"]).xreplace(one))]
+        pair_sol[P2] = [onleg(e) for e in -(Minv * sp.Matrix(pc["J2"]).xreplace(one))]
+    b1 = -2 * f1f
+    Zc = -(1 + 2 * f1f) / Th; Xi = -a_f**2 * GS
+    cosk = {a_: sp.cos(kint[a_][0] * x + kint[a_][1] * y) for a_ in kint}
+    al = 0; ps = 0; ze = 0
+    for a_ in kint:
+        kq = sum(c * c for c in kint[a_])
+        al += es[a_ - 1] * sp.diff(g, t) / Th * cosk[a_]
+        ze += es[a_ - 1] * (g + b1 * sp.diff(g, t) / Th) * cosk[a_]
+        ps += es[a_ - 1] * (Zc * g + Xi * sp.diff(g, t) / kq) * cosk[a_]
+    for (a_, b_), (aa, pp) in (pair_sol.items() if pairs else []):
+        cq = sp.cos((kint[a_][0] + kint[b_][0]) * x + (kint[a_][1] + kint[b_][1]) * y)
+        al += es[a_ - 1] * es[b_ - 1] * aa / 2 * cq
+        ze += es[a_ - 1] * es[b_ - 1] * b1 * aa / 2 * cq
+        ps += es[a_ - 1] * es[b_ - 1] * pp / 2 * cq
+    fields = dict(al=al, al_t=sp.diff(al, t), al_x=sp.diff(al, x), al_y=sp.diff(al, y), ze=ze, ze_t=sp.diff(ze, t), ze_x=sp.diff(ze, x),
+                  ze_y=sp.diff(ze, y), ze_xx=sp.diff(ze, x, 2), ze_yy=sp.diff(ze, y, 2), ps_x=sp.diff(ps, x), ps_y=sp.diff(ps, y),
+                  ps_xx=sp.diff(ps, x, 2), ps_xy=sp.diff(ps, x, y), ps_yy=sp.diff(ps, y, 2))
+    L4f = R["L0"]
+    for (P1, P2), pc in (R["piece"].items() if pairs else []):
+        L4f = L4f - (sp.Matrix(pc["J1"]).xreplace(one).T * pc["M"].xreplace(one).inv() * sp.Matrix(pc["J2"]).xreplace(one))[0]
+    L4f = onleg(L4f.xreplace(one))
+    allex = list(fields.values()) + [L4f]
+    names, maxd = bg_names4(allex)
+    names = [n_ for n_ in names if n_ != "a"]
+    maxd = max(maxd, 3)
+    sym = symbolizer(["a"] + names, maxd)
+    bgs = [sp.Symbol(f"{n_}_{d}") for n_ in ["a"] + names for d in range(maxd + 1)]
+    args = [t, x, y] + list(es) + bgs
+    F = {k_: sp.lambdify(args, sym(e), "mpmath", cse=True) for k_, e in fields.items()}
+    Ff = sp.lambdify([t] + bgs, sym(L4f), "mpmath", cse=True)
+    V(f"   [FD4-ADM] {len(F)} field functions + formula lambdified  [{time.time()-T0:.0f}s]")
+    # background values per node (closed forms of the test model) and covariant coefficient functions
+    from mpmath.calculus.quadrature import GaussLegendre
+    nd = GaussLegendre(mp.mp).calc_nodes(deg, mp.mp.prec)
+    tcm, sgm = mp.mpf(tc), mp.mpf(sig)
+    edges = [tcm - half * sgm + 2 * half * sgm * mp.mpf(i) / panels for i in range(panels + 1)]
+    tn, wn = [], []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        tn += [(lo + hi) / 2 + (hi - lo) / 2 * xx for xx, ww in nd]
+        wn += [(hi - lo) / 2 * ww for xx, ww in nd]
+    full = {"a": cf["a"], "Th": cf["Th"], "GS": cf["GS"], "f1": cf["f1"], "f2": cf.get("f2", 0), "f3": cf.get("f3", 0), "q2": cf.get("q2", 0),
+            "q3": cf.get("q3", 0), "p3": cf.get("p3", 0), "p4": cf.get("p4", 0), "f4": 0, "q4": 0}
+    dfun = {}
+    for n_ in ["a"] + names:
+        for d in range(maxd + 1):
+            dfun[(n_, d)] = sp.lambdify(TS, sp.diff(sp.sympify(full[n_]), TS, d), "mpmath")
+    bg = [[dfun[(n_, d)](tv) for n_ in ["a"] + names for d in range(maxd + 1)] for tv in tn]
+    # bg[ti] = values of [a_0, a_1, ..., then the other background symbols]; _fda_point reads a = bg[0], a' = bg[1]
+    lamc = lambda e: sp.lambdify(TS, sp.sympify(e), "mpmath")
+    pf = [lamc(cov[f"p{n_}"]) for n_ in range(5)]
+    qf = [lamc(cov.get(f"q{n_}", 0)) for n_ in range(5)]; qdf = [lamc(sp.diff(sp.sympify(cov.get(f"q{n_}", 0)), TS)) for n_ in range(5)]
+    fe = [sp.Rational(1, 2), cov["f1"], cov["f2"], cov["f3"], cov.get("f4", 0)]
+    ff = [lamc(e) for e in fe]; fdf = [lamc(sp.diff(sp.sympify(e), TS)) for e in fe]
+    cof = [([q(tv) for q in pf], [q(tv) for q in qf], [q(tv) for q in qdf], [q(tv) for q in ff], [q(tv) for q in fdf]) for tv in tn]
+    _FDA.update(F=F, bg=bg, cof=cof, Ns=Ns, tn=tn)
+    import multiprocessing as mpc
+    D4s = {}
+    for hv in (mp.mpf(h), mp.mpf(h) / 2):
+        D4 = 0
+        with mpc.get_context("fork").Pool(workers) as pool:
+            for ic, signs in enumerate(itertools.product((1, -1), repeat=4)):
+                Sv = sum(pool.map(_fda_point, [(i, wn[i], [s_ * hv for s_ in signs]) for i in range(len(tn))], chunksize=2))
+                D4 += int(np.prod(signs)) * Sv
+        D4s[hv] = D4 / (16 * hv**4)
+        V(f"   [FD4-ADM] h = {mp.nstr(hv, 3)}: d^4S/de^4 = {mp.nstr(D4s[hv], 20)}  [{time.time()-T0:.0f}s]")
+    hh = mp.mpf(h)
+    D4h, D4h2 = D4s[hh], D4s[hh / 2]
+    D4 = (4 * D4h2 - D4h) / 3                                   # Richardson: central differences have O(h^2) truncation
+    S4f = sum(wv * Ff(*([tv] + bg[i])) for i, (tv, wv) in enumerate(zip(tn, wn))) / 8
+    out = dict(tc=float(tcm), sig=float(sgm), h=float(hh), Ns=Ns, nodes=len(tn), S4_covariant=mp.nstr(D4, 25), S4_formula=mp.nstr(mp.re(S4f), 25),
+               S4_rel=float(abs(D4 / mp.re(S4f) - 1)), S4_cov_h=mp.nstr(D4h, 25), S4_cov_h2=mp.nstr(D4h2, 25),
+               S4_rel_h=float(abs(D4h / mp.re(S4f) - 1)), S4_rel_h2=float(abs(D4h2 / mp.re(S4f) - 1)), pairs=pairs,
+               imag_formula=float(abs(mp.im(S4f))), wall_s=time.time() - T0, form="ADM form of the covariant density, Richardson in h")
+    V(f"[M9-S1] covariant 4th-order FD cross-check (ADM form, window t_c={tc}, sigma={sig}, {kint}): d^4S/de^4 = {out['S4_covariant'][:20]}, "
+      f"formula = {out['S4_formula'][:20]}, rel diff {out['S4_rel']:.1e}  [{out['wall_s']:.0f}s]")
+    return out
+
+
 # =====================================================================================================================
 # PART 2a — absolute f_NL: field-redefinition boundary terms of M8's on-shell reduction
 #   L3(zeta~) = L3^on(zeta_n) + sum_a C_a E_a/(a^3 G_S) + O(E^2),  E = d/dt(a^3 G_S zeta') + a F_S k^2 zeta,  dS2 = sum_q (-2 E_q) d zeta_-q
@@ -1510,7 +1656,7 @@ NDFT4 = 16                                     # V4 is a Laurent polynomial in l
 LAMS4 = tuple(complex(np.exp(1j * np.pi * j / NDFT4)) for j in range(NDFT4))      # lambda = e^{i pi j/N}  =>  lambda^2 = e^{2 pi i j/N}
 
 
-def quartic_operator_couplings(names, T, bg_np, bg_mp, tg, near=0.05):
+def quartic_operator_couplings(names, T, bg_np, bg_mp, tg, near=0.05, with_dd=True):
     """g4'(t) = mu^2 g4 per operator (P, d), maximised over quadrilaterals; numpy for |t - t_g| >= near, mpmath (50 digits) inside."""
     A = np.array([[l**d for d in DPOW4] for l in LAMS4])
     Ainv = np.array([[np.conj(l**d) for l in LAMS4] for d in DPOW4]) / NDFT4       # exact inverse (orthogonality of roots of unity)
@@ -1532,7 +1678,7 @@ def quartic_operator_couplings(names, T, bg_np, bg_mp, tg, near=0.05):
                     ops[key] = dict(n=n, g=np.zeros_like(T))
                 ops[key]["g"][idx] = np.maximum(ops[key]["g"][idx], g)
     for nm in names:
-        v4 = load_v4(nm)
+        v4 = load_v4(nm, with_dd=with_dd)
         if far.any():
             Tf = T[far]
             B = {k_: f_(Tf) * np.ones_like(Tf) for k_, f_ in bg_np.items()}
@@ -1563,7 +1709,7 @@ def lambda4(ops, mu):
     return lam, arg, low
 
 
-def quartic_strong_coupling(cf, tg, names=("Q1", "Q2", "Q3"), EBs=(1e11, 1e12, 1e13, 1e14, 1e15, 1e16), tgrid=None, lam3=None):
+def quartic_strong_coupling(cf, tg, names=("Q1", "Q2", "Q3"), EBs=(1e11, 1e12, 1e13, 1e14, 1e15, 1e16), tgrid=None, lam3=None, with_dd=True):
     """Lambda^(4)(t)/H_B on t in [-10, 10] (operator couplings of the cubic-consistent quartic vertex, basis zeta_n: identical to the
     IBP-redefined basis for |t - t_g| > 0.6 where the window w = exp(-((t-t_g)/0.3)^6) < e^-64), compared with M8's Lambda^(3); near t_g the
     non-removable quartic poles make Lambda^(4) -> 0: the strong-coupling window |t - t_g| < delta_sc(E_B) is measured on a geometric grid."""
@@ -1574,7 +1720,7 @@ def quartic_strong_coupling(cf, tg, names=("Q1", "Q2", "Q3"), EBs=(1e11, 1e12, 1
     tgf = float(tg)
     near_pts = np.array(sorted([tgf + s_ * 10**e for s_ in (1, -1) for e in np.arange(-1.0, -8.01, -0.5)]))
     Tall = np.unique(np.concatenate([tgrid, near_pts]))
-    ops, fitres = quartic_operator_couplings(list(names), Tall, bg_np, bg_mp, tg)
+    ops, fitres = quartic_operator_couplings(list(names), Tall, bg_np, bg_mp, tg, with_dd=with_dd)
     out = dict(fit_residual=fitres, t=Tall.tolist(), EB={}, wall_s=None)
     far = np.abs(Tall - tgf) > 0.6
     for EB in EBs:
@@ -1743,6 +1889,13 @@ def fnl_part(cft, tg, workers, method="DOP853"):
 # =====================================================================================================================
 # PART 5 — scorecard and convergence table
 # =====================================================================================================================
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
 def scorecard9(res):
     OBS = M8.OBS; zs, st = M8.zscore, M8.status
     rows = []
@@ -1788,7 +1941,7 @@ def scorecard9(res):
         if not isinstance(c, dict) or "summary" not in c:
             continue
         s_ = c["summary"]
-        add("Omega_K", f"Omega_K suppression per cycle (E_B={EBk})", -2 * s_["dN_cycle_mean"], "|Omega_K| < 2e-3", None, "PASS",
+        add("Omega_K", f"ln(Omega_K suppression) per cycle (E_B={EBk})", -2 * s_["dN_cycle_mean"], "|Omega_K| < 2e-3", None, "PASS",
             f"ln factor e^(-2 dN) per cycle; ekpyrotic ln(aH) growth {s_['ln_aH_growth_contraction']:.1f}")
         add("KZ/EW", f"T_rh/T_c(EW) (E_B={EBk})", s_["T_rh_mean_GeV"] / OBS["T_EW"], ">> 4", None, "PASS" if s_["T_rh_mean_GeV"] / OBS["T_EW"] > 40 else "TENSION",
             "EW symmetry restored every cycle (non-identical microscopic cycles)")
@@ -1801,11 +1954,17 @@ def scorecard9(res):
             f"z(Planck) = {zs(Ne, OBS['Neff_planck']):+.2f}, z(P-ACT) = {zs(Ne, OBS['Neff_pact']):+.2f}; f_peak = {g['f_peak_Hz']:.2e} Hz")
         rb = p4.get("regimeB", {}).get(EBk, {})
         for lab, val in rb.get("after_m", {}).items():
+            val = _num(val)
             add("BBN/N_eff", f"Regime B Omega_GW h^2 after m = {lab} (E_B={EBk})", val, "<= 1.232e-6", None, "PASS" if val <= OBS["OmGW_bbn"] else "FALSIFIED", "")
         ra = p4.get("regimeA", {}).get(EBk, {})
+        mf = ra.get("m_bounce_fails")
         for lab, val in ra.get("after_m", {}).items():
+            val = _num(val)
+            mm = float("inf") if lab == "inf" else float(lab)
+            broken = mf is not None and mm >= mf
             add("BBN/N_eff", f"Regime A (dN = 0) Omega_GW h^2 after m = {lab} (E_B={EBk})", val, "<= 1.232e-6", None,
-                "PASS" if (val == val and val <= OBS["OmGW_bbn"]) else "FALSIFIED", "stimulated amplification + Tolman entropy")
+                "PASS" if (val == val and val <= OBS["OmGW_bbn"] and not broken) else "FALSIFIED",
+                "stimulated amplification + Tolman entropy" + (f"; bounce destroyed by old radiation at m = {mf}" if broken else ""))
         add("future", f"f_peak (E_B={EBk}, T_rh)", g["f_peak_Hz"], "LISA/ET/CE bands 1e-4 .. 1e3 Hz", None, "TARGET", "ultra-high-frequency: out of planned bands")
     return rows
 
@@ -1817,7 +1976,8 @@ def convergence9(res):
     p1 = res.get("part1", {}); p2 = res.get("part2", {}); p3 = res.get("part3", {}); p4 = res.get("part4", {})
     fd = p1.get("fd4")
     if fd:
-        add("S4: covariant 50-digit FD vs formula (Q1)", fd["S4_covariant"], fd["S4_formula"], fd["S4_rel"], f"h = {fd['h']}, {fd['nodes']} nodes")
+        add("S4: covariant 50-digit FD (Richardson h, h/2) vs formula (Q1)", fd["S4_covariant"], fd["S4_formula"], fd["S4_rel"],
+            f"h = {fd['h']:.0e}, {fd['nodes']} nodes; single-h rel. diff {fd.get('S4_rel_h', float('nan')):.1e}")
     for b_, tb in p1.get("oos", {}).items():
         add(f"out-of-sample Q4 ({b_})", tb["residual"], None, tb["residual"], "Taylor data fixed from Q1-Q3")
     dxr = p1.get("dx_residuals")
@@ -1829,7 +1989,21 @@ def convergence9(res):
         add("f_NL: 1x vs 2x resolution", cc["DOP853"], cc["res2"], abs(cc["res2"] / cc["DOP853"] - 1))
     fr = p2.get("fnl", {}).get("equilateral@kappa=0.003")
     if fr:
-        add("f_NL t_e invariance (equil, kappa = 0.003, t_e = 10/20/40)", fr["mean"], None, fr["rel_spread"])
+        add("f_NL t_e dependence (equil, kappa = 0.003, t_e = 10/20/40)", fr["mean"], None, fr["rel_spread"], "decaying mode ~ t_e^-1/2 (see next row)")
+    fa = p2.get("fnl_asym")
+    if fa:
+        add("f_NL^inf: fit f_inf + c t^-1/2 + d t^-1 (t_e = 10..160) vs last Richardson pair", fa["fit"]["f_inf"], fa["richardson"][-1],
+            abs(fa["richardson"][-1] / fa["fit"]["f_inf"] - 1), f"fit max deviation {fa['fit']['max_dev']:.1e}")
+    for r_ in p1.get("fd4_resolution", []):
+        add(f"S4 FD (single h = {r_['h']:.0e}, no Richardson) vs formula, {r_['nodes']} time nodes", r_["S4_covariant"], r_["S4_formula"], r_["S4_rel"],
+            "time-quadrature study: 192 and 384 nodes identical => remainder is the O(h^2) FD truncation")
+    pn = p1.get("probe_normalisation")
+    if pn:
+        add("cubic probe (redefinition) vs M8 unreduced vertex", pn["max_rel"], None, pn["max_rel"], "fixes the normalisation of delta_b")
+    ws = p1.get("window_sensitivity", {})
+    if "0.3" in ws and "1e6" in ws:
+        a_, b_ = ws["0.3"]["p4 [Q1,Q2,Q3]"], ws["1e6"]["p4 [Q1,Q2,Q3]"]
+        add("quartic residual (basis X, P_XXXX): window sigma_b = 0.3 vs w = 1", a_, b_, abs(b_ / a_ - 1), "obstruction independent of the redefinition window")
     for EBk, c in p3.items():
         if not isinstance(c, dict) or "summary" not in c:
             continue
@@ -1919,9 +2093,17 @@ def main():
                 w = sp.exp(-(TS - sp.Rational(3, 2))**2 / sp.Rational(9, 100))
                 cfd = M8.m2a_closed_forms(Q, extra={"p3": sp.Rational(1, 5) * w}); cfd["p4"] = sp.Rational(3, 10) * w
                 cov = M8.covariant_from_closed(Q, cfd); cov["p4"] = cfd["p4"]
-                P1["fd4"] = fd_quartic_check(Q, Rn, QUADS["Q1"], cfd, cov, args.workers)
+                P1["fd4"] = fd_quartic_check_adm(Q, Rn, QUADS["Q1"], cfd, cov, args.workers, panels=8, deg=4)
                 f4p.write_bytes(pickle.dumps(P1["fd4"]))
             if "fd4" in P1:
+                save(res)
+        if "fd4_resolution" not in P1:
+            rows_ = []
+            for fn_ in sorted(CACHE.glob("fd4_res_*.pkl")):
+                o_ = pickle.loads(fn_.read_bytes())
+                rows_.append(dict(nodes=o_["nodes"], h=o_["h"], S4_covariant=o_["S4_covariant"], S4_formula=o_["S4_formula"], S4_rel=o_["S4_rel"]))
+            if rows_:
+                P1["fd4_resolution"] = sorted(rows_, key=lambda r_: r_["nodes"])
                 save(res)
         # local orders in the three bases
         if "local_orders" not in P1:
@@ -1987,9 +2169,18 @@ def main():
             WS = {}
             for sg in ("0.3", "1e6"):
                 fn_ = CACHE / (f"PP4_m2a_dx_sig{sg}.pkl" if sg != "0.3" else f"PP4_m2a_dx_M{MMX}.pkl")
-                if not fn_.exists():
-                    continue
-                S_ = pickle.loads(fn_.read_bytes())
+                if sg == "0.3":
+                    S_ = SX
+                else:
+                    DXw = {}
+                    for nm in names:
+                        d = PairIBPRedefinition.__new__(PairIBPRedefinition)
+                        d.tg, d.sig, d.bgm, d.MMAX = tg, mp.mpf(sg), bgd, 4
+                        d.FS = sp.lambdify(TS, M8.fs_expr(cft), "mpmath"); d.b, d.res = bb[nm]
+                        d.ksq = DX[nm].ksq
+                        DXw[nm] = d
+                    S_ = quartic_principal_scan(names, tg, bgd, args.workers, [None] + [("f4", m_) for m_ in range(4)], NP=64, R="0.08", MMAX=MMX,
+                                                cache_file=str(fn_), dx=DXw)
                 WS[sg] = {}
                 for lab, fc in {"p4": [("p4", m_) for m_ in range(4)], "p4+f4(0..3)": [("p4", m_) for m_ in range(4)] + [("f4", m_) for m_ in range(4)]}.items():
                     r = quartic_tuning(cft, tg, S_, ["Q1", "Q2", "Q3"], fc, MMX, bgd)
@@ -2005,6 +2196,10 @@ def main():
             p4v = x.get("('p4', 0)")
             P1["taylor"] = taylor_table(Q, cft, tg, p4_fit=p4v)
             V(f"[M9-S1] Taylor coefficients of P at the gamma-crossing: {P1['taylor']['p']}; ratios {P1['taylor']['ratios']}")
+            save(res)
+        if "lambda4_nodd" not in P1:
+            P1["lambda4_nodd"] = quartic_strong_coupling(cft, tg, names=("Q1",), tgrid=np.round(np.arange(-10.0, 10.0001, 0.05 if not args.fast else 0.5), 10),
+                                                         lam3=res["m8_inputs"]["Lambda3_min"], with_dd=False)
             save(res)
         if "lambda4" not in P1:
             P1["lambda4"] = quartic_strong_coupling(cft, tg, names=("Q1", "Q2", "Q3"), tgrid=np.round(np.arange(-10.0, 10.0001, 0.05 if not args.fast else 0.5), 10),
@@ -2048,7 +2243,7 @@ def main():
         V("\n=== PART 3: bounded cyclic ekpyrotic cosmology (many cycles) ===")
         P3 = res.setdefault("part3", {})
         P3["module"] = dict(entry=md["entry"], exit=md["exit"], dlna=md["dlna"], dt=md["dt"], int_a_dt=md["int_a_dt"], s_ek=0.25, s_post=2 / 3,
-                            w_ek=float(2 / (3 * 0.25) - 1), c_ek=4.0, Tm=md["Tm"])
+                            w_ek=float(4 / (3 * 0.25) - 1), c_ek=4.0, Tm=md["Tm"])        # a ~ t^(s/2): w = 4/(3 s) - 1
         P3["inputs"] = dict(f_sigma=1e-2, N_DE=10.0, rho_Lambda_GeV4=RHO_LAMBDA_GEV4, T_eq_GeV=T_EQ_GEV, g_star=106.75,
                             runs={"1e+14": 1.5e11, "1e+15": 5e12}, ncyc=args.ncyc)
         for EB, Trh in ((1e14, 1.5e11), (1e15, 5e12)):
@@ -2087,7 +2282,8 @@ def main():
             save(res)
         sp_ = P4["spectrum"]
         P4.setdefault("budget", {}); P4.setdefault("regimeA", {}); P4.setdefault("regimeB", {}); P4.setdefault("dNmin", {}); P4.setdefault("bgv", {})
-        for EBk in [k_ for k_ in res.get("part3", {}) if k_ not in ("module",)]:
+        P4["relic_r"] = 0.0
+        for EBk in [k_ for k_, v_ in res.get("part3", {}).items() if isinstance(v_, dict) and "rows" in v_]:
             c = res["part3"][EBk]
             row = c["rows"][-1]; summ = c["summary"]
             EB = summ["E_B_GeV"]

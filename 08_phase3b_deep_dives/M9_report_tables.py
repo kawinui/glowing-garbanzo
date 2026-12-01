@@ -27,6 +27,13 @@ def e(x, d=2):
     return f(x, "{:.%de}" % d)
 
 
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
 PAT4 = {}
 for p in [(a, b, c, d) for a in (0, 1) for b in (0, 1) for c in (0, 1) for d in (0, 1)]:
     PAT4[str(p)] = "".join("ζ̇" if q else "ζ" for q in p)
@@ -53,9 +60,11 @@ table("S1", L)
 # ------------------------------------------------------------------ F4: covariant FD
 fd = P1.get("fd4")
 if fd:
-    table("F4", ["| หน้าต่าง $(t_c,\\sigma)$ | $h$ | nodes × spatial | $\\partial^4S/\\partial\\epsilon^4$ โคแวเรียนต์ (50 หลัก) | สูตร SymPy (constraint ชั้น 1+2) | rel. diff |",
-                 "|:---:|:---:|:---:|:---:|:---:|:---:|",
-                 f"| ({fd['tc']}, {fd['sig']}) | {e(fd['h'], 0)} | {fd['nodes']} × {fd['Ns']}² | {fd['S4_covariant'][:22]} | {fd['S4_formula'][:22]} | {e(fd['S4_rel'], 1)} |"])
+    L = ["| หน้าต่าง $(t_c,\\sigma)$ | time nodes × spatial | $h$ | FD ($h$) | FD ($h/2$) | Richardson $(4D_{h/2}-D_h)/3$ | สูตร SymPy (constraint ชั้น 1+2) | rel. diff ($h$ / $h/2$ / Richardson) |",
+         "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|",
+         f"| ({fd['tc']}, {fd['sig']}) | {fd['nodes']} × {fd['Ns']}² | {e(fd['h'], 0)} | {fd.get('S4_cov_h', '—')[:20]} | {fd.get('S4_cov_h2', '—')[:20]} | "
+         f"{fd['S4_covariant'][:20]} | {fd['S4_formula'][:20]} | {e(fd.get('S4_rel_h'), 1)} / {e(fd.get('S4_rel_h2'), 1)} / **{e(fd['S4_rel'], 1)}** |"]
+    table("F4", L)
 
 # ------------------------------------------------------------------ L1: local orders
 lo = P1.get("local_orders", {})
@@ -63,13 +72,18 @@ lox = P1.get("local_orders_X", {})
 ppn = P1.get("principal_parts_norms", {})
 
 
-def pp_order(d, tol=1e-25):
-    mx = max(d) if d else 0
+def pp_order(d, tol=1e-25, scale=None):
+    """highest pole order whose principal-part coefficient exceeds tol x (global scale of the basis, default: this pattern's max)."""
+    mx = scale if scale is not None else (max(d) if d else 0)
     o = 0
     for q, v in enumerate(d, 1):
         if mx > 0 and v / mx > tol:
             o = q
     return o
+
+
+def pp_scale(basis):
+    return max([max(v) for v in ppn.get(basis, {}).values()] + [0])
 
 
 if lo:
@@ -78,7 +92,7 @@ if lo:
     a0 = lo.get("zeta~ (no redefinition)", {}); a1 = lo.get("zeta_n (M8 on-shell basis)", {})
     for P in PAT4:
         s0 = a0.get(P, [[None, None], [None, None]])[0]; s1 = a1.get(P, [[None, None], [None, None]])[0]
-        oy = pp_order(ppn.get("Y", {}).get(P, [])); ox = pp_order(ppn.get("X", {}).get(P, []))
+        oy = pp_order(ppn.get("Y", {}).get(P, []), scale=pp_scale("Y")); ox = pp_order(ppn.get("X", {}).get(P, []), scale=pp_scale("X"))
         L.append(f"| {PAT4[P]} | {f(s0[0], '{:.4f}')} / {f(s0[1], '{:.4f}')} | {f(s1[0], '{:.4f}')} / {f(s1[1], '{:.4f}')} | {oy} | {ox} |")
     table("L1", L)
 
@@ -111,13 +125,45 @@ if tu:
 
 # ------------------------------------------------------------------ S: Lambda^(4)
 l4 = P1.get("lambda4", {})
+TG = float(M8I.get("t_gamma", "nan"))
+
+
+def l4_bounce(v, tlist):
+    """min Lambda^(4)/H_B in the bounce region |t| <= 2 away from the gamma window (|t - t_g| > 0.6), from the stored (every 4th) samples."""
+    ts = tlist[::4]
+    vals = [lv for tt, lv in zip(ts, v["lam_t"]) if abs(tt) <= 2 and abs(tt - TG) > 0.6]
+    return min(vals) if vals else None
+
+
+def l4_window(v, thr=10.0):
+    """half-width of the contiguous region around t_g where Lambda^(4) < thr H_B (geometric near grid)."""
+    pts = sorted(((abs(d), lv) for d, lv in v.get("Lambda4_near", []) if d != 0), key=lambda q: q[0])
+    w = 0.0
+    for d, lv in pts:
+        if lv < thr:
+            w = d
+        else:
+            break
+    return w
+def ebmax_reg(l4d, thr=10.0):
+    """largest E_B with min Lambda^(4)/H_B >= thr in the bounce region outside the gamma window (log-log interpolation)."""
+    pts = sorted((float(k_), l4_bounce(v, l4d["t"])) for k_, v in l4d.get("EB", {}).items())
+    for (e1, l1), (e2, l2) in zip(pts[:-1], pts[1:]):
+        if l1 >= thr > l2:
+            return 10**(math.log10(e1) + (math.log10(l1) - math.log10(thr)) / (math.log10(l1) - math.log10(l2)) * (math.log10(e2) - math.log10(e1)))
+    return None
+
+
+l4n = P1.get("lambda4_nodd", {})
 if l4:
-    L = ["| $E_B$ [GeV] | $\\mu=M/H_B$ | $\\min_{|t-t_\\gamma|>0.6}\\Lambda^{(4)}/H_B$ (t, operator) | $\\Lambda^{(4)}(t=0)/H_B$ | หน้าต่าง strong coupling $|t-t_\\gamma|<\\delta_{\\rm sc}$ | $\\Lambda^{(4)}$ ที่ $|t-t_\\gamma|$=1e-4 | M8: $\\min_t\\Lambda^{(3)}/H_B$ |",
-         "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|"]
-    for k_, v in l4.get("EB", {}).items():
-        near = {round(math.log10(abs(d)), 1): lv for d, lv in v.get("Lambda4_near", []) if d != 0}
-        l_1e4 = near.get(-4.0)
-        L.append(f"| {k_} | {e(v['mu'])} | {e(v['min_Lambda4_far'])} ({f(v['t_at_min_far'], '{:+.2f}')}) | {e(v['Lambda4_t0'])} | {e(v['delta_sc'])} $t_B$ | {e(l_1e4)} | {e(v.get('min_Lambda3_M8'))} |")
+    L = ["| basis | $E_B$ [GeV] | $\\mu=M/H_B$ | $\\min\\Lambda^{(4)}/H_B$, bounce region $|t|\\le2$, $|t-t_\\gamma|>0.6$ | $\\Lambda^{(4)}(t=0)/H_B$ | $\\min_{|t-t_\\gamma|>0.6}\\Lambda^{(4)}/H_B$ (t) | หน้าต่าง $\\Lambda^{(4)}<10H_B$ รอบ $t_\\gamma$ | $\\Lambda^{(4)}/H_B$ ที่ $|t-t_\\gamma|$=1e-4 | M8: $\\min_t\\Lambda^{(3)}/H_B$ |",
+         "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|"]
+    for lab, ld in (("ζ_n (Q1–Q3)", l4), ("ζ̃ ไม่ redefinition (Q1)", l4n)):
+        for k_, v in ld.get("EB", {}).items():
+            near = {round(math.log10(abs(d)), 1): lv for d, lv in v.get("Lambda4_near", []) if d != 0}
+            l_1e4 = near.get(-4.0)
+            L.append(f"| {lab} | {k_} | {e(v['mu'])} | {e(l4_bounce(v, ld['t']))} | {e(v['Lambda4_t0'])} | {e(v['min_Lambda4_far'])} ({f(v['t_at_min_far'], '{:+.2f}')}) | "
+                     f"{e(l4_window(v))} $t_B$ | {e(l_1e4)} | {e(v.get('min_Lambda3_M8'))} |")
     table("S", L)
 
 # ------------------------------------------------------------------ TR: Taylor coefficients
@@ -147,7 +193,9 @@ if fn:
         if key == "crosscheck":
             continue
         s_, kap = key.split("@kappa=")
-        L.append(f"| {s_} | {kap} | {f(v['mean'], '{:+.5g}')} | {e(v['rel_spread'], 1)} | {'คงที่ (super-horizon)' if v['rel_spread'] < 1e-3 else 'แกว่งตาม $t_e$ (sub-horizon, ไม่ใช่ปริมาณอนุรักษ์)'} |")
+        stt = ("คงที่" if v["rel_spread"] < 1e-3 else ("super-horizon: ลู่เข้าแบบ $t_e^{-1/2}$ (decaying mode) — ดู $f_{\\rm NL}^\\infty$" if float(kap) < 0.1
+               else "แกว่งตาม $t_e$ (sub-horizon, ไม่ใช่ปริมาณอนุรักษ์)"))
+        L.append(f"| {s_} | {kap} | {f(v['mean'], '{:+.5g}')} | {e(v['rel_spread'], 1)} | {stt} |")
     table("FN2", L)
 pb = P2.get("perturbativity", {})
 if pb:
@@ -210,7 +258,7 @@ if bud:
     table("GW2", L)
 ra = P4.get("regimeA", {})
 if ra:
-    L = ["| m | " + " | ".join(f"$E_B$={k_}: $I_3^{{(m)}}/I_3^{{(1)}}$ | $n_{{\\rm peak}}^{{(m)}}$ | $\\rho_{{r,\\rm old}}/\\rho_{{\\rm exit}}$" for k_ in ra) + " |",
+    L = ["| m | " + " | ".join(f"$E_B$={k_}: $I_3^{{(m)}}/I_3^{{(1)}}$ | $\\max_xn^{{(m)}}$ (IR end) | $\\rho_{{r,\\rm old}}/\\rho_{{\\rm exit}}$" for k_ in ra) + " |",
          "|:---:|" + ":---:|" * (3 * len(ra))]
     ms = [1, 2, 3, 5, 7, 10, 20, 25, 30, 50]
     for m in ms:
@@ -233,7 +281,8 @@ if rb:
         cells = []
         for k_, v in rb.items():
             q = v["rows"][i]
-            cells += [f(q["I3_ratio"], "{:.12f}") if q["I3_ratio"] < 1e6 else e(q["I3_ratio"]), e(q["OmGW_inf_h2"]), e(q["radiation_old_over_rho_exit"])]
+            ir = num(q["I3_ratio"])
+            cells += [f(ir, "{:.12f}") if ir < 1e6 else e(ir), e(num(q["OmGW_inf_h2"])), e(num(q["radiation_old_over_rho_exit"]))]
         L.append(f"| {f(first[i]['dN'], '{:.4g}')} | " + " | ".join(cells) + " |")
     table("RB", L)
 dmn = P4.get("dNmin", {}); dms = P4.get("dNmin_scan", {})
@@ -288,6 +337,8 @@ def values():
     V["lam_res"] = e(ls.get("fit_residual_50digit"), 1)
     fd = P1.get("fd4") or {}
     V["fd_rel"] = e(fd.get("S4_rel"), 1) if fd else "—"
+    V["fd_rel_h"] = e(fd.get("S4_rel_h"), 1) if fd else "—"; V["fd_h"] = e(fd.get("h"), 0) if fd else "—"
+    V["fd_nodes"] = str(fd.get("nodes", "—"))
     V["fd_status"] = ("ผ่าน" if fd.get("S4_rel", 1) < 1e-6 else "ไม่ผ่าน") if fd else "ยังไม่เสร็จ"
     tu = P1.get("tuning", {})
     g = lambda b, k_: tu.get(b, {}).get(k_, {}).get("residual")
@@ -305,16 +356,25 @@ def values():
     V["win_inf"] = e(ws.get("1e6", {}).get("p4+f4(0..3) [Q1,Q2,Q3]"), 1) if ws else "—"
     V["win_05"] = e(ws.get("0.5", {}).get("p4+f4(0..3) [Q1,Q2,Q3]"), 1) if ws else "—"
     ppn = P1.get("principal_parts_norms", {})
-    V["ordY_max"] = str(max([pp_order(v) for v in ppn.get("Y", {}).values()] + [0]))
-    V["ordX_max"] = str(max([pp_order(v) for v in ppn.get("X", {}).values()] + [0]))
+    V["ordY_max"] = str(max([pp_order(v, scale=pp_scale("Y")) for v in ppn.get("Y", {}).values()] + [0]))
+    V["ordX_max"] = str(max([pp_order(v, scale=pp_scale("X")) for v in ppn.get("X", {}).values()] + [0]))
+    V["EBmax4_Y"] = e(ebmax_reg(P1.get("lambda4", {}))); V["EBmax4_n"] = e(ebmax_reg(P1.get("lambda4_nodd", {})))
+    l4nn = P1.get("lambda4_nodd", {}).get("EB", {})
+    for k_ in ("1e+11", "1e+12", "1e+13", "1e+14", "1e+15", "1e+16"):
+        if k_ in l4nn:
+            V[f"L4nbr_{k_}"] = e(l4_bounce(l4nn[k_], P1["lambda4_nodd"]["t"])); V[f"dscnn_{k_}"] = e(l4_window(l4nn[k_]))
     l4 = P1.get("lambda4", {}).get("EB", {})
-    for k_ in ("1e+14", "1e+15"):
+    for k_ in ("1e+11", "1e+12", "1e+13", "1e+14", "1e+15", "1e+16"):
         if k_ in l4:
             V[f"L4far_{k_}"] = e(l4[k_]["min_Lambda4_far"]); V[f"L4t0_{k_}"] = e(l4[k_]["Lambda4_t0"]); V[f"dsc_{k_}"] = e(l4[k_]["delta_sc"])
             V[f"L3_{k_}"] = e(l4[k_].get("min_Lambda3_M8"))
+            V[f"L4br_{k_}"] = e(l4_bounce(l4[k_], P1["lambda4"]["t"])); V[f"dscn_{k_}"] = e(l4_window(l4[k_]))
     ty = P1.get("taylor", {})
     for k_, v in ty.get("p", {}).items():
         V[f"tay_{k_}"] = v[:12]
+    V["RX_last"] = f(ty.get("R_X_last"), "{:.3f}")
+    V["p4a"] = tu.get("X", {}).get("p4 [Q1,Q2,Q3]", {}).get("x", {}).get("('p4', 0)", "—")[:8]
+    V["p4b"] = tu.get("X", {}).get("p4+f4 [Q1,Q2,Q3]", {}).get("x", {}).get("('p4', 0)", "—")[:8]
     for k_, v in ty.get("ratios", {}).items():
         V["ratio_" + k_.replace("|", "").replace("/", "_")] = f(v, "{:.3f}")
     fn = P2.get("fnl", {})
@@ -347,6 +407,10 @@ def values():
         V[f"shear_{k_}"] = f(s_["ln_shear_suppression"], "{:.1f}"); V[f"Nexp_{k_}"] = f(s_["N_expansion_mean"], "{:.3f}")
         V[f"per_{k_}"] = f(s_["dt_cycle_Planck"] * 6.582119569e-25 / (1.220890e19 / math.sqrt(8 * math.pi)) / 3.156e16, "{:.1f}")
         V[f"flu_{k_}"] = e(s_["Omega_fluids_entry_max"], 0); V[f"eid_{k_}"] = e(s_["energy_identity_max"], 1)
+        V[f"Phip_{k_}"] = f(s_["Phi_period"], "{:.6f}")
+        ph = [r_["Phi_exit"] for r_ in P3[k_]["rows"]]
+        dph = [b - a for a, b in zip(ph[:-1], ph[1:])]
+        V[f"Phisp_{k_}"] = e(max(dph) - min(dph), 1) if len(dph) > 1 else "—"
     mod = P3.get("module", {})
     V["dlna_mod"] = f(mod.get("dlna"), "{:.4f}")
     for k_, gg in P4.get("budget", {}).items():
@@ -383,7 +447,7 @@ def values():
     xs_ = [abs(float(v)) for b in tu.values() for k_, rr in b.items() for kk, v in rr.get("x", {}).items() if "'f4', 4" in kk or "'f4', 5" in kk or "'f4', 6" in kk or "'f4', 7" in kk]
     V["f4_wall"] = e(max(xs_), 0) if xs_ else "—"
     # irreducible remainder in the cubic-consistent basis: largest pole order (<= true maximal order) with residual > 1e-20 of the scale
-    omax = max([pp_order(v) for v in ppn.get("X", {}).values()] + [0])
+    omax = max([pp_order(v, scale=pp_scale("X")) for v in ppn.get("X", {}).values()] + [0])
     irr = []
     for k_, rr in tu.get("X", {}).items():
         if "[Q1,Q2,Q3]" in k_ and "residual_by_order" in rr:

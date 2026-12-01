@@ -1,5 +1,14 @@
 
 === PART 1: quartic action S4, FD cross-check, Laurent audit, P_XXXX, Lambda^(4), Taylor ratios ===
-[M9-S1 VERIFIED] V4 is a Laurent polynomial in the momentum scale, powers -8..12 (even): 50-digit fit residual 3.7e-46
-[M9-S1] FD4 cross-check: cache not present, skipped in this invocation (run with --fd4 run)
-[M9-S1] cubic IBP regularisation on all 24 pair triangles: max residual 6.0e-45
+
+=== PART 2: absolute f_NL(k_B) with boundary terms; matter-coupling audit ===
+
+=== PART 3: bounded cyclic ekpyrotic cosmology (many cycles) ===
+
+=== PART 4: GW / entropy across cycles: Regime A (dN = 0) vs Regime B (dN > 0), BGV ===
+[M9-S4] E_B = 1e+14: Omega_GW h^2 (one bounce) = 2.761e-23, f_peak = 4.924e+06 Hz, D_rh = 5.140e+00; Regime A: bounce destroyed by Tolman radiation at m = 7, n_peak(m=50) = 1.691e+72; Regime B (dN = 56.592): Omega_inf/Omega_1 = 1.000000000000; dN_min = 7.546e-01 (GW 1.81e-01, Tolman 0.755); lambda_past = 1.923e+48 s (finite: BGV)
+[M9-S4] E_B = 1e+14: relic r (previous bounce, x_prev = e^-1.68, n_1 = 0.843): no-decay bound 2.5e-09, with the 63.8 e-folds of sub-horizon decay r = 9.1e-65; dN_min(T_rh): 1e+09: 2.395, 1e+10: 1.628, 1e+11: 0.877, 1.98e+11: 0.673
+[M9-S4] E_B = 1e+15: Omega_GW h^2 (one bounce) = 1.257e-18, f_peak = 7.193e+07 Hz, D_rh = 2.341e+01; Regime A: bounce destroyed by Tolman radiation at m = 25, n_peak(m=50) = 1.691e+72; Regime B (dN = 57.918): Omega_inf/Omega_1 = 1.000000000000; dN_min = 4.156e-01 (GW 2.20e-01, Tolman 0.416); lambda_past = 1.288e+49 s (finite: BGV)
+[M9-S4] E_B = 1e+15: relic r (previous bounce, x_prev = e^-3.04, n_1 = 1.445): no-decay bound 4.2e-05, with the 65.5 e-folds of sub-horizon decay r = 5.1e-62; dN_min(T_rh): 1e+09: 3.163, 1e+10: 2.395, 1e+11: 1.628, 5.97e+12: 0.371
+
+=== PART 5: scorecard and convergence ===

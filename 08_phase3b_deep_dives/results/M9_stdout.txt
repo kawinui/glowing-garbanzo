@@ -1,0 +1,80 @@
+===== main34.log
+
+=== PART 3: bounded cyclic ekpyrotic cosmology (many cycles) ===
+[M9-S3] E_B = 1e+14: 20 cycles: dN_cyc = 56.5919872655 (spread 8.0e-13; Radau 56.5919872644; rtol 1e-13 56.5919872646), T_rh = 1.500000e+11 GeV, constraint max 6.7e-12, period 207.6 Gyr
+[M9-S3] E_B = 1e+15: 20 cycles: dN_cyc = 57.9176048774 (spread 1.4e-12; Radau 57.9176048753; rtol 1e-13 57.9176048755), T_rh = 4.991748e+12 GeV, constraint max 7.5e-12, period 207.6 Gyr
+
+=== PART 4: GW / entropy across cycles: Regime A (dN = 0) vs Regime B (dN > 0), BGV ===
+[M9-S4] module tensor spectrum: n(k) at k = 0.01/0.3/1/3: 3.1284e+00, 6.1292e-01, 1.4661e-02, 1.2169e-06; I3 60 vs 120 points: 3.00603491e-02 / 3.00585779e-02
+[M9-S4] E_B = 1e+14: Omega_GW h^2 (one bounce) = 2.761e-23, f_peak = 4.924e+06 Hz, D_rh = 5.140e+00; Regime A: bounce destroyed by Tolman radiation at m = 7, n_peak(m=50) = 1.691e+72; Regime B (dN = 56.592): Omega_inf/Omega_1 = 1.000000000000; dN_min = 7.546e-01 (GW 1.81e-01, Tolman 0.755); lambda_past = 1.923e+48 s (finite: BGV)
+[M9-S4] E_B = 1e+15: Omega_GW h^2 (one bounce) = 1.257e-18, f_peak = 7.193e+07 Hz, D_rh = 2.341e+01; Regime A: bounce destroyed by Tolman radiation at m = 25, n_peak(m=50) = 1.691e+72; Regime B (dN = 57.918): Omega_inf/Omega_1 = 1.000000000000; dN_min = 4.156e-01 (GW 2.20e-01, Tolman 0.416); lambda_past = 1.288e+49 s (finite: BGV)
+[M9] done in 624s
+===== main2.log
+
+=== PART 2: absolute f_NL(k_B) with boundary terms; matter-coupling audit ===
+[M9-S2] f_NL(equilateral, kappa = 1) at t_e = 10/20/40: -535.518 (boundary +4.36), +809.085 (boundary -0.95), -1046.75 (boundary -0.898);  rel. spread 1.8e+00
+[M9-S2] f_NL(squeezed, kappa = 1) at t_e = 10/20/40: +53.9148 (boundary +0.702), +73.1062 (boundary +0.101), +55.9279 (boundary +0.0963);  rel. spread 2.6e-01
+[M9-S2] f_NL(folded, kappa = 1) at t_e = 10/20/40: -520.473 (boundary -3.04), -762.254 (boundary -1.44), -911.925 (boundary -3.5);  rel. spread 4.3e-01
+[M9-S2] f_NL(equilateral, kappa = 0.003) at t_e = 10/20/40: +36.7528 (boundary -0.0219), +34.5122 (boundary -0.00381), +33.0458 (boundary -0.000666);  rel. spread 1.0e-01
+[M9-S2] f_NL(squeezed, kappa = 0.003) at t_e = 10/20/40: +36.6679 (boundary -0.0219), +34.4231 (boundary -0.00381), +32.9514 (boundary -0.000669);  rel. spread 1.0e-01
+[M9-S2] f_NL(folded, kappa = 0.003) at t_e = 10/20/40: +36.8855 (boundary -0.0218), +34.6341 (boundary -0.0038), +33.1599 (boundary -0.000661);  rel. spread 1.0e-01
+[M9-S2] f_NL cross-check (equilateral, kappa = 0.003, t_e = 20): DOP853 +34.51225, Radau +34.51225, 2x resolution +34.51225
+[M9-S2] perturbativity max f_NL sqrt(P_zeta): E_B=1e+14: 6.83e-08, E_B=1e+15: 6.83e-06, E_B=1.44e+15: 1.41e-05
+[M9-S2] test-matter quadratic action and Euler-Lagrange equation derived (SymPy, P(Y/C) general)  [4s]
+[M9-S2] Bardeen potentials at t_gamma (k = 1.0): local orders Phi [0.9999997463020519, 0.9999999997463017], Psi [0.9999997907569645, 0.9999999997907567], Phi+Psi [3.6722927081386946e-08, 3.6722780993228635e-11] (Weyl tensor E_ij ~ d_i d_j (Phi + Psi)); residues Phi -8.579344e+00, Psi +8.579344e+00
+[M9-S2] test k-essence P = Y^2 (w = 0.3333), c_X = 0: Delta(t_g - d) local order +1.0000, Delta*d -> -3.4317e+01, Delta(1e-6) = -3.4317e+07  => DIVERGENT (simple pole)
+[M9-S2] test k-essence P = Y^2 (w = 0.3333), c_X = -1: Delta(t_g - d) local order +0.0000, Delta*d -> +4.5061e-05, Delta(1e-6) = +4.5061e+01  => REGULAR
+[M9-S2] test k-essence P = Y^8 (w = 0.0667), c_X = 0: Delta(t_g - d) local order +1.0000, Delta*d -> -2.7454e+01, Delta(1e-6) = -2.7454e+07  => DIVERGENT (simple pole)
+[M9-S2] test k-essence P = Y^8 (w = 0.0667), c_X = -1: Delta(t_g - d) local order -0.0000, Delta*d -> -9.6344e-06, Delta(1e-6) = -9.6344e+00  => REGULAR
+[M9-S2 VERIFIED] Newtonian potentials from the unitary gauge (SymPy gauge transformation): Phi = A + B', Psi = C - H B (A = delta N, B = psi, C = -zeta)
+[M9] done in 466s
+===== main2b.log
+
+=== PART 2: absolute f_NL(k_B) with boundary terms; matter-coupling audit ===
+[M9-S2] super-horizon f_NL (equilateral, kappa = 0.003) at t_e = (10.0, 20.0, 40.0, 80.0, 160.0): +36.75282, +34.51225, +33.04582, +32.06741, +31.41097; fit f_inf + c t^-1/2 + d t^-1: f_inf = +29.91803 (max dev 2.3e-03); Richardson pairs: +29.1030, +29.5056, +29.7053, +29.8262
+[M9] done in 107s
+===== main1.log
+
+=== PART 1: quartic action S4, FD cross-check, Laurent audit, P_XXXX, Lambda^(4), Taylor ratios ===
+[M9-S1 VERIFIED] V4 is a Laurent polynomial in the momentum scale, powers -8..12 (even): 50-digit fit residual 3.7e-46
+[M9-S1] FD4 cross-check: cache not present, skipped in this invocation (run with --fd4 run)
+[M9-S1] cubic IBP regularisation on all 24 pair triangles: max residual 6.0e-45
+[M9-S1] basis Y: IBP only [Q1]: residual 4.242e-03, rank [128, 128, 144], irreducible pole order 9
+[M9-S1] basis Y: IBP only [Q1,Q2,Q3]: residual 3.787e-03, rank [384, 384, 432], irreducible pole order 9
+[M9-S1] basis Y: p4 [Q1]: residual 2.039e-04, rank [132, 132, 144], irreducible pole order 9
+[M9-S1] basis Y: p4 [Q1,Q2,Q3]: residual 2.981e-04, rank [388, 388, 432], irreducible pole order 9
+[M9-S1]   out-of-sample Q4 with this Taylor data: residual 3.559e-04
+[M9-S1] basis Y: p4+f4 [Q1]: residual 1.978e-04, rank [134, 138, 144], irreducible pole order 9
+[M9-S1] basis Y: p4+f4 [Q1,Q2,Q3]: residual 2.190e-04, rank [390, 394, 432], irreducible pole order 9
+[M9-S1]   out-of-sample Q4 with this Taylor data: residual 4.800e-04
+[M9-S1] basis Y: p4+f4+q4(*) [Q1]: residual 1.574e-46, rank [140, 144, 144], irreducible pole order 0
+[M9-S1] basis Y: p4+f4+q4(*) [Q1,Q2,Q3]: residual 6.872e-05, rank [396, 400, 432], irreducible pole order 9
+[M9-S1]   out-of-sample Q4 with this Taylor data: residual 4.652e-05
+[M9-S1] basis X: IBP only [Q1]: residual 2.597e-04, rank [208, 208, 224], irreducible pole order 14
+[M9-S1] basis X: IBP only [Q1,Q2,Q3]: residual 4.844e-04, rank [624, 624, 672], irreducible pole order 14
+[M9-S1] basis X: p4 [Q1]: residual 1.714e-07, rank [212, 212, 224], irreducible pole order 14
+[M9-S1] basis X: p4 [Q1,Q2,Q3]: residual 2.506e-07, rank [628, 628, 672], irreducible pole order 14
+[M9-S1]   out-of-sample Q4 with this Taylor data: residual 3.290e-07
+[M9-S1] basis X: p4+f4 [Q1]: residual 1.655e-08, rank [216, 220, 224], irreducible pole order 14
+[M9-S1] basis X: p4+f4 [Q1,Q2,Q3]: residual 2.026e-07, rank [632, 636, 672], irreducible pole order 14
+[M9-S1]   out-of-sample Q4 with this Taylor data: residual 9.678e-07
+[M9-S1] basis X: p4+f4+q4(*) [Q1]: residual 1.370e-08, rank [219, 226, 224], irreducible pole order 14
+[M9-S1] basis X: p4+f4+q4(*) [Q1,Q2,Q3]: residual 1.765e-07, rank [636, 642, 672], irreducible pole order 14
+[M9-S1]   out-of-sample Q4 with this Taylor data: residual 1.670e-06
+[M9-S1] window sigma_b = 0.3: p4 joint residual 2.506119e-07
+[M9-S1] window sigma_b = 0.3: p4+f4(0..3) joint residual 2.506119e-07
+[M9-S1] window sigma_b = 1e6: p4 joint residual 2.506119e-07
+[M9-S1] window sigma_b = 1e6: p4+f4(0..3) joint residual 2.506119e-07
+[M9-S1 VERIFIED] cubic-probe normalisation vs M8 unreduced vertex on the pair triangles: max |ratio - 1| = 1.8e-24
+[M9-S1] Taylor coefficients of P at the gamma-crossing: {'p0': '-0.518915495609871507973179726015443869225', 'p1': '1.03783099121974301594635945203088773845', 'p2': '-1.027810121227022174074884718049270011513', 'p3': '0.3985143881690756917056618429095836775658', 'p4': '1.058319335995570865940989759364928476093'}; ratios {'|p1/p0|': 2.0, '|p2/p1|': 0.9903444105278225, '|p3/p2|': 0.3877315273888532, '|p4/p3|': 2.6556615455163017}
+[M9-S1] Lambda^(4): E_B = 1e+11 GeV: min_(|t-t_g|>0.6) Lambda4/H_B = 6.909e+01 at t = -10.00 (((0, 0, 0, 0), 12)); Lambda4(t=0)/H_B = 3.277e+02; strong-coupling window |t - t_g| < 1.00e-03 t_B
+[M9-S1] Lambda^(4): E_B = 1e+12 GeV: min_(|t-t_g|>0.6) Lambda4/H_B = 3.207e+01 at t = -10.00 (((0, 0, 0, 0), 12)); Lambda4(t=0)/H_B = 1.735e+02; strong-coupling window |t - t_g| < 1.00e-02 t_B
+[M9-S1] Lambda^(4): E_B = 1e+13 GeV: min_(|t-t_g|>0.6) Lambda4/H_B = 1.489e+01 at t = -10.00 (((0, 0, 0, 0), 12)); Lambda4(t=0)/H_B = 6.908e+01; strong-coupling window |t - t_g| < 3.16e-02 t_B; M8 min Lambda3/H_B = 1.321e+02
+[M9-S1] Lambda^(4): E_B = 1e+14 GeV: min_(|t-t_g|>0.6) Lambda4/H_B = 6.909e+00 at t = -10.00 (((0, 0, 0, 0), 12)); Lambda4(t=0)/H_B = 2.750e+01; strong-coupling window |t - t_g| < 5.76e-01 t_B; M8 min Lambda3/H_B = 4.178e+01
+[M9-S1] Lambda^(4): E_B = 1e+15 GeV: min_(|t-t_g|>0.6) Lambda4/H_B = 3.207e+00 at t = -10.00 (((0, 0, 0, 0), 12)); Lambda4(t=0)/H_B = 1.095e+01; strong-coupling window |t - t_g| < 5.76e-01 t_B; M8 min Lambda3/H_B = 1.260e+01
+[M9-S1] Lambda^(4): E_B = 1e+16 GeV: min_(|t-t_g|>0.6) Lambda4/H_B = 1.489e+00 at t = -10.00 (((0, 0, 0, 0), 12)); Lambda4(t=0)/H_B = 4.358e+00; strong-coupling window |t - t_g| < 5.76e-01 t_B; M8 min Lambda3/H_B = 2.714e+00
+[M9] done in 711s
+===== t_fdc.log
+[M9-S1] covariant 4th-order FD cross-check (ADM form, window t_c=1.5, sigma=0.15, {1: (1, 0, 0), 2: (0, 1, 0), 3: (-2, 1, 0), 4: (1, -2, 0)}): d^4S/de^4 = -8195.01851901633694, formula = -8195.01851901633693, rel diff 1.4e-18  [873s]
+{'tc': 1.5, 'sig': 0.15, 'h': 1e-07, 'Ns': 5, 'nodes': 192, 'S4_covariant': '-8195.018519016336943698014', 'S4_formula': '-8195.01851901633693222118', 'S4_rel': 1.4004646698153965e-18, 'S4_cov_h': '-8195.01838921646830901007', 'S4_cov_h2': '-8195.018486566369785026028', 'S4_rel_h': 1.5838874350559885e-08, 'S4_rel_h2': 3.959718586589623e-09, 'pairs': True, 'imag_formula': 0.0, 'wall_s': 872.9237668514252, 'form': 'ADM form of the covariant density, Richardson in h'}
+total 874.0753042697906

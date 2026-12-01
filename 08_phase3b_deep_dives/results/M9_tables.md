@@ -1,0 +1,356 @@
+# M9 tables (auto-generated from results/M9_results.json by M9_report_tables.py)
+
+## S1
+
+| quadrilateral | $k_1,k_2,k_3,k_4$ | vertex (kB) | $P_{XXXX}$ ปรากฏเป็น | ลำดับอนุพันธ์สูงสุดของ δ |
+|:---:|:---:|:---:|:---:|:---:|
+| Q1 | (1,0,0) (0,1,0) (−2,1,0) (1,−2,0) | 745 | $384a^3p_4\dot\zeta^4/\tilde\Theta^4$ เท่านั้น | 1 |
+| Q2 | (1,0,0) (0,1,0) (0,0,1) (−1,−1,−1) | 740 | $384a^3p_4\dot\zeta^4/\tilde\Theta^4$ เท่านั้น | 1 |
+| Q3 | (2,0,0) (−1,1,0) (0,−2,1) (−1,1,−1) | 746 | $384a^3p_4\dot\zeta^4/\tilde\Theta^4$ เท่านั้น | 1 |
+| Q4 (out-of-sample) | (1,1,0) (−2,0,1) (0,−1,−2) (1,0,1) | 746 | $384a^3p_4\dot\zeta^4/\tilde\Theta^4$ เท่านั้น | 1 |
+
+## F4
+
+| หน้าต่าง $(t_c,\sigma)$ | time nodes × spatial | $h$ | FD ($h$) | FD ($h/2$) | Richardson $(4D_{h/2}-D_h)/3$ | สูตร SymPy (constraint ชั้น 1+2) | rel. diff ($h$ / $h/2$ / Richardson) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| (1.5, 0.15) | 192 × 5² | 1e-07 | -8195.01838921646830 | -8195.01848656636978 | -8195.01851901633694 | -8195.01851901633693 | 1.6e-08 / 4.0e-09 / **1.4e-18** |
+
+## L1
+
+| pattern | ζ̃ (ไม่ redefinition): slope 1e-6→1e-9 / 1e-9→1e-12 | ζ_n (basis M8 on-shell): slope | ลำดับ pole จาก contour: basis Y | basis X (cubic-consistent) |
+|:---:|:---:|:---:|:---:|:---:|
+| ζζζζ | -0.0000 / -0.0000 | 4.0000 / 4.0000 | 4 | 0 |
+| ζζζζ̇ | 2.0000 / 2.0000 | 5.0000 / 5.0000 | 5 | 2 |
+| ζζζ̇ζ | 2.0000 / 2.0000 | 5.0000 / 5.0000 | 5 | 2 |
+| ζζζ̇ζ̇ | 4.0000 / 3.8055 | 6.0000 / 6.0000 | 6 | 4 |
+| ζζ̇ζζ | 2.0000 / 2.0000 | 5.0000 / 5.0000 | 5 | 2 |
+| ζζ̇ζζ̇ | 4.0000 / 3.9899 | 6.0000 / 6.0000 | 6 | 4 |
+| ζζ̇ζ̇ζ | 4.0000 / 3.9899 | 6.0000 / 6.0000 | 6 | 4 |
+| ζζ̇ζ̇ζ̇ | 5.0000 / 5.0000 | 7.0000 / 7.0000 | 7 | 5 |
+| ζ̇ζζζ | 2.0000 / 2.0000 | 5.0000 / 5.0000 | 5 | 2 |
+| ζ̇ζζζ̇ | 4.0000 / 3.9899 | 6.0000 / 6.0000 | 6 | 4 |
+| ζ̇ζζ̇ζ | 4.0000 / 3.9899 | 6.0000 / 6.0000 | 6 | 4 |
+| ζ̇ζζ̇ζ̇ | 5.0000 / 5.0000 | 7.0000 / 7.0000 | 7 | 5 |
+| ζ̇ζ̇ζζ | 4.0000 / 3.9954 | 6.0000 / 6.0000 | 6 | 4 |
+| ζ̇ζ̇ζζ̇ | 5.0000 / 5.0000 | 7.0000 / 7.0000 | 7 | 5 |
+| ζ̇ζ̇ζ̇ζ | 5.0000 / 5.0000 | 7.0000 / 7.0000 | 7 | 5 |
+| ζ̇ζ̇ζ̇ζ̇ | 6.0000 / 6.0000 | 8.0000 / 8.0000 | 8 | 6 |
+
+## L3
+
+| basis | อิสระที่ใช้ | Q1 เท่านั้น: residual (rank) | ร่วม Q1–Q3: residual (rank) | out-of-sample Q4 (Taylor data คงที่) |
+|:---:|:---|:---:|:---:|:---:|
+| ζ_n (M8 on-shell, ไม่รวม δ_b) | IBP only | 4.2e-03 (128/128) | 3.8e-03 (384/384) | — |
+| ζ_n (M8 on-shell, ไม่รวม δ_b) | $P_{XXXX}$ | 2.0e-04 (132/132) | 3.0e-04 (388/388) | 3.6e-04 |
+| ζ_n (M8 on-shell, ไม่รวม δ_b) | $P_{XXXX}$+$f_{XXXX}$ | 2.0e-04 (134/138) | 2.2e-04 (390/394) | 4.8e-04 |
+| ζ_n (M8 on-shell, ไม่รวม δ_b) | $P_{XXXX}$+$f_{XXXX}$+$Q_{XXXX}$(*) | 1.6e-46 (140/144) | 6.9e-05 (396/400) | 4.7e-05 |
+| cubic-consistent (รวม δ_b จาก IBP ของ S3) | IBP only | 2.6e-04 (208/208) | 4.8e-04 (624/624) | — |
+| cubic-consistent (รวม δ_b จาก IBP ของ S3) | $P_{XXXX}$ | 1.7e-07 (212/212) | 2.5e-07 (628/628) | 3.3e-07 |
+| cubic-consistent (รวม δ_b จาก IBP ของ S3) | $P_{XXXX}$+$f_{XXXX}$ | 1.7e-08 (216/220) | 2.0e-07 (632/636) | 9.7e-07 |
+| cubic-consistent (รวม δ_b จาก IBP ของ S3) | $P_{XXXX}$+$f_{XXXX}$+$Q_{XXXX}$(*) | 1.4e-08 (219/226) | 1.8e-07 (636/642) | 1.7e-06 |
+
+## L4
+
+| สัมประสิทธิ์ | fit ร่วม basis X: $P_{XXXX}$ เท่านั้น | fit ร่วม basis X: $P_{XXXX}+f_{XXXX}$ | fit Q1 เท่านั้น basis X: $P_{XXXX}$ |
+|:---:|:---:|:---:|:---:|
+| $p_4^{(0)}(t_\gamma)/0!$ | 0.12602520859310253562 | 1.05831933599557086594 | 0.11462737592438006641 |
+| $p_4^{(1)}(t_\gamma)/1!$ | 0.73450636485078661764 | 0.37211999372672036806 | 0.71408202293798865520 |
+| $p_4^{(2)}(t_\gamma)/2!$ | -7.6927585609821530294 | -5.5206378524061605742 | -7.7182454559341356552 |
+| $p_4^{(3)}(t_\gamma)/3!$ | 6.63711445024370824673 | -9.3922868954069065264 | 6.61873546206876774548 |
+| $f_4^{(0)}(t_\gamma)/0!$ | — | -0.5483491345757047549 | — |
+| $f_4^{(1)}(t_\gamma)/1!$ | — | 1.16275184722410120699 | — |
+| $f_4^{(2)}(t_\gamma)/2!$ | — | -2.8809056210538611185 | — |
+| $f_4^{(3)}(t_\gamma)/3!$ | — | 12.8529331542999220439 | — |
+| $f_4^{(4)}(t_\gamma)/4!$ | — | -9.0232901167427929296 | — |
+| $f_4^{(5)}(t_\gamma)/5!$ | — | -1.3187748090436107878 | — |
+| $f_4^{(6)}(t_\gamma)/6!$ | — | 8.43674651853331534166 | — |
+| $f_4^{(7)}(t_\gamma)/7!$ | — | 6.14861599511376778365 | — |
+
+## S
+
+| basis | $E_B$ [GeV] | $\mu=M/H_B$ | $\min\Lambda^{(4)}/H_B$, bounce region $|t|\le2$, $|t-t_\gamma|>0.6$ | $\Lambda^{(4)}(t=0)/H_B$ | $\min_{|t-t_\gamma|>0.6}\Lambda^{(4)}/H_B$ (t) | หน้าต่าง $\Lambda^{(4)}<10H_B$ รอบ $t_\gamma$ | $\Lambda^{(4)}/H_B$ ที่ $|t-t_\gamma|$=1e-4 | M8: $\min_t\Lambda^{(3)}/H_B$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| ζ_n (Q1–Q3) | 1e+11 | 5.14e+14 | 9.13e+01 | 3.28e+02 | 6.91e+01 (-10.00) | 1.00e-03 $t_B$ | 3.32e-02 | — |
+| ζ_n (Q1–Q3) | 1e+12 | 5.14e+12 | 4.24e+01 | 1.74e+02 | 3.21e+01 (-10.00) | 1.00e-02 $t_B$ | 1.81e-03 | — |
+| ζ_n (Q1–Q3) | 1e+13 | 5.14e+10 | 1.97e+01 | 6.91e+01 | 1.49e+01 (-10.00) | 3.16e-02 $t_B$ | 1.52e-05 | 1.32e+02 |
+| ζ_n (Q1–Q3) | 1e+14 | 5.14e+08 | 9.13e+00 | 2.75e+01 | 6.91e+00 (-10.00) | 3.16e-02 $t_B$ | 1.52e-09 | 4.18e+01 |
+| ζ_n (Q1–Q3) | 1e+15 | 5.14e+06 | 4.24e+00 | 1.09e+01 | 3.21e+00 (-10.00) | 3.16e-02 $t_B$ | 1.52e-13 | 1.26e+01 |
+| ζ_n (Q1–Q3) | 1e+16 | 5.14e+04 | 1.83e+00 | 4.36e+00 | 1.49e+00 (-10.00) | 3.16e-02 $t_B$ | 1.52e-17 | 2.71e+00 |
+| ζ̃ ไม่ redefinition (Q1) | 1e+11 | 5.14e+14 | 2.68e+02 | 3.55e+02 | 1.88e+02 (-9.85) | 1.00e-04 $t_B$ | 7.78e+00 | — |
+| ζ̃ ไม่ redefinition (Q1) | 1e+12 | 5.14e+12 | 1.36e+02 | 1.99e+02 | 1.06e+02 (-9.85) | 3.16e-04 $t_B$ | 7.78e-01 | — |
+| ζ̃ ไม่ redefinition (Q1) | 1e+13 | 5.14e+10 | 5.43e+01 | 7.93e+01 | 5.43e+01 (-1.20) | 3.16e-03 $t_B$ | 7.78e-02 | 1.32e+02 |
+| ζ̃ ไม่ redefinition (Q1) | 1e+14 | 5.14e+08 | 2.16e+01 | 3.16e+01 | 2.16e+01 (-1.20) | 3.16e-02 $t_B$ | 7.70e-03 | 4.18e+01 |
+| ζ̃ ไม่ redefinition (Q1) | 1e+15 | 5.14e+06 | 8.60e+00 | 1.26e+01 | 8.60e+00 (-1.20) | 3.16e-02 $t_B$ | 7.70e-05 | 1.26e+01 |
+| ζ̃ ไม่ redefinition (Q1) | 1e+16 | 5.14e+04 | 3.42e+00 | 5.01e+00 | 3.15e+00 (-10.00) | 3.16e-02 $t_B$ | 7.70e-07 | 2.71e+00 |
+
+## TR
+
+| n | $p_n(t_\gamma)$ (40 หลัก) | ที่มา |
+|:---:|:---|:---|
+| 0 | -0.518915495609871507973179726015443869225 | สมการพื้นหลัง (M8) |
+| 1 | 1.03783099121974301594635945203088773845 | สมการพื้นหลัง (M8) |
+| 2 | -1.027810121227022174074884718049270011513 | $G_S$ (M8) |
+| 3 | 0.3985143881690756917056618429095836775658 | เงื่อนไขแม่นตรง cubic (M8) |
+| 4 | 1.058319335995570865940989759364928476093 | best fit quartic (ไม่มีคำตอบแม่นตรง) |
+
+| อัตราส่วน | ค่า |
+|:---:|:---:|
+| |p1/p0| | 2.0000 |
+| |p2/p1| | 0.9903 |
+| |p3/p2| | 0.3877 |
+| |p4/p3| | 2.6557 |
+
+## FN
+
+| รูป | $\kappa=k/k_B$ | $t_e$ | $f_{\rm NL}^{\rm in-in}$ | boundary (field redefinition) | $f_{\rm NL}$ รวม | $\hat P_\zeta$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| equilateral | 1 | 10 | -539.882 | +4.364 | -535.518 | 1.12e-03 |
+| equilateral | 1 | 20 | +810.034 | -0.9496 | +809.085 | 1.05e-03 |
+| equilateral | 1 | 40 | -1045.86 | -0.8984 | -1046.75 | 2.62e-04 |
+| squeezed | 1 | 10 | +53.2127 | +0.7021 | +53.9148 | 1.12e-03 |
+| squeezed | 1 | 20 | +73.005 | +0.1012 | +73.1062 | 1.05e-03 |
+| squeezed | 1 | 40 | +55.8316 | +0.09634 | +55.9279 | 2.62e-04 |
+| folded | 1 | 10 | -517.438 | -3.035 | -520.473 | 1.12e-03 |
+| folded | 1 | 20 | -760.816 | -1.438 | -762.254 | 1.05e-03 |
+| folded | 1 | 40 | -908.428 | -3.497 | -911.925 | 2.62e-04 |
+| equilateral | 0.003 | 10 | +36.7747 | -0.02186 | +36.7528 | 5.17e-07 |
+| equilateral | 0.003 | 20 | +34.5161 | -0.003807 | +34.5122 | 5.50e-07 |
+| equilateral | 0.003 | 40 | +33.0465 | -0.0006657 | +33.0458 | 5.73e-07 |
+| squeezed | 0.003 | 10 | +36.6897 | -0.02187 | +36.6679 | 5.17e-07 |
+| squeezed | 0.003 | 20 | +34.4269 | -0.003813 | +34.4231 | 5.50e-07 |
+| squeezed | 0.003 | 40 | +32.9521 | -0.0006686 | +32.9514 | 5.73e-07 |
+| folded | 0.003 | 10 | +36.9074 | -0.02184 | +36.8855 | 5.17e-07 |
+| folded | 0.003 | 20 | +34.6379 | -0.003799 | +34.6341 | 5.50e-07 |
+| folded | 0.003 | 40 | +33.1606 | -0.0006612 | +33.1599 | 5.73e-07 |
+
+## FN2
+
+| รูป | κ | ค่าเฉลี่ย $t_e$=10/20/40 | rel. spread | สถานะ |
+|:---:|:---:|:---:|:---:|:---:|
+| equilateral | 1 | -257.73 | 1.8e+00 | แกว่งตาม $t_e$ (sub-horizon, ไม่ใช่ปริมาณอนุรักษ์) |
+| squeezed | 1 | +60.983 | 2.6e-01 | แกว่งตาม $t_e$ (sub-horizon, ไม่ใช่ปริมาณอนุรักษ์) |
+| folded | 1 | -731.55 | 4.3e-01 | แกว่งตาม $t_e$ (sub-horizon, ไม่ใช่ปริมาณอนุรักษ์) |
+| equilateral | 0.003 | +34.77 | 1.0e-01 | super-horizon: ลู่เข้าแบบ $t_e^{-1/2}$ (decaying mode) — ดู $f_{\rm NL}^\infty$ |
+| squeezed | 0.003 | +34.681 | 1.0e-01 | super-horizon: ลู่เข้าแบบ $t_e^{-1/2}$ (decaying mode) — ดู $f_{\rm NL}^\infty$ |
+| folded | 0.003 | +34.893 | 1.0e-01 | super-horizon: ลู่เข้าแบบ $t_e^{-1/2}$ (decaying mode) — ดู $f_{\rm NL}^\infty$ |
+
+## PB
+
+| $E_B$ [GeV] | $\max|f_{\rm NL}|\sqrt{P_\zeta}$ | ≪ 1 ? |
+|:---:|:---:|:---:|
+| 1e+14 | 6.83e-08 | PASS |
+| 1e+15 | 6.83e-06 | PASS |
+| 1.44e+15 | 1.41e-05 | PASS |
+
+## MA1
+
+| ปริมาณที่ $t_\gamma$ | ลำดับ pole ($+$: 1e-6→1e-9, 1e-9→1e-12) | ลำดับ pole ($-$) | residue × δ |
+|:---:|:---:|:---:|:---:|
+| $\delta N=\dot{\tilde\zeta}/\tilde\Theta$ | 1.000000, 1.000000 | 1.000000, 1.000000 | — |
+| $\Phi=\delta N+\dot\psi$ | 1.000000, 1.000000 | 1.000000, 1.000000 | -8.579344e+00 |
+| $\Psi=-\zeta-H\psi$ | 1.000000, 1.000000 | 1.000000, 1.000000 | +8.579344e+00 |
+| $\Phi+\Psi$ (Weyl $E_{ij}\propto\partial_i\partial_j(\Phi+\Psi)$) | 0.000000, 0.000000 | -0.000000, -0.000000 | — |
+
+## MA2
+
+| ของไหลทดสอบ $P(\hat Y)=\hat Y^m$ | $w$ | coupling | ลำดับ pole ของ Δ | Δ·δ ที่ δ=1e-6 | Δ(δ=1e-6) | คำตัดสิน |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| m = 2 | 0.3333 | minimal ($C=1$) | +1.0000 | -3.4317e+01 | -3.4317e+07 | **DIVERGENT (simple pole)** |
+| m = 2 | 0.3333 | $C=e^{-1(X+1)}$ | +0.0000 | +4.5061e-05 | +4.5061e+01 | **REGULAR** |
+| m = 8 | 0.0667 | minimal ($C=1$) | +1.0000 | -2.7454e+01 | -2.7454e+07 | **DIVERGENT (simple pole)** |
+| m = 8 | 0.0667 | $C=e^{-1(X+1)}$ | -0.0000 | -9.6344e-06 | -9.6344e+00 | **REGULAR** |
+
+## CY_1e+14
+
+| วัฏจักร | $N_{\max}-N_{\rm exit}$ | $\Delta N_{\rm cyc}$ | $N_{\rm ek}$ (ln a หด) | ln(aH) โต (ekpyrosis) | $T_{\rm rh}$ [GeV] | $N_{\rm DE}$ onset | constraint II / III | $\Omega_{\rm fluids}$ (entry) | ln S (comoving) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | 70.113650 | 56.5919872655 | 13.940472 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 3.1e-12 | 2e-95 | -37.239 |
+| 1 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 5.0e-12 | 1e-95 | 132.537 |
+| 2 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 5.2e-12 | 2e-95 | 302.313 |
+| 3 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 4.5e-12 | 2e-94 | 472.089 |
+| 4 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 4.5e-12 | 2e-95 | 641.865 |
+| 17 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 5.9e-13 / 4.4e-12 | 1e-95 | 2848.952 |
+| 18 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 4.3e-12 | 8e-96 | 3018.728 |
+| 19 | 70.113650 | 56.5919872655 | 13.940473 | 96.5124 | 1.500000e+11 | 59.1192 | 6.0e-13 / 5.2e-12 | 2e-95 | 3188.504 |
+
+## CY_1e+15
+
+| วัฏจักร | $N_{\max}-N_{\rm exit}$ | $\Delta N_{\rm cyc}$ | $N_{\rm ek}$ (ln a หด) | ln(aH) โต (ekpyrosis) | $T_{\rm rh}$ [GeV] | $N_{\rm DE}$ onset | constraint II / III | $\Omega_{\rm fluids}$ (entry) | ln S (comoving) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 2.7e-12 | 1e-98 | -31.468 |
+| 1 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 4.6e-12 | 1e-98 | 142.284 |
+| 2 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 6.0e-12 | 5e-99 | 316.037 |
+| 3 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 4.6e-12 | 5e-99 | 489.790 |
+| 4 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 3.1e-12 | 1e-98 | 663.543 |
+| 17 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.1e-13 / 5.8e-12 | 1e-98 | 2922.330 |
+| 18 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 2.6e-12 | 1e-98 | 3096.082 |
+| 19 | 72.014914 | 57.9176048774 | 14.516119 | 100.5419 | 4.991748e+12 | 61.0205 | 6.0e-13 / 3.9e-12 | 6e-99 | 3269.835 |
+
+## CS
+
+| $E_B$ [GeV] | วัฏจักร | $\langle\Delta N_{\rm cyc}\rangle$ | spread | DOP853 vs Radau | rtol 1e-12 vs 1e-13 | $T_{\rm rh}$ [GeV] | คาบ [Gyr] | constraint max | energy identity | ln(Ω_σ) ต่อ contraction | ln(aH) โต |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+14 | 20 | 56.5919872655 | 8.0e-13 | 1.8e-11 | 1.6e-11 | 1.5000e+11 | 207.6 | 6.7e-12 | 3.2e-15 | -138.08 | 96.51 |
+| 1e+15 | 20 | 57.9176048774 | 1.4e-12 | 3.6e-11 | 3.3e-11 | 4.9917e+12 | 207.6 | 7.5e-12 | 3.6e-15 | -143.84 | 100.54 |
+
+## GW1
+
+| $k/(a_BH_B)$ | $n_k=|\beta_k|^2$ | Wronskian | $k^4n_k$ |
+|:---:|:---:|:---:|:---:|
+| 1.00e-03 | 1.3611e+01 | 8.3e-12 | 1.36e-11 |
+| 2.74e-03 | 6.9536e+00 | 5.2e-11 | 3.91e-10 |
+| 7.50e-03 | 3.7024e+00 | 1.1e-12 | 1.17e-08 |
+| 2.05e-02 | 2.1240e+00 | 5.6e-12 | 3.77e-07 |
+| 5.62e-02 | 1.3568e+00 | 5.8e-11 | 1.35e-05 |
+| 1.54e-01 | 9.2151e-01 | 7.8e-12 | 5.16e-04 |
+| 4.21e-01 | 4.0532e-01 | 8.5e-12 | 1.27e-02 |
+| 1.15e+00 | 7.7204e-03 | 2.1e-11 | 1.36e-02 |
+| 3.16e+00 | 8.9076e-07 | 1.5e-11 | 8.84e-05 |
+| 8.64e+00 | 3.0667e-12 | 1.2e-11 | 1.71e-08 |
+
+## GW2
+
+| $E_B$ [GeV] | $I_3=\int k^3n_kdk$ | $\Omega_{\rm GW}$ ที่ module exit | $D_{\rm rh}$ (exit → radiation) | $\rho_{\rm GW}/\rho_r$ | $\Omega_{\rm GW}h^2$ วันนี้ | $\Delta N_{\rm eff}$ | $f_{\rm peak}$ [Hz] | $n_{\rm peak}$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+14 | 3.0060e-02 | 3.33e-19 | 5.140 | 1.71e-18 | 2.76e-23 | 4.93e-18 | 4.92e+06 | 0.1023 |
+| 1e+15 | 3.0060e-02 | 3.33e-15 | 23.409 | 7.79e-14 | 1.26e-18 | 2.25e-13 | 7.19e+07 | 0.1023 |
+
+## RA
+
+| m | $E_B$=1e+14: $I_3^{(m)}/I_3^{(1)}$ | $\max_xn^{(m)}$ (IR end) | $\rho_{r,\rm old}/\rho_{\rm exit}$ | $E_B$=1e+15: $I_3^{(m)}/I_3^{(1)}$ | $\max_xn^{(m)}$ (IR end) | $\rho_{r,\rm old}/\rho_{\rm exit}$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1 | 1.00e+00 | 1.36e+01 | 0.000 | 1.00e+00 | 1.36e+01 | 0.000 |
+| 2 | 2.35e+00 | 3.98e+02 | 0.195 | 2.35e+00 | 3.98e+02 | 0.043 |
+| 3 | 4.34e+00 | 1.12e+04 | 0.389 | 4.34e+00 | 1.12e+04 | 0.085 |
+| 5 | 1.35e+01 | 8.95e+06 | 0.778 | 1.35e+01 | 8.95e+06 | 0.171 |
+| 7 | 5.14e+01 | 7.13e+09 | 1.167 ⚠ | 5.14e+01 | 7.13e+09 | 0.256 |
+| 10 | 2.97e+03 | 1.60e+14 | 1.751 ⚠ | 2.97e+03 | 1.60e+14 | 0.384 |
+| 20 | 2.24e+17 | 5.14e+28 | 3.697 ⚠ | 2.24e+17 | 5.14e+28 | 0.812 |
+| 25 | 3.31e+24 | 9.20e+35 | 4.669 ⚠ | 3.31e+24 | 9.20e+35 | 1.025 ⚠ |
+| 30 | 5.32e+31 | 1.65e+43 | 5.642 ⚠ | 5.32e+31 | 1.65e+43 | 1.239 ⚠ |
+| 50 | 4.80e+60 | 1.69e+72 | 9.533 ⚠ | 4.80e+60 | 1.69e+72 | 2.093 ⚠ |
+
+## RB
+
+| $\Delta N_{\rm cyc}$ | $E_B$=1e+14: $\Omega^\infty/\Omega_1$ | $\Omega^\infty_{\rm GW}h^2$ | $\rho_{r,\rm old}/\rho_{\rm exit}$ | $E_B$=1e+15: $\Omega^\infty/\Omega_1$ | $\Omega^\infty_{\rm GW}h^2$ | $\rho_{r,\rm old}/\rho_{\rm exit}$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0.001 | — | — | 4.85e+01 | — | — | 1.07e+01 |
+| 0.01 | ∞ | ∞ | 4.77e+00 | ∞ | ∞ | 1.05e+00 |
+| 0.03 | 9.96e+149 | 2.75e+127 | 1.53e+00 | 9.96e+149 | 1.25e+132 | 3.35e-01 |
+| 0.1 | 1.65e+37 | 4.55e+14 | 3.96e-01 | 1.65e+37 | 2.07e+19 | 8.69e-02 |
+| 0.3 | 182918.474446111213 | 5.05e-18 | 8.39e-02 | 182918.474446111213 | 2.30e-13 | 1.84e-02 |
+| 1 | 1.044840788215 | 2.88e-23 | 3.63e-03 | 1.044840788215 | 1.31e-18 | 7.97e-04 |
+| 3 | 1.000027101177 | 2.76e-23 | 1.20e-06 | 1.000027101177 | 1.26e-18 | 2.62e-07 |
+| 56.59 | 1.000000000000 | 2.76e-23 | 9.52e-100 | 1.000000000000 | 1.26e-18 | 1.04e-102 |
+
+## DN
+
+| $E_B$ [GeV] | $T_{\rm rh}$ [GeV] | $R_{\rm ref}=\rho_r a^4/(\rho a^4)_{\rm exit}$ | $\Delta N_{\min}^{\rm GW}$ ($\Omega^\infty\le0.1\times$BBN) | $\Delta N_{\min}^{\rm Tolman}$ (≤1%) | $\Delta N_{\min}$ | $\Delta N_{\rm cyc}$ จริง | $T_{\rm rh}/T_c^{\rm EW}$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+14 | 1e+09 | 144.8744 | 1.63e-01 | 2.3953 | 2.3953 | 58.2622 | 6.27e+06 |
+| 1e+14 | 1e+10 | 6.7282 | 1.71e-01 | 1.6282 | 1.6282 | 57.4947 | 6.27e+07 |
+| 1e+14 | 1e+11 | 0.3244 | 1.80e-01 | 0.8774 | 0.8774 | 56.7271 | 6.27e+08 |
+| 1e+14 | 1.98e+11 | 0.1377 | 1.82e-01 | 0.6732 | 0.6732 | 56.4993 | 1.24e+09 |
+| 1e+15 | 1e+09 | 3121.2056 | 1.80e-01 | 3.1628 | 3.1628 | 60.7567 | 6.27e+06 |
+| 1e+15 | 1e+10 | 144.8744 | 1.89e-01 | 2.3953 | 2.3953 | 59.9891 | 6.27e+07 |
+| 1e+15 | 1e+11 | 6.7282 | 2.00e-01 | 1.6282 | 1.6282 | 59.2216 | 6.27e+08 |
+| 1e+15 | 5.97e+12 | 0.0340 | 2.21e-01 | 0.3707 | 0.3707 | 57.8584 | 3.73e+10 |
+
+## BG
+
+| $E_B$ [GeV] | $H_{\rm avg}=\Delta N/\Delta t$ [Planck] | คาบ $\Delta t_{\rm cyc}$ [Gyr] | $\Delta\lambda_{\rm cyc}$ [Planck] | $\lambda_{\rm past}$ ($\Delta N$ จริง) [s] | $\lambda_{\rm past}$ ($\Delta N_{\min}$) [s] | proper time อดีต | geodesically complete? |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+14 | 2.33e-60 | 207.6 | 7.12e+90 | 1.92e+48 | 3.63e+48 | ∞ | **ไม่** (BGV) |
+| 1e+15 | 2.39e-60 | 207.6 | 4.76e+91 | 1.29e+49 | 3.79e+49 | ∞ | **ไม่** (BGV) |
+
+## RL
+
+| $E_B$ [GeV] | ln $x_{\rm CMB}$ (bounce ปัจจุบัน) | ln x ที่ bounce ก่อน | $n_1$ ที่นั่น | r (ไม่มี decay) | e-fold sub-horizon decay | r relic |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1e+14 | -58.273 | -1.681 | 0.8430 | 2.5e-09 | 63.82 | 9.1e-65 |
+| 1e+15 | -60.954 | -3.037 | 1.4448 | 4.2e-05 | 65.53 | 5.1e-62 |
+
+## O
+
+| หมวด | ปริมาณ | ทำนาย | ข้อมูล 2026 | z | สถานะ | หมายเหตุ |
+|:---|:---|:---:|:---:|:---:|:---:|:---|
+| GW170817 | c_T - 1 (bounce module and cycles) | 0 | (-3e-15, +7e-16) | — | **PASS** | DHOST Ia with A1 = A2 = 0 at all orders in X |
+| Cassini/LLR/MICROSCOPE | late-time DHOST deviations | 0 | gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15 | — | **PASS** | module functions vanish exponentially outside |t| < 24 t_B (exact GR + canonical field); any matter X-coupling must be localised (c_X(phi)) |
+| strong coupling | quartic t_gamma poles removable (P_XXXX, f_XXXX, total derivatives) | 2.03e-07 | residual < 1e-30 required | — | **FALSIFIED** | joint fit on Q1-Q3 (cubic-consistent basis): non-removable => Lambda^(4) -> 0 at t_gamma |
+| matter coupling | test fluid m=2,c_X=0: comoving Delta at t_gamma | 1 | finite (order 0) | — | **FALSIFIED** | DIVERGENT (simple pole) |
+| matter coupling | test fluid m=2,c_X=-1: comoving Delta at t_gamma | 4.25e-07 | finite (order 0) | — | **PASS** | REGULAR |
+| matter coupling | test fluid m=8,c_X=0: comoving Delta at t_gamma | 1 | finite (order 0) | — | **FALSIFIED** | DIVERGENT (simple pole) |
+| matter coupling | test fluid m=8,c_X=-1: comoving Delta at t_gamma | -2.45e-06 | finite (order 0) | — | **PASS** | REGULAR |
+| matter coupling | Weyl tensor ~ Phi + Psi at t_gamma (local pole order) | 3.67e-11 | 0 (regular) | — | **PASS** | singular parts of Phi and Psi are equal and opposite (conformal) |
+| CMB | n_s vs P-ACT-LB (entropic, M8 kappa) | 0.9743 | 0.9743+-0.0034 | -0.00 | **PASS** | cycles supply ln(aH) growth 100.5 >= ~60 required |
+| CMB | n_s vs Planck 2018 | 0.9743 | 0.9649+-0.0042 | +2.24 | **TENSION** |  |
+| CMB | alpha_s vs P-ACT-LB | 0 | 0.0062+-0.0052 | -1.19 | **PASS** |  |
+| CMB | alpha_s vs Planck | 0 | -0.0045+-0.0067 | +0.67 | **PASS** |  |
+| CMB | f_NL^local (entropic conversion, r_dec -> 1) | -1.25 | -0.9+-5.1 | -0.07 | **PASS** |  |
+| future | f_NL^local vs SPHEREx sigma ~ 0.5 (forecast) | -1.25 | 0 +- 0.5 | -2.50 | **TARGET** | distinguishable from 0 at |z| = 2.5 |
+| CMB | f_NL^equil | 0 | -26+-47 | +0.55 | **PASS** | bounce part ~ kappa^n suppressed on CMB scales; at kappa = 0.003: +34.8 |
+| CMB | r_0.05 (current + relic tensors) | 5.14e-62 | < 0.036 (BK18) | — | **PASS** | blue ekpyrotic tensors; relic of previous cycle ~0 |
+| future | r vs SO/LiteBIRD sigma(r) ~ 1e-3 | 5.14e-62 | detection threshold ~3e-3 | — | **TARGET** | null prediction (r << 1e-3) |
+| Omega_K | ln(Omega_K suppression) per cycle (E_B=1e+14) | -113.2 | |Omega_K| < 2e-3 | — | **PASS** | ln factor e^(-2 dN) per cycle; ekpyrotic ln(aH) growth 96.5 |
+| KZ/EW | T_rh/T_c(EW) (E_B=1e+14) | 9.40e+08 | >> 4 | — | **PASS** | EW symmetry restored every cycle (non-identical microscopic cycles) |
+| PTA/U(1) | T_rh vs v_PTA,max = 6.89e13 GeV (E_B=1e+14) | 0.002177 | < 1: no restoration of U(1) with v > T_rh | — | **PASS** | strings only from v < T_rh: G mu ~ (v/M_Pl)^2 < 1e-11 |
+| Omega_K | ln(Omega_K suppression) per cycle (E_B=1e+15) | -115.8 | |Omega_K| < 2e-3 | — | **PASS** | ln factor e^(-2 dN) per cycle; ekpyrotic ln(aH) growth 100.5 |
+| KZ/EW | T_rh/T_c(EW) (E_B=1e+15) | 3.13e+10 | >> 4 | — | **PASS** | EW symmetry restored every cycle (non-identical microscopic cycles) |
+| PTA/U(1) | T_rh vs v_PTA,max = 6.89e13 GeV (E_B=1e+15) | 0.07245 | < 1: no restoration of U(1) with v > T_rh | — | **PASS** | strings only from v < T_rh: G mu ~ (v/M_Pl)^2 < 1e-11 |
+| BBN/N_eff | Omega_GW h^2 one cycle (E_B=1e+14) | 2.76e-23 | <= 1.232e-6 | — | **PASS** | z(Planck) = +0.32, z(P-ACT) = +1.42; f_peak = 4.92e+06 Hz |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = 1 (E_B=1e+14) | 2.76e-23 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = 10 (E_B=1e+14) | 2.76e-23 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = 1000 (E_B=1e+14) | 2.76e-23 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = inf (E_B=1e+14) | 2.76e-23 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = 1 (E_B=1e+14) | 2.76e-23 | <= 1.232e-6 | — | **PASS** | stimulated amplification + Tolman entropy |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = 10 (E_B=1e+14) | 8.21e-21 | <= 1.232e-6 | — | **FALSIFIED** | stimulated amplification + Tolman entropy; bounce destroyed by old radiation at m = 7 |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = 1000 (E_B=1e+14) | nan | <= 1.232e-6 | — | **FALSIFIED** | stimulated amplification + Tolman entropy; bounce destroyed by old radiation at m = 7 |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = inf (E_B=1e+14) | inf | <= 1.232e-6 | — | **FALSIFIED** | stimulated amplification + Tolman entropy; bounce destroyed by old radiation at m = 7 |
+| future | f_peak (E_B=1e+14, T_rh) | 4.92e+06 | LISA/ET/CE bands 1e-4 .. 1e3 Hz | — | **TARGET** | ultra-high-frequency: out of planned bands |
+| BBN/N_eff | Omega_GW h^2 one cycle (E_B=1e+15) | 1.26e-18 | <= 1.232e-6 | — | **PASS** | z(Planck) = +0.32, z(P-ACT) = +1.42; f_peak = 7.19e+07 Hz |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = 1 (E_B=1e+15) | 1.26e-18 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = 10 (E_B=1e+15) | 1.26e-18 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = 1000 (E_B=1e+15) | 1.26e-18 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime B Omega_GW h^2 after m = inf (E_B=1e+15) | 1.26e-18 | <= 1.232e-6 | — | **PASS** |  |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = 1 (E_B=1e+15) | 1.26e-18 | <= 1.232e-6 | — | **PASS** | stimulated amplification + Tolman entropy |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = 10 (E_B=1e+15) | 3.74e-16 | <= 1.232e-6 | — | **PASS** | stimulated amplification + Tolman entropy |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = 1000 (E_B=1e+15) | nan | <= 1.232e-6 | — | **FALSIFIED** | stimulated amplification + Tolman entropy; bounce destroyed by old radiation at m = 25 |
+| BBN/N_eff | Regime A (dN = 0) Omega_GW h^2 after m = inf (E_B=1e+15) | inf | <= 1.232e-6 | — | **FALSIFIED** | stimulated amplification + Tolman entropy; bounce destroyed by old radiation at m = 25 |
+| future | f_peak (E_B=1e+15, T_rh) | 7.19e+07 | LISA/ET/CE bands 1e-4 .. 1e3 Hz | — | **TARGET** | ultra-high-frequency: out of planned bands |
+
+## CV
+
+| การตรวจ | ค่า A | ค่า B | rel. / residual | หมายเหตุ |
+|:---|:---:|:---:|:---:|:---|
+| S4: covariant 50-digit FD (Richardson h, h/2) vs formula (Q1) | -8195.018519016336943698014 | -8195.01851901633693222118 | 1.4e-18 | h = 1e-07, 192 nodes; single-h rel. diff 1.6e-08 |
+| out-of-sample Q4 (Y: p4) | 3.559243e-04 | — | 3.6e-04 | Taylor data fixed from Q1-Q3 |
+| out-of-sample Q4 (Y: p4+f4) | 4.799903e-04 | — | 4.8e-04 | Taylor data fixed from Q1-Q3 |
+| out-of-sample Q4 (Y: p4+f4+q4(*)) | 4.651535e-05 | — | 4.7e-05 | Taylor data fixed from Q1-Q3 |
+| out-of-sample Q4 (X: p4) | 3.289563e-07 | — | 3.3e-07 | Taylor data fixed from Q1-Q3 |
+| out-of-sample Q4 (X: p4+f4) | 9.678012e-07 | — | 9.7e-07 | Taylor data fixed from Q1-Q3 |
+| out-of-sample Q4 (X: p4+f4+q4(*)) | 1.669805e-06 | — | 1.7e-06 | Taylor data fixed from Q1-Q3 |
+| cubic IBP residuals on the 24 pair triangles | 5.968503e-45 | — | 6.0e-45 | pre-condition of the cubic-consistent basis |
+| f_NL (equil, kappa=0.003, t_e=20): DOP853 vs Radau | 3.451225e+01 | 3.451225e+01 | 6.9e-13 |  |
+| f_NL: 1x vs 2x resolution | 3.451225e+01 | 3.451225e+01 | 2.4e-11 |  |
+| f_NL t_e dependence (equil, kappa = 0.003, t_e = 10/20/40) | 3.477030e+01 | — | 1.0e-01 | decaying mode ~ t_e^-1/2 (see next row) |
+| f_NL^inf: fit f_inf + c t^-1/2 + d t^-1 (t_e = 10..160) vs last Richardson pair | 2.991803e+01 | 2.982617e+01 | 3.1e-03 | fit max deviation 2.3e-03 |
+| S4 FD (single h = 1e-05, no Richardson) vs formula, 48 time nodes | -7245.203801866796328056119 | -8247.208211980065087955727 | 1.2e-01 | time-quadrature study: 192 and 384 nodes identical => remainder is the O(h^2) FD truncation |
+| S4 FD (single h = 1e-05, no Richardson) vs formula, 192 time nodes | -8193.72051573979563647547 | -8195.01851901633693222118 | 1.6e-04 | time-quadrature study: 192 and 384 nodes identical => remainder is the O(h^2) FD truncation |
+| S4 FD (single h = 1e-05, no Richardson) vs formula, 384 time nodes | -8193.720515739795636475534 | -8195.018519016336932221177 | 1.6e-04 | time-quadrature study: 192 and 384 nodes identical => remainder is the O(h^2) FD truncation |
+| cubic probe (redefinition) vs M8 unreduced vertex | 1.839835e-24 | — | 1.8e-24 | fixes the normalisation of delta_b |
+| quartic residual (basis X, P_XXXX): window sigma_b = 0.3 vs w = 1 | 2.506119e-07 | 2.506119e-07 | 2.2e-16 | obstruction independent of the redefinition window |
+| cycles E_B=1e+14: dN_cyc DOP853 vs Radau | 5.659199e+01 | 5.659199e+01 | 1.8e-11 |  |
+| cycles E_B=1e+14: T_rh DOP853 vs Radau | 1.500000e+11 | 1.500000e+11 | 2.1e-12 |  |
+| cycles E_B=1e+14: dN_cyc rtol 1e-12 vs 1e-13 | 5.659199e+01 | 5.659199e+01 | 1.6e-11 |  |
+| cycles E_B=1e+14: Hamiltonian constraint max | 6.714407e-12 | — | 6.7e-12 | < 1e-11 required |
+| cycles E_B=1e+14: energy-conservation identity | 3.197442e-15 | — | 3.2e-15 |  |
+| cycles E_B=1e+15: dN_cyc DOP853 vs Radau | 5.791760e+01 | 5.791760e+01 | 3.6e-11 |  |
+| cycles E_B=1e+15: T_rh DOP853 vs Radau | 4.991748e+12 | 4.991748e+12 | 4.9e-12 |  |
+| cycles E_B=1e+15: dN_cyc rtol 1e-12 vs 1e-13 | 5.791760e+01 | 5.791760e+01 | 3.3e-11 |  |
+| cycles E_B=1e+15: Hamiltonian constraint max | 7.539080e-12 | — | 7.5e-12 | < 1e-11 required |
+| cycles E_B=1e+15: energy-conservation identity | 3.552714e-15 | — | 3.6e-15 |  |
+| tensor n_k (k = 0.01): DOP853 vs Radau / rtol 1e-13 | 3.128445e+00 | 3.128445e+00 | 4.4e-10 |  |
+| tensor n_k (k = 0.3): DOP853 vs Radau / rtol 1e-13 | 6.129177e-01 | 6.129177e-01 | 1.1e-11 |  |
+| tensor n_k (k = 1): DOP853 vs Radau / rtol 1e-13 | 1.466063e-02 | 1.466063e-02 | 5.2e-11 |  |
+| tensor n_k (k = 3): DOP853 vs Radau / rtol 1e-13 | 1.216878e-06 | 1.216878e-06 | 8.2e-09 |  |
+| I3 = int k^3 n dk: 60 vs 120 k-points | 3.006035e-02 | 3.005858e-02 | 5.9e-05 |  |
