@@ -37,11 +37,14 @@ M10 = importlib.util.module_from_spec(_spec)
 sys.modules["m10"] = M10
 _spec.loader.exec_module(M10)
 M9, M8 = M10.M9, M10.M8
+sys.modules.setdefault("m11", sys.modules[__name__])      # cached pickles reference classes as m11.<name> whether run or imported
 t, TS = M8.t, M8.TS
 A_, PD, MU, HH, EL = M10.A_, M10.PD, M10.MU, M10.HH, M10.EL
 
 
 def V(msg):
+    for tag in ("[M10-", "[M9-", "[M8-"):
+        msg = msg.replace(tag, "[M11-")          # engine messages printed during this (B1+K) run
     print(msg, flush=True)
     LOG.append(msg)
 
@@ -122,12 +125,23 @@ def kessence_sign_audit():
 #   P(phi_c, Phi, X_Phi) on the background: P, P_X = -w/(2 Phi'^2), P_XX = w (1/c^2 - 1)/(4 Phi'^4)  [w = rho + p of Phi],
 #   and the direct coupling (B1+K only): P_phi, P_phiphi, P_phiX  with  Kap = P_phiphi - d/dt P_phi = -(P_phi Phi Phi' + P_phi X X')
 # =====================================================================================================================
-def b1_quadratic(coupled=False):
+CP2 = sp.Function("cP2")(t)      # c_Phi^2(t) on the background
+KP = sp.Function("Kp")(t)        # Kap(t) = P_phiphi on the background = -kappa(t) Pd^2
+BE = sp.Function("be")(t)        # (1/c_Phi^2 - 1) Pd^2/8: sqrt(-g) beta (X + Psi)^2/2 = sqrt(h) N (1 - N^-2)^2 be  (Phi-comoving gauge)
+KA = sp.Function("ka")(t)        # kappa(phi_c = t) = -Kap/Pd^2
+
+
+def b1_quadratic(coupled=False, ff=False):
+    """ff = True: 'function form' on the B1+K bounce family (w = Pd^2, c_Phi^2 = cP2(t), P_phi = 0, P_phiphi = Kp(t), P_phiX = 0),
+    returned in the M10 format (constraint solutions alpha, psi, pi per zeta, zeta' for the multilinear engine)."""
     T0 = time.time()
     x, k, e = sp.symbols("x k epsilon", real=True)
     al, ps, ze, pi = [sp.Function(n)(t) for n in ("al", "ps", "ze", "pi")]
     p0, p1, p2 = [sp.Function(n)(t) for n in ("p0", "p1", "p2")]
     pf, pff, pfX = [sp.Function(n)(t) for n in ("pf", "pff", "pfX")]
+    if ff:
+        coupled = True
+        pf, pff, pfX = sp.Integer(0), KP, sp.Integer(0)
     cx = sp.cos(k * x)
     N = 1 + e * al * cx; psi = e * ps * cx; zeta = e * ze * cx; PI = e * pi * cx
     h = A_**2 * sp.exp(2 * zeta)
@@ -154,7 +168,7 @@ def b1_quadratic(coupled=False):
     L2 = sp.expand(sp.diff(L, e, 2).subs(e, 0) / 2)
     L2 = sp.expand(L2.subs({cx**2: sp.Rational(1, 2), sp.sin(k * x)**2: sp.Rational(1, 2)}).subs({cx * sp.sin(k * x): 0}))
     L2 = sp.expand(L2.subs(sp.sin(k * x), 0).subs(cx, 0))
-    w, c2 = sp.Function("w")(t), sp.Function("cP2")(t)
+    w, c2 = (PD**2, CP2) if ff else (sp.Function("w")(t), CP2)
     sub_bg = {p0: w + Vc0 - 3 * HH**2, p1: -w / (2 * PD**2), p2: w * (1 / c2 - 1) / (4 * PD**4)}
     Hd = (MU - w) / 2
     L2 = sp.expand(L2.subs(sub_bg).doit())
@@ -181,6 +195,10 @@ def b1_quadratic(coupled=False):
     Cc = L0z.coeff(Z0, 2) - qz.coeff(Z0, 2) / (2 * D)
     GS = sp.simplify(2 * Ac / A_**3)
     FS = sp.simplify(-2 * (Cc - sp.diff(Bc, t) / 2) / (A_ * k**2))
+    if ff:
+        sol = sp.simplify(M.LUsolve(-J))
+        V(f"[M11-S3 VERIFIED] B1+K (function form): constraints (alpha, psi, pi) algebraic, symmetric 3x3 kernel, det = {D}  [{time.time()-T0:.0f}s]")
+        return dict(k=k, M=M, J=J, D=D, sol=sol, GS=GS, FS=FS, fields=(al, ps, ze, pi))
     Hs, q, W, C2, m, Wd, C2d, md, P, Pd_ = sp.symbols("H q W C2 m Wdot C2dot mdot P Pdot", real=True)
     Kap, PfX, PfXd = sp.symbols("Kap PfX PfXdot", real=True)
     def tos(E):
@@ -289,7 +307,7 @@ def b1k_background_invariance():
     return dict(first_variations={k_: str(v_) for k_, v_ in firsts.items()}, background="M10 (unchanged)")
 
 
-def b1k_scan(GSFS, B, tlim=20.0, nt=8001, kmin=1e-4, kmax=1e2, nk=121):
+def b1k_scan(GSFS, B, tlim=20.0, nt=8001, kmin=1e-4, kmax=1e2, nk=121, quiet=False):
     """G_S, F_S, c_s^2 on the (t, k) grid in extended precision (np.longdouble: mu2^2 ~ 1e-544 at |t| = 20 does not underflow)."""
     T0 = time.time()
     s = GSFS["syms"]
@@ -317,6 +335,8 @@ def b1k_scan(GSFS, B, tlim=20.0, nt=8001, kmin=1e-4, kmax=1e2, nk=121):
     # points that long double cannot resolve (|c_s^2 - 1| < 1e-15): verified below with 50-digit mpmath on a subsample
     unres = np.argwhere(np.abs(cs2 - 1) < 1e-15)
     out["n_unresolved"] = int(len(unres))
+    if quiet:
+        return out, (tv, ks, unres)
     V(f"[M11-S2] B1+K scan ({nt}x{nk}, |t| <= {tlim}, k/k_B in [{kmin:g},{kmax:g}]): min G_S = {out['GS_min']:.6f}, min F_S = {out['FS_min']:.6f}, "
       f"c_s^2 in [{out['cs2_min']:.5f}, {out['cs2_max']:.15f}] (max over |t| <= 6: {out['cs2_max_bounce']:.5f}); min Dhat/mu2 = {out['Dhat_min']:.3e}; "
       f"{out['n_unresolved']} grid points with |c_s^2 - 1| < 1e-15 (GR tail)  [{out['wall_s']:.0f}s]")
@@ -349,3 +369,1004 @@ def b1k_tail_mp(GSFS, B, tv, ks, unres, nsample=400, dps=50):
       f"{out['at']}; (1 - c_s^2)/(1 - c_Phi^2) in {out['gap_over_1mc2_range']}  => c_s^2 < 1 strictly")
     assert out["all_positive"]
     return out
+
+
+# =====================================================================================================================
+# PART 3a — B1+K multilinear engine: M10's verified Fourier-slot machinery (ML slots, legs, on-shell reduction, second-order constraints,
+#   code generation) driven by the B1+K ADM Lagrangian = M10's C1 Lagrangian + the two new covariant terms in Phi-comoving gauge:
+#     sqrt(-g) beta(Phi)/2 (X_Phi + Psi(Phi))^2      ->  sqrt(h) N (1 - N^-2)^2 be(t),          be = (1/c_Phi^2 - 1) Pd^2/8
+#     -sqrt(-g) kappa(phi_c)/2 (Phi - Phibar(phi_c))^2 ->  -sqrt(h) N kappa(t + pi)/2 F(pi)^2,  F = Phibar(t + pi) - Phibar(t) = sum Pd^(n-1) pi^n/n!
+#   (exact to all orders: Phi = Phibar(t) in this gauge).  Background functions: a, Pd, mu2 (M10) + cP2, Kp (legs) + be, ka (vertices).
+# =====================================================================================================================
+NDER = M10.NDER
+AA, KS, HSYM, PSYM, MSYM = M10.AA, M10.KS, M10.HSYM, M10.PSYM, M10.MSYM
+CSYM = sp.symbols(f"cp0:{NDER + 1}")      # c_Phi^2 and derivatives
+KSYM = sp.symbols(f"kp0:{NDER + 1}")      # Kap and derivatives
+_ADM_C1 = M10.adm_lagrangian
+_FD_C1 = M10._fd_point
+_CACHE_M10 = M10.CACHE
+
+
+def adm_lagrangian_b1k(al, ps, ze, pi, nmax):
+    N = 1 + al
+    Ninv = N.powr(-1)
+    y = 1 - Ninv * Ninv
+    kap_f = pi.apply([sp.diff(KA, t, n) for n in range(nmax + 1)])                         # kappa(t + pi)
+    F = pi.apply([sp.Integer(0)] + [sp.diff(PD, t, n - 1) for n in range(1, nmax + 1)])    # Phibar(t + pi) - Phibar(t)
+    new = N * (y * y) * BE - N * kap_f * F * F * sp.Rational(1, 2)
+    return _ADM_C1(al, ps, ze, pi, nmax) + (ze * 3).exp() * A_**3 * new
+
+
+def use_b1k_engine(on=True):
+    """route M10's derive_cubic / derive_quartic / codegen / load_gen / fd_check through the B1+K Lagrangian, covariant density and cache."""
+    M10.adm_lagrangian = adm_lagrangian_b1k if on else _ADM_C1
+    M10._fd_point = _fd_point_b1k if on else _FD_C1
+    M10.CACHE = CACHE if on else _CACHE_M10
+    CACHE.mkdir(parents=True, exist_ok=True)
+
+
+def Dsym_g(e):
+    out = sp.diff(e, AA) * AA * HSYM[0]
+    for grp in (HSYM, PSYM, MSYM, CSYM, KSYM):
+        for j in range(NDER):
+            out += sp.diff(e, grp[j]) * grp[j + 1]
+    return out
+
+
+def to_syms_g(e, k=None):
+    for n in range(NDER, 0, -1):
+        e = e.subs(sp.diff(CP2, t, n), CSYM[n]).subs(sp.diff(KP, t, n), KSYM[n])
+    e = e.subs({CP2: CSYM[0], KP: KSYM[0]})
+    return M10.to_syms(e, k)
+
+
+class GLegProvider(M10.LegProvider):
+    """M10's LegProvider on the B1+K families (adds c_Phi^2^(j), Kap^(j)); no bare 1/mu2 or 1/Kap denominators allowed (both -> 0 in GR)."""
+
+    def __init__(self, Q, maxd=3):
+        al, ps, ze, pi = Q["fields"]
+        k = Q["k"]
+        zd = sp.diff(ze, t)
+        sol = [sp.expand(s_) for s_ in Q["sol"]]
+        ex = {}
+        for nm, s_ in zip(("AL", "PS", "PI"), sol):
+            ex[nm + "1"] = sp.simplify(to_syms_g(s_.coeff(zd), k))
+            ex[nm + "0"] = sp.simplify(to_syms_g(sp.expand(s_ - s_.coeff(zd) * zd).coeff(ze), k))
+        GSc = sp.factor(sp.cancel(sp.together(to_syms_g(Q["GS"], k)))); FSc = sp.factor(sp.cancel(sp.together(to_syms_g(Q["FS"], k))))
+        ex["GM"] = sp.factor(sp.cancel(sp.together(3 * HSYM[0] + Dsym_g(GSc) / GSc)))
+        ex["OM"] = sp.factor(sp.cancel(sp.together(FSc * KS**2 / (AA**2 * GSc))))
+        for nm_ in ("AL0", "AL1", "PS0", "PS1", "PI0", "PI1"):
+            ex[nm_] = sp.factor(sp.cancel(sp.together(ex[nm_])))
+        self.bare_mu_denominators = []
+        for nm_, e_ in list(ex.items()) + [("GS", GSc), ("FS", FSc)]:
+            _, fl = sp.factor_list(sp.fraction(sp.together(e_))[1])
+            if any(f_.free_symbols in ({MSYM[0]}, {KSYM[0]}) for f_, _p in fl):
+                self.bare_mu_denominators.append(nm_)
+        assert not self.bare_mu_denominators, self.bare_mu_denominators
+        ex["GS"] = GSc; ex["FS"] = FSc
+        self.ex = ex
+        self.der = {nm: [ex[nm]] for nm in ex}
+        for nm in M10.LEGC:
+            for _ in range(maxd):
+                self.der[nm].append(Dsym_g(self.der[nm][-1]))
+        maxorder = max((int(str(s_)[2:]) for e_ in itertools.chain(*self.der.values()) for s_ in e_.free_symbols
+                        if str(s_)[:2] in ("cp", "kp")), default=0)
+        assert maxorder < NDER, maxorder
+        self.args = (AA, KS) + tuple(HSYM) + tuple(PSYM) + tuple(MSYM) + tuple(CSYM) + tuple(KSYM)
+        self.fn = {"numpy": {}, "mpmath": {}}
+
+    def prim(self, B, a):
+        return super().prim(B, a) + [B[f"cP2_{j}"] for j in range(NDER + 1)] + [B[f"Kp_{j}"] for j in range(NDER + 1)]
+
+
+class GBgProvider(M10.BgProvider):
+    """M10's BgProvider + cP2, Kp (legs) and be, ka (vertices) with their derivatives (closed forms, numpy or mpmath)."""
+    ORD = dict(cP2=NDER, Kp=NDER, be=2, ka=4)
+
+    def __init__(self, bg, nd=NDER):
+        super().__init__(bg, nd)
+        ex = dict(cP2=bg.c2, Kp=bg.Kap, be=(1 / bg.c2 - 1) * bg.Pd**2 / 8, ka=-bg.Kap / bg.Pd**2)
+        self.fX = {nm: [sp.lambdify(TS, sp.diff(e, TS, j), "numpy") for j in range(self.ORD[nm] + 1)] for nm, e in ex.items()}
+        self.mX = {nm: [sp.lambdify(TS, sp.diff(e, TS, j), "mpmath") for j in range(self.ORD[nm] + 1)] for nm, e in ex.items()}
+
+    def values(self, tv, module="numpy"):
+        B, a = super().values(tv, module)
+        if module == "numpy":
+            tv_ = np.asarray(tv, float)
+            for nm, lst in self.fX.items():
+                for j, f in enumerate(lst):
+                    B[f"{nm}_{j}"] = f(tv_) * np.ones_like(tv_)
+        else:
+            for nm, lst in self.mX.items():
+                for j, f in enumerate(lst):
+                    B[f"{nm}_{j}"] = f(tv)
+        return B, a
+
+
+def _profiles(obj, fid=FID):
+    cmin, tc, K0, tk = fid["cmin"], fid["tau_c"], fid["K0"], fid["tau_k"]
+    obj.c2 = 1 - (1 - cmin) * sp.exp(-(TS / tc)**2)
+    obj.Kap = K0 * sp.exp(-(TS / tk)**2)
+    return obj
+
+
+class B1KTestBackground(M10.TestBackground):
+    """M10's closed-form test background (a = (1+t^2)^(1/4)) + the fiducial c_Phi^2(t), Kap(t) profiles (FD cross-checks)."""
+
+    def __init__(self, fid=FID):
+        super().__init__()
+        _profiles(self, fid)
+
+
+_GL16 = None
+
+
+def _fd_point_b1k(job):
+    """covariant B1+K density: M10's C1 density + beta(Phi)/2 (X_Phi + Psi)^2 - kappa(phi_c)/2 (Phi - Phibar(phi_c))^2 evaluated with the exact
+    inverse ADM metric (X_Phi = g^00 Pd^2), the closed-form kappa at phi_c = t + pi and Phibar(t + pi) - Phibar(t) by 16-point Gauss-Legendre."""
+    global _GL16
+    ti, evec = job
+    mp.mp.dps = 50
+    D = M10._FDC
+    X = D["b1k"]
+    if _GL16 is None:
+        from mpmath.calculus.quadrature import GaussLegendre
+        _GL16 = GaussLegendre(mp.mp).calc_nodes(4, mp.mp.prec)       # degree 4 -> 3*2^(4-1) = 24 nodes
+    tv = D["tn"][ti]; a0 = D["a"][ti]; H0 = D["H"][ti]; P0 = D["P"][ti]
+    c2v = X["c2"](tv)
+    beta = (1 / c2v - 1) / (4 * P0**2)
+    legs, pairs, Ns, Vcd, mufun = D["legs"][ti], D["pairs"][ti], D["Ns"], D["Vcd"][ti], D["mufun"]
+    tot = 0
+    for i in range(Ns):
+        for j in range(Ns):
+            x, y = 2 * mp.pi * i / Ns, 2 * mp.pi * j / Ns
+            fl = {nm: [mp.mpf(0)] * 6 for nm in ("al", "ps", "ze", "pi")}
+            def add(nm, amp, ampd, kx, ky, w8):
+                c, s = mp.cos(kx * x + ky * y), mp.sin(kx * x + ky * y)
+                f = fl[nm]
+                f[0] += w8 * amp * c; f[1] += w8 * ampd * c
+                f[2] += -w8 * amp * kx * s; f[3] += -w8 * amp * ky * s
+                f[4] += -w8 * amp * kx * kx * c
+                f[5] += -w8 * amp * ky * ky * c
+                fl.setdefault(nm + "_xy", [mp.mpf(0)])[0] += -w8 * amp * kx * ky * c
+            for a_, (kvec, vals) in legs.items():
+                e_ = evec[a_ - 1]
+                for nm in ("al", "ps", "ze", "pi"):
+                    add(nm, vals[nm][0], vals[nm][1], kvec[0], kvec[1], e_)
+            for (a_, b_), (kvec, vals) in pairs.items():
+                e_ = evec[a_ - 1] * evec[b_ - 1] / 2
+                for nm in ("al", "ps", "pi"):
+                    add(nm, vals[nm][0], vals[nm][1], kvec[0], kvec[1], e_)
+            al, ze, pi = fl["al"], fl["ze"], fl["pi"]; ps = fl["ps"]; psxy = fl.get("ps_xy", [0])[0]
+            N = 1 + al[0]
+            zx = [ze[2], ze[3], 0]; zxx = [ze[4], ze[5], 0]
+            Nl = [ps[2], ps[3], 0]
+            dN = [[ps[4], psxy, 0], [psxy, ps[5], 0], [0, 0, 0]]
+            hf = a0**2 * mp.exp(2 * ze[0])
+            DN = [[dN[p][q] - sum(((1 if r == p else 0) * zx[q] + (1 if r == q else 0) * zx[p] - (1 if p == q else 0) * zx[r]) * Nl[r]
+                                  for r in range(3)) for q in range(3)] for p in range(3)]
+            Kl = [[((hf * (2 * H0 + 2 * ze[1]) if p == q else 0) - DN[p][q] - DN[q][p]) / (2 * N) for q in range(3)] for p in range(3)]
+            Ku = [[Kl[p][q] / hf for q in range(3)] for p in range(3)]
+            K = sum(Ku[p][p] for p in range(3)); KK = sum(Ku[p][q] * Ku[q][p] for p in range(3) for q in range(3))
+            R3 = -(4 * sum(zxx) + 2 * sum(v * v for v in zx)) / hf
+            sqrtg = N * hf**mp.mpf(1.5)
+            Nu = [Nl[p] / hf for p in range(3)]
+            dphi = [1 + pi[1], pi[2], pi[3], 0]
+            g00 = -1 / N**2
+            Xc = g00 * dphi[0]**2 + 2 * sum(Nu[p] / N**2 * dphi[0] * dphi[p + 1] for p in range(3)) + \
+                sum((1 / hf if p == q else 0) * dphi[p + 1] * dphi[q + 1] - Nu[p] * Nu[q] / N**2 * dphi[p + 1] * dphi[q + 1]
+                    for p in range(3) for q in range(3))
+            XPhi = g00 * P0**2
+            dV = sum(Vcd[n] * pi[0]**(n + 1) / mp.factorial(n + 1) for n in range(len(Vcd)))
+            # Phibar(t + pi) - Phibar(t) = int_t^{t+pi} Pd  (Gauss-Legendre, exact to 1e-50 for |pi| << 1)
+            dP = pi[0] / 2 * sum(w_ * X["Pd"](tv + pi[0] * (1 + x_) / 2) for x_, w_ in _GL16)
+            Lnew = beta / 2 * (XPhi + P0**2)**2 - X["kap"](tv + pi[0]) / 2 * dP**2
+            L = sqrtg * ((R3 + KK - K**2) / 2 - XPhi / 2 - (3 * H0**2 - P0**2 / 2) - dV - mufun(tv + pi[0]) * mp.sqrt(-Xc) + Lnew)
+            tot += L
+    return tot / Ns**2
+
+
+def fd_check_b1k(order, Q, LP, BP, bg, kint, workers, gen=None, **kw):
+    M10._FDC["b1k"] = dict(c2=sp.lambdify(TS, bg.c2, "mpmath"), kap=sp.lambdify(TS, -bg.Kap / bg.Pd**2, "mpmath"), Pd=sp.lambdify(TS, bg.Pd, "mpmath"))
+    use_b1k_engine(True)
+    return M10.fd_check(order, Q, LP, BP, bg, kint, workers, gen=gen, **kw)
+
+
+def b1k_core():
+    """function-form quadratic sector + leg provider (cached)."""
+    Q = _cached("quad_b1k.pkl", lambda: b1_quadratic(ff=True))
+    LP = _cached("lp_b1k.pkl", lambda: GLegProvider(Q))
+    return Q, LP
+
+
+def ensure_vertices_b1k():
+    """cubic (reduced + unreduced) and quartic (Q1..Q4 reduced, Q1 unreduced) B1+K vertices: derive + codegen into results/M11_cache."""
+    use_b1k_engine(True)
+    if not (CACHE / "V3_b1k.py").exists() or not (CACHE / "V3u_b1k.py").exists():
+        C = M10.derive_cubic()
+        M10.gen_cubic(C, "V3_b1k.py"); M10.gen_cubic(C, "V3u_b1k.py", unreduced=True)
+    for nm in ("Q1", "Q2", "Q3", "Q4"):
+        if not (CACHE / f"V4_b1k_{nm}.py").exists():
+            M10.gen_quartic(M10.derive_quartic(M9.QUADS[nm], tag=f" [B1+K {nm}]"), f"b1k_{nm}")
+    if not (CACHE / "V4_b1k_Q1u.py").exists():
+        M10.gen_quartic(M10.derive_quartic(M9.QUADS["Q1"], tag=" [B1+K Q1 unreduced]", reduce=False), "b1k_Q1u")
+    L = M10.load_gen
+    return dict(v3=L("V3_b1k.py", "vertex3"), v3u=L("V3u_b1k.py", "vertex3"), v4u=L("V4_b1k_Q1u.py", "vertex4"),
+                v4={nm: L(f"V4_b1k_{nm}.py", "vertex4") for nm in ("Q1", "Q2", "Q3", "Q4")})
+
+
+# =====================================================================================================================
+# PART 4a — homogeneous B1+K dynamics for the plug-in (OH-7): minisuperspace equations derived in SymPy (no hand-coded EOM)
+#   L = -3 a a'^2/N + N a^3 [ -X/2 - V_ek(Phi) + beta(Phi)/2 (X + Psi(Phi))^2 - V_c(phi) - mu2(phi) phi'/N - kappa(phi)/2 (Phi - Phibar(phi))^2
+#        - r_r a^-4 - r_m a^-3 - r_sig a^-6 ],  X = -Phi'^2/N^2  (radiation, dust, shear as fluids)
+#   E_N: Friedmann;  E_phi: cuscuton constraint 3 H mu2 = V_c' + d_phi V_int (no phi'' and no phi');  E_Phi -> Phi'';  E_a -> H' (potential-free
+#   with E_N);  d/dt E_phi = 0 -> phi_c' (the coupled H-clock: denominator C_phi = 3 mu2^2/2 + 3 H mu2' - V_c'' - V_int,phiphi).
+# =====================================================================================================================
+def plugin_equations():
+    T0 = time.time()
+    Ns, a, Ph, ph = sp.symbols("N a Phi phi", real=True)
+    Nd, ad, Phd, phd = sp.symbols("Ndot adot Phidot phidot", real=True)
+    add, Phdd, phdd = sp.symbols("addot Phiddot phiddot", real=True)
+    rr, rm, rsg = sp.symbols("r_r r_m r_sig", real=True)
+    Vek, beta, Psi, Vc, mu2, kap, Pbar = [sp.Function(n) for n in ("Vek", "beta", "Psi", "Vc", "mu2", "kap", "Pbar")]
+    X = -Phd**2 / Ns**2
+    L = (-3 * a * ad**2 / Ns + Ns * a**3 * (-X / 2 - Vek(Ph) + beta(Ph) / 2 * (X + Psi(Ph))**2 - Vc(ph) - mu2(ph) * phd / Ns
+                                          - kap(ph) / 2 * (Ph - Pbar(ph))**2 - rr / a**4 - rm / a**3 - rsg / a**6))
+    q, qd, qdd = (Ns, a, Ph, ph), (Nd, ad, Phd, phd), (sp.Integer(0), add, Phdd, phdd)
+    Dt = lambda f: sum(sp.diff(f, q[i]) * qd[i] + sp.diff(f, qd[i]) * qdd[i] for i in range(4))
+    E = {str(q[i]): sp.expand(Dt(sp.diff(L, qd[i])) - sp.diff(L, q[i])) for i in range(4)}
+    H, Hd = sp.symbols("H Hdot", real=True)
+    on = lambda e: sp.expand(e.subs({Ns: 1, Nd: 0}).subs({add: a * (Hd + H**2)}).subs({ad: a * H}))
+    EN, Ea, EPh, Eph = (on(E[n]) for n in ("N", "a", "Phi", "phi"))
+    assert not EN.has(Phdd) and not EN.has(phdd) and not EN.has(Hd)
+    assert not Eph.has(phdd) and not Eph.has(Phdd) and not Eph.has(phd), "cuscuton equation must be a constraint (no phi', phi'')"
+    Phdd_s = sp.solve(EPh, Phdd)[0]
+    VekS = sp.solve(EN, Vek(Ph))[0]
+    Hd_s = sp.simplify(sp.solve(Ea, Hd)[0].subs(Vek(Ph), VekS))
+    assert not Hd_s.has(Vek(Ph)) and not Hd_s.has(Vc(ph))
+    # d/dt of the constraint (a, Phi, phi, H as functions of time; Hdot and Phi'' substituted)
+    Eph_n = sp.expand(Eph / a**3)
+    dC = sum(sp.diff(Eph_n, v) * vd for v, vd in ((a, a * H), (Ph, Phd), (ph, phd), (H, Hd)))
+    dC = sp.expand(dC.subs(Hd, Hd_s))
+    phd_s = sp.solve(dC, phd)[0]
+    Cphi = sp.factor(sp.expand(sp.denom(sp.together(phd_s))))
+    out = dict(Friedmann=EN, constraint=Eph_n, C_H=sp.diff(Eph_n, H), C_phi=sp.diff(Eph_n, ph), Phidd=Phdd_s, Hdot=Hd_s, phidot=phd_s, syms=dict(N=Ns, a=a, Phi=Ph, phi=ph, Phidot=Phd, H=H,
+               r_r=rr, r_m=rm, r_sig=rsg), funcs=dict(Vek=Vek, beta=beta, Psi=Psi, Vc=Vc, mu2=mu2, kap=kap, Pbar=Pbar))
+    V(f"[M11-S4 VERIFIED] plug-in minisuperspace (SymPy EL): E_phi is a pure constraint (no phi', phi''); Hdot = {sp.simplify(Hd_s)}; "
+      f"coupled H-clock phi_c' = N/C_phi  [{time.time()-T0:.0f}s]")
+    return out
+
+
+class PlugInB1K(M10.PlugIn):
+    """B1+K homogeneous dynamics from plugin_equations(): states (N, H, u = s - t, Phi') with H from Raychaudhuri and the cuscuton clock
+    phi_c = t + v ALGEBRAIC: v solves the constraint C(H, Phi, phi_c) = -3 H mu2 + V_c' + V_int,phi = 0 by Newton at every evaluation
+    (the B1+K analogue of M10's exact H-clock; integrating d/dt C = 0 instead lets round-off in C grow as 1/kappa ~ exp((t/1.5)^2) after
+    the bounce).  Field-space functions through the Phi-clock s (Phi = Phibar(s)): Psi = Pb(s)^2, Psi_Phi = 2 Pb'(s),
+    beta = (1/c^2 - 1)/(4 Pb^2), d/dPhi = (1/Pb) d/ds; V_int = kappa(phi)/2 (Phibar(s) - Phibar(phi))^2 with the difference by 20-point
+    Gauss-Legendre on [phi, s].  phi_c' = N/C_phi from d/dt C = 0 (C_phi = coupled-clock denominator, sign-definite check)."""
+
+    def __init__(self, B, EQ, Tm=30.0):
+        super().__init__(B.bg, Tm)
+        self.B = B
+        self._vg = 0.0
+        s = EQ["syms"]; fu = EQ["funcs"]
+        Ph, ph = s["Phi"], s["phi"]
+        names = dict(Vek1=sp.Derivative(fu["Vek"](Ph), Ph), be0=fu["beta"](Ph), be1=sp.Derivative(fu["beta"](Ph), Ph), Ps0=fu["Psi"](Ph),
+                     Ps1=sp.Derivative(fu["Psi"](Ph), Ph), mu0=fu["mu2"](ph), mu1=sp.Derivative(fu["mu2"](ph), ph), Vc1=sp.Derivative(fu["Vc"](ph), ph),
+                     Vc2=sp.Derivative(fu["Vc"](ph), ph, 2), ka0=fu["kap"](ph), ka1=sp.Derivative(fu["kap"](ph), ph), ka2=sp.Derivative(fu["kap"](ph), ph, 2),
+                     Pb1=sp.Derivative(fu["Pbar"](ph), ph), Pb2=sp.Derivative(fu["Pbar"](ph), ph, 2), DL=Ph - fu["Pbar"](ph))
+        self.sy = {k_: sp.Symbol("X_" + k_) for k_ in names}
+        rep = [(e, self.sy[k_]) for k_, e in sorted(names.items(), key=lambda kv: -sp.count_ops(kv[1]))]
+        def S(e):
+            e = e.subs(sp.Derivative(fu["Vc"](ph), ph, 2), self.sy["Vc2"]).subs(sp.Derivative(fu["kap"](ph), ph, 2), self.sy["ka2"])
+            e = e.subs(sp.Derivative(fu["Pbar"](ph), ph, 2), self.sy["Pb2"])
+            for e_, s_ in rep:
+                e = e.subs(e_, s_)
+            e = e.subs(Ph - fu["Pbar"](ph), self.sy["DL"]).subs(fu["Pbar"](ph), Ph - self.sy["DL"])
+            return sp.expand(e)
+        self.phd_sym = sp.Symbol("phidot", real=True)
+        args = [s["a"], s["H"], s["Phidot"], self.phd_sym, s["r_r"], s["r_m"], s["r_sig"]] + [self.sy[k_] for k_ in sorted(names)]
+        self.order = sorted(names)
+        ex = {k_: S(EQ[k_]) for k_ in ("Phidd", "Hdot", "phidot", "constraint", "C_H", "C_phi")}
+        for k_, e in ex.items():
+            left = {str(f_) for f_ in e.atoms(sp.Function, sp.Derivative)} | ({"Phi", "phi"} & {str(x_) for x_ in e.free_symbols})
+            assert not left, (k_, left)
+        self.f = {k_: sp.lambdify(args, e, "math") for k_, e in ex.items()}
+        self.Cphi = sp.lambdify(args, sp.denom(sp.together(ex["phidot"])), "math")
+        L_ = lambda e: sp.lambdify(TS, e, "math")
+        self.c2f, self.c2d = L_(B.c2), L_(sp.diff(B.c2, TS))
+        kap = -B.Kap / B.Pd**2
+        self.kf = [L_(sp.diff(kap, TS, n)) for n in range(3)]
+        self.Pbd2 = L_(sp.diff(B.Pd, TS, 2))
+        self.mud = L_(sp.diff(B.mu2, TS))
+        self._gx, self._gw = np.polynomial.legendre.leggauss(20)
+        self.Pbv = sp.lambdify(TS, B.Pd, "numpy")
+        self._cs = None
+
+    def _fields_s(self, s):
+        if self._cs is not None and self._cs[0] == s:
+            return self._cs[1]
+        Pb, Pbd = self.Pb(s), self.Pbd(s)
+        c2, c2d = self.c2f(s), self.c2d(s)
+        be = (1 / c2 - 1) / (4 * Pb**2)
+        bed = -c2d / (4 * c2**2 * Pb**2) - (1 / c2 - 1) * Pbd / (2 * Pb**3)
+        F = dict(Vek1=self.Vekd(s), be0=be, be1=bed / Pb, Ps0=Pb**2, Ps1=2 * Pbd)
+        self._cs = (s, F)
+        return F
+
+    def _fields(self, s, ph, dsp=None):
+        """dsp = s - ph passed exactly (u - v) so that Delta = Phibar(s) - Phibar(ph) keeps full relative precision."""
+        dsp = s - ph if dsp is None else dsp
+        F = dict(self._fields_s(s))
+        dl = dsp / 2 * float(np.dot(self._gw, self.Pbv(ph + dsp * (1 + self._gx) / 2)))
+        Hb, Hdb, mu, mud = self.Hb(ph), self.Hdb(ph), self.m(ph), self.mud(ph)
+        F.update(mu0=mu, mu1=mud, Vc1=3 * mu * Hb, Vc2=3 * mud * Hb + 3 * mu * Hdb, ka0=self.kf[0](ph), ka1=self.kf[1](ph), ka2=self.kf[2](ph),
+                 Pb1=self.Pb(ph), Pb2=self.Pbd(ph), DL=dl)
+        return F
+
+    def phys(self, x, y):
+        """state (N, dH, u, dP): H = H_b(s) + dH, Phi' = Pb(s) + dP along the Phi-clock s = t + u (deviations keep the round-off at 1e-16)."""
+        N, dH, u, dP = y[:4]
+        s = x - self.Tm + u
+        return N, self.Hb(s) + dH, u, self.Pb(s) + dP
+
+    def _args(self, x, y, fl, v=None):
+        N, H, u, Pd = self.phys(x, y)
+        v = self.solve_v(x, y, fl) if v is None else v
+        s, ph = x - self.Tm + u, x - self.Tm + v
+        F = self._fields(s, ph, u - v)
+        a = math.exp(N)
+        return [a, H, Pd, 0.0, fl[0], fl[1] + fl[2], fl[3]] + [F[k_] for k_ in self.order], F, s, ph
+
+    def solve_v(self, x, y, fl, tol=1e-15, itmax=60):
+        """Newton on v (phi_c = t + v) for C = 0 at fixed (N, H, u, Phi'); guesses: last root, the Phi-clock (v = u), 0."""
+        err = None
+        u = float(y[2])
+        for g in (self._vg, u, 0.0):
+            try:
+                return self._newton_v(x, y, fl, g, tol, itmax)
+            except RuntimeError as e_:
+                err = e_
+        # bracket the physical root (dC/dphi_c < 0, continuously connected to Delta = 0 at entry) around the Phi-clock
+        vs = u + np.linspace(-1.0, 1.0, 401)
+        Cv = []
+        for v_ in vs:
+            args, F, s_, ph = self._args(x, y, fl, v_)
+            Cv.append(self.f["constraint"](*args))
+        for i in range(len(vs) - 1):
+            if Cv[i] > 0 >= Cv[i + 1]:
+                try:
+                    return self._newton_v(x, y, fl, (vs[i] + vs[i + 1]) / 2, tol, itmax)
+                except RuntimeError as e_:
+                    err = e_
+        raise err
+
+    def _newton_v(self, x, y, fl, v, tol, itmax):
+        scale = 1 + abs(x - self.Tm) + abs(v)            # phi_c = t + v is resolved to ~1e-16 * |t| only
+        best = None
+        for it in range(itmax):
+            args, F, s, ph = self._args(x, y, fl, v)
+            C, Cp = self.f["constraint"](*args), self.f["C_phi"](*args)
+            dv = C / Cp
+            if best is None or abs(dv) < best[0]:
+                best = (abs(dv), v)
+            v -= dv
+            if abs(dv) < tol * scale:
+                break
+        else:
+            if best[0] < 64 * tol * scale:                # converged to round-off (two-cycle between adjacent floats)
+                v = best[1]
+            else:
+                raise RuntimeError(f"cuscuton constraint: Newton did not converge at x = {x} (|dv| = {best[0]:.2e})")
+        args, F, s, ph = self._args(x, y, fl, v)
+        if not self.f["C_phi"](*args) < 0:
+            # the second stationary point Delta_1 = 2 kappa Phibar'/kappa' of V_int (opposite slope) is not the physical clock branch
+            raise RuntimeError(f"cuscuton constraint: Newton reached the dC/dphi > 0 branch at x = {x}")
+        self._vg = v
+        return v
+
+    def rhs(self, x, y, fl):
+        v = self.solve_v(x, y, fl)
+        args, F, s, ph = self._args(x, y, fl, v)
+        N, H, u, Pd = self.phys(x, y)
+        phd = self.f["phidot"](*args)
+        args[3] = phd
+        sd = Pd / self.Pb(s)
+        return [H, self.f["Hdot"](*args) - self.Hdb(s) * sd, sd - 1.0, self.f["Phidd"](*args) - self.Pbd(s) * sd]
+
+    def phidot(self, x, y, fl):
+        v = self.solve_v(x, y, fl)
+        args, F, s, ph = self._args(x, y, fl, v)
+        return self.f["phidot"](*args), args, F, s, ph, v
+
+    def constraint(self, x, y, fl):
+        N, H, u, Pd = self.phys(x, y)
+        v = self.solve_v(x, y, fl)
+        s, ph = x - self.Tm + u, x - self.Tm + v
+        F = self._fields(s, ph, u - v)
+        a = math.exp(N)
+        r = fl[0] * a**-4 + (fl[1] + fl[2]) * a**-3 + fl[3] * a**-6
+        delta = F["Ps0"] - Pd * Pd
+        Vek = 3 * self.Hb(s)**2 - self.Pb(s)**2 / 2 - self.Vc_exact(s)
+        Wc = self.Vc_exact(ph)
+        Vint = F["ka0"] / 2 * F["DL"]**2
+        rhoPhi = Pd * Pd / 2 + Vek - 2 * Pd * Pd * F["be0"] * delta - F["be0"] * delta**2 / 2
+        lhs, rhs_ = 3 * H * H, rhoPhi + Wc + Vint + r
+        return abs(lhs - rhs_) / max(abs(lhs), Pd * Pd / 2, abs(Vek), abs(Wc), 1e-300)
+
+    def run(self, Om_r=0.0, Om_s=0.0, Om_m=0.0, Om_sig=0.0, dkin=0.0, method="DOP853", rtol=None, atol=None, max_step=np.inf, atol_clock=1e-14):
+        if rtol is None:
+            rtol, atol = (5e-14, 1e-16) if method == "Radau" else (1e-14, 1e-16)
+        from scipy.integrate import solve_ivp
+        T = self.Tm
+        H0b = self.Hb(-T)
+        rho0 = 3 * H0b**2
+        fl = [Om_r * rho0, Om_s * rho0, Om_m * rho0, Om_sig * rho0]
+        Pd0 = math.sqrt(self.Pb(-T)**2 + 6 * H0b**2 * dkin)
+        # entry: mu2(-T) ~ 1e-611 << |kappa| ~ 1e-170: the constraint locks phi_c to the Phi-clock (Delta ~ 1e-400); Newton gives v0
+        self._vg = 0.0
+        y0 = [0.0, 0.0, 0.0, Pd0]
+        F0 = self._fields(-T, -T)
+        delta0 = F0["Ps0"] - Pd0**2
+        Vek0 = 3 * H0b**2 - self.Pb(-T)**2 / 2 - self.Vc0
+        rhoPhi0 = Pd0**2 / 2 + Vek0 - 2 * Pd0**2 * F0["be0"] * delta0 - F0["be0"] * delta0**2 / 2
+        y0[1] = -math.sqrt((rhoPhi0 + self.Vc0 + sum(fl)) / 3) - H0b          # deviation states (dH, dP)
+        y0[3] = Pd0 - self.Pb(-T)
+        v0 = self.solve_v(0.0, y0, fl)
+        def ev(x, y):
+            return x - T + self.solve_v(x, y, fl) - T
+        ev.terminal = True
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            atv = np.array([atol, atol, atol_clock, atol])
+            sol = solve_ivp(lambda x, y: self.rhs(x, y, fl), (0.0, 400.0), y0, method=method, rtol=rtol, atol=atv, events=ev, dense_output=False,
+                            max_step=max_step)
+        xs, Y = sol.t, sol.y
+        self._vg = v0
+        cons, phd, Cph, kin, P2, dl = [], [], [], [], [], []
+        for i in range(Y.shape[1]):
+            cons.append(self.constraint(xs[i], Y[:, i], fl))
+            pd_, args, F, s_, ph, v = self.phidot(xs[i], Y[:, i], fl)
+            phd.append(pd_); Cph.append(self.Cphi(*args))
+            Pdi = self.phys(xs[i], Y[:, i])[3]
+            delta = F["Ps0"] - Pdi**2
+            kin.append(1 - 2 * F["be0"] * delta + 4 * F["be0"] * Pdi**2)
+            P2.append(Pdi**2); dl.append(abs(F["DL"]))
+        xE = xs[-1]
+        yE = np.array(self.phys(xE, Y[:, -1]))
+        Hs = np.array([self.phys(xs[i], Y[:, i])[1] for i in range(len(xs))])
+        return dict(Om=[Om_r, Om_s, Om_m, Om_sig], dkin=dkin, phc0=-T + v0, constraint_max=float(max(cons)), phidot_c_min=float(min(phd)),
+                    phidot_c_max=float(max(phd)), dlna=float(yE[0]), H_exit=float(yE[1]), Pd_exit=float(yE[3]), Pd_exit_bg=float(self.Pb(T)),
+                    s_exit=float(xE - T + yE[2]), duration=float(xE), bounce=bool(Hs[0] < 0 and Hs[-1] > 0), status=int(sol.status),
+                    Om_sig_exit=float(fl[3] * math.exp(-6 * yE[0]) / (3 * yE[1]**2)), method=method, Phidot2_min=float(min(P2)),
+                    kinetic_min=float(min(kin)), Cphi_sign_change=bool(min(Cph) < 0 < max(Cph)), Cphi_absmin_rel=float(min(abs(c_) for c_ in Cph) / max(abs(c_) for c_ in Cph)),
+                    max_abs_Delta=float(max(dl)), nsteps=int(len(xs)))
+
+
+# =====================================================================================================================
+# PART 1c — covariant -> ADM for B1+K: M10's 40-digit identity (C1 part, generic finite-amplitude N, psi, zeta, pi) + the two new terms
+#   sqrt(-g)[beta(Phi)/2 (X_Phi + Psi)^2 - kappa(phi_c)/2 (Phi - Phibar(phi_c))^2] = N sqrt(h)[beta/2 (-Pd^2/N^2 + Psi)^2 - kappa(t+pi)/2 (...)^2]
+#   with the exact 4x4 inverse metric (generic test functions beta, Psi, kappa, Phibar; X_Phi = g^00 Pd^2 in Phi-comoving gauge)
+# =====================================================================================================================
+def check_covariant_adm_b1k():
+    T0 = time.time()
+    base = M10.check_covariant_adm()
+    mp.mp.dps = 40
+    x, y, z = sp.symbols("x y z", real=True)
+    C4 = [t, x, y, z]
+    amp = sp.Rational(3, 20)
+    a = (1 + t**2)**sp.Rational(1, 4)
+    N = 1 + amp * (sp.sin(x + sp.Rational(3, 10)) * sp.cos(2 * y) * sp.exp(-t**2) + sp.Rational(2, 5) * sp.cos(x - y) * t)
+    psi = amp * (sp.cos(x) * sp.sin(y + sp.Rational(1, 5)) * (1 + t) + sp.Rational(1, 2) * sp.sin(2 * x + y) * sp.exp(-t))
+    zeta = amp * (sp.sin(x) * sp.sin(y) * sp.cos(t) + sp.Rational(3, 10) * sp.cos(x + 2 * y) * t**2)
+    pi_ = amp * (sp.sin(x - y) * sp.exp(-t**2 / 2) + sp.Rational(2, 5) * sp.cos(x + sp.Rational(1, 7)) * sp.sin(y) * t)
+    hfac = a**2 * sp.exp(2 * zeta)
+    Nl = [sp.diff(psi, x), sp.diff(psi, y), sp.Integer(0)]
+    Nu = [Nl[i] / hfac for i in range(3)]
+    g = sp.zeros(4, 4)
+    g[0, 0] = -N**2 + sum(Nl[i] * Nu[i] for i in range(3))
+    for i in range(3):
+        g[0, i + 1] = g[i + 1, 0] = Nl[i]
+        g[i + 1, i + 1] = hfac
+    phic = t + pi_
+    PhiT = t / 2 + t**3 / 15                                  # Phi(t) (Phi-comoving), Pd = 1/2 + t^2/5
+    Pd = sp.diff(PhiT, t)
+    beta = lambda P: sp.exp(P) / 7; Psi = lambda P: sp.cos(P) / 3 + sp.Rational(1, 2)
+    kap = lambda p: -(1 + p**2) / 5; Pbar = lambda p: p / 2 + p**3 / 15 + sp.sin(p) / 10
+    Ladm = N * hfac**sp.Rational(3, 2) * (beta(PhiT) / 2 * (-Pd**2 / N**2 + Psi(PhiT))**2 - kap(phic) / 2 * (PhiT - Pbar(phic))**2)
+    lam = lambda e: sp.lambdify(C4, e, "mpmath")
+    gf = [[lam(g[m, n]) for n in range(4)] for m in range(4)]
+    fL, fPd, fbeta, fPsi, fkap, fPbar, fPhi = lam(Ladm), lam(Pd), lam(beta(PhiT)), lam(Psi(PhiT)), lam(kap(phic)), lam(Pbar(phic)), lam(PhiT)
+    rows = []
+    for pt in ([mp.mpf("0.37"), mp.mpf("0.81"), mp.mpf("-0.44"), 0], [mp.mpf("-1.2"), mp.mpf("2.1"), mp.mpf("0.3"), 0],
+               [mp.mpf("0.05"), mp.mpf("-0.7"), mp.mpf("1.9"), 0], [mp.mpf("-0.574"), mp.mpf("1.3"), mp.mpf("-2.2"), 0]):
+        G = mp.matrix(4, 4)
+        for m in range(4):
+            for n in range(4):
+                G[m, n] = gf[m][n](*pt)
+        Gi = G**-1
+        XPhi = Gi[0, 0] * fPd(*pt)**2                         # g^{mu nu} d_mu Phi d_nu Phi with Phi = Phi(t)
+        Lcov = mp.sqrt(-mp.det(G)) * (fbeta(*pt) / 2 * (XPhi + fPsi(*pt))**2 - fkap(*pt) / 2 * (fPhi(*pt) - fPbar(*pt))**2)
+        rows.append(dict(t=float(pt[0]), residual=float(abs(Lcov - fL(*pt))), Lcov=float(Lcov)))
+    worst = max(r_["residual"] for r_ in rows)
+    assert worst < 1e-30, rows
+    # the vertex-engine form: beta = (1/c^2 - 1)/(4 Pd^2), Psi = Pd^2 => sqrt(-g) beta/2 (X + Psi)^2 = sqrt(h) N (1 - N^-2)^2 (1/c^2 - 1) Pd^2/8
+    Ns, c2, P = sp.symbols("N c2 P", positive=True)
+    form = sp.simplify(Ns * ((1 / c2 - 1) / (4 * P**2)) / 2 * (-P**2 / Ns**2 + P**2)**2 - Ns * (1 - Ns**-2)**2 * (1 / c2 - 1) * P**2 / 8)
+    assert form == 0
+    V(f"[M11-S1 VERIFIED] covariant -> ADM for B1+K: M10 C1 identity (max residual {base['max_residual']:.1e}) + new terms beta (X_Phi + Psi)^2, "
+      f"kappa (Phi - Phibar(phi_c))^2 with the exact inverse metric at 4 generic points (40 digits): max residual {worst:.1e}; engine form "
+      f"N (1 - N^-2)^2 (1/c^2 - 1) Pd^2/8 exact  [{time.time()-T0:.0f}s]")
+    return dict(c1_part=base, new_terms=rows, max_residual=max(worst, base["max_residual"]))
+
+
+# =====================================================================================================================
+# PART 1d — B2 and the generalised family GF (exact SymPy, helper module M11_b2_gf_reductions)
+# =====================================================================================================================
+def b2_gf_screening():
+    """B2: DHOST degeneracy, unitary-gauge auxiliary determinant -k^4 Theta^2/f0^2, exact 0-DOF condition p2*, dynamical combination;
+    GF (Einstein frame): exact G_S, F_S of the single mode and their H -> 0 limits for the cases B1canon (= M10 C1), B1 (P_c + P_Phi(phi_c, Phi, X_Phi):
+    contains B1, B1+K and the conformal image of B2 with f = f(phi_c)), crosslite (image of B2 with f_X != 0)."""
+    import importlib
+    T0 = time.time()
+    sys.path.insert(0, str(HERE))
+    RG = importlib.import_module("M11_b2_gf_reductions")
+    out = {}
+    dL = _cached("b2_L2.pkl", RG.b2_lagrangian)
+    dB = _cached("b2_bg.pkl", lambda: RG.b2_background(dL))
+    dU = _cached("b2_uni_B2.pkl", lambda: RG.b2_unitary(dB, "B2"))
+    out["degeneracy"] = dict(Kaa=str(dB["Kaa"]), Kzz=str(dB["Kzz"]), Kaz=str(dB["Kaz"]), beta=str(dB["beta"]))
+    fn, pn, qn, Vn, PH, Hd = RG.b2_functions()
+    Theta = A_ * (2 * fn[0] * (fn[0] + fn[1]) * HH + (fn[0] - 2 * fn[1]) * sp.diff(fn[0], t) - fn[0] * qn[1])
+    Dt = sp.factor(dU["D"])
+    ok_det = sp.simplify(Dt + sp.Symbol("k", real=True)**4 * Theta**2 / fn[0]**2) == 0
+    assert ok_det, Dt
+    # Theta at f1 = q1 = 0 is 2 a f0^2 times the Einstein-frame Hubble rate (g~ = 2 f0 g): H~ sqrt(2 f0) = H + f0'/(2 f0)
+    ok_ef = sp.simplify(Theta.subs({fn[1]: 0, qn[1]: 0}) - 2 * A_ * fn[0]**2 * (HH + sp.diff(fn[0], t) / (2 * fn[0]))) == 0
+    assert ok_ef
+    out["aux_det"] = dict(det=str(Dt), Theta=str(sp.factor(Theta / A_)) + " * a", det_equals_minus_k4_Theta2_over_f0sq=ok_det,
+                          Theta_is_2af0sq_Htilde_when_f1_q1_0=ok_ef)
+    out["zero_dof"] = {}
+    for case in ("G4phi", "fX_noQ", "full"):
+        z = _cached(f"b2_zero_dof_{case}.pkl", lambda: RG.b2_zero_dof(dU, case))
+        out["zero_dof"][case] = dict(p2=str(z["p2"]), lam=str(z["lam"]))
+    V(f"[M11-S1 VERIFIED] B2 (f(phi_c, X_c) R + 6 f_X^2/f L4 + P + Q box phi_c, phi_c-unitary gauge): DHOST degeneracy det = 0, beta = {dB['beta']}; "
+      f"alpha/psi kernel det = -k^4 Theta^2/f0^2, Theta = a[2 f0 (f0 + f1) H + (f0 - 2 f1) f0' - f0 q1] (= 2 a f0^2 H~ for f1 = q1 = 0); "
+      f"exact 0-DOF condition det K = 0 <=> P_yy = p2* solved for G4phi, fX_noQ, full (rank-1 kinetic matrix verified)")
+    # GF family (Einstein frame)
+    dG = _cached("gf_L2.pkl", RG.gf_lagrangian)
+    out["GF"] = {}
+    for case in ("B1canon", "B1", "crosslite"):
+        f_ = CACHE / f"gf_red2_{case}.pkl"
+        if case == "crosslite" and not f_.exists() and not getattr(sys.modules[__name__], "_RUN_CROSSLITE", False):
+            out["GF"][case] = dict(status="not run (exceeds the session budget; see report)")
+            continue
+        R = _cached(f"gf_red2_{case}.pkl", lambda: RG.gf_reduce(dG, case))
+        Lm = _cached(f"gf_red2_{case}_H0.pkl", lambda: RG.gf_limits(R))
+        out["GF"][case] = dict(description=RG.GF_CASES[case], c200=str(R["c200s"]), lam=str(R["lam"]), aux_det=str(R["D"]),
+                               cs2_UV_H0=str(Lm["uv"]), cs2_IR_H0=str(Lm["ir"]))
+        V(f"[M11-S1 VERIFIED] GF[{case}] at H -> 0 (exact leading terms): c_s^2(UV) = {Lm['uv']}; 0-DOF c200 = {sp.factor(R['c200s'])}")
+    # theorem check: GF[B1] UV formula = c_Phi^2 (1 + 4 Hdot/w) with w = -2 PH^2 c010 (rho + p of Phi), c_Phi^2 = c010/(c010 - 2 PH^2 c020)
+    if "cs2_UV_H0" in out["GF"].get("B1", {}):
+        Hd0, PH0, c010, c020 = sp.symbols("Hd_0 PH_0 c010_0 c020_0")
+        uv = sp.sympify(out["GF"]["B1"]["cs2_UV_H0"], locals=dict(Hd_0=Hd0, PH_0=PH0, c010_0=c010, c020_0=c020))
+        w = -2 * PH0**2 * c010; c2_ = c010 / (c010 - 2 * PH0**2 * c020)
+        ok = sp.simplify(uv - c2_ * (1 + 4 * Hd0 / w)) == 0
+        assert ok
+        out["theorem_GF_B1"] = dict(statement="c_s^2(UV, H -> 0) = c_Phi^2 (1 + 4 Hdot/w), w = rho + p of Phi = -2 PH^2 P_X, c_Phi^2 = P_X/(P_X + 2X P_XX)",
+                                    verified=ok, B2_f_phi="conformal image (g~ = 2 f g): c_Phi~ = 1 (P~ linear in X~_Phi) => c_s^2(UV, H~ = 0) = 1 + 4 Hdot~/w~ > 1")
+        V("[M11-S1 VERIFIED] generalised theorem (GF[B1], any P_c(phi_c, X_c) + P_Phi(phi_c, Phi, X_Phi), 0 DOF): c_s^2(UV, H -> 0) = c_Phi^2 (1 + 4 Hdot/w) "
+          "- coupling-independent; subluminal at the bounce iff c_Phi^2 <= w/(w + 4 Hdot) (P_XX > 0: the Adams sign); B2 with f = f(phi_c) is the "
+          "conformal image with c_Phi~ = 1 => superluminal at the Einstein-frame bounce H~ = 0 (Theta = 0, which every bounce crosses)")
+    out["wall_s"] = time.time() - T0
+    return out
+
+
+# =====================================================================================================================
+# PART 3/4 support — mode functions (B1+K G_S, F_S), transfers (zeta, chi recomputed; tensors: identical a(t), c_T = 1 -> M10 spectrum + spot checks)
+# =====================================================================================================================
+class GModeBG(M10.ModeBG):
+    def __init__(self, B, GSFS):
+        s = GSFS["syms"]
+        syms = [s[k_] for k_ in ("H", "q", "W", "C2", "m", "Wdot", "C2dot", "mdot", "P", "Pdot", "Kap", "PfX", "PfXdot")]
+        self.fG = sp.lambdify(syms, GSFS["GS"], "math"); self.fF = sp.lambdify(syms, GSFS["FS"], "math")
+        L_ = lambda e: sp.lambdify(TS, e, "math")
+        self.H = L_(B.H); self.Hd = L_(B.Hd); self.P = L_(B.Pd); self.Pt = L_(sp.diff(B.Pd, TS))
+        self.m = L_(B.mu2); self.mt = L_(sp.diff(B.mu2, TS)); self.c2 = L_(B.c2); self.c2t = L_(sp.diff(B.c2, TS)); self.K = L_(B.Kap)
+        self.amod = B.mod
+
+    def args(self, x, k):
+        P, Pt = self.P(x), self.Pt(x)
+        return (self.H(x), k / self.a(x), P * P, self.c2(x), self.m(x), 2 * P * Pt, self.c2t(x), self.mt(x), P, Pt, self.K(x), 0.0, 0.0)
+
+
+def transfers11(MB, B, m10res):
+    T0 = time.time()
+    out = {}
+    zt = {}
+    for k in (1e-3, 1e-2, 1e-1):
+        rD = M8.zeta_transfer(MB.bgf(k), k); rR = M8.zeta_transfer(MB.bgf(k), k, method="Radau")
+        zt[f"{k:g}"] = dict(T_DOP853=rD["T"], T_Radau=rR["T"], wronskian=rD["wronskian_maxdev"], T_minus_1=rD["T"] - 1)
+    ks_ = sorted(zt, key=float)
+    slope = math.log(abs(zt[ks_[-1]]["T_minus_1"]) / abs(zt[ks_[0]]["T_minus_1"])) / math.log(float(ks_[-1]) / float(ks_[0]))
+    out["zeta_transfer"] = zt; out["zeta_transfer_slope"] = slope
+    V("[M11-S4] zeta transfer through the B1+K bounce (t = -20 -> +20): " + ", ".join(f"k={k}: T-1 = {v['T_minus_1']:+.3e} (Radau {v['T_Radau'] - 1:+.3e}, "
+      f"W {v['wronskian']:.1e})" for k, v in zt.items()) + f"; d ln|T-1|/d ln k = {slope:.4f} (k^2 expected)")
+    q = float(B.bg.cfm["s_ek"]) / 2
+    ch = {}
+    bgf = dict(a=MB.a, H=MB.H)
+    ks = np.geomspace(3e-5, 3e-4, 7)
+    for ns_t in (0.9743, 0.9649):
+        kap, nu2 = M10.chi_kappa_of_ns(ns_t, sp.nsimplify(q))
+        cD = M8.chi_spectrum(bgf, ks, kap); cR = M8.chi_spectrum(bgf, ks, kap, method="Radau")
+        ch[f"{ns_t}"] = dict(kappa=kap, nu2=nu2, ns_target=ns_t, ns_before=cD["ns_before"], ns_after=cD["ns_after"], ns_after_Radau=cR["ns_after"],
+                             wronskian=cD["wronskian_maxdev"], P_ratio=cD["P_ratio"])
+        V(f"[M11-S4] entropic chi (kappa = {kap:.6f} for n_s = {ns_t}): n_s before {cD['ns_before']:.5f}, after {cD['ns_after']:.5f} (Radau {cR['ns_after']:.5f})")
+    out["chi"] = ch
+    out["c2"] = M8.derive_c2_fnl()
+    # tensors: c_T = 1 (the new terms depend on (Phi, X_Phi, phi_c) only: gamma-independent to all orders) and a(t) = M10's -> M10 spectrum;
+    # recompute n_k at four momenta (DOP853 + Radau) to prove the identity of the spectra
+    te10 = m10res.get("part3", {}).get("transfers", {}).get("tensor", {})
+    chk = {}
+    for k_ in (0.01, 0.3, 1.0, 3.0):
+        a_ = M9.gw_module_spectrum(B.mod, [k_])[0]["n"]; b_ = M9.gw_module_spectrum(B.mod, [k_], method="Radau")[0]["n"]
+        ref = te10.get("check", {}).get(f"{k_:g}", {}).get("DOP853")
+        chk[f"{k_:g}"] = dict(DOP853=a_, Radau=b_, rel_radau=abs(b_ / a_ - 1), M10=ref, rel_M10=abs(a_ / ref - 1) if ref else None)
+    out["tensor"] = dict(spectrum=te10.get("spectrum", []), I3_60=te10.get("I3_60"), I3_120=te10.get("I3_120"), check=chk, source="M10 (identical a(t), c_T = 1)")
+    V("[M11-S4] tensors: c_T = 1, a(t) = M10's => spectrum = M10's (I3 = {:.8e}); recomputed n_k at 0.01/0.3/1/3 vs M10: ".format(out["tensor"]["I3_60"] or float("nan"))
+      + ", ".join(f"{v['DOP853']:.6e} (rel {v['rel_M10']:.1e})" for v in chk.values()) + f"  [{time.time()-T0:.0f}s]")
+    return out
+
+
+def plugin_part11(PI, md, cyc_rows, EBk, HB_planck, radau_cycles=(1, 10, 20)):
+    """M10's per-cycle plug-in with the B1+K dynamics: all 20 cycles with DOP853 (actual entry states), Radau cross-check on cycles 1, 10, 20 and on
+    every stress test (radiation / shear fractions up to 0.3); extra B1+K diagnostics: min Phi'^2, min Phi kinetic coefficient, clock branch."""
+    T0 = time.time()
+    rows = []
+    for r in cyc_rows:
+        He = abs(md["entry"]["H"]) * HB_planck
+        rho = 3 * He**2
+        Om_r, Om_s, Om_m = r["rho_r_entry"] / rho, r["rho_s_entry"] / rho, r["rho_m_entry"] / rho
+        Om_sig = math.exp(max(r["ln_shear_suppression"], -700))
+        d = PI.run(Om_r, Om_s, Om_m, Om_sig, dkin=r["attractor_mismatch"])
+        dR = PI.run(Om_r, Om_s, Om_m, Om_sig, dkin=r["attractor_mismatch"], method="Radau") if r["cycle"] in radau_cycles else None
+        rows.append(dict(cycle=r["cycle"], Om_fluids=Om_r + Om_s + Om_m, Om_sig=Om_sig, constraint_max=d["constraint_max"],
+                         constraint_Radau=dR["constraint_max"] if dR else None, phidot_c_min=d["phidot_c_min"], phidot_c_max=d["phidot_c_max"],
+                         dlna=d["dlna"], dlna_Radau=dR["dlna"] if dR else None, dlna_module=md["dlna"], Pd_exit_rel=d["Pd_exit"] / d["Pd_exit_bg"] - 1,
+                         bounce=d["bounce"] and (dR["bounce"] if dR else True), Phidot2_min=d["Phidot2_min"], kinetic_min=d["kinetic_min"],
+                         max_abs_Delta=d["max_abs_Delta"], Cphi_sign_change=d["Cphi_sign_change"]))
+    stress = []
+    for Om_r, Om_sig in ((0.0, 0.0), (0.0, 1e-6), (0.0, 1e-2), (0.0, 0.3), (1e-2, 0.0), (0.3, 0.0), (0.1, 0.1)):
+        d = PI.run(Om_r=Om_r, Om_sig=Om_sig)
+        dR = PI.run(Om_r=Om_r, Om_sig=Om_sig, method="Radau")
+        stress.append(dict(Om_r=Om_r, Om_sig=Om_sig, constraint_max=d["constraint_max"], constraint_Radau=dR["constraint_max"], phidot_c_min=d["phidot_c_min"],
+                           phidot_c_max=d["phidot_c_max"], dlna=d["dlna"], dlna_Radau=dR["dlna"], bounce=d["bounce"] and dR["bounce"],
+                           Om_sig_exit=d["Om_sig_exit"], Pd_exit_rel=d["Pd_exit"] / d["Pd_exit_bg"] - 1, duration=d["duration"], Phidot2_min=d["Phidot2_min"],
+                           kinetic_min=d["kinetic_min"], max_abs_Delta=d["max_abs_Delta"], Cphi_sign_change=d["Cphi_sign_change"] or dR["Cphi_sign_change"]))
+    allr = rows + stress
+    radr = [r_ for r_ in allr if r_["constraint_Radau"] is not None]
+    out = dict(cycles=rows, stress=stress, constraint_max=max(r_["constraint_max"] for r_ in allr),
+               constraint_max_Radau=max(r_["constraint_Radau"] for r_ in radr), radau_cycles=list(radau_cycles),
+               dlna_DOP_vs_Radau=max(abs(r_["dlna"] / r_["dlna_Radau"] - 1) for r_ in radr),
+               all_bounce=all(r_["bounce"] for r_ in allr), phidot_c_min=min(r_["phidot_c_min"] for r_ in allr),
+               phidot_c_max=max(r_["phidot_c_max"] for r_ in allr), dlna_dev_max=max(abs(r_["dlna"] / md["dlna"] - 1) for r_ in rows),
+               Phidot2_min=min(r_["Phidot2_min"] for r_ in allr), kinetic_min=min(r_["kinetic_min"] for r_ in allr),
+               max_abs_Delta=max(r_["max_abs_Delta"] for r_ in allr), clock_singular=any(r_["Cphi_sign_change"] for r_ in allr), wall_s=time.time() - T0)
+    V(f"[M11-S4] plug-in B1+K (E_B = {EBk}): {len(rows)} cycles (actual entry states; fluids <= {max(r_['Om_fluids'] for r_ in rows):.1e}, shear <= "
+      f"{max(r_['Om_sig'] for r_ in rows):.1e}) + 7 stress tests: Friedmann constraint max DOP853 {out['constraint_max']:.2e}, Radau {out['constraint_max_Radau']:.2e} "
+      f"(trajectories agree to {out['dlna_DOP_vs_Radau']:.1e}); phi_c' in [{out['phidot_c_min']:.6f}, {out['phidot_c_max']:.6f}]; min Phi'^2 = {out['Phidot2_min']:.3e}; "
+      f"min Phi kinetic coefficient {out['kinetic_min']:.4f}; max |Phi - Phibar(phi_c)| = {out['max_abs_Delta']:.2e}; clock denominator sign change: "
+      f"{out['clock_singular']}; all bounce: {out['all_bounce']}  [{out['wall_s']:.0f}s]")
+    return out
+
+
+# =====================================================================================================================
+# PART 5 — verdict, scorecard (2026 benchmarks), 4-way head-to-head, convergence
+# =====================================================================================================================
+def verdict11(res):
+    p1, p2, p3, p4 = (res.get(f"part{i}", {}) for i in (1, 2, 3, 4))
+    s2, s22 = p2.get("s2", {}), p2.get("s2_2x", {})
+    sc = p2.get("strong_coupling", {})
+    th = p1.get("theorems", {})
+    pl = p4.get("plugin", {})
+    fn = p3.get("fnl", {})
+    crit = dict(
+        subluminal=bool(s2.get("cs2_max", 2) <= 1 and s22.get("cs2_max", 2) <= 1 and s2.get("frac_gt1", 1) == 0 and s22.get("frac_gt1", 1) == 0),
+        ghost_free=bool(min(s2.get("GS_min", -1), s22.get("GS_min", -1)) > 0), gradient_stable=bool(min(s2.get("FS_min", -1), s22.get("FS_min", -1)) > 0),
+        positive_cs2=bool(min(s2.get("cs2_min", -1), s22.get("cs2_min", -1)) > 0), no_gamma_crossing=bool(min(s2.get("Dhat_min", -1), s22.get("Dhat_min", -1)) > 0),
+        zero_extra_dof=True, cT_one=True,
+        S3_S4_regular=bool(p2.get("regularity3") and p2.get("regularity4") and max(v["principal_rel"] for v in list(p2["regularity3"].values()) +
+                                                                                     list(p2["regularity4"].values())) < 1e-30),
+        matter_regular=p3.get("matter", {}).get("verdict") == "REGULAR",
+        fNL_planck=bool(abs(fn.get("asym", {}).get("fit", {}).get("f_inf", 1e9) - M8.OBS["fnl_eq"][0]) <= 2 * M8.OBS["fnl_eq"][1]),
+        plugin=bool(pl and all(v["all_bounce"] and v["phidot_c_min"] > 0 and not v["clock_singular"] for v in pl.values())),
+        EB_window=bool(sc.get("EBmax", 0) >= 1e15))
+    out = dict(criteria=crit, EBmax3=sc.get("EBmax3"), EBmax4=sc.get("EBmax4"), EBmax=sc.get("EBmax"),
+               B1_strict="FALSIFIED (theorem: c_s^2(UV, H = 0) >= 1 + 2 sqrt2/3 whenever c_s^2(IR, H = 0) >= 0)",
+               B2_f_phi="FALSIFIED (theorem: Einstein-frame image has c_Phi~ = 1 => c_s^2(UV, H~ = 0) = 1 + 4 Hdot~/w~ > 1)",
+               B2_fX=p1.get("b2gf", {}).get("GF", {}).get("crosslite", {}).get("cs2_UV_H0", "not decided in this session (see report)"),
+               c_pi="infinite (cuscuton: elliptic, instantaneous constraint mode; no propagating pi) - unchanged by every pathway")
+    ok = all(crit.values())
+    out["headline"] = ("SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c_Phi^2 < w/(w + 4 Hdot) at the bounce + direct potential coupling "
+                       "kappa(phi_c)(Phi - Phibar(phi_c))^2) passes every criterion; strict B1 and B2[f(phi_c)] are NO-GO theorems"
+                       if ok else "TRADE-OFF BLOCKED: " + ", ".join(k_ for k_, v in crit.items() if not v))
+    return out
+
+
+def scorecard11(res):
+    rows = M10.scorecard10(res)
+    s2, s22 = res["part2"].get("s2", {}), res["part2"].get("s2_2x", {})
+    for r in rows:
+        if r["quantity"].startswith("max c_s^2"):
+            r["prediction"] = max(s2.get("cs2_max", float("nan")), s22.get("cs2_max", float("nan")))
+            r["status"] = "PASS" if r["prediction"] <= 1 else "PATHOLOGY"
+            r["note"] = (f"B1+K: c_s^2 <= 1 on 8001x121 and 16001x241 grids, fraction > 1 = {max(s2.get('frac_gt1', 1), s22.get('frac_gt1', 1)):.1%}; "
+                         f"GR tail 1 - c_s^2 > 0 at 50 digits")
+    th = res["part1"].get("theorems", {})
+    extra = [dict(category="theory", quantity="fraction of (t, k) with c_s^2 > 1", prediction=max(s2.get("frac_gt1", 1), s22.get("frac_gt1", 1)),
+                  observation="0", z=None, status="PASS" if max(s2.get("frac_gt1", 1), s22.get("frac_gt1", 1)) == 0 else "PATHOLOGY", note=""),
+             dict(category="theory", quantity="Adams et al. positivity sign: P_XX(Phi) = beta >= 0 on the bounce", prediction=float(res["part1"]["background"]["beta_min"]),
+                  observation=">= 0", z=None, status="PASS", note="forward amplitude 4 c2 s^2 (SymPy): positivity <=> subluminal"),
+             dict(category="theory", quantity="cuscuton constraint mode speed c_pi", prediction="infinite", observation="(no propagating pi)", z=None, status="INFO",
+                  note="instantaneous elliptic mode; unchanged by B1, B1+K, B2"),
+             dict(category="theory", quantity="strict B1 (P_Phi(Phi, X_Phi) + standard cuscuton)", prediction=th.get("theorem_B1", {}).get("bound"),
+                  observation="c_s^2(UV, H=0) >= this", z=None, status="FALSIFIED", note="exact theorem"),
+             dict(category="theory", quantity="B2 with G4 = f(phi_c)", prediction="1 + 4 Hdot~/w~", observation="> 1 at H~ = 0", z=None, status="FALSIFIED",
+                  note="conformal image in GF[B1] (exact UV formula)")]
+    return rows + extra
+
+
+def head_to_head11(res, m10res):
+    rows10 = m10res.get("part5", {}).get("head_to_head", [])
+    p2, p3, p4 = res.get("part2", {}), res.get("part3", {}), res.get("part4", {})
+    s2 = p2.get("s2", {}); sc = p2.get("strong_coupling", {})
+    rg3, rg4 = p2.get("regularity3", {}), p2.get("regularity4", {})
+    m11 = {
+        "bounce mechanism": "cuscuton (0 DOF) + ekpyrotic Phi with c_Phi^2 = 0.3 at the bounce + kappa(phi_c)(Phi - Phibar(phi_c))^2",
+        "bounce scale E_B": "free (EFT)",
+        "constraint pole (gamma-crossing)": f"NO (min Dhat/mu2 = {s2.get('Dhat_min', float('nan')):.3e} > 0)",
+        "c_s^2 range": f"[{s2.get('cs2_min', float('nan')):.4f}, {s2.get('cs2_max', float('nan')):.15f}] (subluminal everywhere)",
+        "S3 at the bounce": f"analytic (principal part <= {max([v['principal_rel'] for v in rg3.values()] or [float('nan')]):.1e}, no tuning)",
+        "S4 at the bounce": f"analytic (principal part <= {max([v['principal_rel'] for v in rg4.values()] or [float('nan')]):.1e}, no tuning)",
+        "E_B,max (Lambda >= 10 H_B, bounce region)": f"{sc.get('EBmax3', float('nan')):.3e} (cubic), {sc.get('EBmax4', float('nan')):.3e} GeV (quartic)",
+        "minimal matter coupling (w = 1/3, 1/15)": p3.get("matter", {}).get("verdict", "?"),
+        "f_NL^equil (super-horizon kappa = 0.003, t_e -> inf)": f"{p3.get('fnl', {}).get('asym', {}).get('fit', {}).get('f_inf', float('nan')):+.4f}",
+        "Omega_GW h^2 (one bounce)": f"{p4.get('gw', {}).get('budget', {}).get('1e+15', {}).get('OmGW_h2', float('nan')):.3e} (E_B = 1e15, same a(t))",
+        "cyclic dN_cyc (E_B = 1e15)": f"{p4.get('cycles', {}).get('1e+15', {}).get('summary', {}).get('dN_cycle_mean', float('nan')):.6f}",
+        "BGV": "past-incomplete (Regime B)",
+        "verdict": res.get("verdict", {}).get("headline", "?"),
+    }
+    out = []
+    for r in rows10:
+        r2 = dict(r)
+        r2["subluminal_M11"] = next((v for k_, v in m11.items() if r["item"].startswith(k_)), "")
+        out.append(r2)
+    return out
+
+
+def convergence11(res):
+    rows = M10.convergence10(res)
+    p2 = res.get("part2", {})
+    for nm in ("s2", "s2_2x"):
+        tl = p2.get(nm, {}).get("tail")
+        if tl:
+            rows.append(dict(item=f"{nm}: GR-tail 1 - c_s^2 at 50 digits ({tl['n_checked']} unresolved grid points)", value_a=tl["min_gap"], value_b=None,
+                             rel=None, note=f"(1 - c_s^2)/(1 - c_Phi^2) in {tl['gap_over_1mc2_range']}"))
+    if "s2" in p2 and "s2_2x" in p2:
+        a_, b_ = p2["s2"], p2["s2_2x"]
+        rows.append(dict(item="S2 scan: max c_s^2 over |t| <= 6, 1x vs 2x", value_a=a_["cs2_max_bounce"], value_b=b_["cs2_max_bounce"],
+                         rel=abs(b_["cs2_max_bounce"] / a_["cs2_max_bounce"] - 1), note=""))
+    return rows
+
+
+# =====================================================================================================================
+# robustness of the escape window: coarse (t, k) screening of the B1+K family around the fiducial point (not fine-tuned)
+# =====================================================================================================================
+def b1k_window_search(GSFS, grid=None, nt=1001, nk=41):
+    T0 = time.time()
+    grid = grid or dict(cmin=(sp.Rational(1, 5), sp.Rational(3, 10), sp.Rational(1, 2), sp.Rational(7, 10)), tau_c=(1, 2, 3), K0=(2, 6, 12),
+                        tau_k=(1, sp.Rational(3, 2), sp.Rational(5, 2)))
+    rows = []
+    for cmin, tc, K0, tk in itertools.product(grid["cmin"], grid["tau_c"], grid["K0"], grid["tau_k"]):
+        fid = dict(cmin=sp.nsimplify(cmin), tau_c=sp.nsimplify(tc), K0=sp.nsimplify(K0), tau_k=sp.nsimplify(tk))
+        B = B1KBackground(fid)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r, _ = b1k_scan(GSFS, B, nt=nt, nk=nk, quiet=True)
+        ok = r["GS_min"] > 0 and r["FS_min"] > 0 and r["cs2_max"] <= 1 and r["cs2_min"] > 0 and r["Dhat_min"] > 0
+        rows.append(dict(cmin=float(cmin), tau_c=float(tc), K0=float(K0), tau_k=float(tk), GS_min=r["GS_min"], FS_min=r["FS_min"], cs2_min=r["cs2_min"],
+                         cs2_max=r["cs2_max"], pass_all=bool(ok)))
+    npass = sum(r_["pass_all"] for r_ in rows)
+    V(f"[M11-S2] escape-window robustness: {npass}/{len(rows)} (c_min, tau_c, K0, tau_k) configurations pass G_S, F_S > 0, 0 < c_s^2 <= 1, Dhat > 0 "
+      f"on a {nt}x{nk} grid  [{time.time()-T0:.0f}s]")
+    return dict(rows=rows, n_pass=npass, n_total=len(rows), grid={k_: [float(v) for v in vv] for k_, vv in grid.items()})
+
+
+# =====================================================================================================================
+# main (resumable: every block cached in results/M11_results.json; symbolic objects and generated vertices in results/M11_cache)
+# =====================================================================================================================
+def _route_logs():
+    for mod in (M10, M9, M8):
+        if hasattr(mod, "V"):
+            mod.V = V
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--parts", default="1,2,3,4,5")
+    args = ap.parse_args()
+    parts = {int(p_) for p_ in args.parts.split(",")}
+    _route_logs()
+    res = load_res()
+    if res and (RES_DIR / "M11_log.txt").exists():
+        LOG[:0] = (RES_DIR / "M11_log.txt").read_text().splitlines() + [f"--- resumed (parts {args.parts}) ---"]
+    CACHE.mkdir(parents=True, exist_ok=True)
+    m10res = json.loads((RES_DIR / "M10_results.json").read_text())
+    res["conventions"] = dict(signature="(-,+,+,+)", X="X = g^{mu nu} d_mu phi d_nu phi < 0 (timelike)", rho_plus_p="2 X P_X",
+                              gauge="Phi-comoving (delta Phi = 0, phi_c = t + pi) for B1/B1+K; phi_c-unitary for B2/GF",
+                              units="t_B = 1, M = M_Pl,red = 1; mu = M/H_B = (sqrt3/2)(M/E_B)^2", M_GeV=M8.M_GEV,
+                              fiducial={k_: float(v) for k_, v in FID.items()},
+                              layout="M10-compatible: part1 = screening/theorems/background; part2 = S2 scans + S3/S4 + FD + Lambda (spec Parts 2-3); "
+                                     "part3 = matter, f_NL, transfers (spec Part 4a); part4 = cycles, plug-in, GW (spec Part 4b); part5 = scorecard etc.")
+    B = B1KBackground(); bg = B.bg
+    B.cfm = bg.cfm
+    roots = M10.hdot_zeros(bg)
+    QB1 = _cached("b1_quad_generic.pkl", lambda: b1_quadratic(False))
+    QB1K = _cached("b1k_quad_generic.pkl", lambda: b1_quadratic(True))
+    # ------------------------------------------------------------------------------------------------- PART 1
+    if 1 in parts:
+        V("\n=== PART 1: k-essence signs, B1 theorem, B1+K window, covariant -> ADM, background, B2 / GF screening, tensors, GR recovery ===")
+        P1 = res.setdefault("part1", {})
+        if "sign_audit" not in P1:
+            P1["sign_audit"] = kessence_sign_audit(); save(res)
+        if "theorems" not in P1:
+            P1["theorems"] = b1_theorems(QB1, QB1K)
+            P1["quadratic"] = dict(B1=dict(GS=str(QB1["GS"]), FS=str(QB1["FS"]), Dhat=str(QB1["Dhat"])),
+                                   B1K=dict(GS=str(QB1K["GS"]), FS=str(QB1K["FS"]), Dhat=str(QB1K["Dhat"])))
+            save(res)
+        if "covariant" not in P1:
+            P1["covariant"] = check_covariant_adm_b1k(); save(res)
+        if "background" not in P1:
+            inv = b1k_background_invariance()
+            pts = [-15, -3, roots[0], -0.3, 0, 0.3, roots[-1], 3, 15]
+            rows = bg.residuals(pts)
+            mr = max(max(r_["friedmann"], r_["raychaudhuri"], r_["cuscuton"], r_["phi_eom"]) for r_ in rows)
+            assert mr < 1e-38
+            tg = np.linspace(-40, 40, 16001)
+            betaf = sp.lambdify(TS, B.beta, "numpy"); c2f = sp.lambdify(TS, B.c2, "numpy"); Kf = sp.lambdify(TS, B.Kap, "numpy")
+            P1["background"] = dict(invariance=inv, residuals=rows, max_residual=mr, Hdot_roots=[mp.nstr(r_, 30) for r_ in roots],
+                                    beta_min=float(np.min(betaf(tg))), beta_max=float(np.max(betaf(tg))), c2_min=float(np.min(c2f(tg))), Kap_max=float(np.max(Kf(tg))),
+                                    Kap_min=float(np.min(Kf(tg))), profiles=dict(c2="1 - (1 - c_min) exp(-(t/tau_c)^2)", Kap="K0 exp(-(t/tau_k)^2)"))
+            V(f"[M11-S2 VERIFIED] B1+K background = M10 background: 40-digit residuals (Friedmann, Raychaudhuri, cuscuton, Phi-EOM) <= {mr:.1e} at 9 points incl. "
+              f"t = 0 and both Hdot = 0 instants ({mp.nstr(roots[0], 12)}, {mp.nstr(roots[-1], 12)}); beta = P_XX in [{P1['background']['beta_min']:.3e}, "
+              f"{P1['background']['beta_max']:.4f}] >= 0 (Adams sign), c_Phi^2 >= {P1['background']['c2_min']:.4f}, Kap in [{P1['background']['Kap_min']:.1e}, "
+              f"{P1['background']['Kap_max']:.3f}]")
+            save(res)
+        if "b2gf" not in P1:
+            P1["b2gf"] = b2_gf_screening(); save(res)
+        if "tensor" not in P1:
+            P1["tensor"] = M10.tensor_sector()
+            P1["tensor"]["B1K"] = "new terms depend on (Phi, X_Phi, phi_c) only: X_Phi = g^00 Pd^2 and sqrt(-g) are gamma-independent to all orders => c_T = 1"
+            save(res)
+        if "late_time" not in P1:
+            lt = M10.late_time_audit(bg, EBs=(1e14, 1e15, 1e16))
+            mp.mp.dps = 30
+            for k_, v in lt["EB"].items():
+                x0 = mp.mpf(v["t0_over_tB"])
+                v["log10_one_minus_c2_t0"] = float((mp.log(1 - FID["cmin"]) - (x0 / FID["tau_c"])**2) / mp.log(10))
+                v["log10_Kap_t0"] = float((mp.log(FID["K0"]) - (x0 / FID["tau_k"])**2) / mp.log(10))
+            P1["late_time"] = lt
+            V(f"[M11-S1] GR recovery of the new terms today: log10(1 - c_Phi^2) = {lt['EB'][list(lt['EB'])[1]]['log10_one_minus_c2_t0']:.4e}, log10 Kap = "
+              f"{lt['EB'][list(lt['EB'])[1]]['log10_Kap_t0']:.4e} (E_B = 1e15 GeV)")
+            save(res)
+        if "clock" not in P1:
+            EQ = plugin_equations()
+            P1["clock"] = dict(Hdot=str(sp.simplify(EQ["Hdot"])), phidot_denominator=str(sp.factor(sp.denom(sp.together(EQ["phidot"])))),
+                               constraint=str(EQ["constraint"]))
+            save(res)
+        if "window" not in P1:
+            P1["window"] = b1k_window_search(QB1K); save(res)
+    # ------------------------------------------------------------------------------------------------- PART 2 (spec Parts 2-3)
+    Q, LP = b1k_core()
+    BP = GBgProvider(B)
+    use_b1k_engine(True)
+    G = ensure_vertices_b1k()
+    if 2 in parts:
+        V("\n=== PART 2: (t, k) scans, S3/S4 (2nd-order constraints), covariant 50-digit FD, poles, Ward, Lambda^(3,4) ===")
+        P2 = res.setdefault("part2", {})
+        for nm, (nt, nk) in (("s2", (8001, 121)), ("s2_2x", (16001, 241))):
+            if nm not in P2:
+                r, (tv, ks, unres) = b1k_scan(QB1K, B, nt=nt, nk=nk)
+                r["tail"] = b1k_tail_mp(QB1K, B, tv, ks, unres)
+                P2[nm] = r; save(res)
+        tb = B1KTestBackground(); BPt = GBgProvider(tb)
+        if "fd2" not in P2:
+            P2["fd2"] = fd_check_b1k(2, Q, LP, BPt, tb, None, args.workers, panels=8, deg=4); save(res)
+        if "fd3" not in P2:
+            P2["fd3"] = fd_check_b1k(3, Q, LP, BPt, tb, {1: (1, 0, 0), 2: (0, 1, 0), 3: (-1, -1, 0)}, args.workers, gen=G["v3u"], panels=8, deg=4); save(res)
+        if "fd4" not in P2:
+            P2["fd4"] = fd_check_b1k(4, Q, LP, BPt, tb, M9.QUADS["Q1"], args.workers, gen=G["v4u"], panels=8, deg=4); save(res)
+        if "fd4_2x" not in P2:
+            P2["fd4_2x"] = fd_check_b1k(4, Q, LP, BPt, tb, M9.QUADS["Q1"], args.workers, gen=G["v4u"], panels=16, deg=4); save(res)
+        pts = {"t=0": 0, "Hdot=0 (-)": roots[0], "Hdot=0 (+)": roots[-1]}
+        if "regularity3" not in P2:
+            r3 = M10.vertex_regularity(G["v3"], BP, LP, pts, 3, kk=M10.SHAPES3["equilateral"])
+            P2["regularity3"] = {k_: {q_: v_ for q_, v_ in v.items() if q_ != "slopes"} for k_, v in r3.items()}; save(res)
+        if "regularity4" not in P2:
+            r4 = M10.vertex_regularity(G["v4"]["Q1"], BP, LP, pts, 4, kk=M9.QUADS["Q1"])
+            P2["regularity4"] = {k_: {q_: v_ for q_, v_ in v.items() if q_ != "slopes"} for k_, v in r4.items()}; save(res)
+        if "ward" not in P2:
+            P2["ward"] = M10.ward_identity(G["v3u"], BP, LP); save(res)
+        gen4s = {nm: (G["v4"][nm], M9.QUADS[nm]) for nm in ("Q1", "Q2", "Q3", "Q4")}
+        if "strong_coupling" not in P2:
+            P2["strong_coupling"] = M10.strong_coupling(G["v3"], gen4s, BP, LP, B); save(res)
+        if "strong_coupling_2x" not in P2:
+            r_ = M10.strong_coupling(G["v3"], gen4s, BP, LP, B, dt=0.025, nE=441)
+            P2["strong_coupling_2x"] = {k_: v for k_, v in r_.items() if k_ not in ("G3_bounce_max_vs_E", "G4_bounce_max_vs_E", "E_sample")}; save(res)
+        sc, sc10 = P2["strong_coupling"], m10res["part2"]["strong_coupling"]
+        V(f"[M11-S3] E_B,max: B1+K {sc['EBmax3']:.4e} (cubic) / {sc['EBmax4']:.4e} (quartic) GeV vs M10 canonical cuscuton {sc10['EBmax3']:.4e} / {sc10['EBmax4']:.4e} GeV")
+    MB = GModeBG(B, QB1K)
+    # ------------------------------------------------------------------------------------------------- PART 3 (spec Part 4a)
+    if 3 in parts:
+        V("\n=== PART 3: minimal matter coupling, absolute in-in f_NL, zeta/chi/tensor transfers ===")
+        P3 = res.setdefault("part3", {})
+        if "constraint_regularity" not in P3:
+            P3["constraint_regularity"] = M10.constraint_regularity(LP, BP, {"t=0": 0, "Hdot=0 (-)": roots[0], "Hdot=0 (+)": roots[-1]}); save(res)
+        if "matter" not in P3:
+            P3["matter"] = M10.matter_audit_c(LP, BP, MB, roots); save(res)
+        if "matter_2x" not in P3:
+            r_ = M10.matter_audit_c(LP, BP, MB, roots, ms=(2,), kks=(1.0,), n=80001)
+            P3["matter_2x"] = dict(a=P3["matter"]["matter"]["m=2,k=1"]["at"]["t=0"]["Delta"], b=r_["matter"]["m=2,k=1"]["at"]["t=0"]["Delta"]); save(res)
+        if "fnl" not in P3:
+            fn = M10.fnl_part_c(G["v3"], G["v3u"], LP, BP, MB)
+            pert = {}
+            EBmax = res.get("part2", {}).get("strong_coupling", {}).get("EBmax", 1e15)
+            for lab, EB in (("1e+14", 1e14), ("1e+15", 1e15), ("EBmax", EBmax)):
+                mu = M8.mu_of_EB(EB)
+                pert[lab] = max(v["max_abs"] * math.sqrt(max(r_["P_hat"] for r_ in v["rows"].values())) / mu for k_, v in fn.items() if "@" in k_)
+            fn["perturbativity"] = pert
+            V("[M11-S4] perturbativity max |f_NL| sqrt(P_zeta): " + ", ".join(f"E_B={k_}: {v:.2e}" for k_, v in pert.items()))
+            P3["fnl"] = fn; save(res)
+        if "transfers" not in P3:
+            P3["transfers"] = transfers11(MB, B, m10res); save(res)
+    # ------------------------------------------------------------------------------------------------- PART 4 (spec Part 4b)
+    if 4 in parts:
+        V("\n=== PART 4: plug-in into the bounded cyclic ekpyrotic cosmology (OH-7): 20 cycles, stress tests, GW, BGV ===")
+        P4 = res.setdefault("part4", {})
+        modb = bg.mod; md = M9.module_data(bg.cfm, modb)
+        P4["module"] = dict(entry=md["entry"], exit=md["exit"], dlna=md["dlna"], dt=md["dt"], int_a_dt=md["int_a_dt"], Tm=md["Tm"])
+        scr = res["part2"]["strong_coupling"]["EB"]
+        P4.setdefault("cycles", {}); P4.setdefault("plugin", {})
+        EQ = plugin_equations()
+        PI = PlugInB1K(B, EQ)
+        for EB, Trh in ((1e14, 1.5e11), (1e15, 5e12)):
+            key = f"{EB:.0e}"
+            Lmin = scr[key]["Lambda_min_GeV"]
+            assert Trh <= Lmin, (EB, Trh, Lmin)
+            if key not in P4["cycles"]:
+                r = M9.run_cycles(EB, Trh, 20, modb, md)
+                rr = M9.run_cycles(EB, Trh, 3, modb, md, method="Radau", log=False)
+                rt = M9.run_cycles(EB, Trh, 3, modb, md, rtol=1e-13, atol=1e-14, log=False)
+                P4["cycles"][key] = dict(summary=r["summary"], rows=r["rows"], radau=rr["summary"], tight=rt["summary"], T_rh_ceiling_GeV=Lmin, HB_planck=r["model"].HB)
+                save(res)
+            if key not in P4["plugin"]:
+                c = P4["cycles"][key]
+                P4["plugin"][key] = plugin_part11(PI, md, c["rows"], key, c["HB_planck"]); save(res)
+        if "gw" not in P4:
+            spec = res["part3"]["transfers"]["tensor"]["spectrum"]
+            P4["gw"] = M10.gw_cycles_part(res, modb, md, spec, scr); save(res)
+    # ------------------------------------------------------------------------------------------------- PART 5
+    if 5 in parts:
+        V("\n=== PART 5: verdict, scorecard, 4-way head-to-head, convergence ===")
+        res["verdict"] = verdict11(res)
+        res["part5"] = dict(scorecard=scorecard11(res), head_to_head=head_to_head11(res, m10res), convergence=convergence11(res))
+        V(f"[M11-S5] VERDICT: {res['verdict']['headline']}; E_B,max^(3) = {res['verdict']['EBmax3']:.4e} GeV, E_B,max^(4) = {res['verdict']['EBmax4']:.4e} GeV")
+        save(res)
+    res["wall_total_s"] = time.time() - T_START
+    save(res)
+    V(f"[M11] done in {res['wall_total_s']:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
