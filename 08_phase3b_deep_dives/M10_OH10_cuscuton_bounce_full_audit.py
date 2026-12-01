@@ -1684,16 +1684,20 @@ class PlugIn:
         return (6 * H * Hd - P * Pd_ - 3 * m * H) / P                  # dV_ek/dPhi = (dV_ek/dt)/Phi'_bg
 
     def rhs(self, x, y, fl):
-        N, s, Pd, ph, Wc, Ws = y
+        """states: N, u = s - t, Phi', v = phi_c - t, V_c(phi_c), V_c(s)  (t = x - Tm: the clocks are integrated as deviations from t,
+        which keeps their round-off at the 1e-16 level instead of |t| x 1e-16)."""
+        N, u, Pd, v, Wc, Ws = y
+        s, ph = x - self.Tm + u, x - self.Tm + v
         r_r, r_s, r_m, r_sig = fl[0] * math.exp(-4 * N), fl[1] * math.exp(-3 * N), fl[2] * math.exp(-3 * N), fl[3] * math.exp(-6 * N)
         H = self.Hb(ph)
         wo = Pd * Pd + 4 * r_r / 3 + r_s + r_m + 2 * r_sig
         phd = wo / self.Pb(ph)**2
         sd = Pd / self.Pb(s)
-        return [H, sd, -3 * H * Pd - self.Vekd(s), phd, 3 * self.m(ph) * H * phd, 3 * self.m(s) * self.Hb(s) * sd]
+        return [H, sd - 1.0, -3 * H * Pd - self.Vekd(s), phd - 1.0, 3 * self.m(ph) * H * phd, 3 * self.m(s) * self.Hb(s) * sd]
 
-    def constraint(self, y, fl):
-        N, s, Pd, ph, Wc, Ws = y
+    def constraint(self, x, y, fl):
+        N, u, Pd, v, Wc, Ws = y
+        s, ph = x - self.Tm + u, x - self.Tm + v
         r = fl[0] * math.exp(-4 * N) + (fl[1] + fl[2]) * math.exp(-3 * N) + fl[3] * math.exp(-6 * N)
         H = self.Hb(ph)
         Vek = 3 * self.Hb(s)**2 - self.Pb(s)**2 / 2 - self.Vc_exact(s)
@@ -1701,12 +1705,12 @@ class PlugIn:
         lhs, rhs_ = 3 * H * H, Pd * Pd / 2 + Vek + Wc + r
         return abs(lhs - rhs_) / max(abs(lhs), Pd * Pd / 2, abs(Vek), abs(Wc), 1e-300)
 
-    def run(self, Om_r=0.0, Om_s=0.0, Om_m=0.0, Om_sig=0.0, dkin=0.0, method="DOP853", rtol=None, atol=None):
+    def run(self, Om_r=0.0, Om_s=0.0, Om_m=0.0, Om_sig=0.0, dkin=0.0, method="DOP853", rtol=None, atol=None, max_step=np.inf, atol_clock=1e-14):
         """entry at t = -Tm on the module attractor (+ fractions Om_* of 3H^2 in fluids/shear, kinetic mismatch dkin = delta(Phi_N^2/6));
-        integrates until phi_c = +Tm.  Returns diagnostics of the bounce.  Default tolerances: DOP853 rtol 1e-14/atol 1e-16; Radau rtol 1e-13/
-        atol 1e-15 (at rtol 1e-14 the implicit Radau step control is no longer reliable: constraint drifts to ~4e-11 in some runs)."""
+        integrates until phi_c = +Tm.  Returns diagnostics of the bounce.  Default tolerances: DOP853 rtol 1e-14 (scipy floor 2.2e-14)/atol 1e-16;
+        Radau rtol 5e-14/atol 1e-16 (rtol 1e-13/atol 1e-15 left the constraint at ~1e-11 in some runs)."""
         if rtol is None:
-            rtol, atol = (1e-13, 1e-15) if method == "Radau" else (1e-14, 1e-16)
+            rtol, atol = (5e-14, 1e-16) if method == "Radau" else (1e-14, 1e-16)
         from scipy.integrate import solve_ivp
         from scipy.optimize import brentq
         T = self.Tm
@@ -1717,18 +1721,23 @@ class PlugIn:
         Vek0 = 3 * H0**2 - self.Pb(-T)**2 / 2 - self.Vc0
         target = Pd0**2 / 2 + Vek0 + sum(fl)
         ph0 = brentq(lambda p: 3 * self.Hb(p)**2 - target, -T - 5, -2.0, xtol=1e-15, rtol=1e-15) if (sum(fl) > 0 or dkin != 0) else -T
-        y0 = [0.0, -T, Pd0, ph0, self.Vc0, self.Vc0]
-        ev = lambda x, y: y[3] - T
+        y0 = [0.0, 0.0, Pd0, ph0 + T, self.Vc0, self.Vc0]
+        ev = lambda x, y: x - T + y[3] - T
         ev.terminal = True
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            sol = solve_ivp(lambda x, y: self.rhs(x, y, fl), (0.0, 400.0), y0, method=method, rtol=rtol, atol=atol, events=ev, dense_output=True)
+            # absolute tolerance on the clock deviations u, v: their derivatives carry round-off noise ~1e-16, so atol must sit above it
+            atv = np.array([atol, atol_clock, atol, atol_clock, atol, atol])
+            sol = solve_ivp(lambda x, y: self.rhs(x, y, fl), (0.0, 400.0), y0, method=method, rtol=rtol, atol=atv, events=ev, dense_output=True,
+                            max_step=max_step)
         xs = sol.t
         Y = sol.y
-        cons = max(self.constraint(Y[:, i], fl) for i in range(Y.shape[1]))
-        phd = np.array([self.rhs(xs[i], Y[:, i], fl)[3] for i in range(len(xs))])
-        Hs = np.array([self.Hb(p) for p in Y[3]])
-        yE = sol.y[:, -1]
+        cons = max(self.constraint(xs[i], Y[:, i], fl) for i in range(Y.shape[1]))
+        phd = np.array([self.rhs(xs[i], Y[:, i], fl)[3] + 1.0 for i in range(len(xs))])
+        Hs = np.array([self.Hb(xs[i] - T + Y[3, i]) for i in range(len(xs))])
+        yE = sol.y[:, -1].copy()
+        xE = sol.t[-1]
+        yE[1] += xE - T; yE[3] += xE - T                     # back to s, phi_c
         bounce = bool(Hs[0] < 0 and Hs[-1] > 0)
         return dict(Om=[Om_r, Om_s, Om_m, Om_sig], dkin=dkin, phc0=ph0, constraint_max=float(cons), phidot_c_min=float(phd.min()),
                     phidot_c_max=float(phd.max()), dlna=float(yE[0]), H_exit=float(self.Hb(yE[3])), Pd_exit=float(yE[2]), Pd_exit_bg=float(self.Pb(T)),
@@ -1748,22 +1757,25 @@ def plugin_part(PI, md, cyc_rows, EBk, HB_planck):
         Om_sig = math.exp(max(r["ln_shear_suppression"], -700))
         d = PI.run(Om_r, Om_s, Om_m, Om_sig, dkin=r["attractor_mismatch"])
         dR = PI.run(Om_r, Om_s, Om_m, Om_sig, dkin=r["attractor_mismatch"], method="Radau")
-        rows.append(dict(cycle=r["cycle"], Om_fluids=Om_r + Om_s + Om_m, Om_sig=Om_sig, constraint_max=max(d["constraint_max"], dR["constraint_max"]),
+        rows.append(dict(cycle=r["cycle"], Om_fluids=Om_r + Om_s + Om_m, Om_sig=Om_sig, constraint_max=d["constraint_max"], constraint_Radau=dR["constraint_max"],
                          phidot_c_min=d["phidot_c_min"], phidot_c_max=d["phidot_c_max"], dlna=d["dlna"], dlna_Radau=dR["dlna"],
                          dlna_module=md["dlna"], Pd_exit_rel=d["Pd_exit"] / d["Pd_exit_bg"] - 1, bounce=d["bounce"] and dR["bounce"]))
     stress = []
     for Om_r, Om_sig in ((0.0, 0.0), (0.0, 1e-6), (0.0, 1e-2), (0.0, 0.3), (1e-2, 0.0), (0.3, 0.0), (0.1, 0.1)):
         d = PI.run(Om_r=Om_r, Om_sig=Om_sig)
         dR = PI.run(Om_r=Om_r, Om_sig=Om_sig, method="Radau")
-        stress.append(dict(Om_r=Om_r, Om_sig=Om_sig, constraint_max=max(d["constraint_max"], dR["constraint_max"]), phidot_c_min=d["phidot_c_min"],
+        stress.append(dict(Om_r=Om_r, Om_sig=Om_sig, constraint_max=d["constraint_max"], constraint_Radau=dR["constraint_max"], phidot_c_min=d["phidot_c_min"],
                            phidot_c_max=d["phidot_c_max"], dlna=d["dlna"], dlna_Radau=dR["dlna"], bounce=d["bounce"] and dR["bounce"],
                            Om_sig_exit=d["Om_sig_exit"], Pd_exit_rel=d["Pd_exit"] / d["Pd_exit_bg"] - 1, duration=d["duration"]))
     out = dict(cycles=rows, stress=stress, constraint_max=max(r_["constraint_max"] for r_ in rows + stress),
+               constraint_max_Radau=max(r_["constraint_Radau"] for r_ in rows + stress),
+               dlna_DOP_vs_Radau=max(abs(r_["dlna"] / r_["dlna_Radau"] - 1) for r_ in rows + stress),
                all_bounce=all(r_["bounce"] for r_ in rows + stress), phidot_c_min=min(r_["phidot_c_min"] for r_ in rows + stress),
                phidot_c_max=max(r_["phidot_c_max"] for r_ in rows + stress), dlna_dev_max=max(abs(r_["dlna"] / md["dlna"] - 1) for r_ in rows),
                wall_s=time.time() - T0)
     V(f"[M10-S4] plug-in (E_B = {EBk}): {len(rows)} cycles through the cuscuton module with the actual entry states (fluids <= "
-      f"{max(r_['Om_fluids'] for r_ in rows):.1e}, shear <= {max(r_['Om_sig'] for r_ in rows):.1e}): constraint max {out['constraint_max']:.1e}, "
+      f"{max(r_['Om_fluids'] for r_ in rows):.1e}, shear <= {max(r_['Om_sig'] for r_ in rows):.1e}): constraint max DOP853 {out['constraint_max']:.1e} "
+      f"(Radau cross-check {out['constraint_max_Radau']:.1e}; trajectories agree to {out['dlna_DOP_vs_Radau']:.1e}), "
       f"phi_c' in [{out['phidot_c_min']:.6f}, {out['phidot_c_max']:.6f}] (no cusp), |dln a/dln a_module - 1| <= {out['dlna_dev_max']:.1e}; stress tests "
       + ", ".join(f"(r {s_['Om_r']:g}, sig {s_['Om_sig']:g}): bounce={s_['bounce']}, phi_c' {s_['phidot_c_min']:.3f}..{s_['phidot_c_max']:.3f}, C {s_['constraint_max']:.1e}"
                   for s_ in stress) + f"  [{out['wall_s']:.0f}s]")
@@ -2076,7 +2088,11 @@ def scorecard10(res):
         add("KZ/EW", f"T_rh/T_c(EW) (E_B = {EBk})", s_["T_rh_mean_GeV"] / OBS["T_EW"], ">> 4", None, "PASS" if s_["T_rh_mean_GeV"] / OBS["T_EW"] > 40 else "TENSION")
     pl = p4.get("plugin", {})
     for EBk, v in pl.items():
-        add("cycles", f"plug-in constraint max (E_B = {EBk}, 20 cycles + stress)", v["constraint_max"], "< 1e-11", None, "PASS" if v["constraint_max"] < 1e-11 else "TENSION")
+        add("cycles", f"plug-in constraint max, DOP853 rtol 1e-14 (E_B = {EBk}, 20 cycles + stress)", v["constraint_max"], "< 1e-11", None,
+            "PASS" if v["constraint_max"] < 1e-11 else "TENSION")
+        cr_ = v.get("constraint_max_Radau", float("nan"))
+        add("cycles", f"plug-in constraint max, Radau cross-check rtol 5e-14 (E_B = {EBk})", cr_, "< 1e-11", None, "PASS" if cr_ < 1e-11 else "TENSION",
+            f"independent implicit integration; trajectory agrees with DOP853 to {v.get('dlna_DOP_vs_Radau', float('nan')):.1e}")
         add("cycles", f"phi_c' range through every bounce (E_B = {EBk})", v["phidot_c_min"], "> 0 (no cusp)", None, "PASS" if v["phidot_c_min"] > 0 else "FALSIFIED",
             f"max {v['phidot_c_max']:.4f}; shear/radiation stress up to 0.3: bounce = {v['all_bounce']}")
     gw = p4.get("gw", {})
@@ -2201,7 +2217,9 @@ def convergence10(res):
     for EBk, v in p4.get("plugin", {}).items():
         d_ = max(abs(r_["dlna"] / r_["dlna_Radau"] - 1) for r_ in v["cycles"])
         add(f"plug-in E_B={EBk}: Delta ln a DOP853 vs Radau (20 cycles)", None, None, d_)
-        add(f"plug-in E_B={EBk}: Hamiltonian constraint max (module, DOP853 + Radau)", v["constraint_max"], None, v["constraint_max"], "< 1e-11 required")
+        add(f"plug-in E_B={EBk}: Hamiltonian constraint max (module, DOP853 rtol 1e-14)", v["constraint_max"], None, v["constraint_max"], "< 1e-11 required")
+        add(f"plug-in E_B={EBk}: Hamiltonian constraint max (module, Radau rtol 5e-14)", v.get("constraint_max_Radau"), None, v.get("constraint_max_Radau"),
+            "< 1e-11 required")
     return rows
 
 
@@ -2244,7 +2262,7 @@ def verdict10(res):
                EBmax3=sc.get("EBmax3"), EBmax4=sc.get("EBmax4"), EBmax=sc.get("EBmax"),
                matter=p3.get("matter", {}).get("verdict"))
     both = c1_flags["superluminal"] and c2_superluminal
-    out["headline"] = ("CUSCUTON NO-GO (criterion c: superluminal c_s^2 > 1 unavoidable at H = 0 in C1 and C2); all other criteria pass"
+    out["headline"] = ("CUSCUTON NO-GO (criterion c: superluminal c_s^2 > 1 unavoidable at H = 0 in C1 and C2); every other physical criterion passes"
                        if both else ("C1 PATHOLOGY / C2 survives" if c1_flags["superluminal"] else "CUSCUTON SURVIVES"))
     return out
 

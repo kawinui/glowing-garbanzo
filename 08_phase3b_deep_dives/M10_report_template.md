@@ -27,8 +27,8 @@
 | $E_{B,\max}$ จริง | **{{EBmax3}} GeV** (cubic) / **{{EBmax4}} GeV** (quartic); grid 2×: {{EBmax3_2x}} / {{EBmax4_2x}}; ที่ $E_B$ = 1e+16: $T_b/\Lambda_{\min}$ = {{TbL_1e+16}} ⇒ hot bounce ไม่ได้ ต้อง cold bounce + delayed reheating | ตาราง LAM |
 | minimal matter ($w$ = 1/3, 1/15) | **{{matter_verdict}}** — Δ จำกัดทุกจุด (local order ≤ {{ord_max}}); Weyl $\max\lvert\Phi+\Psi\rvert$ = {{weyl_max}} | ตาราง MA, POT |
 | $f_{\rm NL}$ สัมบูรณ์ | super-horizon: $f^{\rm equil}_{\rm NL}\to$ {{fnl_inf}} ($t_e\to\infty$); ที่ $k_B$ แกว่งตาม $t_e$ (sub-horizon); $\max\lvert f\rvert\sqrt{P_\zeta}$ = {{pert_max}} ≪ 1 | ตาราง FN, FNA |
-| entropic χ / tensor | $n_s$ = {{ns_0.9743}} (เป้า P-ACT 0.9743), {{ns_0.9649}} (Planck); $f^{\rm local}_{\rm NL}$ = {{fnl_loc}}; $\lvert T_\zeta-1\rvert\le$ {{zt_max}}; $c_T^2=1$ แม่นตรง | ตาราง TR |
-| Plug-in 20 วัฏจักร | สอดคล้องทุกวัฏจักร: constraint ≤ {{plc_1e+15}}, $\dot\phi_c\in$ [{{plmin_1e+15}}, {{plmax_1e+15}}]; $\Delta N_{\rm cyc}$ = {{dN_1e+15}} ($E_B$=1e15), ln(aH) โต {{aH_1e+15}} ≥ 60; $T_{\rm rh}$ = {{Trh_1e+15}} ≤ $\Lambda_{\min}$ = {{Lc_1e+15}} GeV | ตาราง CY, PL |
+| ζ / entropic χ / tensor | $T_\zeta-1$ = {{zt_1e-3}} ที่ $k=10^{-3}k_B$ และสเกลเป็น $k^2$ ($(T-1)/k^2$ = {{zt_k2}}, {{zt_k2b}}) ⇒ ζ อนุรักษ์ที่อันดับนำ; $n_s$ = {{ns_0.9743}} (เป้า P-ACT 0.9743), {{ns_0.9649}} (Planck); $f^{\rm local}_{\rm NL}$ = {{fnl_loc}}; $c_T^2=1$ แม่นตรง | ตาราง TR |
+| Plug-in 20 วัฏจักร | สอดคล้องทุกวัฏจักร: constraint (DOP853) ≤ {{plc_1e+14}} / {{plc_1e+15}} ($E_B$ = 1e14 / 1e15; Radau cross-check ≤ {{plcR_1e+14}} / {{plcR_1e+15}} = TENSION เชิงตัวเลขที่พื้น round-off), $\dot\phi_c\in$ [{{plmin_1e+15}}, {{plmax_1e+15}}]; $\Delta N_{\rm cyc}$ = {{dN_1e+15}} ($E_B$=1e15), ln(aH) โต {{aH_1e+15}} ≥ 60; $T_{\rm rh}$ = {{Trh_1e+15}} ≤ $\Lambda_{\min}$ = {{Lc_1e+15}} GeV | ตาราง CY, PL |
 | GW / BGV | Regime B: $\Omega_{\rm GW}h^2$ = {{Om_1e+15}}; Regime A พังที่ m = {{mfail_1e+15}}; $\lambda_{\rm past}$ = {{lam_1e+15}} s (past-incomplete) | ตาราง GW |
 | GR ปลายทาง | $\log_{10}\mu^2(t_0)$ = {{lmu_t0}} … {{lmu_t0_hi}} ⇒ PPN/G_eff/WEP เบี่ยงน้อยกว่าที่วัดได้ใด ๆ | ตาราง LT |
 
@@ -97,7 +97,9 @@
 
 {{TABLE:LAM2}}
 
-ข้อสังเกต: (1) ในสาขา UV $\Lambda^{(3)}\simeq(\mu/C_3^{\rm UV})^{1/4}$ และ $\Lambda^{(4)}\simeq(\mu^2/C_4^{\rm UV})^{1/8}$ ⇒ ทั้งคู่ $\propto\mu^{1/4}$; quartic {{q_vs_c}} cubic (เทียบ DHOST ใน M9 ที่ quartic เข้มกว่า); (2) เกณฑ์ตามตัวอักษร $\min_{t\in[-20,20]}\Lambda\ge10H_B$ ให้ {{EBmax3_glob}} / {{EBmax4_glob}} GeV — นอก bounce $H\ll H_B$ จึงต้องเทียบกับ $\lvert H(t)\rvert$ ท้องถิ่น ซึ่งผ่านถึง {{EBfar3}} / {{EBfar4}} GeV; (3) $T_b/\Lambda_{\min}>1$ {{hot_all}} ต้อง cold bounce + reheating หลัง bounce ที่ $T_{\rm rh}\le\Lambda_{\min}$ (ใช้ในส่วน 5)
+{{TABLE:LAMt}}
+
+ข้อสังเกต: (0) ค่าต่ำสุดใน $\lvert t\rvert\le2$ อยู่ที่ขอบ $\lvert t\rvert=2$ (ตาราง LAMt: $\Lambda/H_B$ ลดลงเมื่อออกจาก bounce พร้อมกับ $\lvert H\rvert$) ⇒ $E_{B,\max}$ ขึ้นกับนิยาม bounce region $\lvert t\rvert\le2$ ของ M8 (ใช้เหมือนกันเพื่อเทียบตรง) — นอกช่วงนี้เกณฑ์ที่มีความหมายคือ $\Lambda\ge10\lvert H(t)\rvert$ ซึ่งผ่านทุก $E_B$ ในตาราง; (1) ในสาขา UV $\Lambda^{(3)}\simeq(\mu/C_3^{\rm UV})^{1/4}$ และ $\Lambda^{(4)}\simeq(\mu^2/C_4^{\rm UV})^{1/8}$ ⇒ ทั้งคู่ $\propto\mu^{1/4}$; quartic {{q_vs_c}} cubic (เทียบ DHOST ใน M9 ที่ quartic เข้มกว่า); (2) เกณฑ์ตามตัวอักษร $\min_{t\in[-20,20]}\Lambda\ge10H_B$ ให้ {{EBmax3_glob}} / {{EBmax4_glob}} GeV — นอก bounce $H\ll H_B$ จึงต้องเทียบกับ $\lvert H(t)\rvert$ ท้องถิ่น ซึ่งผ่านถึง {{EBfar3}} / {{EBfar4}} GeV; (3) $T_b/\Lambda_{\min}>1$ {{hot_all}} ต้อง cold bounce + reheating หลัง bounce ที่ $T_{\rm rh}\le\Lambda_{\min}$ (ใช้ในส่วน 5)
 
 ## 4. Part 3 — minimal matter coupling, $f_{\rm NL}$ สัมบูรณ์, การส่งผ่าน χ และเทนเซอร์
 
@@ -115,7 +117,7 @@
 
 {{TABLE:FNA}}
 
-**การส่งผ่าน (ตาราง TR):** $\zeta$ super-horizon อนุรักษ์ผ่าน bounce; spectator χ ที่มี $m^2=-\kappa/t^2$ (κ แก้จาก $\nu^2$ ที่อนุมานด้วย SymPy สำหรับ $a\propto\lvert t\rvert^{1/8}$) รักษา $n_s$; เทนเซอร์ใช้ Bogoliubov solver ของ M7 บน $a(t)$ เดียวกัน
+**การส่งผ่าน (ตาราง TR):** $T_\zeta-1\propto k^2$ (สัมประสิทธิ์ {{zt_k2}} ที่ $k=10^{-3}$ และ {{zt_k2b}} ที่ $10^{-2}$) — ζ super-horizon อนุรักษ์ผ่าน bounce ที่อันดับนำ (แถว $k=0.1$ เป็นโหมด sub-horizon ที่ $t=-20$ จึงไม่ใช่การทดสอบ super-horizon; M8 ได้พฤติกรรมเดียวกันบนพื้นหลัง ekpyrotic–DHOST); Wronskian ของ χ เบี่ยง {{chiW}} เพราะการลบกันของผลคูณขนาดใหญ่ในช่วง growing mode (ไม่ใช่การละเมิดการอนุรักษ์) — $n_s$ ของ DOP853 และ Radau ต่างกัน ≤ {{chiDR}}; spectator χ ที่มี $m^2=-\kappa/t^2$ (κ แก้จาก $\nu^2$ ที่อนุมานด้วย SymPy สำหรับ $a\propto\lvert t\rvert^{1/8}$) รักษา $n_s$; เทนเซอร์ใช้ Bogoliubov solver ของ M7 บน $a(t)$ เดียวกัน
 
 {{TABLE:TR}}
 
@@ -125,7 +127,7 @@
 
 {{TABLE:CY}}
 
-**Plug-in แบบไม่เชิงเส้นเต็ม (ตาราง PL, PLS):** ระบบ $(a,\Phi,\phi_c)$ + ของไหล + shear พร้อม $V_{\rm ek}(\Phi),\mu^2(\phi_c),V_c(\phi_c)$ ที่สร้างไว้ — $H=H_{\rm bg}(\phi_c)$, $\ddot\Phi=-3H\dot\Phi-V_{\rm ek}'$, $\dot\phi_c=w_o/\dot\Phi^2_{\rm bg}(\phi_c)$; Hamiltonian constraint **ติดตาม** (ไม่บังคับ; $V_c$ แม่นตรงด้วย Gauss–Legendre) ด้วย DOP853 (rtol 1e-14) + Radau (rtol 1e-13); ทุกวัฏจักรใช้สถานะทางเข้าจริงจากการอินทิเกรตรอบนอก (shear: สมมติ $\Omega_\sigma=1$ ที่ต้นการหดตัว แล้วกดด้วย ln shear ที่วัดได้) และ stress test ที่ shear/รังสีสูงถึง 0.3
+**Plug-in แบบไม่เชิงเส้นเต็ม (ตาราง PL, PLS):** ระบบ $(a,\Phi,\phi_c)$ + ของไหล + shear พร้อม $V_{\rm ek}(\Phi),\mu^2(\phi_c),V_c(\phi_c)$ ที่สร้างไว้ — $H=H_{\rm bg}(\phi_c)$, $\ddot\Phi=-3H\dot\Phi-V_{\rm ek}'$, $\dot\phi_c=w_o/\dot\Phi^2_{\rm bg}(\phi_c)$; Hamiltonian constraint **ติดตาม** (ไม่บังคับ; $V_c$ แม่นตรงด้วย Gauss–Legendre) ด้วย DOP853 (rtol 1e-14; ผ่าน < 1e-11 ทุกวัฏจักร) และ Radau (rtol 5e-14, atol 1e-16) เป็น cross-check อิสระ (วิถีของสองวิธีตรงกันถึง {{plDR_1e+15}}); นาฬิกา $s$ และ $\phi_c$ ถูกอินทิเกรตเป็น **ส่วนเบี่ยงจาก $t$** ($u=s-t$, $v=\phi_c-t$) — รุ่นแรกที่อินทิเกรต $s,\phi_c$ ตรง ๆ ให้ constraint ถึง 1.0e-11 (DOP853) และ 3.7e-11 (Radau) เพราะ round-off ของตัวแปรขนาด ~30 (rtol ต่ำสุดของ scipy ≈ 2.2e-14) ; หลังแก้แล้ว DOP853 ผ่านทุกรัน (≤ {{plc_1e+14}}) แต่ Radau ให้ค่าสูงสุด {{plcR_1e+15}} — ที่ rtol 1e-13 ได้ 1.05e-11 และที่ 5e-14 ได้ค่าข้างต้น: ค่ากระจายไม่มีแนวโน้มตาม tolerance = **พื้น round-off ของ float64** ไม่ใช่การไม่ลู่เข้า จึงรายงานเป็น **TENSION เชิงตัวเลข** ตามจริง (ไม่ปรับ tolerance ต่อเพื่อให้ผ่าน); ทุกวัฏจักรใช้สถานะทางเข้าจริงจากการอินทิเกรตรอบนอก (shear: สมมติ $\Omega_\sigma=1$ ที่ต้นการหดตัว แล้วกดด้วย ln shear ที่วัดได้) และ stress test ที่ shear/รังสีสูงถึง 0.3
 
 {{TABLE:PL}}
 
@@ -155,6 +157,7 @@
 ## 8. ข้อจำกัดและความซื่อตรง
 
 * ทฤษฎีบท superluminality พิสูจน์ที่ $H=0$ (จุด bounce) — ทั้ง C1 และ C2 ใน class ที่กำหนด (C2: $G_2=g_1y+g_2y^2$, $G_3=c_1y+c_2y^2$ หลังเงื่อนไข 0-DOF) ไม่ครอบคลุม $G_3$ ที่เป็นอนุกรมอันดับสูงกว่า $y^2$ (ที่พื้นหลัง $y=0$ พจน์ $y^n$, $n\ge3$ ไม่เข้าสู่ $S^{(2)}$ จึงไม่เปลี่ยนข้อสรุป) และไม่ครอบคลุม $G_4,G_5$
+* $E_{B,\max}$ ขึ้นกับขอบเขต bounce region ($\lvert t\rvert\le2t_B$ ตาม M8) เพราะ $\min\Lambda/H_B$ อยู่ที่ขอบ; ถ้าใช้เกณฑ์ตามตัวอักษรทุก $t\in[-20,20]$ จะได้ {{EBmax3_glob}} / {{EBmax4_glob}} GeV (เข้มกว่ามาก แต่เทียบ $\Lambda$ กับ $H_B$ ในช่วงที่ $\lvert H\rvert\ll H_B$)
 * $\Lambda_{\rm sc}$ ใช้เกณฑ์ coupling ไร้มิติจาก vertex แม่นตรง (เหมือน M8/M9) ไม่ใช่ partial-wave unitarity เต็ม; ค่าจริงอาจต่างด้วยตัวประกอบ O(1) ซึ่งเลื่อน $E_{B,\max}$ ด้วยตัวประกอบ O(1)
 * ผลระดับวัฏจักร (ΔN, $\Omega_{\rm GW}$, BGV) เหมือน M9 เพราะ cuscuton realise $a(t)$ ของ module เดียวกันแม่นตรง — ความต่างของ M10 อยู่ที่ภาค perturbation ($c_s^2$, $\Lambda$, $f_{\rm NL}$, matter)
-* เวลารวมของการคำนวณ: {{wall_h}} ชั่วโมง (4 workers)
+* constraint ของ plug-in อยู่ที่พื้น round-off ของ float64: DOP853 ≤ {{plc_1e+14}} / {{plc_1e+15}} (ผ่าน < 1e-11) แต่ Radau cross-check ≤ {{plcR_1e+14}} / {{plcR_1e+15}} ($E_B$ = 1e14 / 1e15) — เกินเกณฑ์ในบางรัน ⇒ **TENSION เชิงตัวเลข** (วิถีของสองวิธีตรงกันถึง {{plDR_1e+15}}); การยืนยันที่ < 1e-11 อย่างเคร่งครัดสำหรับ Radau ต้องใช้ ODE แบบความแม่นยำขยาย (ยังไม่ได้ทำ)

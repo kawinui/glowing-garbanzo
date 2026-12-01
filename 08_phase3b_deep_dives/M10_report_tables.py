@@ -44,7 +44,14 @@ def tex(s):
     """sympy string -> compact inline math (only cosmetic replacements)."""
     if s is None:
         return "—"
-    s = str(s).replace("**", "^").replace("*", "\\,").replace("mu2_eff", "\\mu^2_{\\rm eff}").replace("Hdot", "\\dot H")
+    s = str(s)
+    for a_, b_ in (("Derivative(a(t), t)", "ADOT"), ("Pd(t)", "PHIDOT"), ("mu2(t)", "m"), ("a(t)", "a"), ("g2(t)", "g2"), ("c2(t)", "c2"), ("kappa", "KAPPA")):
+        s = s.replace(a_, b_)
+    s = s.replace("**", "^").replace("*", "\\,").replace("mu2_eff", "MUEFF").replace("Hdot_bg", "HDBG").replace("Hdot", "\\dot H")
+    s = re.sub(r"\b([gc])([12])\b", lambda m_: m_.group(1) + "_" + m_.group(2), s)
+    s = s.replace("ADOT", "\\dot a").replace("PHIDOT", "\\dot\\Phi").replace("KAPPA", "\\kappa")
+    s = re.sub(r"\bm\b", lambda m_: "\\mu^2", s)
+    s = s.replace("MUEFF", "\\mu^2_{\\rm eff}").replace("HDBG", "\\dot H_{\\rm bg}")
     return f"${s}$"
 
 
@@ -97,7 +104,7 @@ if qd:
          f"| $c_s^2(k\\to\\infty)$ ที่ $H=0$ | {tex(bp.get('cs2_UV_H0'))} | {tex(c2.get('cs2_UV_H0'))} |",
          f"| $c_s^2(\\infty)-1$ ที่ $H=0$ | {tex(bp.get('cs2_UV_minus_1'))} $>0$ | {tex(c2.get('cs2_UV_minus_1'))} $>0$ |",
          f"| $c_s^2(\\infty)$ ที่ขอบหน้าต่างเสถียร ($\\mu^2\\to6\\dot H$) | {bp.get('cs2_UV_at_window_edge')} (ค่าต่ำสุด) | เท่ากัน |",
-         f"| เงื่อนไข 0 extra DOF | อัตโนมัติ | " + ", ".join(f"${k_.replace('(t)', '')} = {v_.replace('Derivative(a(t), t)/a(t)', 'H').replace('(t)', '').replace('*', ' ')}$" for k_, v_ in c2.get("conditions", {}).items()) + " |"]
+         f"| เงื่อนไข 0 extra DOF | อัตโนมัติ | " + ", ".join(tex(f"{k_} = {v_}".replace("Derivative(a(t), t)/a(t)", "H").replace("(t)", "")) for k_, v_ in c2.get("conditions", {}).items()) + " |"]
     table("Q", L)
 
 # ------------------------------------------------------------------ S2: stability scan
@@ -214,7 +221,7 @@ tr = P3.get("transfers", {})
 if tr:
     L = ["| ปริมาณ | ค่า | Radau | หมายเหตุ |", "|:---|:---:|:---:|:---|"]
     for k_, v in tr.get("zeta_transfer", {}).items():
-        L.append(f"| $T_\\zeta-1$ ($k$ = {k_}, $t$: −20 → +20) | {e(v['T_minus_1'], 2)} | {e(v['T_Radau'] - 1, 2)} | Wronskian {e(v['wronskian'], 1)} |")
+        L.append(f"| $T_\\zeta-1$ ($k$ = {k_}, $t$: −20 → +20) | {e(v['T_minus_1'], 2)} | {e(v['T_Radau'] - 1, 2)} | $(T_\\zeta-1)/k^2$ = {f(v['T_minus_1'] / float(k_)**2, '{:.1f}')}; Wronskian {e(v['wronskian'], 1)} |")
     for k_, v in tr.get("chi", {}).items():
         L.append(f"| χ: $n_s$ ก่อน / หลัง bounce (เป้า {k_}, κ = {f(v['kappa'], '{:.6f}')}) | {f(v['ns_before'], '{:.5f}')} / **{f(v['ns_after'], '{:.5f}')}** | "
                  f"{f(v['ns_after_Radau'], '{:.5f}')} | Wronskian {e(v['wronskian'], 1)}; $\\nu^2$ = {tex(v['nu2'])} |")
@@ -242,18 +249,19 @@ if cy:
     table("CY", L)
 pl = P4.get("plugin", {})
 if pl:
-    L = ["| $E_B$ | วัฏจักร | $\\max\\Omega_{\\rm fluids}$ ที่ทางเข้า | $\\max\\Omega_\\sigma$ | constraint max (DOP853+Radau) | $\\dot\\phi_c$ min / max | "
+    L = ["| $E_B$ | วัฏจักร | $\\max\\Omega_{\\rm fluids}$ ที่ทางเข้า | $\\max\\Omega_\\sigma$ | constraint max DOP853 (rtol 1e-14) / Radau (rtol 5e-14) | $\\dot\\phi_c$ min / max | "
          "$\\max\\lvert\\Delta\\ln a/\\Delta\\ln a_{\\rm module}-1\\rvert$ | bounce ทุกวัฏจักร |", "|:---:|" + ":---:|" * 7]
     for k_, v in pl.items():
-        L.append(f"| {k_} | {len(v['cycles'])} | {e(max(r['Om_fluids'] for r in v['cycles']), 1)} | {e(max(r['Om_sig'] for r in v['cycles']), 1)} | {e(v['constraint_max'], 1)} | "
+        L.append(f"| {k_} | {len(v['cycles'])} | {e(max(r['Om_fluids'] for r in v['cycles']), 1)} | {e(max(r['Om_sig'] for r in v['cycles']), 1)} | "
+                 f"{e(v['constraint_max'], 1)} / {e(v.get('constraint_max_Radau'), 1)} | "
                  f"{f(v['phidot_c_min'], '{:.10f}')} / {f(v['phidot_c_max'], '{:.10f}')} | {e(v['dlna_dev_max'], 1)} | {'ใช่' if v['all_bounce'] else '**ไม่**'} |")
     table("PL", L)
     k0 = list(pl)[0]
-    L = ["| $\\Omega_r$ ที่ทางเข้า | $\\Omega_\\sigma$ ที่ทางเข้า | bounce | $\\dot\\phi_c$ min / max | constraint max | $\\Delta\\ln a$ (DOP853 / Radau) | $\\Omega_\\sigma$ ที่ทางออก | "
+    L = ["| $\\Omega_r$ ที่ทางเข้า | $\\Omega_\\sigma$ ที่ทางเข้า | bounce | $\\dot\\phi_c$ min / max | constraint max DOP853 / Radau | $\\Delta\\ln a$ (DOP853 / Radau) | $\\Omega_\\sigma$ ที่ทางออก | "
          "$\\dot\\Phi_{\\rm exit}/\\dot\\Phi_{\\rm bg}-1$ |", "|:---:|" + ":---:|" * 7]
     for r in pl[k0]["stress"]:
         L.append(f"| {f(r['Om_r'], '{:g}')} | {f(r['Om_sig'], '{:g}')} | {'ใช่' if r['bounce'] else '**ไม่**'} | {f(r['phidot_c_min'], '{:.6f}')} / {f(r['phidot_c_max'], '{:.6f}')} | "
-                 f"{e(r['constraint_max'], 1)} | {f(r['dlna'], '{:.10f}')} / {f(r['dlna_Radau'], '{:.10f}')} | {e(r['Om_sig_exit'], 3)} | {e(r['Pd_exit_rel'], 3)} |")
+                 f"{e(r['constraint_max'], 1)} / {e(r.get('constraint_Radau'), 1)} | {f(r['dlna'], '{:.10f}')} / {f(r['dlna_Radau'], '{:.10f}')} | {e(r['Om_sig_exit'], 3)} | {e(r['Pd_exit_rel'], 3)} |")
     table("PLS", L)
 
 # ------------------------------------------------------------------ GW
@@ -376,6 +384,10 @@ def values():
         V[f"ns_{k_}"] = f(v["ns_after"], "{:.5f}"); V[f"kap_{k_}"] = f(v["kappa"], "{:.6f}")
     zt = tr.get("zeta_transfer", {})
     V["zt_max"] = e(max(abs(v["T_minus_1"]) for v in zt.values()), 1) if zt else "—"
+    V["zt_1e-3"] = e(zt.get("0.001", {}).get("T_minus_1"), 2); V["zt_k2"] = f(zt.get("0.001", {}).get("T_minus_1", float("nan")) / 1e-6, "{:.0f}")
+    V["zt_k2b"] = f(zt.get("0.01", {}).get("T_minus_1", float("nan")) / 1e-4, "{:.0f}")
+    V["chiW"] = e(max(v["wronskian"] for v in ch.values()), 1) if ch else "—"
+    V["chiDR"] = e(max(abs(v["ns_after_Radau"] - v["ns_after"]) for v in ch.values()), 1) if ch else "—"
     V["fnl_loc"] = f(tr.get("c2", {}).get("fnl_r1"), "{:+.4f}")
     V["I3"] = f(tr.get("tensor", {}).get("I3_60"), "{:.6e}")
     for k_, c in P4.get("cycles", {}).items():
@@ -385,7 +397,7 @@ def values():
         V[f"Lc_{k_}"] = e(c["T_rh_ceiling_GeV"]); V[f"shear_{k_}"] = f(s_["ln_shear_suppression"], "{:.1f}")
     for k_, v in P4.get("plugin", {}).items():
         V[f"plc_{k_}"] = e(v["constraint_max"], 1); V[f"plmin_{k_}"] = f(v["phidot_c_min"], "{:.6f}"); V[f"plmax_{k_}"] = f(v["phidot_c_max"], "{:.6f}")
-        V[f"pldl_{k_}"] = e(v["dlna_dev_max"], 1)
+        V[f"pldl_{k_}"] = e(v["dlna_dev_max"], 1); V[f"plcR_{k_}"] = e(v.get("constraint_max_Radau"), 1); V[f"plDR_{k_}"] = e(v.get("dlna_DOP_vs_Radau"), 1)
         st = v["stress"]
         V[f"plsmin_{k_}"] = f(min(r["phidot_c_min"] for r in st), "{:.4f}"); V[f"plsmax_{k_}"] = f(max(r["phidot_c_max"] for r in st), "{:.4f}")
         V[f"plsb_{k_}"] = "ใช่" if all(r["bounce"] for r in st) else "ไม่"
@@ -400,7 +412,7 @@ def values():
         ks = list(lt["EB"])
         V["lmu_t0"] = f(lt["EB"][ks[0]]["log10_mu2_t0"], "{:.3e}"); V["lmu_t0_hi"] = f(lt["EB"][ks[-1]]["log10_mu2_t0"], "{:.3e}")
     c2 = P2.get("C2", {})
-    V["c2_cond"] = ", ".join(f"${k_.replace('(t)', '')} = {v_.replace('Derivative(a(t), t)/a(t)', 'H').replace('(t)', '').replace('*', ' ')}$" for k_, v_ in c2.get("conditions", {}).items())
+    V["c2_cond"] = ", ".join(tex(f"{k_} = {v_}".replace("Derivative(a(t), t)/a(t)", "H").replace("(t)", "")) for k_, v_ in c2.get("conditions", {}).items())
     V["c2_dF"] = tex(c2.get("FS_minus_FS1_eff"))
     V["c2_uv"] = tex(c2.get("cs2_UV_H0")); V["c1_uv"] = tex(P2.get("quadratic", {}).get("bounce_point", {}).get("cs2_UV_H0"))
     V["c1_uvm1"] = tex(P2.get("quadratic", {}).get("bounce_point", {}).get("cs2_UV_minus_1"))
