@@ -29,3 +29,13 @@
 
 === PART 2: S2 stability, S3/S4 (2nd-order constraints), covariant FD, poles, Ward, Lambda^(3,4) ===
 [M10-S3] regularity at t=0 (t = 0.0): |V| scale 6.634e+01, max principal part (orders 1..6) 8.2e-51 (rel 1.2e-52), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M10-S3] regularity at Hdot=0 (-) (t = -0.996944881605): |V| scale 9.541e+01, max principal part (orders 1..6) 1.5e-49 (rel 1.6e-51), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M10-S3] regularity at Hdot=0 (+) (t = 1.00005674476): |V| scale 9.673e+01, max principal part (orders 1..6) 1.8e-49 (rel 1.9e-51), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M10-S4] regularity at t=0 (t = 0.0): |V| scale 1.668e+04, max principal part (orders 1..6) 2.8e-43 (rel 1.7e-47), min local slope d ln|V - V(t*)|/d ln delta = +0.997 (>= 1 analytic, < 0 pole)
+[M10-S4] regularity at Hdot=0 (-) (t = -0.996944881605): |V| scale 8.354e+03, max principal part (orders 1..6) 1.7e-48 (rel 2.1e-52), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M10-S4] regularity at Hdot=0 (+) (t = 1.00005674476): |V| scale 8.256e+03, max principal part (orders 1..6) 2.3e-48 (rel 2.8e-52), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
+[M10-S3 VERIFIED] Ward identity (zeta = const exact): max |3c0 - c1' + c2''|/max(terms) = 1.1e-10
+[M10-S2] strong coupling (non-local vertices, UV branch, E in [1e-06,100000] H_B, 801x221): E_B,max^(3) = 9.9012e+15 GeV, E_B,max^(4) = 1.1350e+16 GeV (bounce region Lambda >= 10 H_B); global min_t: 2.5338e+14, 4.5843e+14; far region (Lambda >= 10|H|): 5.892e+17, 4.150e+17; IR/UV slopes G3: -1.000/+4.000, G4: +0.000/+8.000; C3_IR = 4.9272e-01  [186s]
+[M10-S2] strong coupling (non-local vertices, UV branch, E in [1e-06,100000] H_B, 1601x441): E_B,max^(3) = 9.9012e+15 GeV, E_B,max^(4) = 1.1350e+16 GeV (bounce region Lambda >= 10 H_B); global min_t: 2.5338e+14, 4.5843e+14; far region (Lambda >= 10|H|): 5.844e+17, 4.118e+17; IR/UV slopes G3: -1.000/+4.000, G4: +0.000/+8.000; C3_IR = 4.9272e-01  [593s]
+
+=== PART 3: minimal matter coupling, absolute in-in f_NL, zeta/chi/tensor transfer ===
