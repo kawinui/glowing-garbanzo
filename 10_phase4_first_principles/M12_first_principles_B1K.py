@@ -2737,7 +2737,8 @@ def merge_partials(res):
 
 LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"), ("M12_stdout_fp2b.txt", "Part 2: FP-2 basin"),
                ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
-               ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4"))
+               ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4 (matter, f_NL, transfers; first-pass cycles at rtol 1e-12)"),
+               ("M12_stdout_p4b.txt", "Part 4: cycles at rtol 1e-13, plug-in, GW, late time"))
 
 
 def merged_log_lines():
@@ -3091,7 +3092,8 @@ def convergence12(res):
         if "radau" in c:
             add(f"cycles E_B={EBk}: dN_cyc DOP853 vs Radau (3 cycles)", s_["dN_cycle_mean"], c["radau"]["dN_cycle_mean"], abs(c["radau"]["dN_cycle_mean"] / s_["dN_cycle_mean"] - 1))
         if "tight" in c:
-            add(f"cycles E_B={EBk}: dN_cyc rtol 1e-12 vs 1e-13", s_["dN_cycle_mean"], c["tight"]["dN_cycle_mean"], abs(c["tight"]["dN_cycle_mean"] / s_["dN_cycle_mean"] - 1))
+            add(f"cycles E_B={EBk}: dN_cyc rtol 1e-13 (20 cycles) vs rtol 1e-12 (3 cycles)", s_["dN_cycle_mean"], c["tight"]["dN_cycle_mean"],
+                abs(c["tight"]["dN_cycle_mean"] / s_["dN_cycle_mean"] - 1), f"outer constraint at rtol 1e-12: {c['tight']['constraint_max']:.1e}")
         add(f"cycles E_B={EBk}: outer Hamiltonian constraint max", s_["constraint_max"], None, s_["constraint_max"], "< 1e-11 required")
     for EBk, v in p4.get("plugin", {}).items():
         add(f"plug-in E_B={EBk}: Delta ln a DOP853 vs Radau (cycles 1, 10, 20 + stress)", None, None, v["dlna_DOP_vs_Radau"])
@@ -3327,9 +3329,11 @@ def main():
                     Trh = Lmin / 2
                     V(f"[M12-S4] E_B = {key}: T_rh lowered to Lambda_min/2 = {Trh:.3e} GeV")
                 if key not in P4["cycles"]:
-                    r = run_cycles_fp(EB, Trh, 20, md)
+                    # main run at rtol 1e-13 (the steeper c = 5 cliff pushes the phase-III constraint of the outer M9 model to ~1.3e-11 at rtol 1e-12);
+                    # 'tight' holds the looser rtol 1e-12 comparison so the convergence table keeps a two-tolerance pair
+                    r = run_cycles_fp(EB, Trh, 20, md, rtol=1e-13, atol=1e-14)
                     rr = run_cycles_fp(EB, Trh, 3, md, method="Radau", log=False)
-                    rt = run_cycles_fp(EB, Trh, 3, md, rtol=1e-13, atol=1e-14, log=False)
+                    rt = run_cycles_fp(EB, Trh, 3, md, rtol=1e-12, atol=1e-13, log=False)
                     P4["cycles"][key] = dict(summary=r["summary"], rows=r["rows"], radau=rr["summary"], tight=rt["summary"], T_rh_ceiling_GeV=Lmin,
                                              HB_planck=r["model"].HB)
                     save(res)

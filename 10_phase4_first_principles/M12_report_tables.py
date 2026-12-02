@@ -178,11 +178,15 @@ if rb:
     L.append(f"| **รวม** | {rb['n']} configuration | **{rb['n_pass']}/{rb['n']}** ({f(100 * rb['n_pass'] / max(rb['n'], 1), '{:.1f}')}%) |")
     table("ROBUST", L)
 if ed:
-    rows_ = ed.get("rows") or ed.get("sweeps") or {}
-    L = ["| sweep | ช่วงที่ผ่าน | หมายเหตุ |", "|:---|:---|:---|"]
-    if isinstance(rows_, dict):
-        for k_, v in rows_.items():
-            L.append(f"| {k_} | {v.get('pass_range', v) if isinstance(v, dict) else v} | |")
+    fidp = P2.get("fp1_fiducial", {}).get("pars", {})
+    L = ["| พารามิเตอร์ (ตัวอื่นคงที่ที่ fiducial) | ค่า fiducial | ช่วงที่สแกน | ช่วงที่ผ่านทุกเกณฑ์ | จำนวนที่ผ่าน |", "|:---|---:|:---|:---|---:|"]
+    for k_, v in ed.items():
+        if not isinstance(v, dict) or "rows" not in v:
+            continue
+        vals = [r_["value"] for r_ in v["rows"]]
+        pr = v.get("pass_range")
+        L.append(f"| {k_} | {f(fidp.get(k_), '{:.4g}')} | [{f(min(vals), '{:.3g}')}, {f(max(vals), '{:.3g}')}] | "
+                 f"{'[' + f(pr[0], '{:.3g}') + ', ' + f(pr[1], '{:.3g}') + ']' if pr else 'ไม่มี'} | {v['n_pass']}/{v['n']} |")
     table("EDGES", L)
 f2p = P2.get("fp2_profile", {})
 if f2p:
@@ -474,6 +478,12 @@ def values():
     put("basin_pass_pct", lambda: f(100 * P2["fp1_basin_big"]["frac_pass_big"], "{:.1f}"))
     put("robust", lambda: f"{P2['fp1_robust']['n_pass']}/{P2['fp1_robust']['n']}")
     put("robust_pct", lambda: f(100 * P2["fp1_robust"]["n_pass"] / P2["fp1_robust"]["n"], "{:.1f}"))
+    rows_r = P2.get("fp1_robust", {}).get("rows", [])
+    put("rob_stop", lambda: str(sum(1 for q in rows_r if q.get("completed") is False)))
+    put("rob_stop_range", lambda: f"[{min(q['stop_phi_c'] for q in rows_r if q.get('completed') is False):.2f}, {max(q['stop_phi_c'] for q in rows_r if q.get('completed') is False):.2f}]")
+    put("rob_superlum", lambda: str(sum(1 for q in rows_r if q.get("scanned") and not q.get("subluminal"))))
+    put("rob_noscan", lambda: str(sum(1 for q in rows_r if q.get("bounce") and q.get("scanned") is False)))
+    put("rob_dead", lambda: "; ".join(f"{k_} = {v_}" for k_, d_ in P2["fp1_robust"]["per_axis"].items() for v_, n_ in d_.items() if n_ == 0) or "ไม่มี")
     put("m11_window", lambda: f"{P0['m11_audit']['window_pass_published']}/{P0['m11_audit']['window_total']} → {P0['m11_audit']['window_pass_corrected']}/{P0['m11_audit']['window_total']}")
     put("m11_dev", lambda: f(100 * P0["m11_audit"]["published_vs_function_form_max_rel"], "{:.1f}"))
     put("n_rows", lambda: str(len(scr)))

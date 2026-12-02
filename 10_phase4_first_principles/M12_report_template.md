@@ -89,7 +89,17 @@ Background คำนวณไปข้างหน้าเท่านั้น
 เพราะ cuscuton เป็น 0-DOF ที่ clock $\phi_{c,i}$ ค่า $(\Phi_i,\dot\Phi_i)$ จึงสัมพันธ์กันผ่าน Friedmann ที่ $H_i=H_b(\phi_{c,i},\Phi_i)$ ดังนั้นการเลื่อน $\Phi_i$ ออกจาก attractor และการใส่ของไหล ($\Omega_r,\Omega_\sigma\le0.3$) ก็คือการสแกน $\dot\Phi_i$ ที่อนุญาต ของไหลถูกเจือจางมากโดย ekpyrosis ก่อนถึง bounce (ตาราง BASIN) จึงใช้ quadratic action แบบ $\Phi$ + cuscuton ได้ที่ bounce
 
 ### 4.5 Robustness ของพารามิเตอร์
+กล่อง ±25% (5 มิติ, 243 จุด) รอบ fiducial:
 {{TABLE:ROBUST}}
+
+รูปแบบของความล้มเหลว:
+- {{rob_superlum}} configuration เป็น **superluminal** เมื่อ $\Phi$ ไม่ relativistic พอที่ bounce ($V_0$ เล็กลงหรือ $L_4$ ใหญ่ขึ้นทำให้ $c_\Phi^2$ เข้าใกล้ 1 จนเกิน $w/(w+4\dot H)$ ตามทฤษฎีบท §3)
+- {{rob_stop}} configuration เกิด **cusp หลัง bounce** (นาฬิกา cuscuton หยุด, $\dot\phi_c\to0$ ที่ $\phi_c\in$ {{rob_stop_range}} ซึ่งเป็นจริงทางฟิสิกส์ ไม่ใช่ drift เชิงตัวเลขเพราะใช้ run ถึง $\phi_c=8$) ทั้งหมดอยู่ที่ well ลึกขึ้น ($\Phi$ เข้าใกล้ speed limit ของ DBI)
+- {{rob_noscan}} configuration bounce แล้วแต่ไปไม่ถึงหน้าต่าง $|t-t_B|\le20$ ก่อน $\phi_c=8$
+- ค่าที่ไม่มี configuration ใดผ่านเลย: {{rob_dead}}
+
+Sweep 1 มิติ (ตัวอื่นคงที่ที่ fiducial) เพื่อหาขอบของหน้าต่าง:
+{{TABLE:EDGES}}
 
 ### 4.6 FP-2 (heavy-mediator image)
 การ integrate out $\chi_H$ ทำให้ได้ cross term $\sqrt{2c_2\hat\kappa}\,XU$ ซึ่ง**ตัดทิ้งไม่ได้** และมันเพิ่ม $P_{\phi_c}\propto X\,\partial_{\phi_c}U$ เข้าไปใน cuscuton constraint $3\mu^2H=(V-P)_{\phi_c}$
