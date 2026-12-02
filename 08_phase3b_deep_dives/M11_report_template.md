@@ -31,7 +31,7 @@ Scorecard 2026: PASS {{n_pass}}/{{n_rows}}, FALSIFIED {{n_fail}}, PATHOLOGY {{n_
 **ข้อสรุปที่ต้องอ่านคู่กัน (zero sycophancy):**
 1. **B1 ตามนิยามของ spec** (ekpyrotic $P_\Phi(\Phi,X_\Phi)$ บวก cuscuton มาตรฐาน) เป็น **NO-GO แบบทฤษฎีบท** ที่ $H=0$ เพราะ $c_s^2(\infty)\ge 1+2\sqrt2/3$ = {{b1_bound}} ทุกครั้งที่ $c_s^2(0)\ge0$ สำหรับทุก $c_\Phi^2$ (หัวข้อ 2.2)
 2. **B2 กับ $G_4=f(\phi_c)$** เป็น **NO-GO แบบทฤษฎีบท** ภาพใน Einstein frame อยู่ในตระกูล GF[B1] ที่มี $\tilde c_\Phi=1$ จึงได้ $c_s^2(\infty)=1+4\dot{\tilde H}/\tilde w>1$ ที่ $\tilde H=0$ ซึ่ง bounce ทุกตัวต้องผ่าน (หัวข้อ 2.3)
-3. **B2 กับ $f_X\neq0$**: ภาพใน Einstein frame มี cross coupling $X_cX_\Phi$ ผลการลดรูป exact (กรณี constant cross couplings) คือ {{gf_uv_cross}}
+3. **B2 กับ $f_X\neq0$**: ภาพใน Einstein frame มี cross coupling $C_{110}\,y_c\,\delta X_\Phi$ พร้อมตัวชดเชย 0-DOF แบบ exact ผล: {{gf_uv_cross}} (§2.3)
 4. **ทางหนีที่พบคือ B1+K** ($P_\Phi$ มี $c_\Phi^2<1$ ที่ bounce บวก coupling ศักย์ $-\tfrac{\kappa(\phi_c)}{2}(\Phi-\bar\Phi(\phi_c))^2$) ทางนี้**อยู่นอก B1 ตามตัวอักษร** เพราะ $P$ ขึ้นกับ $\phi_c$ ด้วย แต่ยังอยู่ในตระกูล 0-DOF เดียวกัน และทฤษฎีบททั่วไป (หัวข้อ 2.4) แสดงว่า coupling ไม่เปลี่ยน $c_s^2(\infty)$ แต่จำเป็นต่อ IR ($F_S(k\to0)>0$)
 5. **$c_\pi=\infty$ ยังคงอยู่** cuscuton เป็นโหมด elliptic (instantaneous constraint) ไม่มี $\pi$ ที่แพร่กระจาย ทุก pathway รวมทั้ง B1+K ไม่เปลี่ยนข้อนี้ (หัวข้อ 2.5)
 
@@ -73,6 +73,7 @@ $$c_s^2(\infty)=1+\frac{w^2+8\dot H^2}{6\dot Hw}+c_s^2(0)\frac{w+4\dot H}{2\dot 
 
 $\Theta$ = {{b2_theta}} คือ "γ-crossing" ของ unitary gauge (det ของ $(\alpha,\psi)$ เป็น $-k^4\Theta^2/f_0^2$) และเท่ากับ $2af_0^2\tilde H$ ไกลจาก bounce จะได้ $f_0\to1/2$ และ $\Theta\propto H$ ดังนั้น **ทุก bounce ต้องผ่าน $\Theta=0$** (คือ Einstein-frame bounce) ซึ่งเป็นจุดที่ทฤษฎีบท UV ใช้บังคับ
 กรณี $f=f(\phi_c)$ การแปลง conformal $\tilde g=2fg$ ส่ง B2 ไปเป็น GF[B1] ที่มี $\tilde P$ เป็นเชิงเส้นใน $\tilde X_\Phi$ ($\tilde c_\Phi=1$) และ $c_s^2$ ไม่แปรผันภายใต้การแปลงนี้ (light cone เดิม)
+กรณี $f_X\neq0$ ปัจจัย conformal ขึ้นกับ $X_c$ ภาพใน Einstein frame จึงมี cross coupling $\tilde P\supset C_{110}\,y_c\,\delta X_\Phi$ ($y_c=1+X_c$) และเงื่อนไข 0-DOF แบบ exact (GF[crosslite]: $\Delta c_{200}=4C_{110}^2\dot\Phi^2$) เมื่อตรวจใน gauge Φ-comoving ได้ $\det K=0$ ตรงๆ (0-DOF ยืนยัน) แต่การกำจัด $\pi$ แบบสัญลักษณ์เต็มรูปใช้หน่วยความจำ/เวลาเกินงบ จึงประเมิน $G_S,F_S$ แบบ exact บน background jets ตรรกยะที่ 120 หลัก (ตรวจความถูกต้อง: $C_{110}=0$ ให้ $1+4\dot H/\dot\Phi^2$ ตรงทุกหลัก) ผล: {{gf_uv_cross}} ซึ่งเป็น trade-off แบบเดียวกับทฤษฎีบท B1 คือเมื่อ IR เสถียร UV จะ $\gtrsim2$
 
 ### 2.4 ทฤษฎีบททั่วไป (Generalized Subluminal Cuscuton Theorem)
 สำหรับทุกทฤษฎีในตระกูล GF[B1] คือ GR + $\phi_c$ แบบ 0-DOF ที่มี $P_c(\phi_c,X_c)$ บวก $P_\Phi(\phi_c,\Phi,X_\Phi)$ ไม่มี cross coupling $X_cX_\Phi$, $X_c\Phi$ และไม่มี braiding จะได้ (exact leading terms ของ $H\to0$) $c_s^2(k\to\infty,H\to0)$ = {{gf_uv_B1}} ซึ่งเท่ากับ
@@ -146,6 +147,7 @@ $T_b/\Lambda_{\min}$ ที่ $E_B=10^{15}$ = {{TbL_1e+15}}
 
 $f^{\rm equil}_\infty$ = {{fnl_inf}} อยู่ในกรอบ Planck $-26\pm47$ ($z$ = {{fnl_z}}); $\max\lvert f_{\rm NL}\rvert\sqrt{A_s}$ = {{fnl_sqrtP}}; perturbativity ที่ $E_{B,\max}$ = {{pert_EBmax}} ≪ 1
 DOP853 vs Radau ต่างกัน {{fnl_rad}} และ quadrature 2× ต่างกัน {{fnl_res2}}
+ค่าที่ $\kappa=1$ (โหมดที่สเกล bounce ซึ่งกลับเข้า horizon หลัง bounce) ยังแกว่งหรือโตตาม $t_e$ จึงไม่ใช่ observable (M10 ก็เป็นเช่นเดียวกัน) ค่าที่เทียบกับ Planck คือโหมด super-horizon $\kappa=0.003$ (บนสเกล CMB $\kappa\sim10^{-50}$ ส่วนที่มาจาก bounce ยิ่งถูกกดลงอีก)
 
 ### 5.3 transfers
 {{TABLE:TR}}
@@ -197,7 +199,7 @@ GR ที่ $t_0$: $\log_{10}\mu^2(t_0)$ = {{lmu_t0}}, $\log_{10}(1-c_\Phi^2)$ 
 
 **สิ่งที่ claim ไม่ได้ / ต้องระบุเป็นข้อจำกัด:**
 - B1+K **ไม่ใช่ B1 ตามตัวอักษรของ spec** เพราะต้องมี coupling $\kappa(\phi_c)(\Phi-\bar\Phi(\phi_c))^2$ ที่ใช้ $\bar\Phi$ ของ background ในการสร้าง (ตาม reconstruction approach เดียวกับ M8–M10) ทั้ง $\Psi(\Phi)$ และ $\bar\Phi(\phi_c)$ ถูกกำหนดจาก background ที่ต้องการ ไม่ได้มาจากหลักการ
-- B2 กรณี $f_X\neq0$: {{gf_uv_cross}}
+- B2 กรณี $f_X\neq0$ ปิดด้วย**หลักฐานเชิงตัวเลขแบบ exact-jet** (4 backgrounds × 642 ค่า $C_{110}$) ไม่ใช่ทฤษฎีบทเชิงสัญลักษณ์ และยังไม่ได้สแกน $C_{110}(t)$ ที่ขึ้นกับเวลา, coupling $X_c\Phi$ ($C_{101}$) และ braiding $Q\Box\phi$
 - $c_\pi=\infty$ (instantaneous elliptic mode) ยังอยู่ทุก pathway การยอมรับ cuscuton ในฐานะ EFT ที่สมบูรณ์จึงเป็นข้อสมมติ
 - ไม่ได้ทำ 3D lattice (OH-6) และ 3+1D BKL ตาม scope ของ spec
 

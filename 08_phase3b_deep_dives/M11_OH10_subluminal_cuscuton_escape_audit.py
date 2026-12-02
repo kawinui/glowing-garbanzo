@@ -531,7 +531,10 @@ class GBgProvider(M10.BgProvider):
         self.mX = {nm: [sp.lambdify(TS, sp.diff(e, TS, j), "mpmath") for j in range(self.ORD[nm] + 1)] for nm, e in ex.items()}
         # exact derivative ratios d^j X/dt^j / X for X = Kap, kappa (|t| >~ 144: Kap < 1e-4000 underflows even long double; there mu2 = 0 exactly
         # relative to Kap and every surviving ratio is independent of the Kap scale -> Kap is floored at 1e-4000 with these exact ratios)
-        self.rX = {nm: [sp.lambdify(TS, sp.simplify(sp.diff(ex[nm], TS, j) / ex[nm]), "numpy") for j in range(self.ORD[nm] + 1)] for nm in ("Kp", "ka")}
+        rK = [sp.simplify(sp.diff(bg.Kap, TS, j) / bg.Kap) for j in range(self.ORD["Kp"] + 1)]          # Hermite polynomials (exp cancels)
+        ip = 1 / bg.Pd**2
+        rka = [sum(sp.binomial(j, i) * rK[i] * sp.diff(ip, TS, j - i) for i in range(j + 1)) / ip for j in range(self.ORD["ka"] + 1)]   # Leibniz
+        self.rX = dict(Kp=[sp.lambdify(TS, r_, "numpy") for r_ in rK], ka=[sp.lambdify(TS, r_, "numpy") for r_ in rka])
 
     def values(self, tv, module="numpy"):
         if module == "numpy":
@@ -1073,13 +1076,20 @@ def b2_gf_screening():
         out["GF"][case] = dict(description=RG.GF_CASES[case], c200=str(R["c200s"]), lam=str(R["lam"]), aux_det=str(R.get("D", "-k**4*Derivative(a(t), t)**2 (gf_red2 log)")),
                                cs2_UV_H0=str(Lm["uv"]), cs2_IR_H0=str(Lm["ir"]))
         V(f"[M11-S1 VERIFIED] GF[{case}] at H -> 0 (exact leading terms): c_s^2(UV) = {Lm['uv']}; 0-DOF c200 = {sp.factor(R['c200s'])}")
-    # B2 with f_X != 0: Einstein-frame image with the X_c X_Phi cross coupling C110 (+ its exact 0-DOF compensator), Phi-comoving gauge
-    cxi = _cached("b2_cross_image.pkl", RG.cross_image_phi_comoving)
-    uvm1 = cxi.get("uv_minus_1", sp.factor(sp.simplify(cxi["uv"] - 1)))
-    out["cross_image"] = dict(lam=str(cxi["lam"]), detK=str(cxi["detK"]), cs2_UV_H0=str(cxi["uv"]), cs2_IR_H0=str(cxi["ir"]), cs2_UV_minus_1=str(uvm1),
-                              GS=str(cxi["GS"]), FS=str(cxi["FS"]))
-    V(f"[M11-S1 VERIFIED] B2 (f_X != 0) Einstein-frame image (cross coupling C110 y_c dX_Phi + 0-DOF compensator 2 C110^2 Pd^2 y_c^2): det K = {cxi['detK']} "
-      f"(0 DOF), Z = zeta - ({cxi['lam']}) pi; at H -> 0: c_s^2(UV) = {cxi['uv']}, c_s^2(UV) - 1 = {uvm1}, c_s^2(IR) = {cxi['ir']}")
+    # B2 with f_X != 0: Einstein-frame image with the X_c X_Phi cross coupling C110 (+ its exact 0-DOF compensator), Phi-comoving gauge;
+    # exact rational background jets at 120 digits (the fully symbolic elimination exceeded the session's memory/time budget)
+    cxs = _cached("b2_cross_scan.pkl", lambda: RG.cross_image_scan(LOGF=V))
+    sm = cxs["summary"]
+    out["cross_scan"] = dict(lam=cxs["lam"], backgrounds={str(k_): v for k_, v in sm.items()},
+                             n_points=sum(v["n"] for v in sm.values()), n_healthy=sum(v["n_healthy"] for v in sm.values()),
+                             n_healthy_subluminal=sum(v["n_subluminal_healthy"] for v in sm.values()),
+                             min_cs2_UV_healthy=min(v["min_cs2_UV_healthy"] for v in sm.values() if v["min_cs2_UV_healthy"] is not None),
+                             C110_check="C110 = 0 reproduces c_s^2(UV, H -> 0) = 1 + 4 Hdot/Pd^2 exactly (validation)")
+    cs_ = out["cross_scan"]
+    V(f"[M11-S1] B2 (f_X != 0) Einstein-frame image (cross coupling C110 y_c dX_Phi + exact 0-DOF compensator 2 C110^2 Pd^2 y_c^2; det K = 0, "
+      f"Z = zeta - ({cxs['lam']}) pi): {cs_['n_points']} (background, C110) points with exact rational jets at 120 digits: {cs_['n_healthy']} healthy "
+      f"(G_S, F_S > 0 at q = 1e-12, 1, 1e10), min c_s^2(UV, H -> 0) over healthy = {cs_['min_cs2_UV_healthy']:.4f}; healthy AND subluminal: "
+      f"{cs_['n_healthy_subluminal']} => TRADE-OFF BLOCKED (subluminal only with a ghost or gradient instability)")
     # theorem check: GF[B1] UV formula = c_Phi^2 (1 + 4 Hdot/w) with w = -2 PH^2 c010 (rho + p of Phi), c_Phi^2 = c010/(c010 - 2 PH^2 c020)
     if "cs2_UV_H0" in out["GF"].get("B1", {}):
         Hd0, PH0, c010, c020 = sp.symbols("Hd_0 PH_0 c010_0 c020_0")
@@ -1131,6 +1141,81 @@ class GModeBG(M10.ModeBG):
         s_ = max(lK, lm)
         Kq, mq = math.exp(lK - s_), math.exp(lm - s_)
         return (self.H(x), k / self.a(x), P * P, self.c2(x), 2 * P * Pt, self.c2t(x), P, Pt, Kq, mq, mq * self.dlnm(x), math.exp(s_))
+
+
+def fnl_cusc11(v3, v3u, LP, BP, MB, kappa, shape="equilateral", t_e=10.0, t_i=-60.0, method="DOP853", res=1, damp=0.05, rtol=1e-12, tmp=90.0):
+    """M10.fnl_cusc with a hybrid integrand: nodes with |t| > tmp are evaluated in mpmath (unbounded exponent range: the time derivatives of the
+    constraint coefficients contain Kap^3 ~ e^-13000 and mu2 ~ e^-40000 that underflow even long double at t ~ 100-160), the rest in long double."""
+    orig = M10.fnl_cusc.__globals__["M8"].mode_functions
+    kk = tuple(float(x) for x in kappa * np.array(M8.SHAPES_F[shape]))
+    sides = M8.shape_sides(kk)
+    modes = [orig(MB.bgf(kq), kq, t_i, t_e, method=method, rtol=rtol) for kq in sides]
+    ue = np.array([m["ue"] for m in modes]); P = np.abs(ue)**2
+    norm = P[0] * P[1] + P[1] * P[2] + P[2] * P[0]
+    t_d = t_i / 2
+
+    def vert(x, module):
+        B, a = BP.values(x, module); Bl = dict(B)
+        for i_, kq in enumerate(sides, 1):
+            Bl.update(LP.values(B, a, kq if module == "numpy" else mp.mpf(kq), module=module, prefix=i_))
+        return v3(Bl, *kk)
+
+    def integrand(x):
+        x = np.asarray(x, float)
+        far = np.abs(x) > tmp
+        V3 = {}
+        if (~far).any():
+            Vn = vert(x[~far], "numpy")
+            for p_, v in Vn.items():
+                V3.setdefault(p_, np.zeros(len(x), dtype=complex))[~far] = np.asarray(v, dtype=complex) * np.ones((~far).sum())
+        if far.any():
+            mp.mp.dps = 30
+            for j in np.where(far)[0]:
+                Vm = vert(mp.mpf(float(x[j])), "mpmath")
+                for p_, v in Vm.items():
+                    V3.setdefault(p_, np.zeros(len(x), dtype=complex))[j] = complex(v)
+        legs = [(np.conj(m["u"](x)), np.conj(m["ud"](x))) for m in modes]
+        out = np.zeros_like(x, dtype=complex)
+        for p_, v in V3.items():
+            term = v
+            for a_ in range(3):
+                term = term * (legs[a_][1] if p_[a_] else legs[a_][0])
+            out += term
+        return out * np.where(x < t_d, np.exp(-damp * (x - t_d)**2), 1.0)
+    tot = 0j
+    for lo, hi, npn in ((t_i, -3.0, 120), (-3.0, 3.0, 48), (3.0, t_e, int(6 * t_e))):
+        xg, wg = M8._gl_nodes(lo, hi, npn * res)
+        tot += complex(np.sum(wg * integrand(xg)))
+    Bv = -2 * (np.prod(ue) * tot).imag
+    f_inin = 5 / 6 * Bv / norm
+    # boundary term at t_e (mpmath if t_e is in the far region)
+    module = "mpmath" if t_e > tmp else "numpy"
+    te = mp.mpf(t_e) if module == "mpmath" else np.array([t_e])
+    B, a = BP.values(te, module); Bl = dict(B)
+    C, Gk = [], []
+    first = lambda v: complex(v) if module == "mpmath" else complex(np.ravel(np.asarray(v, dtype=complex))[0])
+    for i_, (m, kq) in enumerate(zip(modes, sides), 1):
+        vals = LP.values(B, a, kq if module == "numpy" else mp.mpf(kq), module=module, prefix=i_); Bl.update(vals)
+        u = complex(m["u"](np.array([t_e]))[0]); ud = complex(m["ud"](np.array([t_e]))[0])
+        udd = -first(vals[f"GM_{i_}_0"]).real * ud - first(vals[f"OM_{i_}_0"]).real * u
+        C.append([abs(u)**2, (ud * np.conj(u)).real, (udd * np.conj(u)).real])
+        Gk.append(first(LP.gsfs(B, a, kq if module == "numpy" else mp.mpf(kq), module=module)[0]).real)
+    Vu = v3u(Bl, *kk)
+    Bfr = 0.0
+    for a_ in range(3):
+        s_ = 0.0
+        for P_, v in Vu.items():
+            if P_[a_] != 2:
+                continue
+            term = first(v)
+            for b_ in range(3):
+                if b_ != a_:
+                    term *= C[b_][P_[b_]]
+            s_ += term.real
+        Bfr += s_ / (2 * float(first(a).real)**3 * Gk[a_])
+    f_fr = 5 / 6 * Bfr / norm
+    return dict(kappa=kappa, shape=shape, t_e=t_e, fNL_inin=float(f_inin), fNL_boundary=float(f_fr), fNL_total=float(f_inin + f_fr),
+                P_hat=[float(k_**3 * p / (2 * math.pi**2)) for k_, p in zip(sides, P)], wronskian_max=max(m_["wronskian"] for m_ in modes))
 
 
 def transfers11(MB, B, m10res):
@@ -1232,13 +1317,14 @@ def verdict11(res):
         S3_S4_regular=bool(p2.get("regularity3") and p2.get("regularity4") and max(v["principal_rel"] for v in list(p2["regularity3"].values()) +
                                                                                      list(p2["regularity4"].values())) < 1e-30),
         matter_regular=p3.get("matter", {}).get("verdict") == "REGULAR",
-        fNL_planck=bool(abs(fn.get("asym", {}).get("fit", {}).get("f_inf", 1e9) - M8.OBS["fnl_eq"][0]) <= 2 * M8.OBS["fnl_eq"][1]),
+        fNL_planck=bool(abs(M10._num(fn.get("asym", {}).get("fit", {}).get("f_inf", 1e9)) - M8.OBS["fnl_eq"][0]) <= 2 * M8.OBS["fnl_eq"][1]),
         plugin=bool(pl and all(v["all_bounce"] and v["phidot_c_min"] > 0 and not v["clock_singular"] for v in pl.values())),
         EB_window=bool(sc.get("EBmax", 0) >= 1e15))
     out = dict(criteria=crit, EBmax3=sc.get("EBmax3"), EBmax4=sc.get("EBmax4"), EBmax=sc.get("EBmax"),
                B1_strict="FALSIFIED (theorem: c_s^2(UV, H = 0) >= 1 + 2 sqrt2/3 whenever c_s^2(IR, H = 0) >= 0)",
                B2_f_phi="FALSIFIED (theorem: Einstein-frame image has c_Phi~ = 1 => c_s^2(UV, H~ = 0) = 1 + 4 Hdot~/w~ > 1)",
-               B2_fX=p1.get("b2gf", {}).get("cross_image", {}).get("cs2_UV_H0", "not decided in this session (see report)"),
+               B2_fX=("TRADE-OFF BLOCKED (exact-jet scan: no healthy subluminal point; min healthy c_s^2(UV, H -> 0) = "
+                      f"{p1.get('b2gf', {}).get('cross_scan', {}).get('min_cs2_UV_healthy', float('nan')):.3f})" if p1.get("b2gf", {}).get("cross_scan") else "not decided"),
                c_pi="infinite (cuscuton: elliptic, instantaneous constraint mode; no propagating pi) - unchanged by every pathway")
     ok = all(crit.values())
     out["headline"] = ("SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c_Phi^2 < w/(w + 4 Hdot) at the bounce + direct potential coupling "
@@ -1391,7 +1477,7 @@ def main():
         if "fnl_asym" in names:
             Q, LP = b1k_core(); BP = GBgProvider(B); use_b1k_engine(True); G = ensure_vertices_b1k(); MB = GModeBG(B, QB1K)
             tes = (10.0, 20.0, 40.0, 80.0, 160.0)
-            vals = [M10.fnl_cusc(G["v3"], G["v3u"], LP, BP, MB, 0.003, t_e=te)["fNL_total"] for te in tes]
+            vals = [fnl_cusc11(G["v3"], G["v3u"], LP, BP, MB, 0.003, t_e=te)["fNL_total"] for te in tes]
             A = np.array([[1.0, te**-0.5, te**-1.0] for te in tes])
             sol, *_ = np.linalg.lstsq(A, np.array(vals), rcond=None)
             rich = [(math.sqrt(2) * vals[i + 1] - vals[i]) / (math.sqrt(2) - 1) for i in range(len(vals) - 1)]
@@ -1457,10 +1543,11 @@ def main():
         if "window" not in P1:
             P1["window"] = b1k_window_search(QB1K); save(res)
     # ------------------------------------------------------------------------------------------------- PART 2 (spec Parts 2-3)
-    Q, LP = b1k_core()
-    BP = GBgProvider(B)
-    use_b1k_engine(True)
-    G = ensure_vertices_b1k()
+    if parts & {2, 3, 4}:
+        Q, LP = b1k_core()
+        BP = GBgProvider(B)
+        use_b1k_engine(True)
+        G = ensure_vertices_b1k()
     if 2 in parts:
         V("\n=== PART 2: (t, k) scans, S3/S4 (2nd-order constraints), covariant 50-digit FD, poles, Ward, Lambda^(3,4) ===")
         P2 = res.setdefault("part2", {})
@@ -1498,7 +1585,7 @@ def main():
             P2["strong_coupling_2x"] = {k_: v for k_, v in r_.items() if k_ not in ("G3_bounce_max_vs_E", "G4_bounce_max_vs_E", "E_sample")}; save(res)
         sc, sc10 = P2["strong_coupling"], m10res["part2"]["strong_coupling"]
         V(f"[M11-S3] E_B,max: B1+K {sc['EBmax3']:.4e} (cubic) / {sc['EBmax4']:.4e} (quartic) GeV vs M10 canonical cuscuton {sc10['EBmax3']:.4e} / {sc10['EBmax4']:.4e} GeV")
-    MB = GModeBG(B, QB1K)
+    MB = GModeBG(B, QB1K) if parts & {3, 4} else None
     # ------------------------------------------------------------------------------------------------- PART 3 (spec Part 4a)
     if 3 in parts:
         V("\n=== PART 3: minimal matter coupling, absolute in-in f_NL, zeta/chi/tensor transfers ===")

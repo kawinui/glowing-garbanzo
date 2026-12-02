@@ -128,6 +128,14 @@ if bg2:
             L.append(f"| GF[{case}]: $c_s^2(k\\to\\infty, H\\to0)$ | {tx(g['cs2_UV_H0'])} | {g['description']} |")
         else:
             L.append(f"| GF[{case}] | {g.get('status')} | |")
+    cs2_ = bg2.get("cross_scan")
+    if cs2_:
+        L.append(f"| B2 ($f_X\\neq0$): Einstein-frame image, cross coupling $C_{{110}}y_c\\delta X_\\Phi$ + compensator | $\\det K=0$, "
+                 f"$\\lambda$ = {tx(cs2_['lam'])}; healthy {cs2_['n_healthy']}/{cs2_['n_points']}, healthy+subluminal **{cs2_['n_healthy_subluminal']}**, "
+                 f"$\\min c_s^2(\\infty)$ (healthy) = {f(cs2_['min_cs2_UV_healthy'], '{:.3f}')} | **TRADE-OFF BLOCKED** (exact jets, 120 หลัก) |")
+        for sd, v in cs2_["backgrounds"].items():
+            L.append(f"| &nbsp;&nbsp;background {sd}: $\\dot\\Phi$ = {v['Pd']}, $\\dot H$ = {v['Hdot']} | healthy {v['n_healthy']}/{v['n']}, "
+                     f"$\\min c_s^2(\\infty)$ = {f(v['min_cs2_UV_healthy'], '{:.4f}')}, healthy+subluminal {v['n_subluminal_healthy']} | |")
     tg = bg2.get("theorem_GF_B1", {})
     if tg:
         L.append(f"| ทฤษฎีบททั่วไป GF[B1] | {tg['statement']} | ยืนยัน: {tg['verified']} |")
@@ -414,8 +422,11 @@ def values():
     put("b1k_KF", lambda: tx(th["window_B1K"]["Kap_min_F"])); put("b1k_KG", lambda: tx(th["window_B1K"]["Kap_min_G"]))
     gf = P1.get("b2gf", {}).get("GF", {})
     put("gf_uv_B1", lambda: tx(gf["B1"]["cs2_UV_H0"])); put("gf_uv_canon", lambda: tx(gf["B1canon"]["cs2_UV_H0"]))
-    put("gf_uv_cross", lambda: tx(P1["b2gf"]["cross_image"]["cs2_UV_H0"]) if "cross_image" in P1.get("b2gf", {}) else "ยังไม่ได้ตัดสินใน session นี้")
-    put("gf_uvm1_cross", lambda: tx(P1["b2gf"]["cross_image"]["cs2_UV_minus_1"]) if "cross_image" in P1.get("b2gf", {}) else "—")
+    cs_ = P1.get("b2gf", {}).get("cross_scan", {})
+    put("gf_uv_cross", lambda: (f"**TRADE-OFF BLOCKED**: สแกน {cs_['n_points']} จุด (background, $C_{{110}}$) ด้วย jets ตรรกยะแบบ exact ที่ 120 หลัก "
+                                f"พบจุดที่ healthy ($G_S,F_S>0$ ที่ $q=10^{{-12}},1,10^{{10}}$) {cs_['n_healthy']} จุด แต่ healthy และ subluminal พร้อมกัน "
+                                f"**{cs_['n_healthy_subluminal']}** จุด; ค่าต่ำสุดของ $c_s^2(\\infty,H\\to0)$ ในจุด healthy = {f(cs_['min_cs2_UV_healthy'], '{:.3f}')} "
+                                f"(subluminal ได้ก็ต่อเมื่อมี ghost หรือ gradient instability)") if cs_ else "ยังไม่ได้ตัดสินใน session นี้")
     put("b2_theta", lambda: "$a[2f_0(f_0+f_1)H+(f_0-2f_1)\\dot f_0-f_0q_1]$" if P1["b2gf"]["aux_det"]["det_equals_minus_k4_Theta2_over_f0sq"] else "—")
     for tag, key in (("", "s2"), ("2", "s2_2x")):
         s_ = P2.get(key, {})

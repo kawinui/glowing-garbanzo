@@ -3,3 +3,6 @@ __pycache__/
 08_phase3b_deep_dives/results/M8_cache/
 08_phase3b_deep_dives/results/M9_cache/
 08_phase3b_deep_dives/results/M10_cache/
+08_phase3b_deep_dives/results/M11_cache/
+08_phase3b_deep_dives/results/M11_results_*.json
+08_phase3b_deep_dives/results/M11_log_*.txt

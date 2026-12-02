@@ -391,3 +391,144 @@ def cross_image_phi_comoving():
     uv = sp.factor(sp.limit(r, qq, sp.oo)); ir = sp.factor(sp.limit(r, qq, 0))
     return dict(Kzz=Kzz, Kpp=Kpp, Kzp=Kzp, detK=detK, lam=lam, aux_det=D, GS=G1, FS=F1, G0=G0, F0=F0, uv=uv, ir=ir,
                 uv_minus_1=sp.factor(sp.simplify(uv - 1)), wall=time.time() - T0)
+
+
+# ------------------------------------------------------------------------------------------------------------- B2 (f_X != 0) image: exact-jet scan
+def cross_image_scan(LOGF=print):
+    """Einstein-frame image of B2 with f_X != 0 (c_Phi~ = 1): GR + cuscuton + canonical Phi + C110 y_c dX_Phi + the exact 0-DOF compensator
+    2 C110^2 Pd^2 y_c^2 (Phi-comoving gauge).  alpha, psi eliminated exactly; rank-1 (zeta', pi') kinetic matrix asserted; Z = zeta - lam pi;
+    pi eliminated through the quadratic-form coefficients (no global expansion); G_S, F_S evaluated at an instant with EXACT rational background
+    jets (a(0) = 1, a'(0) = H, a^(n) from Hdot = (mu2 - Pd^2)/2) at 120 digits, H = 1e-40 << 1/q; scan of C110 over [-3, 3] for 4 backgrounds."""
+    import random
+    T0 = time.time()
+    MU, PD = M10.MU, M10.PD
+
+    x, k, e = sp.symbols("x k epsilon", real=True)
+    C = sp.Symbol("C110", real=True)
+    al, ps, ze, pi = [sp.Function(n)(t) for n in ("al", "ps", "ze", "pi")]
+    cx = sp.cos(k * x)
+    N = 1 + e * al * cx; psi = e * ps * cx; zeta = e * ze * cx; PI = e * pi * cx
+    h = A_**2 * sp.exp(2 * zeta)
+    Ni = sp.diff(psi, x); Nup = Ni / h
+    dz = sp.diff(zeta, x)
+    R3 = -(4 * sp.diff(zeta, x, 2) + 2 * dz**2) / h
+    DNxx = sp.diff(Ni, x) - dz * Ni; DNyy = dz * Ni; DNzz = dz * Ni
+    hdot = sp.diff(h, t)
+    Exx = (hdot - 2 * DNxx) / 2; Eyy = (hdot - 2 * DNyy) / 2; Ezz = (hdot - 2 * DNzz) / 2
+    EE = (Exx**2 + Eyy**2 + Ezz**2) / h**2; E2 = ((Exx + Eyy + Ezz) / h)**2
+    sqh = h**sp.Rational(3, 2)
+    U = sp.Function("U")(t)
+    Vcn = lambda n: sp.diff(3 * MU * HH, t, n - 1)
+    u = 1 + sp.diff(PI, t) - Nup * sp.diff(PI, x)
+    w = N**2 * sp.diff(PI, x)**2 / h
+    Xc = -(u**2 - w) / N**2
+    yc = 1 + Xc
+    dXPhi = PD**2 * (1 - 1 / N**2)                       # X_Phi + Pd^2 (delta Phi = 0)
+    mu2f = sum(sp.diff(MU, t, n) * PI**n / sp.factorial(n) for n in range(3))
+    L = (sp.Rational(1, 2) * (N * sqh * R3 + sqh * (EE - E2) / N) + sqh * (PD**2 / (2 * N) - N * U)
+         - N * sqh * sum(Vcn(n) * PI**n / sp.factorial(n) for n in (1, 2)) - sqh * mu2f * sp.sqrt(u**2 - w)
+         + N * sqh * (C * yc * dXPhi + 2 * C**2 * PD**2 * yc**2))
+    L2 = sp.expand(sp.diff(L, e, 2).subs(e, 0) / 2)
+    L2 = sp.expand(L2.subs({cx**2: sp.Rational(1, 2), sp.sin(k * x)**2: sp.Rational(1, 2)}).subs({cx * sp.sin(k * x): 0}))
+    L2 = sp.expand(L2.subs(sp.sin(k * x), 0).subs(cx, 0))
+    Hd = (MU - PD**2) / 2
+    L2 = sp.expand(L2.subs(U, 3 * HH**2 - PD**2 / 2).doit())
+    # background: the cross terms are quadratic in first-order quantities (y_c = dX_Phi = 0 on the background) => background unchanged
+    def ared(E):
+        for n in (4, 3, 2):
+            E = E.subs(sp.diff(A_, t, n), sp.diff(A_ * (Hd + HH**2), t, n - 2))
+        return sp.expand(E.doit())
+    L2 = ared(L2)
+    pid = sp.diff(pi, t)
+    LOGF(f"pi'^2 coefficient in L2: {sp.factor(L2.coeff(pid, 2))};  pi' alpha: {sp.factor(L2.coeff(pid).coeff(al))}")
+    eqs = {q: ared(EL(L2, q)) for q in (al, ps, pi)}
+    bad = {str(q): sorted({str(d_) for d_ in E.atoms(sp.Derivative) if d_.expr in (al, ps, pi)}) for q, E in eqs.items()}
+    LOGF(f"derivatives of constrained fields in their EL equations: {bad}")
+
+    # ---- alpha, psi auxiliary; (zeta', pi') kinetic matrix; then FAST pi elimination by coefficient differentiation (no global expand)
+    import random
+    for q in (al, ps):
+        assert not [d_ for d_ in eqs[q].atoms(sp.Derivative) if d_.expr in (al, ps)], q
+    Xs = sp.symbols("AL PS"); sb = {al: Xs[0], ps: Xs[1]}
+    M = sp.Matrix([[sp.expand(eqs[q].subs(sb)).coeff(v) for v in Xs] for q in (al, ps)])
+    J = sp.Matrix([sp.expand(eqs[q].subs(sb).subs({v: 0 for v in Xs})) for q in (al, ps)])
+    D = sp.factor(M.det())
+    Lred = ared(L2.subs({al: 0, ps: 0}).doit()) - sp.expand((J.T * M.adjugate() * J)[0]) / (2 * D)
+    Zs, Ps, Z1s, P1s = sp.symbols("Zs Ps Z1s P1s")
+    Ls = sp.expand(ared(Lred).subs({sp.diff(ze, t): Z1s, sp.diff(pi, t): P1s}).subs({ze: Zs, pi: Ps}))
+    assert not [d_ for d_ in Ls.atoms(sp.Derivative) if d_.expr in (ze, pi)]
+    co = {}
+    for (u_, v_) in ((Z1s, Z1s), (Z1s, P1s), (P1s, P1s), (Zs, Z1s), (Zs, P1s), (Ps, Z1s), (Ps, P1s), (Zs, Zs), (Zs, Ps), (Ps, Ps)):
+        c_ = sp.diff(Ls, u_, v_).subs({Zs: 0, Ps: 0, Z1s: 0, P1s: 0})
+        co[(u_, v_)] = sp.together(c_ / 2 if u_ == v_ else c_)
+    Kzz, Kzp, Kpp = co[(Z1s, Z1s)], co[(Z1s, P1s)] / 2, co[(P1s, P1s)]
+    assert sp.simplify(Kzz * Kpp - Kzp**2) == 0
+    lam = sp.factor(sp.simplify(-Kpp / Kzp))
+
+    # zeta = Z + lam pi:  zeta' = Z' + lam pi' + lam' pi;  collect the quadratic form in (Z, Z', pi, pi') symbolically
+    Z0, Z1, W0, W1 = sp.symbols("Z0 Z1 W0 W1")
+    lamd = sp.diff(lam, t)
+    zeta0 = Z0 + lam * W0; zeta1 = Z1 + lam * W1 + lamd * W0
+    Q = (co[(Z1s, Z1s)] * zeta1**2 + co[(Z1s, P1s)] * zeta1 * W1 + co[(P1s, P1s)] * W1**2 + co[(Zs, Z1s)] * zeta0 * zeta1 + co[(Zs, P1s)] * zeta0 * W1
+         + co[(Ps, Z1s)] * W0 * zeta1 + co[(Ps, P1s)] * W0 * W1 + co[(Zs, Zs)] * zeta0**2 + co[(Zs, Ps)] * zeta0 * W0 + co[(Ps, Ps)] * W0**2)
+    def cf(m):
+        e = Q
+        for s_, n_ in zip((W1, Z1, W0, Z0), m):
+            if n_:
+                e = sp.diff(e, s_, n_) / sp.factorial(n_)
+        return e.subs({W1: 0, Z1: 0, W0: 0, Z0: 0})
+    cWW = cf((2, 0, 0, 0)); cWZ1 = cf((1, 1, 0, 0))
+    m0 = cf((0, 0, 2, 0)); c1 = cf((1, 0, 1, 0)); c2 = cf((0, 0, 1, 1)); c3 = cf((0, 1, 1, 0)); c4 = cf((1, 0, 0, 1))
+    dt_ = lambda e: sp.diff(e, t)          # no expansion; a^(n) handled by exact jets at the instant
+    Mx = m0 - dt_(c1) / 2; J0 = c2 - dt_(c4); J1 = c3 - c4
+    A = cf((0, 2, 0, 0)) - J1**2 / (4 * Mx)
+    Bq = cf((0, 1, 0, 1)) - 2 * J0 * J1 / (4 * Mx)
+    Cq = cf((0, 0, 0, 2)) - J0**2 / (4 * Mx)
+    Bd = dt_(Bq)
+
+    # instant t = 0 with exact rational jets (a(0) = 1, a'(0) = H symbolic, C110 symbolic)
+    Hs, q = sp.symbols("H q", real=True)
+    def jets(seed):
+        rng = random.Random(seed)
+        R = lambda lo, hi: sp.Rational(rng.randint(lo, hi), rng.randint(3, 9))
+        p = [R(2, 9)] + [R(-9, 9) for _ in range(7)]
+        m = [p[0]**2 + R(1, 9)] + [R(-9, 9) for _ in range(7)]          # mu2 > Pd^2 (Hdot > 0 at the instant)
+        rep = {}
+        for n in range(7, 0, -1):
+            rep[sp.diff(PD, t, n)] = p[n]; rep[sp.diff(MU, t, n)] = m[n]
+        rep[PD] = p[0]; rep[MU] = m[0]
+        return rep, p, m
+
+
+    import mpmath as mpm
+    import numpy as np
+    mpm.mp.dps = 120
+    Csym = sp.Symbol("C110", real=True)
+    summary = {}
+    for seed in (1, 2, 3, 4):
+        rep, p, m = jets(seed)
+        tt = sp.Symbol("tt")
+        Pp = sum(p[n] * tt**n / sp.factorial(n) for n in range(8)); Mp = sum(m[n] * tt**n / sp.factorial(n) for n in range(8))
+        Hser = Hs + sp.integrate((Mp - Pp**2) / 2, (tt, 0, tt))
+        aser = sp.series(sp.exp(sp.integrate(Hser, (tt, 0, tt))), tt, 0, 8).removeO()
+        ajet = {sp.diff(A_, t, n): sp.diff(aser, tt, n).subs(tt, 0) for n in range(7, 0, -1)}
+        at = lambda E: E.xreplace(ajet).xreplace(rep).xreplace({A_: 1}).xreplace({k: q})
+        fG = sp.lambdify((Hs, q, Csym), at(2 * A), "mpmath"); fF = sp.lambdify((Hs, q, Csym), at(-2 * (Cq - Bd / 2) / k**2), "mpmath")
+        Hd0 = (m[0] - p[0]**2) / 2
+        H0 = mpm.mpf("1e-40"); qUV, qIR, qmid = mpm.mpf("1e10"), mpm.mpf("1e-12"), mpm.mpf(1)
+        rows = []
+        for Cn in np.concatenate([np.linspace(-3, 3, 601), np.geomspace(1e-3, 0.1, 21), -np.geomspace(1e-3, 0.1, 21)]):
+            Cm = mpm.mpf(float(Cn))
+            if abs(4 * Cm + 1) < mpm.mpf("1e-6"):
+                continue
+            gU, fU = fG(H0, qUV, Cm), fF(H0, qUV, Cm); gI, fI = fG(H0, qIR, Cm), fF(H0, qIR, Cm); gM, fM = fG(H0, qmid, Cm), fF(H0, qmid, Cm)
+            rows.append((float(Cn), float(fU / gU), float(gU > 0), float(gI > 0), float(fI > 0), float(gM > 0), float(fM > 0)))
+        R = np.array(rows)
+        healthy = (R[:, 2] > 0) & (R[:, 3] > 0) & (R[:, 4] > 0) & (R[:, 5] > 0) & (R[:, 6] > 0)
+        sub = healthy & (R[:, 1] <= 1)
+        summary[seed] = dict(Pd=str(p[0]), Hdot=str(Hd0), n=len(R), n_healthy=int(healthy.sum()), min_cs2_UV_healthy=float(R[healthy, 1].min()) if healthy.any() else None,
+                             n_subluminal_healthy=int(sub.sum()), C_range_healthy=[float(R[healthy, 0].min()), float(R[healthy, 0].max())] if healthy.any() else None)
+        LOGF(f"seed {seed}: Pd = {p[0]}, Hdot = {Hd0}: {len(R)} values of C110 in [-3, 3]; healthy (G_S, F_S > 0 at q = 1e-12, 1, 1e10): {int(healthy.sum())}; "
+              f"min c_s^2(UV) over healthy = {summary[seed]['min_cs2_UV_healthy']}; healthy AND c_s^2(UV) <= 1: {int(sub.sum())}")
+    return dict(summary=summary, lam=str(lam), wall=time.time() - T0)
+
