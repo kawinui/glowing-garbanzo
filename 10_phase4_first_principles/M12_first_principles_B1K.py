@@ -2729,9 +2729,9 @@ def merge_partials(res):
     return merged
 
 
-LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"),
+LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"),
                ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
-               ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p4.txt", "Part 4"))
+               ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4"))
 
 
 def merged_log_lines():
@@ -2823,8 +2823,27 @@ def verdict12(res):
     ok = all(crit.values())
     out["headline"] = ("FIRST-PRINCIPLES UPGRADE VERIFIED (FP-1: 7-constant closed-form covariant action, forward integration only)" if ok else
                        "FIRST-PRINCIPLES OBSTRUCTION: " + ", ".join(out["failed"]))
-    out["fp2_status"] = ("FP-2 (heavy-mediator image incl. the mandatory cross term) PASSES at its best point" if fp2_best > 0 else
-                         f"FP-2 BLOCKED within the searched box (best tail-normalised margin {fp2_best:+.4f} < 0)")
+    fv = p2.get("fp2_verify")
+    prof_ = p2.get("fp2_profile", {})
+    n3 = prof_.get("n=3", {}).get("frac_admissible")
+    if fv:
+        sc2 = fv["scans"]; fd2_ = fv["fiducial"]
+        ok2 = all(v["GS_min"] > 0 and v["FS_min"] > 0 and v["cs2_min"] > 0 and v["n_cs2_ge_1"] == 0 and v["mp50_min_one_minus_cs2"] > 0
+                  and v["Dhat_over_m_min"] > 0 for v in sc2.values()) and fd2_.get("phidot_min", -1) > 0 and fd2_.get("Dc_min", -1) > 0 \
+            and not fd2_.get("Cphi_sign_changes_t")
+        out["fp2_verified_quadratic"] = bool(ok2)
+        pp_ = fv["pars"]
+        cond = (f"sg = sign(g_X g_V) = {int(pp_['sg']):+d}, U = sech^{FP2_NU} phi_c (Phi - lam phi_c) (sech^3 has no GR limit), kap = {pp_['kap']:.3g} "
+                f"(M_H >= sqrt(kap) H_B = {math.sqrt(pp_['kap']):.2f} H_B), c2 = {pp_['c2']:.3g}, lam = {pp_['lam']:.3g}, h0 = {pp_['h0']:.3g}, V0 = {pp_['V0']:.3g}")
+        out["fp2_conditions"] = cond
+        out["fp2_status"] = ((f"FP-2 VERIFIED AT QUADRATIC ORDER on the specification grids (G_S, F_S > 0, 0 < c_s^2 < 1 at 50 digits, no fold/cusp) under: {cond}; "
+                              f"S3/S4, Lambda_sc and Part 4 were NOT run for FP-2 (the P_phiX cross term is outside the P(X) vertex engine)") if ok2 else
+                             f"FP-2 best search point FAILS the specification-grid verification (search margin {fp2_best:+.4f}); conditions tried: {cond}")
+    else:
+        out["fp2_status"] = (f"FP-2 search margin {fp2_best:+.4f} on the 401x21 search grid (not verified on the specification grids)" if fp2_best > 0 else
+                             f"FP-2 BLOCKED within the searched box (best tail-normalised margin {fp2_best:+.4f} < 0)")
+    if n3 is not None:
+        out["fp2_profile_note"] = f"portal profile U ~ sech^3 (the FP-1 portal): {100 * n3:.0f}% admissible initial data (no GR limit)"
     return out
 
 
@@ -2945,6 +2964,8 @@ def head_to_head12(res):
     p2, p3, p4 = res.get("part2", {}), res.get("part3", {}), res.get("part4", {})
     m2, m3, m4 = m11.get("part2", {}), m11.get("part3", {}), m11.get("part4", {})
     sc = p2.get("fp1_scans", {}).get("16001x241", {})
+    fv = p2.get("fp2_verify", {})
+    fvs = fv.get("scans", {}).get("16001x241", {})
     st = p3.get("strong_coupling", {})
     reg = p3.get("regularity_hp") or p3.get("regularity") or {}
     fp2 = p2.get("fp2_search", {}).get("searches", {})
@@ -2970,10 +2991,12 @@ def head_to_head12(res):
     s2m11 = m2.get("s2", {})
     add("c_s^2 range", f"[{s2m11.get('cs2_min', float('nan')):.4f}, 1 - {m2.get('gap', {}).get('min_gap', float('nan')):.2e}]",
         f"[{sc.get('cs2_min', float('nan')):.4f}, {sc.get('cs2_max', float('nan')):.6f}]",
-        "; ".join(f"{k_}: c_Phi^2(t_B) = {v.get('c2_bounce', float('nan')):.3f} vs c2max {v.get('c2_max', float('nan')):.3f}" for k_, v in fp2b.items() if v.get("completed")) or "n/a")
+        (f"[{fvs.get('cs2_min', float('nan')):.4f}, {fvs.get('cs2_max', float('nan')):.6f}] (verified point, 16001x241; min 1 - c_s^2 at 50 digits "
+         f"{fvs.get('mp50_min_one_minus_cs2', float('nan')):.2e})" if fvs else
+         "; ".join(f"{k_}: c_Phi^2(t_B) = {v.get('c2_bounce', float('nan')):.3f} vs c2max {v.get('c2_max', float('nan')):.3f}" for k_, v in fp2b.items() if v.get("completed")) or "n/a"))
     sc11 = m2.get("strong_coupling", {})
     add("E_B,max (cubic / quartic)", f"{sc11.get('EBmax3', float('nan')):.4e} / {sc11.get('EBmax4', float('nan')):.4e} GeV",
-        f"{st.get('EBmax3', float('nan')):.4e} / {st.get('EBmax4', float('nan')):.4e} GeV", "n/a")
+        f"{st.get('EBmax3', float('nan')):.4e} / {st.get('EBmax4', float('nan')):.4e} GeV", "not computed (P_phiX outside the vertex engine)")
     add("S3/S4 principal parts (t_B, Hdot = 0)", f"{max([v['principal_rel'] for v in list(m2.get('regularity3', {}).values()) + list(m2.get('regularity4', {}).values())] or [float('nan')]):.1e}",
         f"{reg.get('max_principal_rel', float('nan')):.1e}", "n/a")
     lo = _g(p3, "loops", "rows", default={})
@@ -3151,6 +3174,13 @@ def main():
                 if v_["best_pars"]:
                     out[k_] = fp2_bounce_obstruction(fam2, v_["best_pars"])
             P2["fp2_bounce"] = out; save(res)
+        if want("fp2_verify") and "fp2_verify" not in P2 and "fp2_search" in P2:
+            best = max(P2["fp2_search"]["searches"].values(), key=lambda v_: v_["best_margin"])
+            if best["best_margin"] > 0:
+                V(f"[M12-S2] FP-2 best search point (margin {best['best_margin']:+.4f} on the 401x21 search grid): full verification as for FP-1")
+                I2, sol2, solR2, fid2 = fiducial_run(fam2, best["best_pars"], label="FP-2")
+                P2["fp2_verify"] = dict(pars=best["best_pars"], fiducial=fid2, scans=big_scans(I2, sol2, "FP-2"), audit=trajectory_audit(I2, sol2))
+                save(res)
         if want("fp1_basin") and "fp1_basin" not in P2:
             P2["fp1_basin"] = basin_scan(fam1, FP1_FID, "FP-1"); save(res)
         if want("fp1_basin_big") and "fp1_basin_big" not in P2 and "fp1_basin" in P2:

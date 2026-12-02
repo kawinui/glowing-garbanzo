@@ -203,6 +203,20 @@ if f2s:
                  f" | {f(math.sqrt(num(bp.get('kap'))), '{:.2f}') if bp else '—'} | {f(b_.get('c2_bounce'), '{:.4f}')} | {f(b_.get('c2_max'), '{:.4f}')} | {f(num(b_.get('Kap')) / num(b_.get('Kap_min_PfX0')), '{:.3f}') if b_.get('completed') else '—'} | {e(b_.get('PfX'))} |")
     table("FP2", L)
 
+fv = P2.get("fp2_verify", {})
+if fv:
+    fdv, scv = fv["fiducial"], fv["scans"]
+    L = ["| ปริมาณ (FP-2 ที่จุดดีที่สุดของการค้นหา) | ค่า |", "|:---|:---|",
+         "| พารามิเตอร์ | " + ", ".join(f"{k_} = {f(v_, '{:.5g}')}" for k_, v_ in fv["pars"].items()) + f" (profile $n$ = 4) |",
+         f"| forward run: bounce ที่ $\\phi_c$ | {f(fdv.get('phi_B'), '{:.5f}')}; $\\dot H=0$ ที่ $t-t_B$ = " + ", ".join(f(x, '{:+.4f}') for x in fdv.get('Hdot_zero_t', [])) + " |",
+         f"| DOP853 vs Radau (Φ, H) | {e(fdv.get('radau_rel_Phi_window'), 1)}, {e(fdv.get('radau_rel_H_window'), 1)} |",
+         f"| EL อิสระ 40 หลัก | {e(fdv.get('el_40_max'), 1)} |",
+         f"| $\\min\\dot\\phi_c$, $\\min D_c$, การเปลี่ยนเครื่องหมาย $C_\\phi$ | {e(fdv.get('phidot_min'))}, {e(fdv.get('Dc_min'))}, {len(fdv.get('Cphi_sign_changes_t', []))} |"]
+    for g_, v in scv.items():
+        L.append(f"| scan {g_} | $\\min G_S$ = {f(v['GS_min'], '{:.5f}')}, $\\min F_S$ = {f(v['FS_min'], '{:.5f}')}, $c_s^2\\in$[{f(v['cs2_min'], '{:.5f}')}, {f(v['cs2_max'], '{:.8f}')}], "
+                 f"จุด $c_s^2\\ge1$: {v['n_cs2_ge_1']}, $\\min(1-c_s^2)$ 50 หลัก = {e(v['mp50_min_one_minus_cs2'], 3)}, $\\min\\hat\\Delta/m$ = {e(v['Dhat_over_m_min'])} |")
+    table("FP2V", L)
+
 # ------------------------------------------------------------------ FD / REG / WARD / SC / SCALES / LOOP / TACH
 fdr = [(k_, P3[k_]) for k_ in ("fd2", "fd3", "fd4", "fd2_2x", "fd3_2x", "fd4_2x") if k_ in P3]
 if fdr:
@@ -412,7 +426,7 @@ def values():
             Vv[k_] = fn_()
         except Exception:
             Vv[k_] = "—"
-    put("headline", lambda: VD["headline"]); put("fp2_status", lambda: VD["fp2_status"])
+    put("headline", lambda: VD["headline"]); put("fp2_status", lambda: VD["fp2_status"]); put("fp2_conditions", lambda: VD["fp2_conditions"])
     put("n_crit", lambda: str(len(cr))); put("n_crit_pass", lambda: str(sum(cr.values()))); put("failed", lambda: ", ".join(VD.get("failed", [])) or "ไม่มี")
     put("EB3", lambda: e(P3["strong_coupling"]["EBmax3"], 4)); put("EB4", lambda: e(P3["strong_coupling"]["EBmax4"], 4))
     put("EB3_2x", lambda: e(P3["strong_coupling_2x"]["EBmax3"], 4)); put("EB4_2x", lambda: e(P3["strong_coupling_2x"]["EBmax4"], 4))

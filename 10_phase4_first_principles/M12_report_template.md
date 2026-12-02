@@ -98,7 +98,13 @@ Background คำนวณไปข้างหน้าเท่านั้น
 - กรณี $n\ge4$: ใช้ได้ งานนี้ใช้ $n=4$ (เป็นค่าที่ลดลงช้าที่สุดที่ยังใช้ได้) สำหรับการค้นหาแบบ global
 {{TABLE:FP2PROF}}
 
+การค้นหาแบบ differential evolution บน $(h_0,V_0,c_2,\hat\kappa,\lambda)$ แยกเครื่องหมาย $g_Xg_V$ (กริด bounce-dense 401×21):
 {{TABLE:FP2}}
+
+จุดที่ดีที่สุดถูกตรวจซ้ำแบบเดียวกับ FP-1 ทุกประการ (forward run จาก $\phi_c=-20$, Radau, EL 40 หลัก และกริดของ spec ที่ 50 หลัก):
+{{TABLE:FP2V}}
+
+เงื่อนไขของ FP-2: {{fp2_conditions}}
 
 ---
 
