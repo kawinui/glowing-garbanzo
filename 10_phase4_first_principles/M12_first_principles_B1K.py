@@ -1214,30 +1214,149 @@ def robustness_map(fam, center, label, axes=None):
     return out
 
 
-def edge_sweeps(fam, center, label, sweeps=None):
-    """1-D sweeps of each parameter (others at the fiducial values) to locate the edges of the window."""
+class _WallBudget(Exception):
+    """raised from the right-hand side when a forward run exceeds its wall-clock budget (classification only, never physics)."""
+
+
+def dbi_gamma(I, Y):
+    """DBI Lorentz factor 1/sqrt(1 + X/L4) = 1/sqrt(1 - Y^2/L4) (FP-1; None for families without L4)."""
+    L4 = I.pars.get("L4")
+    if L4 is None:
+        return None
+    Y = np.asarray(Y, dtype=float)
+    return float(np.max(1.0 / np.sqrt(np.maximum(1.0 - Y**2 / L4, 1e-300))))
+
+
+def failure_mode(r):
+    """one label per audited trajectory (pass / why not)."""
+    if r.get("error"):
+        return "error"
+    if r.get("budget"):
+        return "unclassified (wall budget, DBI speed-limit regime)"
+    if r.get("ok_ic") is False:
+        return "no Friedmann root (inadmissible initial data)"
+    if r.get("completed") is False:
+        return "cusp / clock stop"
+    if r.get("bounce") is False:
+        return "no bounce"
+    if r.get("scanned") is False:
+        return "|t - t_B| <= 20 window not reached"
+    if r.get("pass_all"):
+        return "pass"
+    why = [lab for ok, lab in ((r.get("subluminal", True), "superluminal"), (r.get("healthy", True), "ghost/gradient"),
+                               (r.get("Dhat_pos", True), "Dhat <= 0"), (r.get("phidot_min", 1.0) > 0 and r.get("Dc_min", 1.0) > 0, "clock"))
+           if not ok]
+    return "+".join(why) or "other"
+
+
+_EDGE = {}
+
+
+def _edge_point(job):
+    """one point of a 1-D sweep: DOP853 (rtol 1e-11, as the robustness map) within a wall budget; if the budget is exhausted (DBI field
+    pinned against its speed limit, gamma >> 1, where the explicit integrator crawls) the same run with Radau (rtol 1e-10) within a second
+    budget; otherwise the point is reported as unclassified (never as a pass)."""
+    k_, v_, budget = job
+    fam, center = _EDGE["fam"], _EDGE["center"]
+    pars = dict(center); pars[k_] = float(v_)
+    x0 = -8.0
+    T0 = time.time()
+    r, attempts = None, []
+    for method, rtol, atol in (("DOP853", 1e-11, 1e-13), ("Radau", 1e-10, 1e-12)):
+        I = Inst(fam, pars)
+        deadline, last = time.time() + budget, [None, None]
+        base = I.rhs
+
+        def rhs_b(x, y, base=base, deadline=deadline, last=last):
+            if time.time() > deadline:
+                raise _WallBudget()
+            last[0], last[1] = x, y
+            return base(x, y)
+        I.rhs = rhs_b
+        try:
+            sol = I.run(x0, attractor_phi(pars, x0), x1=SCAN_X1, method=method, rtol=rtol, atol=atol, max_step=0.05)
+        except _WallBudget:
+            attempts.append(dict(method=method, budget_s=budget, stopped_at_phi_c=None if last[0] is None else float(last[0]),
+                                 gamma_DBI=None if last[1] is None else dbi_gamma(I, [last[1][1]])))
+            continue
+        except Exception as ex:                        # noqa
+            r = dict(error=str(ex)[:120]); break
+        I.rhs = base
+        r = trajectory_audit(I, sol, nt=601, nk=31)
+        r.update(method=method, gamma_DBI_max=None if sol is None else dbi_gamma(I, sol.y[1]))
+        break
+    if r is None:
+        r = dict(budget=True)
+    r.update(value=float(v_), attempts=attempts, wall_s=time.time() - T0)
+    r["pass_all"] = bool(r.get("pass_all", False))
+    r["mode"] = failure_mode(r)
+    return r
+
+
+def edge_sweeps(fam, center, label, sweeps=None, budget=300.0, workers=4):
+    """1-D sweeps of each parameter (others at the fiducial values) to locate the edges of the window; points in a fork pool, each with a
+    wall budget per integrator (see _edge_point)."""
+    import multiprocessing as mpc
     T0 = time.time()
     sweeps = sweeps or dict(kap=np.geomspace(5, 2000, 15), lam=np.linspace(0.1, 0.8, 15), L4=np.geomspace(0.2, 5, 15), h0=np.linspace(0.05, 0.45, 15),
                             V0=np.geomspace(0.2, 5, 15), c=np.linspace(3, 9, 13), mu0=np.linspace(0.6, 3.0, 13))
+    jobs = [(k_, float(v_), budget) for k_, vals in sweeps.items() for v_ in vals]
+    _EDGE.update(fam=fam, center=dict(center))
+    with mpc.get_context("fork").Pool(workers) as pool:
+        res_ = pool.map(_edge_point, jobs, chunksize=1)
     out = {}
-    for k_, vals in sweeps.items():
-        rows = []
-        for v_ in vals:
-            pars = dict(center); pars[k_] = float(v_)
-            I = Inst(fam, pars)
-            x0 = -8.0
-            try:
-                sol = I.run(x0, attractor_phi(pars, x0), x1=SCAN_X1, rtol=1e-11, atol=1e-13, max_step=0.05)
-                r = trajectory_audit(I, sol, nt=601, nk=31)
-            except Exception as ex:                    # noqa
-                r = dict(error=str(ex)[:80])
-            rows.append(dict(value=float(v_), pass_all=bool(r.get("pass_all", False)), margin3=r.get("margin3"), bounce=r.get("bounce"),
-                             cs2_max=r.get("cs2_max"), FS_min=r.get("FS_min")))
+    for k_ in sweeps:
+        rows = [dict(r_) for (kk, _, _), r_ in zip(jobs, res_) if kk == k_]
+        keep = ("value", "pass_all", "mode", "margin3", "bounce", "completed", "stop_phi_c", "cs2_max", "cs2_min", "FS_min", "GS_min", "method",
+                "gamma_DBI_max", "attempts", "wall_s", "error")
+        rows = [{q: r_.get(q) for q in keep} for r_ in rows]
         passing = [r_["value"] for r_ in rows if r_["pass_all"]]
-        out[k_] = dict(rows=rows, pass_range=[min(passing), max(passing)] if passing else None, n_pass=len(passing), n=len(rows))
-    V(f"[M12-S2] {label} 1-D edge sweeps (others at the fiducial values): " +
+        modes = {}
+        for r_ in rows:
+            modes[r_["mode"]] = modes.get(r_["mode"], 0) + 1
+        out[k_] = dict(rows=rows, pass_range=[min(passing), max(passing)] if passing else None, n_pass=len(passing), n=len(rows), modes=modes,
+                       contiguous=bool(passing) and all(r_["pass_all"] for r_ in rows if min(passing) <= r_["value"] <= max(passing)))
+    walls = [r_["wall_s"] for r_ in res_]
+    out["_meta"] = dict(budget_s=budget, workers=workers, n_points=len(jobs), wall_s=time.time() - T0, point_wall_max_s=max(walls),
+                        point_wall_median_s=float(np.median(walls)), n_radau=sum(r_.get("method") == "Radau" for r_ in res_),
+                        n_unclassified=sum(bool(r_.get("budget")) for r_ in res_))
+    V(f"[M12-S2] {label} 1-D edge sweeps (others at the fiducial values; DOP853 rtol 1e-11 within {budget:.0f} s per point, Radau fallback): " +
       "; ".join(f"{k_}: pass on [{v_['pass_range'][0]:.3g}, {v_['pass_range'][1]:.3g}] ({v_['n_pass']}/{v_['n']})" if v_["pass_range"] else f"{k_}: none"
-                for k_, v_ in out.items()) + f"  [{time.time()-T0:.0f}s]")
+                for k_, v_ in out.items() if k_ != "_meta") +
+      f"; Radau fallback {out['_meta']['n_radau']}, unclassified {out['_meta']['n_unclassified']}, median point {out['_meta']['point_wall_median_s']:.1f}s"
+      f"  [{out['_meta']['wall_s']:.0f}s]")
+    for k_, v_ in out.items():
+        if k_ != "_meta":
+            V(f"[M12-S2]   {k_}: " + ", ".join(f"{m_} {n_}" for m_, n_ in sorted(v_["modes"].items(), key=lambda z: -z[1])))
+    return out
+
+
+def edges_vs_firstpass(new, path):
+    """the first serial pass of the edge sweeps (no wall budget) stalled in the DBI speed-limit regime at c = 7 and was stopped; its in-memory
+    rows (dumped before stopping, results/M12_edges_firstpass_partial.json) are compared point by point with the budgeted parallel rerun."""
+    d = json.loads(Path(path).read_text())
+    old = {(k_, round(r_["value"], 12)): r_ for k_, v_ in d["out"].items() for r_ in v_["rows"]}
+    old.update({(d["current_key"], round(r_["value"], 12)): r_ for r_ in d.get("rows") or []})
+    n = same = 0
+    dm, diffs = 0.0, []
+    for k_, v_ in new.items():
+        if k_.startswith("_"):
+            continue
+        for r_ in v_["rows"]:
+            o = old.get((k_, round(r_["value"], 12)))
+            if o is None:
+                continue
+            n += 1
+            same += bool(o["pass_all"]) == bool(r_["pass_all"])
+            if o.get("margin3") is not None and r_.get("margin3") is not None:
+                dm = max(dm, abs(o["margin3"] - r_["margin3"]))
+            if bool(o["pass_all"]) != bool(r_["pass_all"]):
+                diffs.append([k_, r_["value"]])
+    out = dict(n_common=n, same_verdict=same, max_abs_margin3_diff=dm, differing=diffs, first_pass_stalled_at=[d["current_key"], d["current_value"]],
+               first_pass_elapsed_s=d["t_dump"] - d["t_start"])
+    V(f"[M12-S2] edge sweeps vs the first serial pass (stopped after {out['first_pass_elapsed_s'] / 3600:.2f} h, stalled at "
+      f"{out['first_pass_stalled_at'][0]} = {out['first_pass_stalled_at'][1]:g}): {same}/{n} common points with the same verdict, "
+      f"max |d margin3| = {dm:.1e}" + (f"; differing: {diffs}" if diffs else ""))
     return out
 
 
@@ -2714,7 +2833,7 @@ def late_time_fp(pars, EBs, t0_Gyr=13.8, H0_GeV=1.44e-42):
 #          head-to-head M11 (reconstructed B1+K) vs FP-1 vs FP-2, convergence table
 # =====================================================================================================================
 PARTIAL_FILES = {"part3": ("M12_results_p3.json", "M12_results_p3fd.json", "M12_results_p3hp.json"), "part4": ("M12_results_p4.json",),
-                 "part2": ("M12_results_p2b.json",), "part1": ("M12_results_p1b.json",)}
+                 "part2": ("M12_results_p2b.json", "M12_results_p2c.json", "M12_results_p2e.json"), "part1": ("M12_results_p1b.json",)}
 
 
 def merge_partials(res):
@@ -2736,7 +2855,7 @@ def merge_partials(res):
 
 
 LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"), ("M12_stdout_fp2b.txt", "Part 2: FP-2 basin"),
-               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
+               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness (its serial edge pass stalled at c = 7 and was stopped)"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p2e.txt", "Part 2: FP-1 edge sweeps (parallel, wall budget per point)"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
                ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4 (matter, f_NL, transfers; first-pass cycles at rtol 1e-12)"),
                ("M12_stdout_p4b.txt", "Part 4: cycles at rtol 1e-13, plug-in, GW, late time"))
 
@@ -2793,7 +2912,7 @@ def verdict12(res):
     sc = p2.get("fp1_scans", {})
     g1, g2 = sc.get("8001x121", {}), sc.get("16001x241", {})
     fid = p2.get("fp1_fiducial", {})
-    reg = p3.get("regularity_hp") or p3.get("regularity") or {}
+    reg = p3.get("regularity_np96") or p3.get("regularity_hp") or p3.get("regularity") or {}
     st = p3.get("strong_coupling", {})
     pl = p4.get("plugin", {})
     fn = p4.get("fnl", {})
@@ -2877,9 +2996,9 @@ def scorecard12(res):
     if ta:
         add("theory", "screened Hessian m_eff^2 at t_B (bare V_PhiPhi = %.1f)" % ta["VPP_tB"], ta["meff2_tB"], "> 0", None, "PASS" if ta["meff2_tB"] > 0 else "FALSIFIED",
             "phi_c is a constraint field; residual m_eff^2 < 0 only on the ekpyrotic approach, equal to the attractor curvature -c^2(c^2/2-3)H^2")
-    reg = p3.get("regularity_hp") or p3.get("regularity") or {}
+    reg = p3.get("regularity_np96") or p3.get("regularity_hp") or p3.get("regularity") or {}
     if reg:
-        add("theory", f"S3/S4/constraint principal parts at t_B and both Hdot = 0 ({reg.get('dps', 50)} digits)", reg.get("max_principal_rel"), "0 (no pole)", None,
+        add("theory", f"S3/S4/constraint principal parts at t_B and both Hdot = 0 ({reg.get('dps', 50)} digits, {reg.get('NP', 48)}-node contour)", reg.get("max_principal_rel"), "0 (no pole)", None,
             "PASS" if reg.get("max_principal_rel", 1) < 1e-30 else "FALSIFIED")
     for k_ in ("fd2", "fd3", "fd4", "fd2_2x", "fd3_2x", "fd4_2x"):
         fd = p3.get(k_)
@@ -2979,7 +3098,7 @@ def head_to_head12(res):
     fv = p2.get("fp2_verify", {})
     fvs = fv.get("scans", {}).get("16001x241", {})
     st = p3.get("strong_coupling", {})
-    reg = p3.get("regularity_hp") or p3.get("regularity") or {}
+    reg = p3.get("regularity_np96") or p3.get("regularity_hp") or p3.get("regularity") or {}
     fp2 = p2.get("fp2_search", {}).get("searches", {})
     fp2b = p2.get("fp2_bounce", {})
     m0 = res.get("part0", {}).get("m11_audit", {})
@@ -3221,7 +3340,11 @@ def main():
         if want("fp1_robust") and "fp1_robust" not in P2:
             P2["fp1_robust"] = robustness_map(fam1, FP1_FID, "FP-1"); save(res)
         if want("fp1_edges") and "fp1_edges" not in P2:
-            P2["fp1_edges"] = edge_sweeps(fam1, FP1_FID, "FP-1"); save(res)
+            P2["fp1_edges"] = edge_sweeps(fam1, FP1_FID, "FP-1", workers=max(args.workers, 1))
+            fp_ = RES_DIR / "M12_edges_firstpass_partial.json"
+            if fp_.exists():
+                P2["fp1_edges"]["_firstpass_check"] = edges_vs_firstpass(P2["fp1_edges"], fp_)
+            save(res)
     if 3 in parts:
         V("\n=== PART 3: S2/S3/S4 (50-digit covariant FD), principal parts, Ward identity, Lambda_sc^(3,4), E_B,max, scale ordering, tachyon audit, 1-loop ===")
         P3 = res.setdefault("part3", {})

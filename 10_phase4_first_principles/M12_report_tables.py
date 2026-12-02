@@ -177,16 +177,29 @@ if rb:
         L.append(f"| {k_} | {', '.join(f(v, '{:.4g}') for v in vals)} | {', '.join(str(rb['per_axis'][k_][str(v)]) if str(v) in rb['per_axis'][k_] else '—' for v in vals)} |")
     L.append(f"| **รวม** | {rb['n']} configuration | **{rb['n_pass']}/{rb['n']}** ({f(100 * rb['n_pass'] / max(rb['n'], 1), '{:.1f}')}%) |")
     table("ROBUST", L)
+MODE_TH = {"pass": "ผ่าน", "superluminal": "superluminal", "cusp / clock stop": "cusp (นาฬิกา cuscuton หยุด)",
+           "unclassified (wall budget, DBI speed-limit regime)": "จัดประเภทไม่ได้ในงบเวลา (DBI ชน speed limit)",
+           "no Friedmann root (inadmissible initial data)": "ไม่มีราก Friedmann", "no bounce": "ไม่มี bounce",
+           "|t - t_B| <= 20 window not reached": "ไปไม่ถึงหน้าต่าง $|t-t_B|\\le20$", "ghost/gradient": "ghost/gradient", "error": "error"}
+
+
+def mode_th(m_):
+    return "+".join(MODE_TH.get(q, q) for q in m_.split("+")) if m_ not in MODE_TH else MODE_TH[m_]
+
+
 if ed:
     fidp = P2.get("fp1_fiducial", {}).get("pars", {})
-    L = ["| พารามิเตอร์ (ตัวอื่นคงที่ที่ fiducial) | ค่า fiducial | ช่วงที่สแกน | ช่วงที่ผ่านทุกเกณฑ์ | จำนวนที่ผ่าน |", "|:---|---:|:---|:---|---:|"]
+    L = ["| พารามิเตอร์ (ตัวอื่นคงที่ที่ fiducial) | ค่า fiducial | ช่วงที่สแกน | ช่วงที่ผ่านทุกเกณฑ์ | จำนวนที่ผ่าน | จุดที่ไม่ผ่าน: สาเหตุ (จำนวน) |",
+         "|:---|---:|:---|:---|---:|:---|"]
     for k_, v in ed.items():
         if not isinstance(v, dict) or "rows" not in v:
             continue
         vals = [r_["value"] for r_ in v["rows"]]
         pr = v.get("pass_range")
-        L.append(f"| {k_} | {f(fidp.get(k_), '{:.4g}')} | [{f(min(vals), '{:.3g}')}, {f(max(vals), '{:.3g}')}] | "
-                 f"{'[' + f(pr[0], '{:.3g}') + ', ' + f(pr[1], '{:.3g}') + ']' if pr else 'ไม่มี'} | {v['n_pass']}/{v['n']} |")
+        ms = "; ".join(f"{mode_th(m_)} {n_}" for m_, n_ in sorted(v.get("modes", {}).items(), key=lambda z: -z[1]) if m_ != "pass") or "—"
+        L.append(f"| {k_} | {f(fidp.get(k_), '{:.4g}')} | [{f(min(vals), '{:.3g}')}, {f(max(vals), '{:.3g}')}] ({v['n']} จุด) | "
+                 f"{'[' + f(pr[0], '{:.3g}') + ', ' + f(pr[1], '{:.3g}') + ']' if pr else 'ไม่มี'}{'' if v.get('contiguous', True) else ' (ไม่ต่อเนื่อง)'} | "
+                 f"{v['n_pass']}/{v['n']} | {ms} |")
     table("EDGES", L)
 f2p = P2.get("fp2_profile", {})
 if f2p:
@@ -484,9 +497,52 @@ def values():
     put("rob_superlum", lambda: str(sum(1 for q in rows_r if q.get("scanned") and not q.get("subluminal"))))
     put("rob_noscan", lambda: str(sum(1 for q in rows_r if q.get("bounce") and q.get("scanned") is False)))
     put("rob_dead", lambda: "; ".join(f"{k_} = {v_}" for k_, d_ in P2["fp1_robust"]["per_axis"].items() for v_, n_ in d_.items() if n_ == 0) or "ไม่มี")
+    edm = P2.get("fp1_edges", {}).get("_meta", {})
+    edfp = P2.get("fp1_edges", {}).get("_firstpass_check", {})
+    edr = [r_ for k_, v_ in P2.get("fp1_edges", {}).items() if not k_.startswith("_") for r_ in v_["rows"]]
+    put("rho_rng", lambda: f"{min(P3['centres']['rho']):.2f}–{max(P3['centres']['rho']):.2f}")
+    put("ord15", lambda: f(P3["scale_ordering"]["rows"]["1e+15"]["Lambda_sc_min_over_HB"] / P3["scale_ordering"]["rows"]["1e+15"]["M_H_min_over_HB"], "{:.2f}"))
+    put("merged_list", lambda: "; ".join(f"`{f_}`: {', '.join(k_)}" for f_, k_ in R["meta"]["merged_from"].items()))
+    put("edge_budget", lambda: f(edm["budget_s"], "{:.0f}")); put("edge_workers", lambda: str(edm["workers"]))
+    put("edge_median", lambda: f(edm["point_wall_median_s"], "{:.1f}")); put("edge_radau", lambda: str(edm["n_radau"]))
+    put("edge_unclass", lambda: str(edm["n_unclassified"])); put("edge_npts", lambda: str(edm["n_points"]))
+    put("edge_unclass_list", lambda: ", ".join(f"{k_} = {r_['value']:.3g}" for k_, v_ in P2["fp1_edges"].items() if not k_.startswith("_")
+                                               for r_ in v_["rows"] if r_["mode"].startswith("unclassified")) or "ไม่มี")
+    g_un = [max(a_["gamma_DBI"] for a_ in r_["attempts"] if a_.get("gamma_DBI") is not None) for r_ in edr
+            if r_["mode"].startswith("unclassified") and any(a_.get("gamma_DBI") is not None for a_ in r_["attempts"])]
+    put("edge_gamma", lambda: f(min(g_un), "{:.3g}"))
+    put("edge_cphi2", lambda: e(1 / min(g_un)**2, 1))
+
+    def unclass_sentence():
+        if edm["n_unclassified"] == 0:
+            return "ทุกจุดจัดประเภทได้ภายในงบเวลา"
+        return (f"จุดที่ยังไม่จบในงบทั้งสองนับเป็น**ไม่ผ่าน**เสมอ (ไม่ถูกนับว่าผ่านหรือ falsified): มี {edm['n_unclassified']} จุด ({Vv['edge_unclass_list']}) "
+                f"ซึ่งสนาม $\\Phi$ ถูกดันเข้าหา speed limit ของ DBI: ณ จุดที่หยุด $\\gamma=1/\\sqrt{{1+X/L_4}}\\ge{Vv['edge_gamma']}$ "
+                f"(คือ $c_\\Phi^2=1/\\gamma^2\\le{Vv['edge_cphi2']}$) เทียบกับ $\\gamma\\le{Vv['edge_gamma_pass']}$ ตลอด trajectory ของทุกจุดที่ผ่าน")
+    put("edge_gamma_pass", lambda: f(max([r_["gamma_DBI_max"] for r_ in edr if r_["pass_all"] and r_.get("gamma_DBI_max") is not None] or [float("nan")]), "{:.3g}"))
+    put("edge_unclass_sentence", unclass_sentence)
+    put("edge_fp", lambda: f"{edfp['same_verdict']}/{edfp['n_common']}")
+    put("edge_fp_dm", lambda: e(edfp["max_abs_margin3_diff"], 1))
+    put("edge_fp_h", lambda: f(edfp["first_pass_elapsed_s"] / 3600, "{:.1f}"))
+    put("edge_fp_at", lambda: f"{edfp['first_pass_stalled_at'][0]} = {edfp['first_pass_stalled_at'][1]:g}")
+    put("edge_narrow", lambda: "; ".join(f"{k_} ∈ [{v_['pass_range'][0]:.3g}, {v_['pass_range'][1]:.3g}] ({v_['n_pass']}/{v_['n']})" if v_["pass_range"] else f"{k_}: ไม่มี"
+                                         for k_, v_ in sorted(((k_, v_) for k_, v_ in P2["fp1_edges"].items() if not k_.startswith("_")),
+                                                              key=lambda z: z[1]["n_pass"] / z[1]["n"])))
+    put("edge_narrow3", lambda: "; ".join(Vv["edge_narrow"].split("; ")[:3]))
     put("m11_window", lambda: f"{P0['m11_audit']['window_pass_published']}/{P0['m11_audit']['window_total']} → {P0['m11_audit']['window_pass_corrected']}/{P0['m11_audit']['window_total']}")
     put("m11_dev", lambda: f(100 * P0["m11_audit"]["published_vs_function_form_max_rel"], "{:.1f}"))
     put("n_rows", lambda: str(len(scr)))
+
+    def falsified_note():
+        fl = [r_ for r_ in scr if r_["status"] == "FALSIFIED"]
+        if not fl:
+            return "Scorecard ไม่มีแถว FALSIFIED"
+        if all(r_["quantity"].startswith("Regime A") for r_ in fl):
+            return (f"Scorecard มี FALSIFIED {len(fl)} แถว ทั้งหมดคือ Regime A ($\\Delta N=0$) ของ GW หลายวัฏจักร: bounce พังที่วัฏจักร $m$ = "
+                    + " / ".join(f"{r_['prediction']:.0f}" for r_ in fl) + " (" + " / ".join(r_["quantity"].split("E_B = ")[-1].rstrip(")") for r_ in fl)
+                    + " GeV) จึงต้องใช้ Regime B เหมือน M9–M11 (เป็นคุณสมบัติของการฝังในจักรวาลวงจร ไม่ใช่ของ action FP-1 โดยตรง; §6.7)")
+        return "Scorecard มี FALSIFIED: " + "; ".join(r_["quantity"] for r_ in fl)
+    put("falsified_note", falsified_note)
     for stt in ("PASS", "TENSION", "FALSIFIED", "PATHOLOGY", "CONDITIONAL", "INFO"):
         put(f"n_{stt}", lambda stt=stt: str(sum(1 for r_ in scr if r_["status"] == stt)))
     put("fail_list", lambda: "; ".join(f"{r_['quantity']} ({r_['status']})" for r_ in scr if r_["status"] in ("FALSIFIED", "PATHOLOGY", "TENSION")) or "ไม่มี")
@@ -502,9 +558,11 @@ def values():
         if not bad:
             return (f"**แนะนำ Working Paper v2.0** ทุกเกณฑ์ของ spec ผ่านสำหรับ FP-1 ซึ่งเป็น action แบบ closed form ที่มีค่าคงที่ 7 ตัว อินทิเกรตไปข้างหน้าอย่างเดียว "
                     rf"และแทน B1+K แบบ reconstructed ของ M11 ได้ v2.0 ควรระบุหน้าต่าง $E_B\lesssim$ {e(eb_ok, 2)} GeV (ขอบล่างของ $E_{{B,\max}}$ จาก strong coupling "
-                    f"และจุดที่ลำดับสเกลของ heavy mediator ปิด) และระบุข้อจำกัด 1–5 ในหัวข้อ 0 ให้ชัด Mission 8 (OH-8/OH-6) ควรเริ่มหลัง v2.0 "
+                    f"และจุดที่ลำดับสเกลของ heavy mediator ปิด) และระบุข้อจำกัด 1–7 ในหัวข้อ 0 ให้ชัด โดยเฉพาะหน้าต่างพารามิเตอร์ที่แคบในบางทิศ (ข้อ 6) "
+                    f"และการต้องใช้ Regime B ของจักรวาลวงจร (ข้อ 7) Mission 8 (OH-8/OH-6) ควรเริ่มหลัง v2.0 "
                     rf"โดยมีโจทย์ค้างคือ (i) UV completion ของ portal ที่มี $M_H\gg\sqrt{{\hat\kappa}}H_B$ แบบไม่จูน (ii) $c_\pi=\infty$ ของ cuscuton "
-                    f"และ (iii) การ derive profile แบบ sech จากโครงสร้างที่ลึกกว่า **งานนี้ไม่ได้ทำ OH-6 หรือ OH-8**")
+                    f"(iii) การ derive profile แบบ sech จากโครงสร้างที่ลึกกว่า และ (iv) S3/S4, $\\Lambda_{{\\rm sc}}$ และ Part 4 ของ FP-2 "
+                    f"(ต้องขยาย vertex engine ให้รองรับ $P_{{\\phi X}}$) **งานนี้ไม่ได้ทำ OH-6 หรือ OH-8**")
         return (f"**ยังไม่แนะนำ Working Paper v2.0** เกณฑ์ที่ไม่ผ่านคือ {', '.join(bad)} ควรทำ Mission 8 เพื่อแก้ข้อเหล่านี้ก่อน "
                 f"(OH-8/OH-6 ตามลำดับความสำคัญของข้อที่ล้ม) **งานนี้ไม่ได้ทำ OH-6 หรือ OH-8**")
     put("recommendation", rec)
