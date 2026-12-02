@@ -31,9 +31,9 @@ Grand Scorecard 2026: PASS {{n_PASS}}/{{n_rows}}, TENSION {{n_TENSION}}, FALSIFI
 **ข้อจำกัดที่ต้องอ่านคู่กัน (zero sycophancy):**
 1. "First principles" ในงานนี้หมายถึง **ไม่มี reconstruction**: action เป็น closed form และ background ได้จากการอินทิเกรต ODE ไปข้างหน้าเท่านั้น (ตรวจ source แล้ว ดูตาราง ZR) แต่ profile แบบ sech ของ FP-1 **เลือกด้วยมือ** มันไม่ได้มาจากทฤษฎี UV ที่ derive ได้ ส่วน DBI และเครื่องหมายของ portal มีที่มาจากโครงสร้าง UV (brane, heavy exchange) แต่ FP-1 ยังไม่ใช่ UV completion
 2. **Portal ใหญ่ ($\hat\kappa=200$)**: ถ้าตีความเป็นการแลก heavy scalar ที่ mixing $\epsilon\le1$ จะได้ $M_H\ge\sqrt{\hat\kappa s_B}\,H_B$ = {{MH}} $H_B$ ลำดับสเกล $H_B\ll M_H\le\Lambda_{\rm sc}$ จึง**แคบลงเมื่อ $E_B$ สูงขึ้น** (ตาราง SCALES): ที่ $E_B=10^{15}$ GeV หน้าต่างกว้างเพียงประมาณ 2 เท่า และปิดที่ $E_B\approx$ {{EB_order}} GeV ก่อนถึง $E_{B,\max}$ ส่วน hierarchy 3 เท่าอยู่ได้ถึง $E_B\approx$ {{EB_h3}} GeV ส่วน FP-2 ที่จุดดีที่สุดใช้ portal เล็กกว่ามาก ($\hat\kappa$ = {{fp2_kap}} ทำให้ $M_H\ge$ {{fp2_MH}} $H_B$) แต่ผลนี้ตรวจแล้วเฉพาะระดับ quadratic
-3. **Cuscuton ยังมี $c_\pi=\infty$** (โหมด constraint แบบ elliptic) และเหนือ $M_H$ ทฤษฎี UV ที่ luminal จะคืน superluminality ของ M11 กลับมาสำหรับ $k\gg M_H$ (ข้อโต้แย้งเชิงโครงสร้าง ยังไม่ใช่ทฤษฎีบท SymPy, §2.5)
-4. bare Hessian ของศักย์มีทิศ tachyonic ($V_{\Phi\Phi}$ = {{vpp}} ที่ $t_B$) แต่ $\phi_c$ เป็น constraint field ค่า Hessian บน constraint surface จึงเป็น $m_{\rm eff}^2$ = {{meff}} > 0 (§4.6)
-5. การอินทิเกรตแบบ free (สมการครบ 4 ตัว โดยมอนิเตอร์ Friedmann) มี drift สัมบูรณ์คงที่ราว $10^{-11}$ หลัง bounce ซึ่ง portal ทำให้ stiff ค่านี้กลายเป็นค่าสัมพัทธ์ $O(1)$ เมื่อ $3H^2$ ลดลงหลายอันดับใน kination ผลทาง background ทั้งหมดในรายงานจึงใช้รูปแบบ constraint-exact และเก็บรูปแบบ free ไว้เป็น cross-check (§5.5)
+3. **Cuscuton ยังมี $c_\pi=\infty$** (โหมด constraint แบบ elliptic) และเหนือ $M_H$ ทฤษฎี UV ที่ luminal จะคืน superluminality ของ M11 กลับมาสำหรับ $k\gg M_H$ (ข้อโต้แย้งเชิงโครงสร้าง ยังไม่ใช่ทฤษฎีบท SymPy, §3 แถว heavy mediator)
+4. bare Hessian ของศักย์มีทิศ tachyonic ($V_{\Phi\Phi}$ = {{vpp}} ที่ $t_B$) แต่ $\phi_c$ เป็น constraint field ค่า Hessian บน constraint surface จึงเป็น $m_{\rm eff}^2$ = {{meff}} > 0 (§5.6)
+5. การอินทิเกรตแบบ free (สมการครบ 4 ตัว โดยมอนิเตอร์ Friedmann) มี drift สัมบูรณ์คงที่ราว $10^{-11}$ หลัง bounce ซึ่ง portal ทำให้ stiff ค่านี้กลายเป็นค่าสัมพัทธ์ $O(1)$ เมื่อ $3H^2$ ลดลงหลายอันดับใน kination ผลทาง background ทั้งหมดในรายงานจึงใช้รูปแบบ constraint-exact และเก็บรูปแบบ free ไว้เป็น cross-check (§6.6)
 
 ---
 
@@ -45,7 +45,7 @@ Signature $(-,+,+,+)$, $X\equiv g^{\mu\nu}\partial_\mu\Phi\partial_\nu\Phi<0$, $
 **FP-1 (closed form, ค่าคงที่ 7 ตัว):**
 $$S=\int d^4x\sqrt{-g}\Big[\tfrac R2-\mu_0\,{\rm sech}^4\phi_c\,\sqrt{-X_c}-L_4\big(\sqrt{1+X/L_4}-1\big)+\tfrac35\mu_0h_0\,{\rm sech}^5\phi_c+V_0\,{\rm sech}(c\Phi)+\tfrac{\hat\kappa}2\,{\rm sech}^6\phi_c\,(\Phi-\lambda\phi_c)^2\Big]$$
 ประกอบด้วย cuscuton clock ($H_b=h_0\tanh\phi_c\,{\rm sech}\,\phi_c$ ไกลจาก bounce), ekpyrotic well ที่ชันและมีทางออก ($c=5$), DBI สำหรับ $\Phi$ ($c_\Phi\le1$ โดยโครงสร้าง) และ portal ที่มีเครื่องหมายแบบการแลก heavy scalar ระดับ tree ทุกเทอมของ cuscuton และ portal หายไปแบบ exponential เมื่อ $|\phi_c|\to\infty$ จึงกลับไปเป็น $V_{\rm ek}$ + GR
-**FP-2 (heavy-mediator image):** $P=-X/2+c_2X^2+{\rm sg}\sqrt{2c_2\hat\kappa}\,XU$, $V\supset-\tfrac{\hat\kappa}2U^2$, $U={\rm sech}^3\phi_c(\Phi-\lambda\phi_c)$ (ค่าคงที่ 8 ตัว) cross term $XU$ **บังคับต้องมี**เมื่อ integrate out $\chi_H$ (§2.4)
+**FP-2 (heavy-mediator image):** $P=-X/2+c_2X^2+{\rm sg}\sqrt{2c_2\hat\kappa}\,XU$, $V\supset-\tfrac{\hat\kappa}2U^2$, $U={\rm sech}^n\phi_c(\Phi-\lambda\phi_c)$ โดยใช้ $n=4$ (ค่าคงที่ 8 ตัว; $n=3$ ซึ่งเป็น profile เดียวกับ portal ของ FP-1 ไม่มี GR limit, §4.6) cross term $XU$ **บังคับต้องมี**เมื่อ integrate out $\chi_H$ (§3)
 
 Background คำนวณไปข้างหน้าเท่านั้น โดยใช้ $\phi_c$ เป็น clock ($\dot\phi_c>0$), ได้ $H$ จาก cuscuton constraint แบบ exact, $\dot\phi_c$ จากอนุพันธ์ของ constraint, $\ddot\Phi$ จากสมการของ $\Phi$, และเริ่มบน attractor เชิงวิเคราะห์ของโมเดลเองที่ $\phi_c=-20$ ($H<0$, $|\phi_c|\gg\sigma$) **ไม่มี** $a(t)$, $\bar\Phi(\phi_c)$, $\Psi(\Phi)$ หรือ $H(t)$ ใดถูกป้อนเข้าไป
 {{TABLE:ZR}}
@@ -68,7 +68,7 @@ Background คำนวณไปข้างหน้าเท่านั้น
 - $c_s^2(\infty)=c_\Phi^2(1+4\dot H/w)$ ไม่ขึ้นกับ $\mathcal K$ หรือ $P_{\phi X}$ ดังนั้น subluminality ใน UV ต้องการ $c_\Phi^2\le w/(w+4\dot H)$ **ที่ bounce** ซึ่ง FP-1 ทำได้ด้วย DBI ใกล้ speed limit
 - IR ($F_S(k\to0)>0$) ต้องการ $\mathcal K$ เกินค่า threshold จึงบังคับให้ $V_{\phi_c\Phi}\dot\Phi>\mu^2(w^2+8\dot H^2)/(4\dot H)\ge\sqrt2\mu^2w$ (เครื่องหมายบวก)
 - Clock: $D_c=3\mu^2w/(2\dot\phi_c)+\mathcal K/\dot\phi_c^2>0$ เมื่อ $\mathcal K\ge0$ ไม่มี fold แบบไดนามิก และที่ threshold จะได้ $C_\phi>0\Leftrightarrow w>2\dot H$ (เข้ากันได้กับ IR stability)
-- Heavy mediator: integrate out $\chi_H$ แล้วได้ $P_{XX}=g_X^2/(M^2\Lambda^2)>0$ อัตโนมัติ, $V_{\rm ind}=-g_V^2U^2/(2M^2)$ ให้เครื่องหมาย $V_{\phi\Phi}>0$ ที่ต้องการ (เมื่อ $\lambda>0$) แต่ต้องแลกกับ $V_{\Phi\Phi}<0$ (§4.6) และ cross term $\sqrt{2c_2\hat\kappa}XU$ ต้องมีเสมอ
+- Heavy mediator: integrate out $\chi_H$ แล้วได้ $P_{XX}=g_X^2/(M^2\Lambda^2)>0$ อัตโนมัติ, $V_{\rm ind}=-g_V^2U^2/(2M^2)$ ให้เครื่องหมาย $V_{\phi\Phi}>0$ ที่ต้องการ (เมื่อ $\lambda>0$) แต่ต้องแลกกับ $V_{\Phi\Phi}<0$ (§5.6) และ cross term $\sqrt{2c_2\hat\kappa}XU$ ต้องมีเสมอ
 
 ---
 

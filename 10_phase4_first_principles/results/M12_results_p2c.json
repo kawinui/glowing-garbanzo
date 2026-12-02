@@ -1306,6 +1306,190 @@
    ],
    "wall_s": 48.55324983596802,
    "note": "first pass with the free forward runs ending at phi_c = 12 (t - t_B ~ 1e5): failures there are the neutral Friedmann drift of the free form (O(1) relative to 3H^2 deep in kination), not cusps; superseded by the phi_c = 8 runs"
+  },
+  "fp1_basin_drift_check": {
+   "rows": [
+    {
+     "phi_c_i": -14.0,
+     "dPhi_i": -0.8,
+     "Om_r": 0.0,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.740534279823006,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -14.0,
+     "dPhi_i": -0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.493500433928778,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -14.0,
+     "dPhi_i": 0.0,
+     "Om_r": 0.3,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.874694593013949,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -14.0,
+     "dPhi_i": 0.0,
+     "Om_r": 0.1,
+     "Om_s": 0.1,
+     "free_stop_phi_c": 11.99757422490811,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -14.0,
+     "dPhi_i": 0.4,
+     "Om_r": 0.3,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.527291225924165,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -14.0,
+     "dPhi_i": 0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.499439774995794,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": -0.8,
+     "Om_r": 0.3,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.93165837741754,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": -0.8,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.39728927713318,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": -0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.572566582806898,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": -0.4,
+     "Om_r": 0.1,
+     "Om_s": 0.1,
+     "free_stop_phi_c": 11.73293261370843,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": 0.0,
+     "Om_r": 0.1,
+     "Om_s": 0.1,
+     "free_stop_phi_c": 11.695594626981864,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": 0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.355211655232878,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -10.0,
+     "dPhi_i": 0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.85913634740735,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -8.0,
+     "dPhi_i": -0.8,
+     "Om_r": 0.0,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.89110034680903,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -8.0,
+     "dPhi_i": -0.8,
+     "Om_r": 0.3,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.915030252470935,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -8.0,
+     "dPhi_i": -0.4,
+     "Om_r": 0.3,
+     "Om_s": 0.0,
+     "free_stop_phi_c": 11.914315876989097,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -8.0,
+     "dPhi_i": -0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.81519164902443,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -8.0,
+     "dPhi_i": 0.4,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.638896040072321,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    },
+    {
+     "phi_c_i": -8.0,
+     "dPhi_i": 0.8,
+     "Om_r": 0.0,
+     "Om_s": 0.3,
+     "free_stop_phi_c": 11.91452027735136,
+     "constraint_exact_status": 0,
+     "constraint_exact_end": 12.0
+    }
+   ],
+   "n": 19,
+   "min_free_stop_phi_c": 11.355211655232878,
+   "all_complete_constraint_exact": true
   }
+ },
+ "meta": {
+  "spec": "Phase 4 Mission 7 (M12)",
+  "started": "2026-12-02 11:46:15",
+  "finished": "2026-12-02 11:46:40",
+  "wall_total_s": 24.89259958267212
  }
 }

@@ -2891,17 +2891,22 @@ def scorecard12(res):
         add("strong coupling", "E_B,max^(4)", st["EBmax4"], ">= 1e15 GeV", None, "PASS" if st["EBmax4"] >= 1e15 else "TENSION")
         for EBk in ("1e+14", "1e+15", "1e+16"):
             r = st["EB"].get(EBk)
-            if r:
+            if r and float(EBk) <= st["EBmax"]:
                 add("strong coupling", f"T_b/Lambda_min at E_B = {EBk} GeV", r["T_b_over_Lambda"], "<= 1 (hot bounce)", None,
                     "PASS" if r["hot_bounce_allowed"] else "CONDITIONAL", "" if r["hot_bounce_allowed"] else "cold bounce + delayed reheating T_rh <= Lambda_min")
-    lo = _g(p3, "loops", "rows", default={})
+    lo = {k_: v for k_, v in _g(p3, "loops", "rows", default={}).items() if float(k_) <= st.get("EBmax", 0)}     # E_B inside the strong-coupling window
     for EBk, v in lo.items():
         add("1-loop", f"max(dc2/c2, dV/V, dK/K) at E_B = {EBk} (power counting)", max(v["delta_c2_over_c2"], v["delta_V_over_V"], v["delta_K_over_K"]), "<< 1",
             None, "PASS" if v["technically_natural"] else "TENSION", "cut-off Lambda_sc,min")
-    so = _g(p3, "scale_ordering", "rows", default={})
+    so = {k_: v for k_, v in _g(p3, "scale_ordering", "rows", default={}).items() if float(k_) <= st.get("EBmax", 0)}
     for EBk, v in so.items():
-        add("scales", f"H_B < M_H <= Lambda_sc at E_B = {EBk}", f"1 < {v['M_H_min_over_HB']:.1f} <= {v['Lambda_sc_min_over_HB']:.3g}", "ordered", None,
-            "PASS" if v["ordering_HB_MH_Lsc"] else "TENSION")
+        add("scales", f"H_B < M_H <= Lambda_sc at E_B = {EBk} (heavy-mediator reading of the portal)", f"1 < {v['M_H_min_over_HB']:.1f} <= {v['Lambda_sc_min_over_HB']:.3g}",
+            "ordered", None, "PASS" if v["ordering_HB_MH_Lsc"] else "TENSION")
+    sof = _g(p3, "scale_ordering", default={})
+    if sof.get("EB_ordering_closes"):
+        add("scales", "E_B where H_B < M_H <= Lambda_sc closes (heavy-mediator reading)", sof["EB_ordering_closes"], f"vs E_B,max = {st.get('EBmax', float('nan')):.3e}",
+            None, "CONDITIONAL" if sof["EB_ordering_closes"] < st.get("EBmax", 0) else "PASS",
+            f"portal as a plain EFT operator is inside Lambda_sc; factor-3 hierarchy up to {sof.get('EB_hierarchy3', float('nan')):.2e} GeV")
     ma = p4.get("matter", {})
     for key, v in ma.get("matter", {}).items():
         add("matter coupling", f"minimal test fluid {key}: Delta at t_B, Hdot = 0", max(abs(x["local_order"][-1]) for x in v["at"].values()), "finite (order 0)", None,
