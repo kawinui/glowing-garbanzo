@@ -150,7 +150,7 @@ DOP853 vs Radau ต่างกัน {{fnl_rad}} และ quadrature 2× ต�
 ### 5.3 transfers
 {{TABLE:TR}}
 
-$T_\zeta-1$ = {{zt3}}, {{zt2}}, {{zt1}} ที่ $k=10^{-3},10^{-2},10^{-1}$ (slope $d\ln\lvert T-1\rvert/d\ln k$ = {{zt_slope}} จึงเป็น $\propto k^2$)
+$T_\zeta-1$ = {{zt3}}, {{zt2}}, {{zt1}} ที่ $k=10^{-3},10^{-2},10^{-1}$ ได้ slope $d\ln\lvert T-1\rvert/d\ln k$ = {{zt_slope}} ระหว่าง $10^{-3}$ กับ $10^{-2}$ จึงเป็น $\propto k^2$ (ถ้าคิดถึง $10^{-1}$ จะได้ {{zt_slope_all}} เพราะ $k=0.1$ เริ่มออกจาก regime $k^2$ แล้ว)
 $n_s$ หลัง bounce = {{ns_1}} / {{ns_2}} (คงเดิม); $f_{\rm NL}^{\rm local}$ (C2) = {{fnl_loc}}
 tensors: $c_T=1$ และ $a(t)$ เหมือน M10 ทุกประการ จึงได้ spectrum เดียวกัน ($I_3$ = {{I3}}; $n_k$ ที่คำนวณใหม่ต่างจาก M10 ≤ {{tens_rel}})
 

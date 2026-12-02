@@ -38,3 +38,15 @@
 [M11-S4] regularity at Hdot=0 (-) (t = -0.996944881605): |V| scale 1.041e+05, max principal part (orders 1..6) 4.6e-41 (rel 4.5e-46), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
 [M11-S4] regularity at Hdot=0 (+) (t = 1.00005674476): |V| scale 1.020e+05, max principal part (orders 1..6) 3.6e-41 (rel 3.5e-46), min local slope d ln|V - V(t*)|/d ln delta = +1.000 (>= 1 analytic, < 0 pole)
 [M11-S3 VERIFIED] Ward identity (zeta = const exact): max |3c0 - c1' + c2''|/max(terms) = 4.0e-10
+--- resumed (parts 2,3,4,5) ---
+
+=== PART 2: (t, k) scans, S3/S4 (2nd-order constraints), covariant 50-digit FD, poles, Ward, Lambda^(3,4) ===
+[M11-S2] strong coupling (non-local vertices, UV branch, E in [1e-06,100000] H_B, 801x221): E_B,max^(3) = 1.2378e+16 GeV, E_B,max^(4) = 1.3172e+16 GeV (bounce region Lambda >= 10 H_B); global min_t: 2.5338e+14, 4.5843e+14; far region (Lambda >= 10|H|): 7.115e+17, 4.710e+17; IR/UV slopes G3: -1.000/+4.000, G4: +0.000/+8.000; C3_IR = 5.7255e-02  [1398s]
+[M11-S2] strong coupling (non-local vertices, UV branch, E in [1e-06,100000] H_B, 1601x441): E_B,max^(3) = 1.2378e+16 GeV, E_B,max^(4) = 1.3172e+16 GeV (bounce region Lambda >= 10 H_B); global min_t: 2.5338e+14, 4.5843e+14; far region (Lambda >= 10|H|): 7.018e+17, 4.657e+17; IR/UV slopes G3: -1.000/+4.000, G4: +0.000/+8.000; C3_IR = 5.7255e-02  [3889s]
+--- merged: refreshed blocks (M11_results_p125.json) ---
+[M11-S1 VERIFIED] covariant -> unitary gauge (phi = t), generic finite-amplitude metric, mpmath 40 digits at 4 points:
+   R = R3 + K_ijK^ij - K^2 + 2 nabla(n K) - 2 nabla.a ;  box phi = -A K - V ;  phi.phi_mr.phi^rn.phi_n = A^4 Y - A^2 V^2 ;
+   (phi^m phi_mn phi^n)^2 = A^4 V^2 ;  X = -A^2 ;  sqrt(-g) L_cov = sqrt(-g) L_unitary + d_mu J^mu   (max residual 9.2e-41)
+[M11-S1 VERIFIED] B2 covariant -> ADM: M8 DHOST Ia identity re-run (generic f, P, Q, A4 = 6 f_X^2/f; 40 digits) + Phi sector with delta Phi != 0 (exact inverse metric, 4 generic points): max residual 1.1e-41  [5s]
+[M11-S2 VERIFIED] cancellation-free 1 - c_s^2 on the full 8001x121 grid: min = 2.6041e-44 > 0 at (t, k) = [-20.0, 0.0001], points with c_s^2 >= 1: 0 (0.0%); long double vs 50 digits on 225 points: max rel 6.1e-15  [16s]
+[M11-S2 VERIFIED] cancellation-free 1 - c_s^2 on the full 16001x241 grid: min = 2.6041e-44 > 0 at (t, k) = [-20.0, 0.0001], points with c_s^2 >= 1: 0 (0.0%); long double vs 50 digits on 225 points: max rel 1.5e-14  [29s]

@@ -522,19 +522,41 @@ class GBgProvider(M10.BgProvider):
     """M10's BgProvider + cP2, Kp (legs) and be, ka (vertices) with their derivatives (closed forms, numpy or mpmath)."""
     ORD = dict(cP2=NDER, Kp=NDER, be=2, ka=4)
 
+    KFLOOR = np.longdouble("1e-4000")
+
     def __init__(self, bg, nd=NDER):
         super().__init__(bg, nd)
         ex = dict(cP2=bg.c2, Kp=bg.Kap, be=(1 / bg.c2 - 1) * bg.Pd**2 / 8, ka=-bg.Kap / bg.Pd**2)
         self.fX = {nm: [sp.lambdify(TS, sp.diff(e, TS, j), "numpy") for j in range(self.ORD[nm] + 1)] for nm, e in ex.items()}
         self.mX = {nm: [sp.lambdify(TS, sp.diff(e, TS, j), "mpmath") for j in range(self.ORD[nm] + 1)] for nm, e in ex.items()}
+        # exact derivative ratios d^j X/dt^j / X for X = Kap, kappa (|t| >~ 144: Kap < 1e-4000 underflows even long double; there mu2 = 0 exactly
+        # relative to Kap and every surviving ratio is independent of the Kap scale -> Kap is floored at 1e-4000 with these exact ratios)
+        self.rX = {nm: [sp.lambdify(TS, sp.simplify(sp.diff(ex[nm], TS, j) / ex[nm]), "numpy") for j in range(self.ORD[nm] + 1)] for nm in ("Kp", "ka")}
 
     def values(self, tv, module="numpy"):
-        B, a = super().values(tv, module)
         if module == "numpy":
-            tv_ = np.asarray(tv, float)
+            # extended precision: Kap ~ e^-(t/1.5)^2 and mu2 ~ e^-(t/0.8)^2 underflow float64 for |t| >~ 26 (f_NL integrals start at t = -60), which
+            # turns the (Kap, mu2)-homogeneous ratios of the constraint solutions into 0/0; long double reaches 1e-4951
+            tv_ = np.asarray(tv, dtype=np.longdouble)
+            a = np.asarray(self.bg.mod.a(np.asarray(tv, float)), dtype=np.longdouble)
+            hs = [f(tv_) * np.ones_like(tv_) for f in self.fH]
+            B = {f"a_{n}": a * self.apoly[n](*hs) if n else a for n in range(self.nd + 1)}
+            B.update({f"Pd_{n}": self.fP[n](tv_) * np.ones_like(tv_) for n in range(self.nd + 1)})
+            B.update({f"mu2_{n}": self.fM[n](tv_) * np.ones_like(tv_) for n in range(self.nd + 1)})
+            B.update({f"H_{n}": hs[n] for n in range(self.nd + 1)})
             for nm, lst in self.fX.items():
                 for j, f in enumerate(lst):
                     B[f"{nm}_{j}"] = f(tv_) * np.ones_like(tv_)
+            low_ = B["Kp_0"] < self.KFLOOR
+            if np.any(low_):
+                Keff = np.where(low_, self.KFLOOR, B["Kp_0"])
+                for nm, base in (("Kp", Keff), ("ka", -Keff / B["Pd_0"]**2)):
+                    for j, f in enumerate(self.rX[nm]):
+                        B[f"{nm}_{j}"] = np.where(low_, base * f(tv_), B[f"{nm}_{j}"])
+            return B, a
+        B, a = super().values(tv, module)
+        if False:
+            pass
         else:
             for nm, lst in self.mX.items():
                 for j, f in enumerate(lst):
@@ -1259,7 +1281,7 @@ def head_to_head11(res, m10res):
         "bounce mechanism": "cuscuton (0 DOF) + ekpyrotic Phi with c_Phi^2 = 0.3 at the bounce + kappa(phi_c)(Phi - Phibar(phi_c))^2",
         "bounce scale E_B": "free (EFT)",
         "constraint pole (gamma-crossing)": f"NO (min Dhat/mu2 = {s2.get('Dhat_min', float('nan')):.3e} > 0)",
-        "c_s^2 range": f"[{s2.get('cs2_min', float('nan')):.4f}, {s2.get('cs2_max', float('nan')):.15f}] (subluminal everywhere)",
+        "c_s^2 range": f"[{s2.get('cs2_min', float('nan')):.4f}, 1 - {p2.get('gap', {}).get('min_gap', float('nan')):.2e}] (subluminal at every grid point)",
         "S3 at the bounce": f"analytic (principal part <= {max([v['principal_rel'] for v in rg3.values()] or [float('nan')]):.1e}, no tuning)",
         "S4 at the bounce": f"analytic (principal part <= {max([v['principal_rel'] for v in rg4.values()] or [float('nan')]):.1e}, no tuning)",
         "E_B,max (Lambda >= 10 H_B, bounce region)": f"{sc.get('EBmax3', float('nan')):.3e} (cubic), {sc.get('EBmax4', float('nan')):.3e} GeV (quartic)",
@@ -1330,6 +1352,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--parts", default="1,2,3,4,5")
     ap.add_argument("--out", default="M11_results.json")
+    ap.add_argument("--refresh", default="", help="comma list of blocks to (re)compute only: theorems, covariant_B2, b2gf, gap, gap_2x")
     args = ap.parse_args()
     parts = {int(p_) for p_ in args.parts.split(",")}
     _route_logs()
@@ -1352,6 +1375,32 @@ def main():
     roots = M10.hdot_zeros(bg)
     QB1 = _cached("b1_quad_generic.pkl", lambda: b1_quadratic(False))
     QB1K = _cached("b1k_quad_generic.pkl", lambda: b1_quadratic(True))
+    if args.refresh:
+        names = args.refresh.split(",")
+        P1 = res.setdefault("part1", {}); P2 = res.setdefault("part2", {})
+        if "theorems" in names:
+            P1["theorems"] = b1_theorems(QB1, QB1K); save(res)
+        if "covariant_B2" in names:
+            P1["covariant_B2"] = check_covariant_b2(); save(res)
+        if "b2gf" in names:
+            P1["b2gf"] = b2_gf_screening(); save(res)
+        if "gap" in names:
+            P2["gap"] = b1k_gap_scan(QB1K, B, nt=8001, nk=121); save(res)
+        if "gap_2x" in names:
+            P2["gap_2x"] = b1k_gap_scan(QB1K, B, nt=16001, nk=241); save(res)
+        if "fnl_asym" in names:
+            Q, LP = b1k_core(); BP = GBgProvider(B); use_b1k_engine(True); G = ensure_vertices_b1k(); MB = GModeBG(B, QB1K)
+            tes = (10.0, 20.0, 40.0, 80.0, 160.0)
+            vals = [M10.fnl_cusc(G["v3"], G["v3u"], LP, BP, MB, 0.003, t_e=te)["fNL_total"] for te in tes]
+            A = np.array([[1.0, te**-0.5, te**-1.0] for te in tes])
+            sol, *_ = np.linalg.lstsq(A, np.array(vals), rcond=None)
+            rich = [(math.sqrt(2) * vals[i + 1] - vals[i]) / (math.sqrt(2) - 1) for i in range(len(vals) - 1)]
+            res.setdefault("part3", {})["fnl_asym"] = dict(t_e=list(tes), fNL=vals, fit=dict(f_inf=float(sol[0]), c_half=float(sol[1]), d_one=float(sol[2]),
+                                                       max_dev=float(np.max(np.abs(A @ sol - np.array(vals))))), richardson=rich)
+            V(f"[M11-S4] super-horizon f_NL (equilateral, kappa = 0.003) at t_e = {tes}: " + ", ".join(f"{v:+.5f}" for v in vals)
+              + f"; fit f_inf = {sol[0]:+.5f}; Richardson pairs: " + ", ".join(f"{v:+.4f}" for v in rich))
+            save(res)
+        return
     # ------------------------------------------------------------------------------------------------- PART 1
     if 1 in parts:
         V("\n=== PART 1: k-essence signs, B1 theorem, B1+K window, covariant -> ADM, background, B2 / GF screening, tensors, GR recovery ===")
