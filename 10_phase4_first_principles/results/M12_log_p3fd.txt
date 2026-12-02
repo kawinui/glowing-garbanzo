@@ -1,0 +1,11 @@
+
+=== PART 3: S2/S3/S4 (50-digit covariant FD), principal parts, Ward identity, Lambda_sc^(3,4), E_B,max, scale ordering, tachyon audit, 1-loop ===
+[M12-S3 VERIFIED] FP vertex engine quadratic sector (function form: legs from the ADM Lagrangian with generic w, c_Phi^2, Kap, mu~2 profiles) == corrected generic G_S, F_S at 12 random points: max rel. diff 2.9e-29
+[M12-FD] S2: covariant FD (Richardson) 20.5070996244613605478 vs SymPy 20.5070996244613605481: rel diff 1.7e-20 (single h: 1.3e-10)  [151s]
+[M12-S3 VERIFIED] covariant 50-digit FD of S2 (FP: DBI + portal + cuscuton, closed-form test background): Richardson rel. diff 1.69e-20 (single h 1.3e-10; nodes 192, Ns 3)
+[M12-FD] S3: covariant FD (Richardson) 105.829063408207928435 vs SymPy 105.829063408207939273: rel diff 1.0e-16 (single h: 1.4e-08)  [225s]
+[M12-S3 VERIFIED] covariant 50-digit FD of S3 (FP: DBI + portal + cuscuton, closed-form test background): Richardson rel. diff 1.02e-16 (single h 1.4e-08; nodes 192, Ns 5)
+[M12-FD] S4: covariant FD (Richardson) 29514.7877724554504358 vs SymPy 29514.7877724554625923: rel diff 4.1e-16 (single h: 3.3e-08)  [758s]
+[M12-S3 VERIFIED] covariant 50-digit FD of S4 (FP: DBI + portal + cuscuton, closed-form test background): Richardson rel. diff 4.12e-16 (single h 3.3e-08; nodes 192, Ns 5)
+[M12-FD] S2: covariant FD (Richardson) 20.5070996244613605478 vs SymPy 20.5070996244613605481: rel diff 1.7e-20 (single h: 1.3e-10)  [487s]
+[M12-S3 VERIFIED] covariant 50-digit FD of S2 (FP: DBI + portal + cuscuton, closed-form test background): Richardson rel. diff 1.69e-20 (single h 1.3e-10; nodes 384, Ns 3)

@@ -1,0 +1,20 @@
+{
+ "meta": {
+  "spec": "Phase 4 Mission 7 (M12)",
+  "started": "2026-12-02 10:29:31",
+  "finished": "2026-12-02 10:29:32",
+  "wall_total_s": 0.6180915832519531
+ },
+ "part1": {
+  "dt_identity": {
+   "constraint_from_EL": "Derivative(Pq(t), t)*Derivative(mu2(cq(t), Pq(t)), Pq(t)) - Derivative(V(cq(t), Pq(t)), cq(t)) + 3*mu2(cq(t), Pq(t))*Derivative(aq(t), t)/aq(t)",
+   "constraint_residual": "0",
+   "no_phi_c_acceleration": true,
+   "dt_identity_residual": "0",
+   "raychaudhuri_residual": "0",
+   "clock_equation_residual": "0",
+   "clock_equation": "phi_c' [ (3/2) mu2^2 + 3 mu2' H - V_phiphi ] = (3/2) mu2 w + V_phiPhi Phi'",
+   "wall_s": 0.5694103240966797
+  }
+ }
+}

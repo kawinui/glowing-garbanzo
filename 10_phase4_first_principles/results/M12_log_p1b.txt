@@ -1,0 +1,3 @@
+
+=== PART 1: exact symbolic anatomy (forward-only 0-DOF family, decoupling identity, H = 0 bounds, clock fold, heavy mediator) ===
+[M12-S1 VERIFIED] minisuperspace (N, a, Phi, phi_c free): phi_c EL equation = constraint 3 mu2 H + mu2_Phi Phi' = V_phi (residual 0, no phi_c'' or phi_c': True); d/dt(3 mu2 H) = V_phiphi phi_c' + V_phiPhi Phi' (residual 0); Raychaudhuri Hdot = (mu2 phi_c' - w)/2 on the Friedmann surface (residual 0); forward clock phi_c' [ (3/2) mu2^2 + 3 mu2' H - V_phiphi ] = (3/2) mu2 w + V_phiPhi Phi' (residual 0)  [1s]

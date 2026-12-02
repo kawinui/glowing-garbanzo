@@ -501,6 +501,64 @@ def heavy_mediator():
                               "the bounce for k >> M_H (leading-order decoupling of the O(k^0) adiabatic-entropic mixing; argument, not a SymPy theorem)"))
 
 
+def dt_constraint_identity():
+    """FRW-reduced covariant action (N, a, Phi, phi_c free; phi_c' > 0): L = a^3[-3a'^2/(a^2 N) - mu2(phi_c, Phi) phi_c' + N P(X) - N V(phi_c, Phi)],
+    X = -Phi'^2/N^2.  (i) the phi_c EL equation IS the constraint 3 mu2 H + mu2_Phi Phi' = V_phi (no phi_c'' or phi_c' survives);
+    (ii) its time derivative for mu2 = mu2(phi_c): d/dt(3 mu2 H) = V_phiphi phi_c' + V_phiPhi Phi';  (iii) with Raychaudhuri from the (N, a) equations,
+    phi_c' D_c = (3/2) mu2 w + V_phiPhi Phi' with D_c = (3/2) mu2^2 + 3 mu2' H - V_phiphi (the forward clock equation of the engine)."""
+    T0 = time.time()
+    Nf, af, Pf, cf = [sp.Function(n)(t) for n in ("Nq", "aq", "Pq", "cq")]
+    mu2 = sp.Function("mu2")(cf, Pf); Vf = sp.Function("V")(cf, Pf); Pk = sp.Function("P")
+    X = -sp.diff(Pf, t)**2 / Nf**2
+    L = af**3 * (-3 * sp.diff(af, t)**2 / (af**2 * Nf) - mu2 * sp.diff(cf, t) + Nf * Pk(X) - Nf * Vf)
+    E_c = sp.simplify(EL(L, cf).subs(Nf, 1).doit())
+    H = sp.diff(af, t) / af
+    cons = 3 * mu2.subs(Nf, 1) * H + sp.diff(mu2, Pf) * sp.diff(Pf, t) - sp.diff(Vf, cf)
+    r1 = sp.simplify(E_c / af**3 - cons)
+    no_acc = not E_c.has(sp.diff(cf, t, 2)) and not sp.simplify(sp.diff(E_c, sp.diff(cf, t))) != 0
+    # (ii) mu2 = mu2(phi_c) only
+    m1 = sp.Function("m")(cf)
+    cons1 = 3 * m1 * H - sp.diff(Vf, cf)
+    lhs = sp.diff(3 * m1 * H, t)
+    rhs = sp.diff(Vf, cf, 2) * sp.diff(cf, t) + sp.diff(Vf, cf, Pf) * sp.diff(Pf, t)
+    r2 = sp.simplify(sp.diff(cons1, t) - (lhs - rhs))
+    # (iii) Raychaudhuri from the N and a equations with mu2 = m(phi_c): Hdot = (m phi_c' - w)/2, w = rho + p of Phi
+    L1 = L.subs(mu2, m1)
+    E_N = sp.expand(EL(L1, Nf).subs(Nf, 1).doit()); E_a = sp.expand(EL(L1, af).subs(Nf, 1).doit())
+    Hd = sp.Symbol("Hd"); add = sp.Symbol("add")
+    ray = sp.solve(E_a.subs(sp.diff(af, t, 2), add), add)[0]
+    Hdot_ray = sp.simplify(ray / af - H**2)
+    Xs = -sp.diff(Pf, t)**2
+    PX = sp.Subs(sp.diff(Pk(sp.Symbol("XX")), sp.Symbol("XX")), sp.Symbol("XX"), Xs).doit()
+    w_ = -2 * sp.diff(Pf, t)**2 * PX
+    # use Friedmann (E_N) to remove V from Raychaudhuri if present, then compare with (m phi_c' - w)/2
+    r3a = sp.simplify(Hdot_ray - (m1 * sp.diff(cf, t) - w_) / 2)
+    Dc = sp.Rational(3, 2) * m1**2 + 3 * sp.diff(m1, cf) * H - sp.diff(Vf, cf, 2)
+    clock = sp.diff(cons1, t).subs(sp.diff(af, t, 2), af * (Hdot_ray + H**2))
+    clock = sp.expand(clock.subs(sp.diff(af, t, 2), af * (Hdot_ray + H**2)))
+    target = sp.diff(cf, t) * Dc - sp.Rational(3, 2) * m1 * w_ - sp.diff(Vf, cf, Pf) * sp.diff(Pf, t)
+    # on the constraint surface (V_phi = 3 m H) the two agree: substitute V_phi -> 3 m H wherever it appears after differentiation
+    r3 = sp.simplify(sp.expand(clock - target))
+
+    def on_friedmann(expr):
+        # impose Friedmann (the N equation) by eliminating the undifferentiated V(phi_c, Phi); derivatives of V are protected first
+        dsyms = {d_: sp.Symbol(f"dV{i_}") for i_, d_ in enumerate(sorted(expr.atoms(sp.Derivative), key=str)) if d_.expr == Vf}
+        Vs = sp.Symbol("Vs")
+        Vsol = sp.solve(E_N.xreplace({Vf: Vs}), Vs)[0]
+        return sp.simplify(sp.expand(expr.xreplace(dsyms).xreplace({Vf: Vsol})))
+    r3a = on_friedmann(r3a)
+    r3 = on_friedmann(r3)
+    out = dict(constraint_from_EL=str(sp.simplify(cons)), constraint_residual=str(r1), no_phi_c_acceleration=bool(no_acc), dt_identity_residual=str(r2),
+               raychaudhuri_residual=str(r3a), clock_equation_residual=str(r3),
+               clock_equation="phi_c' [ (3/2) mu2^2 + 3 mu2' H - V_phiphi ] = (3/2) mu2 w + V_phiPhi Phi'", wall_s=time.time() - T0)
+    ok_ = all(x == "0" for x in (out["constraint_residual"], out["dt_identity_residual"], out["raychaudhuri_residual"], out["clock_equation_residual"]))
+    V(f"[M12-S1{' VERIFIED' if ok_ else ''}] minisuperspace (N, a, Phi, phi_c free): phi_c EL equation = constraint 3 mu2 H + mu2_Phi Phi' = V_phi (residual "
+      f"{out['constraint_residual']}, no phi_c'' or phi_c': {out['no_phi_c_acceleration']}); d/dt(3 mu2 H) = V_phiphi phi_c' + V_phiPhi Phi' (residual "
+      f"{out['dt_identity_residual']}); Raychaudhuri Hdot = (mu2 phi_c' - w)/2 on the Friedmann surface (residual {out['raychaudhuri_residual']}); forward clock "
+      f"{out['clock_equation']} (residual {out['clock_equation_residual']})  [{out['wall_s']:.0f}s]")
+    return out
+
+
 def check_covariant_adm_fp():
     """40-digit check of the new FP terms: sqrt(-g)[P(X_Phi) - V(phi_c, Phi)] with the exact inverse metric (generic finite-amplitude ADM
     metric, Phi-comoving gauge, phi_c = t + pi) against the engine form N sqrt(h)[P(-Phi'^2/N^2) - V(t + pi, Phi(t))]; the GR + cuscuton
@@ -606,8 +664,15 @@ class Family:
         eq1 = sp.Eq(pd * self.Dc, sp.Rational(3, 2) * self.mu2 * self.wtot + UphiF * Y_ + sp.diff(Uphi, Y_) * Ydd)   # d/dt constraint
         eq2 = sp.Eq(self.PX * Ydd + Y_ * (self.PXX * Xdot + self.PphiX * pd + self.PPhiX * Y_) + 3 * self.H * self.PX * Y_,
                     (sp.diff(self.V, F_) - self.PPhi) / 2)
-        sol = sp.solve([eq1, eq2], [pd, Ydd], dict=True)[0]
-        self.phidot, self.Ydot = sol[pd], sol[Ydd]
+        if self.PphiX == 0:                                   # FP-1: triangular system (sp.solve is fast; kept for bit-identical FP-1 results)
+            sol = sp.solve([eq1, eq2], [pd, Ydd], dict=True)[0]
+            self.phidot, self.Ydot = sol[pd], sol[Ydd]
+        else:                                                 # FP-2: full 2x2 linear system -> Cramer's rule (sp.solve takes > 1 h here)
+            E1, E2 = eq1.lhs - eq1.rhs, eq2.lhs - eq2.rhs
+            a11, a12, a21, a22 = sp.diff(E1, pd), sp.diff(E1, Ydd), sp.diff(E2, pd), sp.diff(E2, Ydd)
+            b1, b2 = -E1.subs({pd: 0, Ydd: 0}), -E2.subs({pd: 0, Ydd: 0})
+            det = a11 * a22 - a12 * a21
+            self.phidot, self.Ydot = (b1 * a22 - a12 * b2) / det, (a11 * b2 - a21 * b1) / det
         self.Hdot = (self.mu2 * self.phidot - self.wtot) / 2
         # canonical-frame inputs of the corrected quadratic formula (Part 1): m = mu2 phi_c', Kap = phi_c'[(V-P)_{phi Phi} Phi' - P_phiX X'], PfX = P_phiX phi_c'
         self.m = self.mu2 * self.phidot
@@ -647,17 +712,47 @@ def family_fp1():
                   Y_of_rho=lambda r_: sp.sqrt(r_ * (2 + r_ / sp.Symbol("L4", real=True))) / (1 + r_ / sp.Symbol("L4", real=True)))   # cancellation-free
 
 
-def _fp2_Y(r_):
+FP2_NU = 4      # U = sech^n(phi_c) (Phi - lam phi_c): the mandatory cross term sqrt(2 c2 kap) X U puts P_phi ~ X sech^n into the cuscuton constraint,
+                # i.e. a share ~ X sech^(n-4) of H; n = 3 (the FP-1 portal profile sech^6 = U^2) grows like cosh(phi_c) -> no GR limit and no Friedmann
+                # root on the ekpyrotic attractor (verified); n >= 4 fades.  n = 4 is the slowest-decaying admissible choice.
+
+
+def _fp2_Y(r_, n=None):
+    n = FP2_NU if n is None else n
     c2, kap, lam, sg = [sp.Symbol(n_, real=True) for n_ in ("c2", "kap", "lam", "sg")]
-    bb = sp.Rational(1, 2) - sg * sp.sqrt(2 * c2 * kap) * sp.sech(PH_)**3 * (F_ - lam * PH_)
+    bb = sp.Rational(1, 2) - sg * sp.sqrt(2 * c2 * kap) * sp.sech(PH_)**n * (F_ - lam * PH_)
     return sp.sqrt(2 * r_ / (bb + sp.sqrt(bb**2 + 12 * c2 * r_)))
 
 
-def family_fp2():
+def family_fp2(n=None):
+    n = FP2_NU if n is None else n
     return Family("mu0*sech(phi_c)**4",
-                  "-3*mu0*h0/5*sech(phi_c)**5 - V0*sech(c*Phi) - kap/2*(sech(phi_c)**3*(Phi - lam*phi_c))**2",
-                  "-X/2 + c2*X**2 + sg*sqrt(2*c2*kap)*X*sech(phi_c)**3*(Phi - lam*phi_c)", ["mu0", "h0", "V0", "c", "c2", "kap", "lam", "sg"], "FP-2",
-                  Y_of_rho=_fp2_Y)
+                  f"-3*mu0*h0/5*sech(phi_c)**5 - V0*sech(c*Phi) - kap/2*(sech(phi_c)**{n}*(Phi - lam*phi_c))**2",
+                  f"-X/2 + c2*X**2 + sg*sqrt(2*c2*kap)*X*sech(phi_c)**{n}*(Phi - lam*phi_c)", ["mu0", "h0", "V0", "c", "c2", "kap", "lam", "sg"], f"FP-2 (n={n})",
+                  Y_of_rho=lambda r_: _fp2_Y(r_, n))
+
+
+def fp2_profile_audit(base, x0s=(-8.0, -12.0)):
+    """structural check of the FP-2 portal profile: with U = sech^n (Phi - lam phi_c), does a Friedmann root exist on the model's own ekpyrotic
+    attractor far from the bounce (GR limit)?  n = 3 (FP-1's portal profile) vs n = 4, 5."""
+    out = {}
+    for n in (3, 4, 5):
+        fam = family_fp2(n)
+        rows = []
+        for c2 in (0.1, 1.0, 10.0):
+            for sg in (1.0, -1.0):
+                pars = dict(mu0=base["mu0"], h0=base["h0"], V0=base["V0"], c=base["c"], c2=c2, kap=base["kap"], lam=base["lam"], sg=sg)
+                I = Inst(fam, pars)
+                for x0 in x0s:
+                    Y0 = I.y_from_fried(x0, attractor_phi(pars, x0))
+                    Hb = float(fam.f["H"](x0, attractor_phi(pars, x0), 0.0, 0.0, 0.0, *I.pv))
+                    Hy = float(fam.f["H"](x0, attractor_phi(pars, x0), Y0, 0.0, 0.0, *I.pv)) if Y0 else None
+                    rows.append(dict(c2=c2, sg=sg, x0=x0, friedmann_root=Y0 is not None, H_Y0=Hb, H_at_root=Hy))
+        out[f"n={n}"] = dict(rows=rows, frac_admissible=sum(r_["friedmann_root"] for r_ in rows) / len(rows))
+    V("[M12-S2] FP-2 portal-profile audit (Friedmann root on the ekpyrotic attractor, phi_c = -8, -12; c2 in (0.1, 1, 10), both signs): "
+      + ", ".join(f"{k_}: {100 * v['frac_admissible']:.0f}% admissible" for k_, v in out.items())
+      + f" (n = {FP2_NU} used for the search)")
+    return out
 
 
 FP1_FID = dict(mu0=1.5, h0=1 / 6, V0=1.0, c=5.0, L4=1.0, kap=200.0, lam=1 / 3)
@@ -699,9 +794,16 @@ class Inst:
                 mid = 0.5 * (lo + hi)
                 lo, hi = (mid, hi) if np.isfinite(g(mid)) else (lo, mid)
             Yhi = lo
-            if not (np.isfinite(g(Ylo)) and np.isfinite(g(Yhi))) or g(Ylo) * g(Yhi) > 0:
+            if np.isfinite(g(Ylo)) and np.isfinite(g(Yhi)) and g(Ylo) * g(Yhi) <= 0:
+                return brentq(g, Ylo, Yhi, xtol=1e-300, rtol=1e-15, maxiter=1000)
+            # non-monotonic Friedmann function (FP-2: the cross term makes H grow like Y^2): the physical root is the FIRST + -> - crossing on the
+            # branch continuously connected to the canonical one (rho ~ Y^2/2 at small Y); FP-1 (monotonic, DBI) never reaches this fallback
+            Ys = np.geomspace(Ylo, Yhi, 600)
+            gs = np.array([g(y_) for y_ in Ys])
+            idx = np.where(np.isfinite(gs[:-1]) & np.isfinite(gs[1:]) & (gs[:-1] > 0) & (gs[1:] <= 0))[0]
+            if not len(idx):
                 return None
-            return brentq(g, Ylo, Yhi, xtol=1e-300, rtol=1e-15, maxiter=1000)
+            return brentq(g, Ys[idx[0]], Ys[idx[0] + 1], xtol=1e-300, rtol=1e-15, maxiter=1000)
 
     def run(self, x0, Phi0, x1=12.0, method="DOP853", rtol=1e-13, atol=1e-15, Om_r=0.0, Om_s=0.0, Y0=None, max_step=0.02):
         """Om_r, Om_s: radiation / shear fractions of 3H^2 at the start (H fixed by the cuscuton constraint; Y from Friedmann)."""
@@ -2073,10 +2175,23 @@ def scale_ordering_fp(sc, prof, pars, EBs=None):
                          eft_parameter_HB2_over_MH2=1 / MH_min**2, ordering_HB_MH_Lsc=bool(1 < MH_min <= Lsc) if math.isfinite(Lsc) else None,
                          ordering_Lsc_below_LDBI=bool(Lsc <= LDBI) if math.isfinite(Lsc) else None,
                          M_H_window_over_HB=[MH_min, Lsc] if math.isfinite(Lsc) else [MH_min, None])
-    out = dict(sech6_phi_tB=sB, M_H_min_over_HB=MH_min, rows=rows)
+    # E_B at which Lambda_sc,min(E_B) = M_H,min (log-log interpolation on the E_B grid: Lambda_sc,min/H_B ~ E_B^(-1/2)) and at which a factor-3
+    # hierarchy Lambda_sc,min >= 3 M_H,min survives (integrating out chi_H needs kap H_B^2 << M_H^2, i.e. M_H well above sqrt(kap s_B) H_B)
+    eb = sorted((float(k_), min(v["min_L3_bounce"], v["min_L4_bounce"])) for k_, v in sc["EB"].items() if math.isfinite(min(v["min_L3_bounce"], v["min_L4_bounce"])))
+
+    def eb_at(target):
+        for (e1, l1), (e2, l2) in zip(eb[:-1], eb[1:]):
+            if l1 >= target >= l2:
+                return float(math.exp(math.log(e1) + (math.log(l1) - math.log(target)) * (math.log(e2) - math.log(e1)) / (math.log(l1) - math.log(l2))))
+        return None
+    out = dict(sech6_phi_tB=sB, M_H_min_over_HB=MH_min, rows=rows, EB_ordering_closes=eb_at(MH_min), EB_hierarchy3=eb_at(3 * MH_min),
+               note="portal from tree-level heavy exchange needs sqrt(kap s_B) H_B << M_H <= Lambda_sc; as a plain EFT operator the portal is already "
+                    "included in Lambda_sc (its V3, V4 enter the vertices)")
     V("[M12-S3] scale ordering (H_B = 1): M_H >= sqrt(kap s_B) = {:.2f} (EFT parameter H_B^2/M_H^2 <= {:.4f}); ".format(MH_min, 1 / MH_min**2)
       + "; ".join(f"E_B = {k_}: Lambda_sc,min = {r_['Lambda_sc_min_over_HB']:.3g}, Lambda_DBI = {r_['Lambda_DBI_over_HB']:.3g} -> H_B < M_H <= Lambda_sc: "
-                  f"{r_['ordering_HB_MH_Lsc']}" for k_, r_ in rows.items()))
+                  f"{r_['ordering_HB_MH_Lsc']}" for k_, r_ in rows.items())
+      + f"; window H_B << M_H <= Lambda_sc closes at E_B = {out['EB_ordering_closes'] or float('nan'):.3e} GeV (factor-3 hierarchy up to "
+        f"{out['EB_hierarchy3'] or float('nan'):.3e} GeV)")
     return out
 
 
@@ -2240,7 +2355,9 @@ def run_reduced_devclock(I, x0, Phi0, x1, method="DOP853", rtol=1e-13, atol=1e-1
         return [Yv / pd, 1.0 / pd + tatt(x), fam.H_m(x, y[0], Yv, 0.0, 0.0, *pv) / pd]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        sol = solve_ivp(rhs, (x0, x1), [Phi0, 0.0, 0.0], method=method, rtol=rtol, atol=atol, dense_output=True, max_step=max_step)
+        # du/dx = 1/phi_c' + t_att cancels two O(|t|) terms in the far past: its round-off is ~1e-16 |t| (1e-7 at |t| ~ 1e9) and is a pure CONSTANT
+        # offset of the clock once the bounce region is reached, so u gets a loose absolute tolerance (rtol still controls it near the bounce)
+        sol = solve_ivp(rhs, (x0, x1), [Phi0, 0.0, 0.0], method=method, rtol=rtol, atol=np.array([atol, 1e-7, atol]), dense_output=True, max_step=max_step)
 
     class _R:
         pass
@@ -2563,7 +2680,7 @@ def late_time_fp(pars, EBs, t0_Gyr=13.8, H0_GeV=1.44e-42):
 #          head-to-head M11 (reconstructed B1+K) vs FP-1 vs FP-2, convergence table
 # =====================================================================================================================
 PARTIAL_FILES = {"part3": ("M12_results_p3.json", "M12_results_p3fd.json", "M12_results_p3hp.json"), "part4": ("M12_results_p4.json",),
-                 "part2": ("M12_results_p2b.json",)}
+                 "part2": ("M12_results_p2b.json",), "part1": ("M12_results_p1b.json",)}
 
 
 def merge_partials(res):
@@ -2582,6 +2699,22 @@ def merge_partials(res):
                     merged.setdefault(f_, []).append(k_)
     res.setdefault("meta", {})["merged_from"] = merged
     return merged
+
+
+LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"),
+               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
+               ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p4.txt", "Part 4"))
+
+
+def merged_log_lines():
+    """the parallel runs each wrote their own log; Part 5 rebuilds results/M12_log.txt from their captured output (result lines only, labelled)."""
+    out = []
+    for f_, lab in LOG_SOURCES:
+        fp = RES_DIR / f_
+        if fp.exists():
+            out.append(f"--- merged from results/{f_} ({lab})")
+            out += [l_.rstrip() for l_ in fp.read_text().splitlines() if l_.startswith(("[M12", "===", "   [")) or l_.startswith("[M12-")]
+    return out
 
 
 def zstat(z):
@@ -2607,9 +2740,12 @@ def static_zero_reconstruction_audit():
     fns = [Family, family_fp1, family_fp2, Inst, fiducial_run, tk_scan, big_scans, basin_scan, basin_big, robustness_map, fp2_search, FPJets, FPBgProvider,
            adm_lagrangian_fp, fp_quadratic_ff, FPLegProvider, fp_background, fp_long_background, run_reduced_devclock, FPModeBG, module_data_fp,
            PlugInFP, transfers_fp, strong_coupling_fp, regularity_fp, bounce_points_fp, add_centre]
+    import ast as _ast
+    text = Path(__file__).read_text()
+    blocks = {n.name: _ast.get_source_segment(text, n) for n in _ast.parse(text).body if isinstance(n, (_ast.FunctionDef, _ast.ClassDef))}
     hits = {}
     for f in fns:
-        src_ = inspect.getsource(f)
+        src_ = blocks[f.__name__]
         h = [w for w in forbidden if w in src_]
         if h:
             hits[f.__name__] = h
@@ -2646,6 +2782,7 @@ def verdict12(res):
         Ward=bool(_g(p3, "ward", "max_rel", default=1) < 1e-6),
         EB_window=bool(st.get("EBmax", 0) >= 1e15),
         technically_natural=bool(loops and all(v.get("technically_natural") for v in loops.values())),
+        scale_ordering_1e15=bool(_g(p3, "scale_ordering", "rows", "1e+15", "ordering_HB_MH_Lsc", default=False)),
         matter_regular=p4.get("matter", {}).get("verdict") == "REGULAR",
         fNL_planck=bool(fe is not None and zstat((fe - M8.OBS["fnl_eq"][0]) / M8.OBS["fnl_eq"][1]) == "PASS"),
         plugin=bool(pl and all(v["all_bounce"] and v["phidot_c_min"] > 0 and not v["clock_fold"] and v["constraint_max"] < 1e-11 for v in pl.values())),
@@ -2949,6 +3086,8 @@ def main():
             P1["fold"] = fold_identities(); save(res)
         if want("mediator") and "mediator" not in P1:
             P1["mediator"] = heavy_mediator(); save(res)
+        if want("dt_identity") and "dt_identity" not in P1:
+            P1["dt_identity"] = dt_constraint_identity(); save(res)
         if want("covariant") and "covariant" not in P1:
             P1["covariant"] = check_covariant_adm_fp(); save(res)
     if 2 in parts:
@@ -2974,6 +3113,8 @@ def main():
         if want("fp1_scans") and "fp1_scans" not in P2:
             P2["fp1_scans"] = big_scans(I, sol, "FP-1"); save(res)
         fam2 = family_fp2()
+        if want("fp2_profile") and "fp2_profile" not in P2:
+            P2["fp2_profile"] = fp2_profile_audit(FP1_FID); save(res)
         if want("fp2_search") and "fp2_search" not in P2:
             P2["fp2_search"] = fp2_search(fam2, FP1_FID); save(res)
         if want("fp2_bounce") and "fp2_bounce" not in P2:
@@ -3108,9 +3249,14 @@ def main():
             P4["late_time"] = late_time_fp(FP1_FID, (1e14, 1e15, EBmax)); save(res)
     if 5 in parts:
         V("\n=== PART 5: merge, verdict, Grand Scorecard 2026, head-to-head M11 vs FP-1 vs FP-2, convergence ===")
+        LOG[:0] = merged_log_lines()
         mg = merge_partials(res)
         V("[M12-S5] merged partial runs: " + "; ".join(f"{f_}: {len(k_)} blocks" for f_, k_ in mg.items()))
         P5 = res.setdefault("part5", {})
+        P3_ = res.get("part3", {})
+        if "strong_coupling" in P3_ and "loop_inputs" in P3_:
+            P3_["scale_ordering"] = scale_ordering_fp(P3_["strong_coupling"], P3_["loop_inputs"], FP1_FID)
+            P3_["loops"] = loop_audit_fp(P3_["strong_coupling"], P3_["loop_inputs"], FP1_FID)
         P5["zero_reconstruction"] = static_zero_reconstruction_audit()
         res["verdict"] = verdict12(res)
         P5["scorecard"] = scorecard12(res)

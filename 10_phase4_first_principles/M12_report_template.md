@@ -1,0 +1,210 @@
+# Phase 4 Mission 7 (M12): ยกระดับ B1+K จาก "reconstruction" สู่ First-Principles Forward Lagrangian
+### Cuscuton bounce แบบ 0-DOF ที่ตั้งจาก covariant action แบบ closed form ที่มีค่าคงที่ไม่กี่ตัว แล้วอินทิเกรตไปข้างหน้าจากเฟส ekpyrotic เท่านั้น
+
+> ไฟล์นี้สร้างจาก `M12_report_template.md` ด้วย `M12_report_tables.py` และอ่านค่าจาก `results/M12_results.json` ตัวเลขทุกตัวในเนื้อความและในตารางมาจาก placeholder ไม่มีตัวเลขที่พิมพ์เอง
+> โค้ดหลักอยู่ที่ `M12_first_principles_B1K.py` ตารางทั้งหมดอยู่ใน `results/M12_tables.md` และ log อยู่ใน `results/M12_log.txt`
+> บางส่วนรันขนานกันเป็นไฟล์ย่อย (`--out`) แล้วรวมเข้า `M12_results.json` ใน Part 5 โดยไม่แก้ตัวเลข (ดู `meta.merged_from`)
+
+---
+
+## 0. คำตัดสินผู้บริหาร (Executive verdict)
+
+**{{headline}}**
+
+**FP-2:** {{fp2_status}}
+
+{{TABLE:CRIT}}
+
+เกณฑ์ที่ผ่าน: {{n_crit_pass}}/{{n_crit}} (ไม่ผ่าน: {{failed}})
+Grand Scorecard 2026: PASS {{n_PASS}}/{{n_rows}}, TENSION {{n_TENSION}}, FALSIFIED {{n_FALSIFIED}}, PATHOLOGY {{n_PATHOLOGY}}, CONDITIONAL {{n_CONDITIONAL}}, INFO {{n_INFO}}
+รายการที่ไม่ใช่ PASS: {{fail_list}}
+
+**ตัวเลขหลัก (FP-1, ค่าคงที่ 7 ตัว + สเกล $E_B$):**
+- ไม่มีผีและไม่มี gradient instability: $\min G_S$ = {{GS1}} / {{GS2}}, $\min F_S$ = {{FS1}} / {{FS2}} บนกริด 8001×121 / 16001×241 ($|t-t_B|\le20$, $k/k_B\in[10^{-4},10^2]$)
+- subluminal ทุกจุด: $c_s^2\in[{{cs2min1}},\,{{cs2max1}}]$, จุดที่ $c_s^2\ge1$ มี {{nsup1}} / {{nsup2}} จุด, และ $\min(1-c_s^2)$ ที่ 50 หลักแบบไม่มี cancellation = {{gap1}} / {{gap2}}
+- $E_{B,\max}^{(3)}$ = {{EB3}} GeV, $E_{B,\max}^{(4)}$ = {{EB4}} GeV (กริด 2×: {{EB3_2x}} / {{EB4_2x}}) เทียบกับ M11 ที่ {{EB3_11}} / {{EB4_11}} GeV ได้อัตราส่วน {{EBratio}}
+- S3/S4 ไม่มีขั้ว: principal part สัมพัทธ์สูงสุด {{reg}} ({{reg_dps}} หลัก) ที่ $t_B$ และที่ $\dot H=0$ ทั้งสองจุด โดยไม่ต้องจูน
+- basin ของ initial data: bounce เรียบ {{basin_smooth}} และผ่านทุกเกณฑ์บนกริดของ spec {{basin_pass}} ({{basin_pass_pct}}%) ส่วน robustness ของพารามิเตอร์ได้ {{robust}} ({{robust_pct}}%)
+- $f_{\rm NL}^{\rm equil}$ (super-horizon, $t_e\to\infty$) = {{fnl_inf}} ($z$ = {{fnl_z}} เทียบ Planck $-26\pm47$); M11 ได้ {{fnl11}}
+- plug-in 20 วัฏจักร + stress 0.3: Friedmann (constraint-exact) {{plc_1e+15}} (Radau {{plcR_1e+15}}) ที่ $E_B=10^{15}$, $\min\dot\phi_c$ = {{plmin_1e+15}}, fold: {{plfold_1e+15}}
+
+**ข้อจำกัดที่ต้องอ่านคู่กัน (zero sycophancy):**
+1. "First principles" ในงานนี้หมายถึง **ไม่มี reconstruction**: action เป็น closed form และ background ได้จากการอินทิเกรต ODE ไปข้างหน้าเท่านั้น (ตรวจ source แล้ว ดูตาราง ZR) แต่ profile แบบ sech ของ FP-1 **เลือกด้วยมือ** มันไม่ได้มาจากทฤษฎี UV ที่ derive ได้ ส่วน DBI และเครื่องหมายของ portal มีที่มาจากโครงสร้าง UV (brane, heavy exchange) แต่ FP-1 ยังไม่ใช่ UV completion
+2. **Portal ใหญ่ ($\hat\kappa=200$)**: ถ้าตีความเป็นการแลก heavy scalar ที่ mixing $\epsilon\le1$ จะได้ $M_H\ge\sqrt{\hat\kappa s_B}\,H_B$ = {{MH}} $H_B$ ลำดับสเกล $H_B\ll M_H\le\Lambda_{\rm sc}$ จึง**แคบลงเมื่อ $E_B$ สูงขึ้น** (ตาราง SCALES): ที่ $E_B=10^{15}$ GeV หน้าต่างกว้างเพียงประมาณ 2 เท่า และปิดก่อนถึง $E_{B,\max}$
+3. **Cuscuton ยังมี $c_\pi=\infty$** (โหมด constraint แบบ elliptic) และเหนือ $M_H$ ทฤษฎี UV ที่ luminal จะคืน superluminality ของ M11 กลับมาสำหรับ $k\gg M_H$ (ข้อโต้แย้งเชิงโครงสร้าง ยังไม่ใช่ทฤษฎีบท SymPy, §2.5)
+4. bare Hessian ของศักย์มีทิศ tachyonic ($V_{\Phi\Phi}$ = {{vpp}} ที่ $t_B$) แต่ $\phi_c$ เป็น constraint field ค่า Hessian บน constraint surface จึงเป็น $m_{\rm eff}^2$ = {{meff}} > 0 (§4.6)
+5. การอินทิเกรตแบบ free (สมการครบ 4 ตัว โดยมอนิเตอร์ Friedmann) มี drift สัมบูรณ์คงที่ราว $10^{-11}$ หลัง bounce ซึ่ง portal ทำให้ stiff ค่านี้กลายเป็นค่าสัมพัทธ์ $O(1)$ เมื่อ $3H^2$ ลดลงหลายอันดับใน kination ผลทาง background ทั้งหมดในรายงานจึงใช้รูปแบบ constraint-exact และเก็บรูปแบบ free ไว้เป็น cross-check (§5.5)
+
+---
+
+## 1. นิยาม อนุสัญญา และ action
+
+Signature $(-,+,+,+)$, $X\equiv g^{\mu\nu}\partial_\mu\Phi\partial_\nu\Phi<0$, $\rho+p=2XP_X$ (spec เขียน $-2XP_X$ ซึ่ง**เครื่องหมายผิด**ใน signature นี้ ตรวจด้วย SymPy แล้ว §2.1), $c_\Phi^2=P_X/(P_X+2XP_{XX})$, และเงื่อนไข Adams $P_{XX}>0\Leftrightarrow c_\Phi^2<1$
+หน่วย: $M_{\rm Pl,red}=1$ และเวลามีหน่วย $1/H_B$ ภายใต้นิยาม $E_B^4=\tfrac34M^2H_B^2$ (ใช้เหมือน M8–M11) ดังนั้น $\mu=M/H_B$
+
+**FP-1 (closed form, ค่าคงที่ 7 ตัว):**
+$$S=\int d^4x\sqrt{-g}\Big[\tfrac R2-\mu_0\,{\rm sech}^4\phi_c\,\sqrt{-X_c}-L_4\big(\sqrt{1+X/L_4}-1\big)+\tfrac35\mu_0h_0\,{\rm sech}^5\phi_c+V_0\,{\rm sech}(c\Phi)+\tfrac{\hat\kappa}2\,{\rm sech}^6\phi_c\,(\Phi-\lambda\phi_c)^2\Big]$$
+ประกอบด้วย cuscuton clock ($H_b=h_0\tanh\phi_c\,{\rm sech}\,\phi_c$ ไกลจาก bounce), ekpyrotic well ที่ชันและมีทางออก ($c=5$), DBI สำหรับ $\Phi$ ($c_\Phi\le1$ โดยโครงสร้าง) และ portal ที่มีเครื่องหมายแบบการแลก heavy scalar ระดับ tree ทุกเทอมของ cuscuton และ portal หายไปแบบ exponential เมื่อ $|\phi_c|\to\infty$ จึงกลับไปเป็น $V_{\rm ek}$ + GR
+**FP-2 (heavy-mediator image):** $P=-X/2+c_2X^2+{\rm sg}\sqrt{2c_2\hat\kappa}\,XU$, $V\supset-\tfrac{\hat\kappa}2U^2$, $U={\rm sech}^3\phi_c(\Phi-\lambda\phi_c)$ (ค่าคงที่ 8 ตัว) cross term $XU$ **บังคับต้องมี**เมื่อ integrate out $\chi_H$ (§2.4)
+
+Background คำนวณไปข้างหน้าเท่านั้น โดยใช้ $\phi_c$ เป็น clock ($\dot\phi_c>0$), ได้ $H$ จาก cuscuton constraint แบบ exact, $\dot\phi_c$ จากอนุพันธ์ของ constraint, $\ddot\Phi$ จากสมการของ $\Phi$, และเริ่มบน attractor เชิงวิเคราะห์ของโมเดลเองที่ $\phi_c=-20$ ($H<0$, $|\phi_c|\gg\sigma$) **ไม่มี** $a(t)$, $\bar\Phi(\phi_c)$, $\Psi(\Phi)$ หรือ $H(t)$ ใดถูกป้อนเข้าไป
+{{TABLE:ZR}}
+
+---
+
+## 2. Part 0 — Audit สูตร generic ของ M11 (erratum)
+
+{{TABLE:A0}}
+
+สูตร $F_S$ แบบ generic ที่ M11 ใช้สแกนตกเทอมที่เป็นเชิงเส้นใน $\dot{\mathcal K}$ เพราะแทน $\mathcal K$ เป็นค่าคงที่**หลัง**การหาอนุพันธ์ ทำให้ค่าต่างกันได้ถึง {{m11_dev}}% แต่คำตัดสินของ fiducial M11 ไม่เปลี่ยน เพราะค่าสุดขั้วอยู่ที่ $H\dot{\mathcal K}=0$ ส่วนหน้าต่าง robustness เปลี่ยนเป็น {{m11_window}} สูตรที่แก้แล้วถูกใช้ทุกที่ใน M12 และตรวจกับการ derive แบบ function-form แบบ exact แล้ว
+
+---
+
+## 3. Part 1 — Anatomy เชิงสัญลักษณ์แบบ exact (SymPy residual 0)
+
+{{TABLE:S1}}
+
+**สรุปทฤษฎีบท ($H=0$):**
+- $c_s^2(\infty)=c_\Phi^2(1+4\dot H/w)$ ไม่ขึ้นกับ $\mathcal K$ หรือ $P_{\phi X}$ ดังนั้น subluminality ใน UV ต้องการ $c_\Phi^2\le w/(w+4\dot H)$ **ที่ bounce** ซึ่ง FP-1 ทำได้ด้วย DBI ใกล้ speed limit
+- IR ($F_S(k\to0)>0$) ต้องการ $\mathcal K$ เกินค่า threshold จึงบังคับให้ $V_{\phi_c\Phi}\dot\Phi>\mu^2(w^2+8\dot H^2)/(4\dot H)\ge\sqrt2\mu^2w$ (เครื่องหมายบวก)
+- Clock: $D_c=3\mu^2w/(2\dot\phi_c)+\mathcal K/\dot\phi_c^2>0$ เมื่อ $\mathcal K\ge0$ ไม่มี fold แบบไดนามิก และที่ threshold จะได้ $C_\phi>0\Leftrightarrow w>2\dot H$ (เข้ากันได้กับ IR stability)
+- Heavy mediator: integrate out $\chi_H$ แล้วได้ $P_{XX}=g_X^2/(M^2\Lambda^2)>0$ อัตโนมัติ, $V_{\rm ind}=-g_V^2U^2/(2M^2)$ ให้เครื่องหมาย $V_{\phi\Phi}>0$ ที่ต้องการ (เมื่อ $\lambda>0$) แต่ต้องแลกกับ $V_{\Phi\Phi}<0$ (§4.6) และ cross term $\sqrt{2c_2\hat\kappa}XU$ ต้องมีเสมอ
+
+---
+
+## 4. Part 2 — โมเดล forward, การอินทิเกรต, basin, robustness
+
+### 4.1 Fiducial forward run
+{{TABLE:FID}}
+
+### 4.2 Profiles ผ่าน bounce
+{{TABLE:PROF}}
+
+### 4.3 Scan $(t,k)$ บนกริดของ spec + ตรวจ 50 หลัก
+{{TABLE:SCAN}}
+
+### 4.4 Basin ของ initial data
+{{TABLE:BASIN}}
+
+เพราะ cuscuton เป็น 0-DOF ที่ clock $\phi_{c,i}$ ค่า $(\Phi_i,\dot\Phi_i)$ จึงสัมพันธ์กันผ่าน Friedmann ที่ $H_i=H_b(\phi_{c,i},\Phi_i)$ ดังนั้นการเลื่อน $\Phi_i$ ออกจาก attractor และการใส่ของไหล ($\Omega_r,\Omega_\sigma\le0.3$) ก็คือการสแกน $\dot\Phi_i$ ที่อนุญาต ของไหลถูกเจือจางมากโดย ekpyrosis ก่อนถึง bounce (ตาราง BASIN) จึงใช้ quadratic action แบบ $\Phi$ + cuscuton ได้ที่ bounce
+
+### 4.5 Robustness ของพารามิเตอร์
+{{TABLE:ROBUST}}
+
+### 4.6 FP-2 (heavy-mediator image)
+การ integrate out $\chi_H$ ทำให้ได้ cross term $\sqrt{2c_2\hat\kappa}\,XU$ ซึ่ง**ตัดทิ้งไม่ได้** และมันเพิ่ม $P_{\phi_c}\propto X\,\partial_{\phi_c}U$ เข้าไปใน cuscuton constraint $3\mu^2H=(V-P)_{\phi_c}$
+เมื่อ $U\propto{\rm sech}^n\phi_c$ และ $\mu^2\propto{\rm sech}^4\phi_c$ ส่วนแบ่งของ cross term ใน $H$ จะโตตาม $X\,{\rm sech}^{n-4}\phi_c$
+- กรณี $n=3$ (profile เดียวกับ portal ของ FP-1 คือ $\hat\kappa U^2\propto{\rm sech}^6$): ส่วนแบ่งนี้โตเป็น $\cosh\phi_c$ จึง**ไม่มี GR limit** และ Friedmann ไม่มีรากเลยบน attractor (ตรวจด้วยการสแกนหาการเปลี่ยนเครื่องหมาย ไม่ใช่แค่ bracket ที่ปลาย)
+- กรณี $n\ge4$: ใช้ได้ งานนี้ใช้ $n=4$ (เป็นค่าที่ลดลงช้าที่สุดที่ยังใช้ได้) สำหรับการค้นหาแบบ global
+{{TABLE:FP2PROF}}
+
+{{TABLE:FP2}}
+
+---
+
+## 5. Part 3 — S2/S3/S4 แบบ covariant 50 หลัก, ขั้ว, $\Lambda_{\rm sc}$, ลำดับสเกล, 1-loop
+
+### 5.1 FD แบบ covariant 50 หลัก (Richardson $h,\,h/2$ และ 2× time nodes)
+Test background แบบ closed form ของโครงสร้าง FP ($a=(1+t^2)^{1/4}$, $\dot\Phi^2=1-e^{-t^2}/2$, DBI $L=2$, $\mathcal K=3e^{-((t-1/5)/1.1)^2}$, $\tilde\mu^2=w+2\dot H$) ทำให้ทุกฟังก์ชันใน ADM Lagrangian ($w,c_\Phi^2,\mathcal K,P_{XXX}\dot\Phi^6,P_{XXXX}\dot\Phi^8,V_3,V_4,\tilde\mu^2$) มี profile ที่ไม่ใช่ค่าคงที่
+{{TABLE:FD}}
+
+### 5.2 ขั้วที่ $t_B$ และ $\dot H=0$ ทั้งสอง (Taylor jets ของ forward ODE)
+Background ที่จุดซับซ้อน $t_*+Re^{i\theta}$ ได้จาก jet อันดับสูงของ ODE เดียวกันที่ 50+ หลัก ผ่าน state บน constraint surface จึงเป็นคำตอบ exact ในบริเวณนั้นของโมเดลเดียวกัน (ค่า truncation วัดจริง ไม่ได้สมมติ):
+{{TABLE:CENTRES}}
+
+50 หลัก:
+{{TABLE:REG}}
+
+{{reg_dps}} หลัก (vertex ที่ generate ขึ้นมี cancellation ภายในราว 10–12 หลัก ทำให้ที่ 50 หลักมีพื้นอยู่ที่ {{reg50}}):
+{{TABLE:REGHP}}
+
+### 5.3 Ward identity ($\zeta$ = const)
+{{TABLE:WARD}}
+
+### 5.4 Strong coupling และหน้าต่าง $E_B$
+{{TABLE:SC}}
+
+{{TABLE:SCEB}}
+
+ค่าต่ำสุดของ $\Lambda$ ใน bounce region อยู่ที่**ขอบ** $t-t_B$ = {{tmin15}} (ขาเข้าแบบ ekpyrotic) ไม่ได้อยู่ที่ $t_B$ โดย $\Lambda^{(3)}(t_B)$ = {{L0_15}} $H_B$ ที่ $E_B=10^{15}$ GeV
+ที่ $E_B=10^{15}$ GeV ได้ $T_b/\Lambda_{\min}$ = {{Tb15}} (M11: {{Tb15_11}}) จึงต้องเป็น cold bounce ตามด้วย delayed reheating $T_{\rm rh}\le\Lambda_{\min}$ = {{Lmin15}} GeV
+
+### 5.5 ลำดับสเกล
+{{TABLE:SCALES}}
+
+### 5.6 Tachyon / vacuum audit (ข้อ ค)
+{{TABLE:TACH}}
+
+### 5.7 1-loop radiative stability (power counting)
+{{TABLE:LOOP}}
+
+---
+
+## 6. Part 4 — Matter, $f_{\rm NL}$, transfers, plug-in, GR ปัจจุบัน
+
+### 6.1 Minimal matter ($C=1$, $w=1/3$, $1/15$; $k=1$, $0.01$)
+{{TABLE:MATTER}}
+
+### 6.2 $f_{\rm NL}$ แบบ in-in สัมบูรณ์
+{{TABLE:FNL}}
+
+### 6.3 Transfers
+{{TABLE:TR}}
+
+### 6.4 Bounce module จาก forward solution
+{{TABLE:MOD}}
+
+### 6.5 20 วัฏจักร (bounded cyclic ekpyrotic, cliff $c=5$ เท่ากับ well ของ FP-1)
+{{TABLE:CYC}}
+
+### 6.6 Forward plug-in (สถานะ entry จริงของทุกวัฏจักร + stress)
+{{TABLE:PLUG}}
+
+### 6.7 GW / Regime A–B / BGV
+{{TABLE:GW}}
+
+### 6.8 GR/PPN/WEP ณ $t_0$
+{{TABLE:LATE}}
+
+---
+
+## 7. Part 5 — Head-to-head, Grand Scorecard 2026, convergence
+
+### 7.1 M11 vs FP-1 vs FP-2
+{{TABLE:H2H}}
+
+### 7.2 Grand Scorecard 2026 (stat ⊕ syst; $|z|\le2$ PASS, $2<|z|\le5$ TENSION, $|z|>5$ FALSIFIED)
+{{TABLE:SCORE}}
+
+### 7.3 Convergence
+{{TABLE:CONV}}
+
+---
+
+## 8. Checklist zero sycophancy (ก)–(จ)
+
+| ข้อ | การตรวจ | ผล |
+|:---|:---|:---|
+| (ก) clock fold $\partial C/\partial\phi_c=0$ | การเปลี่ยนเครื่องหมายของ $C_\phi$ และ $\min D_c$ ทั้ง run, ทุกวัฏจักร และ stress | ตาราง FID, PLUG |
+| (ข) cusp $\dot\phi_c=0$ | $\min\dot\phi_c$ ทั้ง run, basin และ plug-in | ตาราง FID, BASIN, PLUG |
+| (ค) tachyon / vacuum ($\kappa<0$, เครื่องหมาย $V_{\phi\Phi}$, $\chi_H$) | screened Hessian, เครื่องหมายจากทฤษฎีบท IR, ทิศ $U$ ใน UV | §5.6, §3 |
+| (ง) superluminality | $1-c_s^2$ แบบไม่มี cancellation ที่ 50 หลักบน 8001×121 และ 16001×241 | ตาราง SCAN |
+| (จ) 1-loop | power counting ที่ $\Lambda_{\rm sc,min}$ | ตาราง LOOP |
+
+---
+
+## 9. ข้อแนะนำ
+
+{{recommendation}}
+
+---
+
+## 10. Reproducibility
+```
+python3 M12_first_principles_B1K.py --parts 0,1,2          # Part 0-2 (results/M12_results.json)
+python3 M12_first_principles_B1K.py --parts 3 --workers 3  # Part 3
+python3 M12_first_principles_B1K.py --parts 4              # Part 4
+python3 M12_first_principles_B1K.py --parts 5              # merge + verdict + scorecard + head-to-head + convergence
+python3 M12_report_tables.py                               # results/M12_tables.md + รายงานนี้
+```
+เวลาที่ใช้รวม (process หลัก) {{wall_h}} ชั่วโมงบน 4 cores

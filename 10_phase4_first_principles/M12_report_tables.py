@@ -7,8 +7,11 @@ import math
 import re
 from pathlib import Path
 
+import os
+
 HERE = Path(__file__).resolve().parent
-R = json.loads((HERE / "results" / "M12_results.json").read_text())
+OUT = Path(os.environ.get("M12_OUTDIR", str(HERE)))                       # dry runs write elsewhere
+R = json.loads(Path(os.environ.get("M12_RESULTS", str(HERE / "results" / "M12_results.json"))).read_text())
 P0, P1, P2, P3, P4, P5 = (R.get(k, {}) for k in ("part0", "part1", "part2", "part3", "part4", "part5"))
 VD = R.get("verdict", {})
 M_GEV = 1.220890e19 / math.sqrt(8 * math.pi)
@@ -110,6 +113,11 @@ if sa:
          f"| heavy mediator (tree) | $\\chi$ = {me.get('chi_solution')}; $L_{{\\rm eff}}$ = {me.get('L_eff')} | $P_{{XX}}$ = {tx(me.get('P_XX'))} > 0 อัตโนมัติ |",
          f"| induced potential / cross term | {tx(me.get('V_induced'))}; cross = {tx(me.get('cross_coefficient'))} = {tx(me.get('cross_in_c2_kap'))} | V_φΦ > 0 ได้ แต่ V_ΦΦ < 0 (ทิศ tachyonic ของ U) |",
          f"| covariant → ADM (40 หลัก, finite amplitude) | max residual {e(cv.get('max_residual'), 1)} | เทอม FP: {e(max([r_['residual'] for r_ in cv.get('new_terms', [])] or [float('nan')]), 1)} |"]
+    di = P1.get("dt_identity", {})
+    if di:
+        L.insert(5, f"| minisuperspace: EL ของ $\\phi_c$ = constraint $3\\mu^2H+\\mu^2_\\Phi\\dot\\Phi=V_\\phi$ | residual {di['constraint_residual']} (ไม่มี $\\ddot\\phi_c$, $\\dot\\phi_c$: {f(di['no_phi_c_acceleration'])}) | ครอบคลุม $\\mu^2(\\phi_c,\\Phi)$ |")
+        L.insert(6, f"| $\\frac{{d}}{{dt}}(3\\mu^2H)=V_{{\\phi\\phi}}\\dot\\phi_c+V_{{\\phi\\Phi}}\\dot\\Phi$ | residual {di['dt_identity_residual']} | Raychaudhuri บน Friedmann surface: residual {di['raychaudhuri_residual']} |")
+        L.insert(7, f"| forward clock: {di['clock_equation']} | residual {di['clock_equation_residual']} | สมการที่ engine ใช้ |")
     table("S1", L)
 
 # ------------------------------------------------------------------ FID: fiducial forward run
@@ -176,15 +184,23 @@ if ed:
         for k_, v in rows_.items():
             L.append(f"| {k_} | {v.get('pass_range', v) if isinstance(v, dict) else v} | |")
     table("EDGES", L)
+f2p = P2.get("fp2_profile", {})
+if f2p:
+    L = ["| profile ของ portal ใน FP-2: $U={\\rm sech}^n\\phi_c(\\Phi-\\lambda\\phi_c)$ | Friedmann มีรากบน ekpyrotic attractor ($\\phi_c=-8,-12$; $c_2\\in\\{0.1,1,10\\}$; ${\\rm sg}=\\pm1$) | ผล |",
+         "|:---|---:|:---|"]
+    for k_, v in f2p.items():
+        L.append(f"| {k_} | {f(100 * v['frac_admissible'], '{:.0f}')}% ({sum(r_['friedmann_root'] for r_ in v['rows'])}/{len(v['rows'])}) | "
+                 f"{'ไม่มี GR limit: cross term ครอบ cuscuton constraint' if v['frac_admissible'] == 0 else 'GR limit ปกติ'} |")
+    table("FP2PROF", L)
 f2s, f2b = P2.get("fp2_search", {}), P2.get("fp2_bounce", {})
 if f2s:
-    L = ["| เครื่องหมาย $g_Xg_V$ | best tail-normalised margin | best parameters | $c_\\Phi^2(t_B)$ | $c_{2,\\max}=w/(w+4\\dot H)$ | $\\mathcal K/\\mathcal K_{\\min}$ ($P_{\\phi X}=0$ formula) | $P_{\\phi X}\\dot\\phi_c$ |",
-         "|:---|---:|:---|---:|---:|---:|---:|"]
+    L = ["| เครื่องหมาย $g_Xg_V$ | best tail-normalised margin | best parameters | $M_{H,\\min}/H_B=\\sqrt{\\hat\\kappa}$ | $c_\\Phi^2(t_B)$ | $c_{2,\\max}=w/(w+4\\dot H)$ | $\\mathcal K/\\mathcal K_{\\min}$ ($P_{\\phi X}=0$ formula) | $P_{\\phi X}\\dot\\phi_c$ |",
+         "|:---|---:|:---|---:|---:|---:|---:|---:|"]
     for k_, v in f2s.get("searches", {}).items():
         b_ = f2b.get(k_, {})
         bp = v.get("best_pars") or {}
         L.append(f"| {k_} | {f(v.get('best_margin'), '{:+.4f}')} | " + ", ".join(f"{kk}={f(vv, '{:.4g}')}" for kk, vv in bp.items() if kk not in ('mu0', 'c', 'sg')) +
-                 f" | {f(b_.get('c2_bounce'), '{:.4f}')} | {f(b_.get('c2_max'), '{:.4f}')} | {f(num(b_.get('Kap')) / num(b_.get('Kap_min_PfX0')), '{:.3f}') if b_.get('completed') else '—'} | {e(b_.get('PfX'))} |")
+                 f" | {f(math.sqrt(num(bp.get('kap'))), '{:.2f}') if bp else '—'} | {f(b_.get('c2_bounce'), '{:.4f}')} | {f(b_.get('c2_max'), '{:.4f}')} | {f(num(b_.get('Kap')) / num(b_.get('Kap_min_PfX0')), '{:.3f}') if b_.get('completed') else '—'} | {e(b_.get('PfX'))} |")
     table("FP2", L)
 
 # ------------------------------------------------------------------ FD / REG / WARD / SC / SCALES / LOOP / TACH
@@ -294,7 +310,9 @@ if tr:
     L = ["| ปริมาณ | ค่า | cross-check |", "|:---|:---|:---|"]
     for k_, v in tr.get("zeta_transfer", {}).items():
         L.append(f"| $T_\\zeta-1$ ($k$ = {k_}) | {e(v['T_minus_1'], 4)} | Radau {e(v['T_Radau'] - 1, 4)}, Wronskian {e(v['wronskian'], 1)} |")
-    L.append(f"| $d\\ln|T-1|/d\\ln k$ | {f(tr.get('zeta_transfer_slope'), '{:.4f}')} | คาด 2 ($k^2$) |")
+    zt_ = tr.get("zeta_transfer", {})
+    sl_low = (math.log(abs(zt_["0.01"]["T_minus_1"]) / abs(zt_["0.001"]["T_minus_1"])) / math.log(10)) if ("0.01" in zt_ and "0.001" in zt_) else None
+    L.append(f"| $d\\ln|T-1|/d\\ln k$ | {f(sl_low, '{:.4f}')} ($k$ = 1e-3 → 1e-2); {f(tr.get('zeta_transfer_slope'), '{:.4f}')} (1e-3 → 1e-1) | คาด 2 ($k^2$) เมื่อ $|T-1|\\ll1$ |")
     for k_, v in tr.get("chi", {}).items():
         L.append(f"| $n_s$ ของ $\\chi$ (target {k_}) | ก่อน {f(v['ns_before'], '{:.5f}')}, หลัง **{f(v['ns_after'], '{:.5f}')}** | Radau {f(v['ns_after_Radau'], '{:.5f}')} |")
     c2_ = tr.get("c2", {})
@@ -446,6 +464,23 @@ def values():
         put(f"n_{stt}", lambda stt=stt: str(sum(1 for r_ in scr if r_["status"] == stt)))
     put("fail_list", lambda: "; ".join(f"{r_['quantity']} ({r_['status']})" for r_ in scr if r_["status"] in ("FALSIFIED", "PATHOLOGY", "TENSION")) or "ไม่มี")
     put("wall_h", lambda: f(R.get("meta", {}).get("wall_total_s", 0) / 3600, "{:.2f}"))
+    so_ = P3.get("scale_ordering", {})
+    put("EB_order", lambda: e(so_["EB_ordering_closes"], 2)); put("EB_h3", lambda: e(so_["EB_hierarchy3"], 2))
+
+    def rec():
+        crit_ = VD.get("criteria", {})
+        bad = [k_ for k_, v_ in crit_.items() if not v_]
+        so_ = P3.get("scale_ordering", {})
+        eb_ok = min(num(P3.get("strong_coupling", {}).get("EBmax")), num(so_.get("EB_ordering_closes")))
+        if not bad:
+            return (f"**แนะนำ Working Paper v2.0** ทุกเกณฑ์ของ spec ผ่านสำหรับ FP-1 ซึ่งเป็น action แบบ closed form ที่มีค่าคงที่ 7 ตัว อินทิเกรตไปข้างหน้าอย่างเดียว "
+                    rf"และแทน B1+K แบบ reconstructed ของ M11 ได้ v2.0 ควรระบุหน้าต่าง $E_B\lesssim$ {e(eb_ok, 2)} GeV (ขอบล่างของ $E_{{B,\max}}$ จาก strong coupling "
+                    f"และจุดที่ลำดับสเกลของ heavy mediator ปิด) และระบุข้อจำกัด 1–5 ในหัวข้อ 0 ให้ชัด Mission 8 (OH-8/OH-6) ควรเริ่มหลัง v2.0 "
+                    rf"โดยมีโจทย์ค้างคือ (i) UV completion ของ portal ที่มี $M_H\gg\sqrt{{\hat\kappa}}H_B$ แบบไม่จูน (ii) $c_\pi=\infty$ ของ cuscuton "
+                    f"และ (iii) การ derive profile แบบ sech จากโครงสร้างที่ลึกกว่า **งานนี้ไม่ได้ทำ OH-6 หรือ OH-8**")
+        return (f"**ยังไม่แนะนำ Working Paper v2.0** เกณฑ์ที่ไม่ผ่านคือ {', '.join(bad)} ควรทำ Mission 8 เพื่อแก้ข้อเหล่านี้ก่อน "
+                f"(OH-8/OH-6 ตามลำดับความสำคัญของข้อที่ล้ม) **งานนี้ไม่ได้ทำ OH-6 หรือ OH-8**")
+    put("recommendation", rec)
     return Vv
 
 
@@ -453,7 +488,8 @@ VAL = values()
 out = ["# M12 tables (auto-generated from results/M12_results.json by M12_report_tables.py)\n"]
 for k_, v in T.items():
     out.append(f"## {k_}\n\n{v}")
-(HERE / "results" / "M12_tables.md").write_text("\n".join(out))
+(OUT / "results").mkdir(parents=True, exist_ok=True)
+(OUT / "results" / "M12_tables.md").write_text("\n".join(out))
 print(f"wrote results/M12_tables.md ({len(T)} tables)")
 tpl = HERE / "M12_report_template.md"
 if tpl.exists():
@@ -472,5 +508,5 @@ if tpl.exists():
             missing.append(k_)
         return VAL.get(k_, "—")
     txt = re.sub(r"\{\{([^}]+)\}\}", rep, txt)
-    (HERE / "REPORT_M12_FIRST_PRINCIPLES_B1K.md").write_text(txt)
+    (OUT / "REPORT_M12_FIRST_PRINCIPLES_B1K.md").write_text(txt)
     print(f"wrote REPORT_M12_FIRST_PRINCIPLES_B1K.md ({len(txt.splitlines())} lines); unfilled placeholders: {missing}")
