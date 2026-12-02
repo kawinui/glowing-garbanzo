@@ -11,3 +11,6 @@ __pycache__/
 09_working_paper_v1/*.log
 09_working_paper_v1/*.out
 09_working_paper_v1/*.toc
+10_phase4_first_principles/__pycache__/
+10_phase4_first_principles/results/M12_cache/
+10_phase4_first_principles/results/b1k_quad_generic_corrected.pkl
