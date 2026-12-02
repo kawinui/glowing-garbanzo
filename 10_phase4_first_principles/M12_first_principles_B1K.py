@@ -1020,7 +1020,8 @@ def fiducial_run(fam, pars, x0=-20.0, x1=12.0, label="FP-1"):
     cphi = b["Cphi"]
     cross = [float(xs[i]) for i in np.where(np.sign(cphi[:-1]) != np.sign(cphi[1:]))[0]]
     el = el_residuals_40(I, sol, [xB] + roots)
-    red = I.run_reduced(x0, Phi0, x1=x1, rtol=1e-13, atol=1e-15) if fam.Yfr is not None else None
+    # the constraint-exact form needs H independent of Phi' (true for FP-1; FP-2's cross term puts Phi' into P_phi and hence into H)
+    red = I.run_reduced(x0, Phi0, x1=x1, rtol=1e-13, atol=1e-15) if (fam.Yfr is not None and not fam.H.has(Y_)) else None
     red_dPhi = red_dH = None
     if red is not None:
         xw = xs[win]
@@ -3163,7 +3164,8 @@ def main():
             P2["fp1_profiles"] = rows; save(res)
         if want("fp1_scans") and "fp1_scans" not in P2:
             P2["fp1_scans"] = big_scans(I, sol, "FP-1"); save(res)
-        fam2 = family_fp2()
+        need_fp2 = any(want(k_) and k_ not in P2 for k_ in ("fp2_profile", "fp2_search", "fp2_bounce", "fp2_verify"))
+        fam2 = family_fp2() if need_fp2 else None
         if want("fp2_profile") and "fp2_profile" not in P2:
             P2["fp2_profile"] = fp2_profile_audit(FP1_FID); save(res)
         if want("fp2_search") and "fp2_search" not in P2:
