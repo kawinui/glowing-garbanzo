@@ -1041,7 +1041,7 @@ def fiducial_run(fam, pars, x0=-20.0, x1=12.0, label="FP-1"):
                    (3 * b["H"]**2 + np.abs(b["V"]) + np.abs(b["rho"])))[win])))
     V(f"[M12-S2 VERIFIED] {label} forward run phi_c: {x0} -> {x1} (DOP853 rtol 1e-13, {sol.nfev} evaluations): bounce at phi_c = {xB:.6f} "
       f"(t = {tB:.4e} after the start), Hdot = 0 at t - t_B = {', '.join(f'{v_:+.4f}' for v_ in out['Hdot_zero_t'])}; Radau (rtol 1e-13) agrees "
-      f"in |t - t_B| <= 25 to {max(phi_rel, H_rel):.1e} (Phi, H; clock t: {t_rel:.1e}); constraint-exact reduced formulation agrees to {out['reduced_vs_full_dPhi']:.1e} (Phi); Friedmann constraint (neutral drift) max rel in |t - t_B| <= 25: {out['friedmann_max_rel_window']:.1e}, whole run {fried_rel:.1e}; phi_c' >= {out['phidot_min']:.3e} (no cusp), D_c >= {out['Dc_min']:.3e} "
+      f"in |t - t_B| <= 25 to {max(phi_rel, H_rel):.1e} (Phi, H; clock t: {t_rel:.1e}); constraint-exact reduced formulation agrees to {(format(out['reduced_vs_full_dPhi'], '.1e') if out['reduced_vs_full_dPhi'] is not None else 'n/a (H depends on Phi')} (Phi); Friedmann constraint (neutral drift) max rel in |t - t_B| <= 25: {out['friedmann_max_rel_window']:.1e}, whole run {fried_rel:.1e}; phi_c' >= {out['phidot_min']:.3e} (no cusp), D_c >= {out['Dc_min']:.3e} "
       f"(no clock singularity); C_phi changes sign at t - t_B = {out['Cphi_sign_changes_t']}; independent EL equations at 40 digits (bounce and both "
       f"Hdot = 0 points): max residual {out['el_40_max']:.1e}  [{time.time()-T0:.0f}s]")
     return I, sol, solR, out
