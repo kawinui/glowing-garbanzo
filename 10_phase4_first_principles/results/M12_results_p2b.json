@@ -4,7 +4,7 @@
   "started": "2026-12-02 11:40:55"
  },
  "part2": {
-  "fp1_basin": {
+  "fp1_basin_x1_12": {
    "n": 60,
    "admissible_ic": 60,
    "bounce": 41,
@@ -1308,7 +1308,8 @@
      "Phidot_i_over_attractor": 6.021892750663272
     }
    ],
-   "wall_s": 48.55324983596802
+   "wall_s": 48.55324983596802,
+   "note": "first pass with the free forward runs ending at phi_c = 12 (t - t_B ~ 1e5): failures there are the neutral Friedmann drift of the free form (O(1) relative to 3H^2 deep in kination), not cusps; superseded by the phi_c = 8 runs"
   }
  }
 }

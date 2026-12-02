@@ -1128,6 +1128,11 @@ def trajectory_audit(I, sol, nt=801, nk=41):
     return out
 
 
+SCAN_X1 = 8.0   # end of the free forward runs used for basin / robustness / edge classification: phi_c = 8 is t - t_B ~ 3e3, far beyond the
+                # |t - t_B| <= 20 analysis window; beyond t ~ 1e5 the free form's neutral Friedmann drift becomes O(1) RELATIVE to 3H^2 (deep
+                # kination) and stops some runs at phi_c ~ 11.4-12 (first pass to phi_c = 12 kept in the JSON as fp1_basin_x1_12)
+
+
 def basin_scan(fam, pars, label, xis=(-14.0, -10.0, -8.0), dPhis=(-0.8, -0.4, 0.0, 0.4, 0.8),
                fluids=((0.0, 0.0), (0.3, 0.0), (0.0, 0.3), (0.1, 0.1))):
     """dynamical basin: initial clock phi_c,i, offset of Phi_i from the model's own analytic attractor (this changes Phi-dot_i through
@@ -1137,7 +1142,7 @@ def basin_scan(fam, pars, label, xis=(-14.0, -10.0, -8.0), dPhis=(-0.8, -0.4, 0.
     for xi, dP, (Or, Os) in itertools.product(xis, dPhis, fluids):
         I = Inst(fam, pars)
         Phi0 = attractor_phi(pars, xi) + dP
-        sol = I.run(xi, Phi0, x1=12.0, rtol=1e-12, atol=1e-14, Om_r=Or, Om_s=Os, max_step=0.05)
+        sol = I.run(xi, Phi0, x1=SCAN_X1, rtol=1e-12, atol=1e-14, Om_r=Or, Om_s=Os, max_step=0.05)
         Y0 = None if sol is None else float(sol.y[1][0])
         Ya = I.y_from_fried(xi, attractor_phi(pars, xi))
         r = trajectory_audit(I, sol)
@@ -1166,7 +1171,7 @@ def basin_big(fam, pars, basin, label, nsample=100):
         if not (r0.get("bounce") and r0.get("completed")):
             row.update(smooth=False, pass_big=False); rows.append(row); continue
         I = Inst(fam, pars)
-        sol = I.run(r0["phi_c_i"], attractor_phi(pars, r0["phi_c_i"]) + r0["dPhi_i"], x1=12.0, rtol=1e-12, atol=1e-14, Om_r=r0["Om_r"], Om_s=r0["Om_s"],
+        sol = I.run(r0["phi_c_i"], attractor_phi(pars, r0["phi_c_i"]) + r0["dPhi_i"], x1=SCAN_X1, rtol=1e-12, atol=1e-14, Om_r=r0["Om_r"], Om_s=r0["Om_s"],
                     max_step=0.05)
         smooth = bool(r0["phidot_min"] > 0 and r0["Dc_min"] > 0 and r0["fold_crossings"] == 0)
         try:
@@ -1197,7 +1202,7 @@ def robustness_map(fam, center, label, axes=None):
         pars = dict(center); pars.update(dict(zip(keys, vals)))
         I = Inst(fam, pars)
         x0 = -8.0
-        sol = I.run(x0, attractor_phi(pars, x0), x1=12.0, rtol=1e-11, atol=1e-13, max_step=0.05)
+        sol = I.run(x0, attractor_phi(pars, x0), x1=SCAN_X1, rtol=1e-11, atol=1e-13, max_step=0.05)
         r = trajectory_audit(I, sol, nt=601, nk=31)
         r.update({k_: float(v_) for k_, v_ in zip(keys, vals)})
         rows.append(r)
@@ -1222,7 +1227,7 @@ def edge_sweeps(fam, center, label, sweeps=None):
             I = Inst(fam, pars)
             x0 = -8.0
             try:
-                sol = I.run(x0, attractor_phi(pars, x0), x1=12.0, rtol=1e-11, atol=1e-13, max_step=0.05)
+                sol = I.run(x0, attractor_phi(pars, x0), x1=SCAN_X1, rtol=1e-11, atol=1e-13, max_step=0.05)
                 r = trajectory_audit(I, sol, nt=601, nk=31)
             except Exception as ex:                    # noqa
                 r = dict(error=str(ex)[:80])
@@ -2731,7 +2736,7 @@ def merge_partials(res):
 
 
 LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"), ("M12_stdout_fp2b.txt", "Part 2: FP-2 basin"),
-               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
+               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
                ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4"))
 
 
@@ -3188,6 +3193,22 @@ def main():
             P2["fp2_basin"] = basin_scan(fam2, P2["fp2_verify"]["pars"], "FP-2"); save(res)
         if want("fp1_basin") and "fp1_basin" not in P2:
             P2["fp1_basin"] = basin_scan(fam1, FP1_FID, "FP-1"); save(res)
+        if want("fp1_basin_drift_check") and "fp1_basin_drift_check" not in P2 and "fp1_basin_x1_12" in P2:
+            rows = []
+            for r0 in P2["fp1_basin_x1_12"]["rows"]:
+                if r0.get("completed", True):
+                    continue
+                I_ = Inst(fam1, FP1_FID)
+                r_ = I_.run_reduced(r0["phi_c_i"], attractor_phi(FP1_FID, r0["phi_c_i"]) + r0["dPhi_i"], x1=12.0, rtol=1e-12, atol=1e-14,
+                                    Om_r=r0["Om_r"], Om_s=r0["Om_s"], max_step=0.05)
+                rows.append(dict(phi_c_i=r0["phi_c_i"], dPhi_i=r0["dPhi_i"], Om_r=r0["Om_r"], Om_s=r0["Om_s"], free_stop_phi_c=r0.get("stop_phi_c"),
+                                 constraint_exact_status=int(r_.status), constraint_exact_end=float(r_.t[-1])))
+            P2["fp1_basin_drift_check"] = dict(rows=rows, n=len(rows), min_free_stop_phi_c=min((r_["free_stop_phi_c"] for r_ in rows), default=None),
+                                               all_complete_constraint_exact=all(r_["constraint_exact_status"] == 0 for r_ in rows))
+            V(f"[M12-S2] first-pass basin (free runs to phi_c = 12): {len(rows)} runs stopped at phi_c >= {P2['fp1_basin_drift_check']['min_free_stop_phi_c']:.3f} "
+              f"(deep kination, after the bounce); the constraint-exact form completes {sum(r_['constraint_exact_status'] == 0 for r_ in rows)}/{len(rows)} of them "
+              f"to phi_c = 12 -> free-form Friedmann drift, not cusps")
+            save(res)
         if want("fp1_basin_big") and "fp1_basin_big" not in P2 and "fp1_basin" in P2:
             P2["fp1_basin_big"] = basin_big(fam1, FP1_FID, P2["fp1_basin"], "FP-1"); save(res)
         if want("fp1_robust") and "fp1_robust" not in P2:
