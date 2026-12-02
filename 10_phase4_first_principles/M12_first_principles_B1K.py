@@ -2730,7 +2730,7 @@ def merge_partials(res):
     return merged
 
 
-LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"),
+LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"), ("M12_stdout_fp2b.txt", "Part 2: FP-2 basin"),
                ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness / edges"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
                ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4"))
 
@@ -2985,7 +2985,8 @@ def head_to_head12(res):
         "Adams sign automatic (P_XX = g_X^2/(M^2 Lam^2)); cross term mandatory")
     add("basin fraction (all criteria, spec grids)", "n/a (single reconstructed trajectory)",
         f"{_g(p2, 'fp1_basin_big', 'pass_all_big', default='?')}/{_g(p2, 'fp1_basin_big', 'n', default='?')} "
-        f"(801x41: {_g(p2, 'fp1_basin', 'pass_all', default='?')}/{_g(p2, 'fp1_basin', 'n', default='?')})", "n/a")
+        f"(801x41: {_g(p2, 'fp1_basin', 'pass_all', default='?')}/{_g(p2, 'fp1_basin', 'n', default='?')})",
+        f"{_g(p2, 'fp2_basin', 'pass_all', default='?')}/{_g(p2, 'fp2_basin', 'n', default='?')} (801x41 only)" if "fp2_basin" in p2 else "n/a")
     add("parameter robustness", f"{m0.get('window_pass_corrected', '?')}/{m0.get('window_total', 108)} (corrected F_S; published {m0.get('window_pass_published', '?')})",
         f"{_g(p2, 'fp1_robust', 'n_pass', default='?')}/{_g(p2, 'fp1_robust', 'n', default='?')}",
         "; ".join(f"{k_}: margin {v.get('best_margin', float('nan')):+.3f}" for k_, v in fp2.items()) or "?")
@@ -3164,7 +3165,7 @@ def main():
             P2["fp1_profiles"] = rows; save(res)
         if want("fp1_scans") and "fp1_scans" not in P2:
             P2["fp1_scans"] = big_scans(I, sol, "FP-1"); save(res)
-        need_fp2 = any(want(k_) and k_ not in P2 for k_ in ("fp2_profile", "fp2_search", "fp2_bounce", "fp2_verify"))
+        need_fp2 = any(want(k_) and k_ not in P2 for k_ in ("fp2_profile", "fp2_search", "fp2_bounce", "fp2_verify", "fp2_basin"))
         fam2 = family_fp2() if need_fp2 else None
         if want("fp2_profile") and "fp2_profile" not in P2:
             P2["fp2_profile"] = fp2_profile_audit(FP1_FID); save(res)
@@ -3183,6 +3184,8 @@ def main():
                 I2, sol2, solR2, fid2 = fiducial_run(fam2, best["best_pars"], label="FP-2")
                 P2["fp2_verify"] = dict(pars=best["best_pars"], fiducial=fid2, scans=big_scans(I2, sol2, "FP-2"), audit=trajectory_audit(I2, sol2))
                 save(res)
+        if want("fp2_basin") and "fp2_basin" not in P2 and "fp2_verify" in P2:
+            P2["fp2_basin"] = basin_scan(fam2, P2["fp2_verify"]["pars"], "FP-2"); save(res)
         if want("fp1_basin") and "fp1_basin" not in P2:
             P2["fp1_basin"] = basin_scan(fam1, FP1_FID, "FP-1"); save(res)
         if want("fp1_basin_big") and "fp1_basin_big" not in P2 and "fp1_basin" in P2:

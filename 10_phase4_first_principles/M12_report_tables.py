@@ -427,6 +427,7 @@ def values():
         except Exception:
             Vv[k_] = "—"
     put("headline", lambda: VD["headline"]); put("fp2_status", lambda: VD["fp2_status"]); put("fp2_conditions", lambda: VD["fp2_conditions"])
+    put("fp2_MH", lambda: f(math.sqrt(P2["fp2_verify"]["pars"]["kap"]), "{:.2f}")); put("fp2_kap", lambda: f(P2["fp2_verify"]["pars"]["kap"], "{:.3g}"))
     put("n_crit", lambda: str(len(cr))); put("n_crit_pass", lambda: str(sum(cr.values()))); put("failed", lambda: ", ".join(VD.get("failed", [])) or "ไม่มี")
     put("EB3", lambda: e(P3["strong_coupling"]["EBmax3"], 4)); put("EB4", lambda: e(P3["strong_coupling"]["EBmax4"], 4))
     put("EB3_2x", lambda: e(P3["strong_coupling_2x"]["EBmax3"], 4)); put("EB4_2x", lambda: e(P3["strong_coupling_2x"]["EBmax4"], 4))
