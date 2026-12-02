@@ -1,4 +1,4 @@
-# Working Paper v1.0: reproducibility guide
+# Working Paper v1.0.1: reproducibility guide
 
 Folder `09_working_paper_v1/` assembles the Phase 3B results (missions M6-M11) into one Technical Working Paper,
 six figures and an automated audit. **No number in the paper is typed by hand.** Every value is read from
@@ -20,7 +20,7 @@ Run from this folder.
 | `python reproduce_v1.py --from-cache` | Full chain: checksum check of the sources, provenance audit, six figures, paper build (tex/pdf/md/th), lint gates. Exit 0 only if every gate passes. |
 | `python reproduce_v1.py --smoke` | Quick check: checksums, results JSON load, source scripts compile, provenance and paper rebuild. Figures are reused. |
 | `python verify_v1_provenance.py` | Module 1 only: registry, 24 cross-mission checks, M11 gates; writes the three provenance files below. |
-| `python make_paper_figures.py [--only 3]` | Module 2 only: regenerates figures (`--only` takes a figure number list). |
+| `python make_paper_figures.py [--only fig3,fig6]` | Module 2 only: regenerates figures (`--only` takes a comma-separated list of `fig1`..`fig6`). |
 | `python build_paper_v1.py` | Module 3 only: fills templates, converts md to LaTeX, compiles twice with pdflatex. |
 
 ## Files

@@ -1,6 +1,6 @@
 {
- "placeholders_used": 198,
- "registry_size": 482,
+ "placeholders_used": 201,
+ "registry_size": 485,
  "tables": [
   "convergence",
   "criteria",
@@ -11,9 +11,9 @@
   "scorecard",
   "zscores"
  ],
- "latex_status": "compiled with pdflatex (678 kB)",
+ "latex_status": "compiled with pdflatex (725 kB)",
  "pdf": true,
- "md_lines": 419,
- "tex_lines": 528,
+ "md_lines": 441,
+ "tex_lines": 549,
  "th_lines": 75
 }

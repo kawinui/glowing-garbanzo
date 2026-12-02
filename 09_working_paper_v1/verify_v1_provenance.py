@@ -484,7 +484,7 @@ def main():
 
     def zrow(obs_name, label, model, pred, ob, note="", status=None):
         z = zs(pred, ob)
-        zrows.append(dict(obs=obs_name, label=label, model=model, pred=pred, z=z, note=note, status=status or ("PASS" if abs(z) <= 2 else "TENSION")))
+        zrows.append(dict(obs=obs_name, label=label, model=model, pred=pred, z=z, note=note, status=status or ("PASS" if abs(z) <= 2 else ("TENSION" if abs(z) <= 5 else "FALSIFIED"))))
         return z
     for tag, J, nsv in (("B1+K (M11)", m11, "m11"), ):
         zrow("n_s", "n_s (P-ACT-LB)", tag, REG[f"{nsv}.ns_after.0.9743"]["value"], obs["ns_pact"], "kappa fitted: input, not a prediction", "FIT")
@@ -513,6 +513,8 @@ def main():
     for z_ in zrows:
         add(f"z.{z_['label']}|{z_['model']}", z_["z"], "derived z = (pred - obs)/err (benchmarks table)")
     add("z.fnl_equil_b1k", [z_["z"] for z_ in zrows if z_["label"].startswith("f_NL^equil") and z_["model"].startswith("B1+K")][0], "derived z (alias)")
+    for key_, lab_ in (("ppn_gamma", "PPN gamma - 1"), ("ppn_beta", "PPN beta - 1"), ("wep_eta", "WEP eta")):
+        add(f"z.{key_}", [z_["z"] for z_ in zrows if z_["label"] == lab_][0], "derived z (alias)")
     add("z.fnl_loc_b1k", [z_["z"] for z_ in zrows if z_["label"] == "f_NL^local" and z_["model"].startswith("B1+K")][0], "derived z (alias)")
     # ------------------------------------------------------------------------------------------------------------ tables for the paper
     tables = dict(

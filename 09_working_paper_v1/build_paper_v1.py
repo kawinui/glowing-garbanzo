@@ -96,7 +96,7 @@ def cell(x, n=70):
         s = "" if x is None else str(x)
     s = s.replace("|", "\u2223").replace("\n", " ")
     s = re.sub(r"\binf\b", "infinity", s)  # source labels use 'inf' for infinity; keep the NaN/inf lint strict
-    return s if len(s) <= n else s[: n - 1] + "\u2026"
+    return s  # never truncate: tables wrap in LaTeX instead (the width argument is kept only for call-site compatibility)
 
 
 def mdtable(head, rows, align=None):
@@ -159,8 +159,12 @@ def inline(t):
 
     def keep(m):
         mats.append(m.group(0)); return f"\x00{len(mats) - 1}\x00"
+
+    def raw_keep(x):
+        mats.append(x); return f"\x00{len(mats) - 1}\x00"
     t = re.sub(r"\{\{[^{}]*\}\}", keep, t)
     t = re.sub(r"\$(?:[^$\\]|\\.)+\$", keep, t)
+    t = CITE.sub(lambda m: raw_keep("~\\cite{" + ",".join(re.split(r"\s*;\s*@", m.group(1))) + "}"), t)
     codes = []
 
     def kc(m):
@@ -176,6 +180,113 @@ def inline(t):
     for a, b in UNI.items():
         t = t.replace(a, b)
     return t
+
+
+
+# ============================================================================================================ table typesetting
+GREEK_W = {w: "\\" + w for w in ("alpha beta gamma delta epsilon zeta eta theta kappa lambda mu nu xi pi rho sigma tau phi chi psi omega "
+                                 "Gamma Delta Theta Lambda Xi Pi Sigma Phi Psi Omega").split()}
+BASE_SPECIAL = {"dN": r"\mathrm{d}N", "Dhat": r"\hat{D}", "Hdot": r"\dot H", "Pdot": r"\dot P"}
+
+
+def _subscript(sub):
+    parts = []
+    for q in sub.split(","):
+        if re.fullmatch(r"[A-Za-z]|\d+(\.\d+)?", q):
+            parts.append(q)
+        elif q in GREEK_W:
+            parts.append(GREEK_W[q])
+        else:
+            parts.append(r"\mathrm{" + q + "}")
+    return ",".join(parts)
+
+
+def _ident(m):
+    base, subs, sup = m.group(1), m.group(2) or "", m.group(3) or ""
+    b = BASE_SPECIAL.get(base) or GREEK_W.get(base) or (base if len(base) == 1 else r"\mathrm{" + base + "}")
+    out = b
+    sub = "".join(x[1:] for x in re.findall(r"_[^_^]+", subs)) if subs else ""
+    if sub:
+        out += "_{" + _subscript(sub) + "}"
+    if sup:
+        e = sup[1:].strip("()")
+        e = e if re.fullmatch(r"\d+", e) else r"\mathrm{" + e + "}"
+        out += "^{" + (("(" + e + ")") if sup[1:].startswith("(") else e) + "}"
+    return "$" + out + "$"
+
+
+IDENT = re.compile(r"(?<![\\\w$])([A-Za-z]+)((?:_(?:[A-Za-z0-9]+(?:\.\d+)?)(?:,[a-z]{2,})?)+)?(\^(?:\([^)\s]*\)|[A-Za-z0-9]+))?(?![\w])")
+
+
+def texify_text(t):
+    """plain-text cell fragment (no $) -> fragment with LaTeX math for the symbols that appear in the JSON-derived tables."""
+    keep = []
+
+    def K(x):
+        keep.append(x); return f"\x05{len(keep) - 1}\x05"
+
+    def sci(m):
+        mant, ex = m.group(1), int(m.group(2))
+        if float(mant) == 0:
+            return "0"
+        return K(rf"${'' if float(mant) == 1 else mant + r'{\times}'}10^{{{ex}}}$")
+    t = re.sub(r"min_\{([^{}]*)\}", lambda m: K(r"$\min_{" + m.group(1).replace("\u2223", "|").replace("<=", r"\le ").replace(">=", r"\ge ") + "}$"), t)
+    t = re.sub(r"\bHdot~", lambda m: K(r"$\dot{\tilde H}$"), t)
+    t = re.sub(r"\b(Theta|[A-Za-z])~", lambda m: K(r"$\tilde " + ("\\Theta" if m.group(1) == "Theta" else m.group(1)) + "$"), t)
+    t = re.sub(r"10\^(-?\d+(?:\.\d+)?)[eE]([+-]?\d+)", lambda m: K(rf"$10^{{{m.group(1)}\times10^{{{int(m.group(2))}}}}}$"), t)
+    t = re.sub(r"(?<![A-Za-z_\d.])(\d+(?:\.\d+)?)[eE]([+-]?\d+)(?![\w.])", sci, t)
+    t = re.sub(r"\)[eE]([+-]?\d+)(?![\w.])", lambda m: ")" + K(rf"$\times10^{{{int(m.group(1))}}}$"), t)
+    t = re.sub(r"(\d+)\*sqrt\((\d+)\)/(\d+)", lambda m: K(rf"${m.group(1)}\sqrt{{{m.group(2)}}}/{m.group(3)}$"), t)
+    t = re.sub(r"sqrt\(([^()]*)\)", lambda m: K(r"$\sqrt{" + texify_text(m.group(1)).replace("$", "") + "}$"), t)
+    for a, b in (("<=", r"$\le$"), (">=", r"$\ge$"), ("=>", r"$\Rightarrow$"), ("->", r"$\to$"), ("+-", r"$\pm$"), ("<<", r"$\ll$"), (">>", r"$\gg$")):
+        t = t.replace(a, K(b))
+    t = re.sub(r"\bPhibar\b", lambda m: K(r"$\bar\Phi$"), t)
+    t = re.sub(r"\bDhat\b", lambda m: K(r"$\hat D$"), t)
+    t = re.sub(r"(?<=\))\^2", lambda m: K(r"$^2$"), t)
+    t = re.sub(r"\b([A-Z])-?dot\b", lambda m: K(rf"$\dot {m.group(1)}$"), t)
+    t = IDENT.sub(lambda m: K(_ident(m)) if (m.group(2) or m.group(3)) else m.group(0), t)
+    t = re.sub(r"\b(" + "|".join(sorted(GREEK_W, key=len, reverse=True)) + r")\b", lambda m: K("$" + GREEK_W[m.group(1)] + "$"), t)
+    t = re.sub(r"(?<=[A-Za-z0-9)])/(?=[A-Za-z(])", "/\x04", t)       # allow a line break after '/'
+    while "\x05" in t:
+        t = re.sub(r"\x05(\d+)\x05", lambda m: keep[int(m.group(1))], t)
+    return t
+
+
+def texify_cell(c):
+    return "".join(p if i % 2 else texify_text(p) for i, p in enumerate(re.split(r"(\$[^$]*\$)", c)))
+
+
+def table_to_tex(head, body):
+    n = len(head)
+    rows = [[texify_cell(c) for c in (r + [""] * n)[:n]] for r in body]
+    hd = [texify_cell(c) for c in head]
+    raw = [head] + [(r + [""] * n)[:n] for r in body]
+    # width estimate of the rendered text: a scientific number "1.469e-12" typesets as "1.469x10^-12" (wider than its source)
+    raw = [[re.sub(r"(\d+(?:\.\d+)?)[eE]([+-]?)0*(\d+)", lambda m: m.group(1) + "xxxx10" + m.group(2) + m.group(3), c) for c in r] for r in raw]
+    CH = 0.0068                                            # width of one \scriptsize character in units of \textwidth
+    wts, minw = [], []
+    for j in range(n):
+        lens = [len(r[j]) for r in raw]
+        words = [len(w) for r in raw[1:] for w in re.split(r"[\s/]+", r[j])] + [1.45 * len(w) + 2 for w in re.split(r"[\s/]+", raw[0][j])]
+        wts.append(max(4.0, 0.55 * min(max(lens), 90) + 0.45 * (sum(lens) / len(lens))))
+        minw.append((min(max(words), 22) + 2.6) * CH)
+    tot = sum(wts)
+    fr = [max(minw[j], 0.97 * wts[j] / tot) for j in range(n)]
+    ex = sum(fr) - 0.985
+    if ex > 0:                                             # shave the columns that exceed their minimum
+        free = [max(f - m, 0) for f, m in zip(fr, minw)]
+        fs = sum(free) or 1.0
+        fr = [f - ex * fx / fs for f, fx in zip(fr, free)]
+    cols = "".join(r">{\raggedright\arraybackslash}p{\dimexpr " + f"{f:.4f}" + r"\textwidth-5pt\relax}" for f in fr)
+    tb = [r"{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}", r"\begin{longtable}{" + cols + "}", r"\hline",
+          " & ".join(r"\textbf{" + inline(c) + "}" for c in hd) + r" \\ \hline", r"\endhead"]
+    def cellx(c):
+        x = inline(c)
+        return r"\mbox{" + x + "}" if re.fullmatch(r"[+-]?[\d.]+|[+-]?\d+(\.\d+)?\$\{\\times\}10\^\{-?\d+\}\$|\$.*\$", c) and len(c) < 24 else x
+    for r in rows:
+        tb.append(" & ".join(cellx(c) for c in r) + r" \\")
+    tb += [r"\hline", r"\end{longtable}", "}"]
+    return "\n".join(tb).replace("\x04", r"\allowbreak{}")
 
 
 def md2tex(md, meta):
@@ -206,6 +317,8 @@ def md2tex(md, meta):
                 body.append(lines[i]); i += 1
             out.append(r"\begin{equation*}" + "\n" + "\n".join(body) + "\n" + r"\end{equation*}"); i += 1; continue
         m = re.match(r"(#{1,3}) (.*)", ln)
+        if m and m.group(2) == "References":
+            i += 1; continue                      # thebibliography prints its own heading
         if m:
             lvl = len(m.group(1)); cmd = {1: "section", 2: "subsection", 3: "subsubsection"}[lvl]
             out.append("\\" + cmd + "{" + inline(m.group(2)) + "}"); i += 1; continue
@@ -218,16 +331,12 @@ def md2tex(md, meta):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
-            head, body = rows[0], [r for r in rows[2:]]
-            n = len(head)
-            w = 0.97 / n
-            cols = "".join(r">{\raggedright\arraybackslash}p{" + f"{w:.3f}" + r"\textwidth}" for _ in range(n))
-            tb = [r"{\scriptsize", r"\begin{longtable}{" + cols + "}", r"\hline", " & ".join(r"\textbf{" + inline(c) + "}" for c in head) + r" \\ \hline", r"\endhead"]
-            for r in body:
-                r = (r + [""] * n)[:n]
-                tb.append(" & ".join(inline(c) for c in r) + r" \\")
-            tb += [r"\hline", r"\end{longtable}", "}"]
-            out.append("\n".join(tb)); continue
+            out.append(table_to_tex(rows[0], [r for r in rows[2:]])); continue
+        if re.match(r"[-*] \[@", ln):
+            bib = []
+            while i < len(lines) and re.match(r"[-*] \[@", lines[i]):
+                mm = re.match(r"[-*] \[@([A-Za-z0-9_]+)\]\s*(.*)", lines[i]); bib.append((mm.group(1), mm.group(2))); i += 1
+            out.append("\\begin{thebibliography}{99}\n" + "\n".join("\\bibitem{" + k + "} " + inline(v) for k, v in bib) + "\n\\end{thebibliography}"); continue
         if re.match(r"\s*[-*] ", ln):
             items = []
             while i < len(lines) and re.match(r"\s*[-*] ", lines[i]):
@@ -291,7 +400,29 @@ def strip_meta(md):
 
 
 # ============================================================================================================ md rendering (claim tags, heading numbers, figures)
+CITE = re.compile(r"\[@([A-Za-z0-9_]+(?:\s*;\s*@[A-Za-z0-9_]+)*)\]")
+
+
+def bib_keys(text):
+    return re.findall(r"^[-*] \[@([A-Za-z0-9_]+)\]", text, re.M)
+
+
+def cite_numbers(text):
+    keys = bib_keys(text)
+    cited = [k for g in CITE.findall(text) for k in re.split(r"\s*;\s*@", g)]
+    assert keys, "no bibliography entries"
+    assert len(keys) == len(set(keys)), "duplicate bibliography keys"
+    miss = sorted(set(cited) - set(keys))
+    assert not miss, f"citation keys without bibliography entry: {miss}"
+    unused = sorted(set(keys) - set(cited))
+    assert not unused, f"bibliography entries never cited: {unused}"
+    return {k: i + 1 for i, k in enumerate(keys)}
+
+
 def md_render(text):
+    nums = cite_numbers(text)
+    text = re.sub(r"^[-*] \[@([A-Za-z0-9_]+)\] ", lambda m: f"- [{nums[m.group(1)]}] ", text, flags=re.M)
+    text = CITE.sub(lambda m: "[" + ", ".join(str(nums[k]) for k in re.split(r"\s*;\s*@", m.group(1))) + "]", text)
     text = re.sub(r"\[\[(PT|VC|EJ|CA|OL)\]\]", lambda m: f"**[{TAGS[m.group(1)][1]}]**", text)
     sec = [0, 0]; app = False; out = []
     for ln in text.split("\n"):
@@ -304,6 +435,8 @@ def md_render(text):
         m = re.match(r"(#{1,3}) (.*)", ln)
         if m:
             lv = len(m.group(1))
+            if lv == 1 and m.group(2) == "References":
+                out.append("## References"); continue
             if lv == 1:
                 sec[0] += 1; sec[1] = 0
                 num = chr(64 + sec[0]) if app else str(sec[0])
@@ -365,7 +498,7 @@ def main():
     (HERE / "paper_v1_en.md").write_text(md_out)
     # ---------------------------------------------------------------- LaTeX: generate the .tex template from the .md template, fill, check
     body_tpl = md2tex(strip_meta(en_md), meta)
-    tex_tpl = PREAMBLE.replace("@TITLE@", esc(meta["title"])).replace("@AUTHOR@", esc(meta["author"])).replace("@DATE@", esc(meta["date"])) + body_tpl + "\n\\end{document}\n"
+    tex_tpl = PREAMBLE.replace("@TITLE@", esc(meta["title"])).replace("@AUTHOR@", esc(meta["author"]).replace("; ", r"\\ ")).replace("@DATE@", esc(meta["date"])) + body_tpl + "\n\\end{document}\n"
     (TPL / "paper_v1_en.tex.tmpl").write_text(tex_tpl)
     # fill placeholders AFTER conversion: tables are converted separately (so cells are escaped)
     tex_tables = {k: md2tex(v, meta) for k, v in tables.items()}
@@ -376,7 +509,7 @@ def main():
     gate_text("paper_v1_en.tex", tex_filled, ascii_only=True)
     for f in re.findall(r"\\includegraphics\[[^\]]*\]\{([^}]+)\}", tex_filled):
         assert (HERE / f).exists(), f"missing figure {f}"
-    for env in ("figure*", "longtable", "itemize", "enumerate", "equation*", "abstract"):
+    for env in ("figure*", "longtable", "itemize", "enumerate", "equation*", "abstract", "thebibliography"):
         assert tex_filled.count(f"\\begin{{{env}}}") == tex_filled.count(f"\\end{{{env}}}"), f"unbalanced {env}"
     assert tex_filled.count("{") - tex_filled.count("\\{") == tex_filled.count("}") - tex_filled.count("\\}"), "unbalanced braces in LaTeX"
     (HERE / "paper_v1_en.tex").write_text(tex_filled)

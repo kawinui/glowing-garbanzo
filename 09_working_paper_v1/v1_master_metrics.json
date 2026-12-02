@@ -1,6 +1,6 @@
 {
  "schema": "v1_master_metrics/1",
- "n_metrics": 482,
+ "n_metrics": 485,
  "metrics": {
   "obs.ns_planck.val": 0.9649,
   "obs.ns_planck.err": 0.0042,
@@ -483,6 +483,9 @@
   "z.PPN beta - 1|B1+K (M11)": 0.5256410256410257,
   "z.WEP eta|B1+K (M11)": 0.5462677805469224,
   "z.fnl_equil_b1k": 0.5111598696416123,
+  "z.ppn_gamma": -0.9130434782608696,
+  "z.ppn_beta": 0.5256410256410257,
+  "z.wep_eta": 0.5462677805469224,
   "z.fnl_loc_b1k": -0.06862745098039216
  },
  "sources": {
@@ -967,6 +970,9 @@
   "z.PPN beta - 1|B1+K (M11)": "derived z = (pred - obs)/err (benchmarks table)",
   "z.WEP eta|B1+K (M11)": "derived z = (pred - obs)/err (benchmarks table)",
   "z.fnl_equil_b1k": "derived z (alias)",
+  "z.ppn_gamma": "derived z (alias)",
+  "z.ppn_beta": "derived z (alias)",
+  "z.wep_eta": "derived z (alias)",
   "z.fnl_loc_b1k": "derived z (alias)"
  },
  "tables": {
@@ -1975,7 +1981,7 @@
     "pred": 15.239227022614333,
     "z": 72.05427660361372,
     "note": "",
-    "status": "TENSION"
+    "status": "FALSIFIED"
    },
    {
     "obs": "N_eff (P-ACT-LB)",
@@ -1984,7 +1990,7 @@
     "pred": 15.239227022614333,
     "z": 95.22482325087948,
     "note": "",
-    "status": "TENSION"
+    "status": "FALSIFIED"
    },
    {
     "obs": "N_eff (Planck)",

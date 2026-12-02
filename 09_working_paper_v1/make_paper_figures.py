@@ -122,7 +122,7 @@ def fig1():
     ax.loglog(xs, C1 * xs**4 * nIR / xs**2, "--", color=C["black"], lw=0.9, label=r"sharp cut-off (M6), $x_c\!=\!1/2$")
     ax.plot([xc, xc], [C1 * xc**4 * nIR / xc**2, 1e-300], "--", color=C["black"], lw=0.9) if False else None
     ax.axhline(M["obs.OmGW_bbn"], color=C["grey"], ls=":", lw=1.0)
-    ax.text(1.2e-4, M["obs.OmGW_bbn"] * 1.5, rf"BBN: integrated $\Omega_{{\rm GW}}h^2\leq{sci(M['obs.OmGW_bbn'], 3)}$", fontsize=6.3, color=C["grey"], va="bottom")
+    ax.text(1.5e-4, M["obs.OmGW_bbn"] / 1.5, "BBN bound:\n" + rf"$\Omega_{{\rm GW}}h^2\leq{sci(M['obs.OmGW_bbn'], 3)}$", fontsize=6.3, color=C["grey"], va="top", ha="left")
     # Stokes tail of BG-1: n ~ exp(-kappa x), kappa = 4 sqrt(pi) Gamma(3/4)/Gamma(1/4) (exact)
     d1 = m7["part1"]["BG-1"]; x1 = np.array(d1["x"]); n1 = np.array(d1["n"])
     kap = M["m7.BG-1.stokes_kappa"]
@@ -131,11 +131,14 @@ def fig1():
     assert abs(slope / (-kap) - 1) < 0.03, (slope, kap)            # measured exponential tail agrees with the closed-form Stokes constant
     xt = np.linspace(7, 30, 40); x0 = 10.0
     ax.loglog(xt, C1 * x0**4 * np.interp(x0, x1, n1) * (xt / x0)**4 * np.exp(-kap * (xt - x0)), ":", color=C["blue"], lw=1.0)
-    ax.text(8.0, 3e-11, rf"Stokes tail" + "\n" + rf"$e^{{-\kappa x}}$, $\kappa={kap:.3f}$", fontsize=6.3, color=C["blue"], ha="left", va="top")
+    ax.annotate(rf"Stokes tail $e^{{-\kappa x}}$," + "\n" + rf"$\kappa={kap:.3f}$ (exact)", xy=(10.0, 2e-10), xytext=(0.5, 3e-11), fontsize=6.3, color=C["blue"], ha="center", va="center",
+                arrowprops=dict(arrowstyle="->", color=C["blue"], lw=0.6))
     ax.set_xlim(1e-4, 30); ax.set_ylim(1e-12, 2e-3)
     ax.set_xlabel(r"$x=k/k_B$"); ax.set_ylabel(r"$d\Omega_{\rm GW}/d\ln k\;h^2$ at $\gamma=0.2375$")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.93))
-    ax.text(0.97, 0.04, "open circles: $x_{\\rm peak}$ of $x^4n$\n" + "  ".join(rf"{b[-1]}: {M[f'm7.{b}.x_peak']:.2f}" for b in cols), transform=ax.transAxes, ha="right", va="bottom", fontsize=6.3)
+    hp = plt.Line2D([], [], marker="o", ls="", mfc="white", mec="k", ms=3.5)
+    hs, ls_ = ax.get_legend_handles_labels()
+    ax.legend(hs + [hp], ls_ + [r"open circles: $x_{\rm peak}$ of $x^4n$ (" + ", ".join(rf"{b[-1]}: {M[f'm7.{b}.x_peak']:.2f}" for b in cols) + ")"],
+              loc="upper left", bbox_to_anchor=(0.0, 0.945), fontsize=6.2)
     tag(ax, "(a)", y=0.99, x=0.01)
     # ---- (b) back-reaction map
     br = m7["part2"]["backreaction"]
@@ -166,8 +169,8 @@ def fig1():
         e = M[f"m7.lqc.eps.{gm}"]
         axb.axvline(e, color=c_, lw=1.1)
     axb.text(M["m7.lqc.eps.0.274"] * 0.8, 3e-20, r"LQC $\gamma\!=\!0.274,\,0.2375$:" + f"\n$\\epsilon={M['m7.lqc.eps.0.274']:.1f},\\,{M['m7.lqc.eps.0.2375']:.1f}$", fontsize=6, color=C["verm"], ha="right", va="bottom")
-    axb.text(2e-13, 3e3, r"converged ($\epsilon\leq0.5$)", fontsize=6.5, color=C["green"])
-    axb.text(1e-16, 1e-14, r"sub-Planckian $E_B\lesssim10^{17}$ GeV: $\epsilon\lesssim10^{-6}$", fontsize=6.3, color=C["blue"])
+    axb.text(1e-10, 3e3, r"converged ($\epsilon\leq0.5$)", fontsize=6.5, color=C["green"], ha="center")
+    axb.text(1e-10, 1e-8, "sub-Planckian EFT regime:\n" + r"$E_B\lesssim10^{17}$ GeV, $\epsilon\lesssim10^{-6}$", fontsize=6.3, color=C["blue"], ha="center", va="center")
     axb.text(0.55, 3e3, "not conv.", fontsize=6.0, color=C["orange"], ha="left", va="center") if False else None
     axb.text(2.2, 3e-9, "Picard runaway", fontsize=6.5, color=C["verm"], rotation=90, va="bottom")
     axb.set_xlim(1e-17, 1e3); axb.set_ylim(1e-21, 1e15)
@@ -290,8 +293,8 @@ def fig3():
     cs = TAB["cross_scan"]; bgs = cs["backgrounds"]
     for i, (sd, v) in enumerate(bgs.items()):
         ax.plot(i + 1, v["min_cs2_UV_healthy"], "o", color=C["orange"], ms=5, mec="k", mew=0.4)
-        ax.text(i + 1, v["min_cs2_UV_healthy"] * 0.94, f"{v['n_healthy']}/{v['n']}", ha="center", va="top", fontsize=6.0)
-    ax.text(2.5, 3.2, rf"B2 ($f_X\!\neq\!0$): min. $c_s^2(\infty)$ over healthy points per background" + "\n" + rf"min. {M['m11.cross.min_cs2_UV_healthy']:.3f}; healthy+subluminal: {int(M['m11.cross.n_healthy_subluminal'])} of {int(M['m11.cross.n_points'])}", fontsize=6.3, ha="center", va="bottom", color=C["orange"])
+        ax.text(i + 1, v["min_cs2_UV_healthy"] * 1.05, f"{v['n_healthy']}/{v['n']}", ha="center", va="bottom", fontsize=6.0)
+    ax.text(2.5, 3.6, rf"B2 ($f_X\!\neq\!0$): min. $c_s^2(\infty)$ over healthy points per background" + "\n" + rf"min. {M['m11.cross.min_cs2_UV_healthy']:.3f}; healthy+subluminal: {int(M['m11.cross.n_healthy_subluminal'])} of {int(M['m11.cross.n_points'])}", fontsize=6.3, ha="center", va="bottom", color=C["orange"])
     ax.plot([5.2], [M["m11.s21x.cs2_max_bounce"]], "s", color=C["green"], ms=5, mec="k", mew=0.4)
     ax.annotate(rf"B1+K: $\max c_s^2={M['m11.s21x.cs2_max_bounce']:.5f}$" + "\n" + r"($|t|\leq6$, all $k$; $c_s^2<1$ everywhere)", xy=(5.2, M["m11.s21x.cs2_max_bounce"]), xytext=(4.7, 0.5), fontsize=6.3, color=C["green"], ha="center", arrowprops=dict(arrowstyle="-", lw=0.5, color=C["green"]))
     ax.set_xlim(0.4, 5.8); ax.set_ylim(0.3, 6.0); ax.set_yscale("log"); ax.set_yticks([0.5, 1, 2, 3, 5]); ax.set_yticklabels(["0.5", "1", "2", "3", "5"]); ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
@@ -320,7 +323,7 @@ def fig3():
                 a2.set_xlabel(r"$c_{\min}$ (columns), $K_0$ (rows)", fontsize=6.3)
             if i == 0 and j == 0:
                 tag(a2, "(b-ii)", x=-0.05, y=1.55)
-    fig.text(0.985, 0.495, rf"B1+K window: {int(M['m11.win_pass'])}/{int(M['m11.win_total'])} configurations pass (green), fail (red)", ha="right", va="bottom", fontsize=6.3, color=C["green"])
+    fig.text(0.985, 0.495, rf"B1+K window: {int(M['m11.win_pass'])}/{int(M['m11.win_total'])} configurations pass (green), fail (orange)", ha="right", va="bottom", fontsize=6.3, color=C["green"])
     return save(fig, "fig3_cuscuton_subluminal_escape")
 
 
@@ -363,13 +366,13 @@ def fig4():
     Eg = np.array(sorted(float(k) for k in m9["m8_inputs"]["T_rh_max"]))
     Tr = np.array([m9["m8_inputs"]["T_rh_max"][k] for k in sorted(m9["m8_inputs"]["T_rh_max"], key=float)])
     axb.loglog(Eg, Tr, "^-", color=MARK["dhost"], ms=3, lw=0.8, label=r"$T_{\rm rh,max}$ tuned DHOST (M8/M9)")
-    axb.axhline(M["obs.T_EW.val"], color=C["purple"], ls=":", lw=1.0); axb.text(1.1e11, M["obs.T_EW.val"] * 1.15, rf"$T_c^{{\rm EW}}={M['obs.T_EW.val']:.1f}$ GeV", fontsize=6.3, color=C["purple"])
+    axb.axhline(M["obs.T_EW.val"], color=C["purple"], ls=":", lw=1.0); axb.text(1.4e11, M["obs.T_EW.val"] / 1.25, rf"$T_c^{{\rm EW}}={M['obs.T_EW.val']:.1f}$ GeV", fontsize=6.3, color=C["purple"], va="top")
     vpta = M["obs.v_PTA"]
-    axb.axhline(vpta, color=C["grey"], ls="-.", lw=0.9); axb.text(1.1e11, vpta * 1.15, rf"$v_{{\rm PTA,max}}={sci(vpta, 2)}$ GeV", fontsize=6.3, color=C["grey"])
+    axb.axhline(vpta, color=C["grey"], ls="-.", lw=0.9); axb.text(1.4e11, vpta / 1.25, rf"$v_{{\rm PTA,max}}={sci(vpta, 2)}$ GeV", fontsize=6.3, color=C["grey"], va="top")
     for lab, e, c_ in ((r"M8/M9", M["m8.EBmax_bounce_region"], MARK["dhost"]), ("M10", M["m10.sc.EBmax3"], MARK["cusc"]), ("M11", M["m11.sc.EBmax3"], MARK["b1k"])):
         axb.axvline(e, color=c_, lw=0.9, ls="--")
-    axb.text(M["m8.EBmax_bounce_region"] * 0.93, 4e3, r"$E_{B,\max}^{(3)}$: M8/M9 " + f"{M['m8.EBmax_bounce_region']:.2e}", rotation=90, fontsize=5.8, color=MARK["dhost"], ha="right", va="bottom")
-    axb.text(M["m11.sc.EBmax3"] * 1.07, 4e3, "M10 " + f"{M['m10.sc.EBmax3']:.2e}" + " / M11 " + f"{M['m11.sc.EBmax3']:.2e}", rotation=90, fontsize=5.8, color=MARK["b1k"], ha="left", va="bottom")
+    axb.text(M["m8.EBmax_bounce_region"] * 0.93, 4e3, r"$E_{B,\max}^{(3)}$: M8/M9 $" + sci(M['m8.EBmax_bounce_region'], 3) + "$", rotation=90, fontsize=5.8, color=MARK["dhost"], ha="right", va="bottom")
+    axb.text(M["m11.sc.EBmax3"] * 1.07, 4e3, "M10 $" + sci(M['m10.sc.EBmax3'], 3) + "$ / M11 $" + sci(M['m11.sc.EBmax3'], 3) + "$", rotation=90, fontsize=5.8, color=MARK["b1k"], ha="left", va="bottom")
     axb.set_xlabel(r"$E_B$ [GeV]"); axb.set_ylabel(r"temperature [GeV]")
     axb.set_xlim(1e11, 1e17 * 1.2); axb.set_ylim(2e1, 3e17)
     axb.legend(loc="upper left", fontsize=5.8, bbox_to_anchor=(0.0, 1.0))
@@ -500,7 +503,11 @@ def fig6():
     h, l = ax.get_legend_handles_labels()
     h.append(plt.Line2D([], [], marker="D", ls="", color=MARK["lqc"], mec="k", mew=0.35, ms=4)); l.append("LQC $\\gamma=0.2375$ (M7, off scale)")
     ax.legend(h, l, loc="lower right", fontsize=5.8)
-    ax.text(0.02, 0.30, "open markers: $n_s$ is fitted (input), not predicted;\nPPN/WEP: $z=0$ with deviation $\\leq\\mu^2(t_0)\\sim10^{-10^{102}}$;\n$N_{\\rm eff}$ for E_B=$10^{15}$ GeV (cyclic, Regime B)".replace("E_B", r"$E_B$"), transform=ax.transAxes, fontsize=5.8, va="top")
+    ax.text(0.685, 0.985, "open markers: $n_s$ is fitted\n(input), not predicted.\n"
+            + "PPN/WEP: predicted 0 (GR value),\n" + rf"$z={M['z.ppn_gamma']:+.2f},\,{M['z.ppn_beta']:+.2f},\,{M['z.wep_eta']:+.2f}$;" + "\n"
+            + rf"deviation $\leq\mu^2(t_0)\sim10^{{{sci(M['m11.late.log10_mu2'], 1)}}}$." + "\n"
+            + r"$N_{\rm eff}$: $E_B=10^{15}$ GeV," + "\ncyclic Regime B", transform=ax.transAxes, fontsize=5.8, va="top", ha="left",
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.75", lw=0.5))
     tag(ax, "(a)", x=0.005, y=0.995) if False else ax.text(0.005, 0.0, "", transform=ax.transAxes)
     ax.text(-0.17, 1.0, "(a)", transform=ax.transAxes, fontsize=9, fontweight="bold", va="top")
     # (b) future tests
@@ -509,7 +516,7 @@ def fig6():
     r_ax.set_xscale("log"); r_ax.set_xlim(1e-66, 1.0)
     r_ax.axvline(bk, color=C["grey"], ls="--", lw=1.0, label=f"BK18 bound $r<{bk}$")
     r_ax.axvline(so, color=C["verm"], ls="--", lw=1.0, label=rf"SO/LiteBIRD $\sigma(r)\sim{sci(so, 0)}$")
-    r_ax.legend(loc="upper left", fontsize=6.0)
+    r_ax.legend(loc="upper left", fontsize=6.0, bbox_to_anchor=(0.0, 0.86))
     r_ax.plot(rr, 0.35, "o", color=MARK["b1k"], ms=5.5, mec="k", mew=0.4)
     r_ax.text(rr * 8e3, 0.35, rf"B1+K relic: $r={sci(rr, 1)}$" + "\n" + r"$\Rightarrow r\ll\sigma(r)$: no detection expected", fontsize=6.2, color=MARK["b1k"], va="center")
     r_ax.set_ylim(0, 0.8); r_ax.set_yticks([]); r_ax.set_xlabel(r"tensor-to-scalar ratio $r_{0.05}$")

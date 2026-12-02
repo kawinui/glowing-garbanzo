@@ -13,7 +13,7 @@
 \newcommand{\claim}[1]{\textsc{\small[\,#1\,]}}
 \setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
 \title{Nonlinear and Observational Obstructions to Nonsingular Cyclic Cosmology: Exact Audits of LQC, DHOST Ia, and an Explicit Subluminal 0-DOF Cuscuton Escape}
-\author{Technical Working Paper v1.0 (Phase 3B, missions M6-M11); derivations and numerics assembled with Claude Code}
+\author{Technical Working Paper v1.0.1 (Phase 3B, missions M6-M11)\\ derivations and numerics assembled with Claude Code}
 \date{Draft for internal and preprint review; every number is generated from v1\_master\_metrics.json}
 \begin{document}
 \maketitle
@@ -26,7 +26,7 @@ We audit three families of nonsingular, observable-first cyclic-cosmology constr
 
 The research programme asks whether a non-identical cyclic cosmology (no first cause, no external observer) can be built so that every step is checked against data rather than against internal consistency alone. Earlier phases fixed the framework and a register of eleven open bottlenecks (OH-1 to OH-11). Phase 3B (missions M6 to M11) attacks the cosmological ones, OH-7, OH-9 and OH-10, with exact derivations and high-precision numerics. This paper assembles those results into one document and keeps the evidential status of each statement explicit.
 
-\textbf{Judging criteria.} Every construction is confronted with the 2026 benchmark table (Planck 2018, ACT DR6 P-ACT-LB 2025, BICEP/Keck BK18, MICROSCOPE, Cassini and lunar laser ranging, GW170817, BBN and pulsar-timing bounds, and the forecast sensitivities of Simons Observatory, LiteBIRD and SPHEREx). Quantities are compared through $z=(\text{prediction}-\text{observation})/\sigma_{\rm obs}$. The benchmark numbers used here are parsed from the table, not retyped, and agree with the constants stored in the M7 run.
+\textbf{Judging criteria.} Every construction is confronted with the 2026 benchmark table (Planck 2018 ~\cite{planck18,planckng}, ACT DR6 P-ACT-LB 2025 ~\cite{actdr6a,actdr6b}, BICEP/Keck BK18 ~\cite{bk18,tristram22}, MICROSCOPE ~\cite{microscope}, Cassini ~\cite{cassini} and lunar laser ranging, GW170817 ~\cite{gw170817a,gw170817b}, BBN and pulsar-timing bounds ~\cite{nanograv,nanogravnp}, and the forecast sensitivities of Simons Observatory, LiteBIRD and SPHEREx). Quantities are compared through $z=(\text{prediction}-\text{observation})/\sigma_{\rm obs}$. The benchmark numbers used here are parsed from the table, not retyped, and agree with the constants stored in the M7 run.
 
 \textbf{Evidence classes.} Each result carries one tag:
 
@@ -42,6 +42,8 @@ The research programme asks whether a non-identical cyclic cosmology (no first c
 \textbf{Verification stack.} (a) covariant-to-ADM identities of the full Lagrangians at 40 digits on generic finite-amplitude metrics (residuals $1.4\times10^{-40}$ and $7.2\times10^{-43}$); (b) covariant 50-digit finite differences of $S^{(2)}$, $S^{(3)}$, $S^{(4)}$ with Richardson extrapolation against the SymPy vertices; (c) $\hat\Delta>0$ and principal-part audits at the singular instants; (d) DOP853 against Radau and 1x against 2x grids everywhere; (e) 24 cross-mission consistency checks on shared quantities (Appendix B).
 
 \section{Planckian Polymer Bounces (OH-7 and OH-9; missions M6 and M7)}
+
+Loop-quantum-cosmology bounces ~\cite{lqcreview} embedded in ekpyrotic and cyclic scenarios ~\cite{ekp,cyclic} are the Planck-scale benchmark of this section; the Borde-Guth-Vilenkin theorem ~\cite{bgv} frames the question of past completeness that returns in Section 6.
 
 \subsection{Macroscopic Janus polymer Bianchi IX}
 
@@ -64,6 +66,8 @@ The research programme asks whether a non-identical cyclic cosmology (no first c
 \claim{VERIFIED CONSTRUCTION} The Picard iteration for the self-consistent tensor energy density converges for $\epsilon=H_{\rm cl}^2/M^2\in\{0.01, 0.1, 0.5\}$ (back-reaction shift of $r_{\rm GW}(0)$ of $2.0\times10^{-3}$ at $\epsilon=0.01$), is not converged at $\epsilon=1$ and runs away for $\epsilon\ge2$. The LQC bounce lies deep in the runaway region ($\epsilon=56.1$ and $86.2$ for $\gamma=0.274$ and $0.2375$; nonlinearity parameter $\epsilon_{\rm nl}=6.5$ and $8.0$). Requiring a perturbative primordial tensor spectrum ($P_T\le10^{-2}$) bounds the effective bounce scale by $E_B\lesssim1.09\times10^{18}$ GeV (BG-1; the other backgrounds are lower), and the converged iteration reaches $E_B=2.70\times10^{18}$ GeV at $\epsilon=0.5$. A DHOST-type effective bounce at $E_B=10^{15}$ GeV gives $\Omega_{\rm GW}h^2=7.51\times10^{-21}$, far below the ceiling. \textbf{Conclusion:} a Planck-scale polymer bounce is falsified by the BBN budget and by the loss of control of back-reaction; viable constructions are sub-Planckian effective-field-theory bounces.
 
 \section{Sub-Planckian Covariant DHOST Class Ia (OH-10; missions M8 and M9)}
+
+DHOST theories ~\cite{dhost}, restricted by the gravitational-wave decay constraint ~\cite{crem18}, provide the covariant framework for the sub-Planckian bounce.
 
 \subsection{Covariant action, tensor sector, necessity of the $\gamma$-crossing}
 
@@ -89,6 +93,8 @@ The research programme asks whether a non-identical cyclic cosmology (no first c
 
 \section{Zero-DOF Cuscuton and Extended Cuscuton (OH-10; missions M10 and M11)}
 
+The cuscuton ~\cite{cuscuton} and its extended version ~\cite{extcusc} are the zero-DOF candidates examined here.
+
 \subsection{Standard cuscuton: clock, tensors, superluminality at $H=0$}
 
 \claim{VERIFIED CONSTRUCTION} The cuscuton field $\phi_c$ has no kinetic term, so it adds no degree of freedom; its constraint fixes $\phi_c$ algebraically and the bounce clock is $\phi_c=t+\pi$ with $\dot\phi_c=1$ along the reconstructed background (no cusp, no $\gamma$-crossing: the constraint determinant $\hat\Delta$ stays positive). The tensor action is exactly Einstein-Hilbert ($c_T=1$, derived to all orders), minimal matter is regular at $t=0$ and at both $\dot H=0$ instants, and the covariant checks of $S^{(2)},S^{(3)},S^{(4)}$ agree to $6.1\times10^{-20}$, $2.0\times10^{-16}$, $6.4\times10^{-16}$. The canonical cuscuton window is $E_{B,\max}^{(3)}=9.90\times10^{15}$ GeV and $E_{B,\max}^{(4)}=1.13\times10^{16}$ GeV.
@@ -100,6 +106,8 @@ c_s^2(k\to\infty)-1=\frac{4\dot H}{\mu^2-2\dot H}>0
 for every $\mu^2>2\dot H$ (positivity of $\dot\Phi^2$), and $c_s^2(\infty)=2$ at the edge of the stability window. Any bounce has $\dot H>0$ at $H=0$, so the canonical cuscuton bounce, and its extended version with the same zero-DOF structure, is superluminal. \claim{VERIFIED CONSTRUCTION} On the $8001\times121$ grid, $0.200\le c_s^2\le3.103$ and 52\% of the points (76\% for $|t|\le2$) have $c_s^2>1$; the maximum is unchanged on the doubled grid.
 
 \subsection{Generalized theorem and the Adams sign}
+
+The sign condition below is the positivity bound of Adams et al. ~\cite{adams06}.
 
 \claim{PROVEN THEOREM} For any theory $\mathcal L=R/2+P_c(\phi_c,X_c)+P_\Phi(\phi_c,\Phi,X_\Phi)$ with a zero-DOF cuscuton-like $\phi_c$ and no $X_c$-$X_\Phi$ cross coupling or braiding, the exact leading terms at $H\to0$ give
 \begin{equation*}
@@ -142,7 +150,7 @@ The sign of $\kappa$ is negative ($\mathcal K>0$), so the potential $\tfrac\kapp
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_cuscuton_subluminal_escape.pdf}
-\caption{(a) Scalar sound speed $c_s^2(t,k)$ for the canonical cuscuton (M10; superluminal region, maximum 3.103) and for B1+K (M11; subluminal everywhere). (b-i) Lower bound of the strict-B1 theorem, the healthy points of the B2 ($f_X\ne0$) exact-jet scan per background (only per-background minima are stored), and the B1+K maximum. (b-ii) Pass (green) and fail (red) map of the B1+K parameter window.}
+\caption{(a) Scalar sound speed $c_s^2(t,k)$ for the canonical cuscuton (M10; superluminal region, maximum 3.103) and for B1+K (M11; subluminal everywhere). (b-i) Lower bound of the strict-B1 theorem, the healthy points of the B2 ($f_X\ne0$) exact-jet scan per background (only per-background minima are stored), and the B1+K maximum. (b-ii) Pass (green) and fail (orange) map of the B1+K parameter window.}
 \end{figure*}
 
 \subsection{Cubic and quartic vertices, regularity, strong coupling}
@@ -160,6 +168,8 @@ The sign of $\kappa$ is negative ($\mathcal K>0$), so the potential $\tfrac\kapp
 \claim{VERIFIED CONSTRUCTION} Minimal matter ($w=1/3$ and $1/15$, $k=1$ and $0.01$) is REGULAR at $t=0$ and at both $\dot H=0$ instants (local order $-2.9\times10^{-7}$, DOP853 and Radau agree); $\max|\Phi+\Psi|=3.42$ for $k=1$ with all potentials finite. \claim{VERIFIED CONSTRUCTION} The absolute in-in $f_{\rm NL}^{\rm equil}$ (boundary terms included, DOP853, Radau, $2\times$ quadrature) for the super-horizon mode $\kappa=0.003$ is $-1.461$ at $t_e=20$ and extrapolates to $f_\infty=-1.975$ ($z=0.51$ against Planck); $\max|f_{\rm NL}|\sqrt{P_\zeta}=3.8\times10^{-3}$ at $E_{B,\max}$, so the expansion is perturbative. The bounce-scale mode $\kappa=1$ has $f_{\rm NL}^{\rm equil}=-357.8$ at $t_e=20$ and still evolves with $t_e$; it is not an observable (the modes that re-enter after the bounce are far from CMB scales). The curvature transfer is $T_\zeta-1\propto k^2$ (slope 2.00) and the entropic spectator keeps its tilt, $n_s=0.9743$ and 0.9649; the tilt is an input of the entropic module ($\kappa_\chi$ is fitted), not a prediction, and the conversion gives $f_{\rm NL}^{\rm local}=-1.25$.
 
 \section{Bounded Cyclic Ekpyrotic Integration and the BGV-Dilution Trade-Off (OH-7; missions M9 and M11)}
+
+Ekpyrotic contraction ~\cite{ekp} in a cyclic setting ~\cite{cyclic} is integrated over many cycles; the Borde-Guth-Vilenkin theorem ~\cite{bgv} governs the past completeness of the resulting expansion history.
 
 \claim{VERIFIED CONSTRUCTION} The bounce module is inserted into the bounded ekpyrotic cycle and integrated for 20 cycles. At $E_B=10^{15}$ GeV (delayed reheating to $T_{\rm rh}=4.99\times10^{12}$ GeV) each cycle has $\Delta N_{\rm cyc}=57.9176$ e-folds (cycle-to-cycle spread $1.4\times10^{-12}$), a contraction phase with $\ln(aH)$ growth 100.5 and shear suppression $\ln\Omega_\sigma=-143.8$, a period of 207.6 Gyr and a Hamiltonian constraint $\le7.5\times10^{-12}$ (at $10^{14}$ GeV: $\Delta N_{\rm cyc}=56.5920$). These numbers are identical in M9, M10 and M11 (same $a(t)$; Appendix B). Because $T_b/\Lambda_{\min}=24.6>1$ the bounce cannot be hot: the construction is a \textbf{cold bounce with delayed reheating}, and the reheating temperature must stay below the strong-coupling floor ($T_{\rm rh}/\Lambda_{\min}=0.299$ at $10^{15}$ GeV).
 
@@ -181,24 +191,24 @@ The sign of $\kappa$ is negative ($\mathcal K>0$), so the potential $\tfrac\kapp
 
 The table compares the four constructions on the quantities that decided each audit. M10 and M11 share the same bounce module and cyclic embedding, so their cyclic numbers coincide.
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1479\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1581\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1745\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2332\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2563\textwidth-5pt\relax}}
 \hline
-\textbf{Item} & \textbf{LQC (M6/M7)} & \textbf{DHOST Ia (M8/M9)} & \textbf{Canonical cuscuton (M10)} & \textbf{B1+K (M11)} \\ \hline
+\textbf{Item} & \textbf{LQC (M6/\allowbreak{}M7)} & \textbf{DHOST Ia (M8/\allowbreak{}M9)} & \textbf{Canonical cuscuton (M10)} & \textbf{B1+K (M11)} \\ \hline
 \endhead
-bounce mechanism & quantum geometry (holonomy), rho $<$= rho\_c & DHOST Ia, NEC violation via P(X), gamma-crossing (Theta\~{} = \ldots{} & cuscuton (0 DOF, s\_c = -1) + ekpyrotic Phi, no gamma-crossi\ldots{} & cuscuton (0 DOF) + ekpyrotic Phi with c\_Phi\^{}2 = 0.3 at the bounce + k\ldots{} \\
-bounce scale E\_B & 9.766e+18 GeV (gamma = 0.2375), 8.773e+18 (0.274) & free (EFT) & free (EFT) & free (EFT) \\
-constraint pole (gamma-crossing) & n/a & YES (simple pole of delta N at t\_gamma) & NO (min Dhat = 1.465e-07 $>$ 0) & NO (min Dhat/mu2 = 6.332e-01 $>$ 0) \\
-c\_s\^{}2 range & 1 (tensor test fields) & 1 (M2a/M9 module, by construction) & [0.1998, 3.1029] (superluminal; $>$ 1 unavoidable at H = 0) & [0.0971, 1 - 2.60e-44] (subluminal at every grid point) \\
-S3 at the bounce & n/a & poles at t\_gamma, removable by P\_XXX tuning (M8) & analytic (no tuning) & analytic (principal part $<$= 9.6e-47, no tuning) \\
-S4 at the bounce & n/a & poles NOT removable (residual 1.8e-7): QUARTIC NO-GO & analytic (no tuning) & analytic (principal part $<$= 4.5e-46, no tuning) \\
-E\_B,max (Lambda $>$= 10 H\_B, bounce regio\ldots{} & n/a (Planck-scale; EFT invalid: rho\_GW\^{}ren \~{} rho\_c) & 1.436e+15 GeV (cubic, M8); 0 with quartic pole (M9) & 9.901e+15 (cubic), 1.135e+16 GeV (quartic) & 1.238e+16 (cubic), 1.317e+16 GeV (quartic) \\
-minimal matter coupling (w = 1/3, 1/15) & regular (GR-like matter) & DIVERGENT (simple pole) (Delta simple pole at t\_gamma) & REGULAR & REGULAR \\
-f\_NL\^{}equil (super-horizon kappa = 0.003\ldots{} & n/a & +29.918 & -2.1892 & -1.9755 \\
-Omega\_GW h\^{}2 (one bounce) & 6.829e-05 (FALSIFIED, BBN x55) & 1.257e-18 (E\_B = 1e15) & 1.257e-18 (E\_B = 1e15, same a(t)) & 1.257e-18 (E\_B = 1e15, same a(t)) \\
-cyclic dN\_cyc (E\_B = 1e15) & Janus/shear runaway (M6) & 57.917605 & 57.917605 & 57.917605 \\
+bounce mechanism & quantum geometry (holonomy), $\rho$ $\le$ $\rho_{c}$ & DHOST Ia, NEC violation via P(X), $\gamma$-crossing ($\tilde \Theta$ = 0) & cuscuton (0 DOF, $s_{c}$ = -1) + ekpyrotic $\Phi$, no $\gamma$-crossing & cuscuton (0 DOF) + ekpyrotic $\Phi$ with $c_{\Phi}^{2}$ = 0.3 at the bounce + $\kappa$($\phi_{c}$)($\Phi$ - $\bar\Phi$($\phi_{c}$))$^2$ \\
+bounce scale $E_{B}$ & $9.766{\times}10^{18}$ GeV ($\gamma$ = 0.2375), $8.773{\times}10^{18}$ (0.274) & free (EFT) & free (EFT) & free (EFT) \\
+constraint pole ($\gamma$-crossing) & n/\allowbreak{}a & YES (simple pole of $\delta$ N at $t_{\gamma}$) & NO (min $\hat D$ = $1.465{\times}10^{-7}$ $>$ 0) & NO (min $\hat D$/mu2 = $6.332{\times}10^{-1}$ $>$ 0) \\
+$c_{s}^{2}$ range & 1 (tensor test fields) & 1 (M2a/\allowbreak{}M9 module, by construction) & [0.1998, 3.1029] (superluminal; $>$ 1 unavoidable at H = 0) & [0.0971, 1 - $2.60{\times}10^{-44}$] (subluminal at every grid point) \\
+S3 at the bounce & n/\allowbreak{}a & poles at $t_{\gamma}$, removable by $P_{\mathrm{XXX}}$ tuning (M8) & analytic (no tuning) & analytic (principal part $\le$ $9.6{\times}10^{-47}$, no tuning) \\
+S4 at the bounce & n/\allowbreak{}a & poles NOT removable (residual $1.8{\times}10^{-7}$): QUARTIC NO-GO & analytic (no tuning) & analytic (principal part $\le$ $4.5{\times}10^{-46}$, no tuning) \\
+$E_{B,\mathrm{max}}$ ($\Lambda$ $\ge$ 10 $H_{B}$, bounce region) & n/\allowbreak{}a (Planck-scale; EFT invalid: $\rho_{\mathrm{GW}}^{\mathrm{ren}}$ \~{} $\rho_{c}$) & $1.436{\times}10^{15}$ GeV (cubic, M8); 0 with quartic pole (M9) & $9.901{\times}10^{15}$ (cubic), $1.135{\times}10^{16}$ GeV (quartic) & $1.238{\times}10^{16}$ (cubic), $1.317{\times}10^{16}$ GeV (quartic) \\
+minimal matter coupling (w = 1/3, 1/15) & regular (GR-like matter) & DIVERGENT (simple pole) ($\Delta$ simple pole at $t_{\gamma}$) & REGULAR & REGULAR \\
+$f_{\mathrm{NL}}^{\mathrm{equil}}$ (super-horizon $\kappa$ = 0.003, $t_{e}$ $\to$ infinity) & n/\allowbreak{}a & \mbox{+29.918} & \mbox{-2.1892} & \mbox{-1.9755} \\
+$\Omega_{\mathrm{GW}}$ $h^{2}$ (one bounce) & $6.829{\times}10^{-5}$ (FALSIFIED, BBN x55) & $1.257{\times}10^{-18}$ ($E_{B}$ = $10^{15}$) & $1.257{\times}10^{-18}$ ($E_{B}$ = $10^{15}$, same a(t)) & $1.257{\times}10^{-18}$ ($E_{B}$ = $10^{15}$, same a(t)) \\
+cyclic $\mathrm{d}N_{\mathrm{cyc}}$ ($E_{B}$ = $10^{15}$) & Janus/\allowbreak{}shear runaway (M6) & \mbox{57.917605} & \mbox{57.917605} & \mbox{57.917605} \\
 BGV & past-complete only on shear-runaway wing & past-incomplete (Regime B) & past-incomplete (Regime B) & past-incomplete (Regime B) \\
-verdict & FALSIFIED (Omega\_GW, N\_eff) + NO-GO (back-reaction) & QUARTIC STRONG-COUPLING NO-GO & CUSCUTON NO-GO (criterion c: superluminal c\_s\^{}2 $>$ 1 unavoid\ldots{} & SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c\_Phi\^{}2 $<$ w/(w \ldots{} \\
+verdict & FALSIFIED ($\Omega_{\mathrm{GW}}$, $N_{\mathrm{eff}}$) + NO-GO (back-reaction) & QUARTIC STRONG-COUPLING NO-GO & CUSCUTON NO-GO (criterion c: superluminal $c_{s}^{2}$ $>$ 1 unavoidable at H = 0 in C1 and C2); every other physical criterion passes & SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical $\Phi$ with $c_{\Phi}^{2}$ $<$ w/\allowbreak{}(w + 4 $\dot H$) at the bounce + direct potential coupling $\kappa$($\phi_{c}$)($\Phi$ - $\bar\Phi$($\phi_{c}$))$^2$) passes every criterion; strict B1 and B2[f($\phi_{c}$)] are NO-GO theorems \\
 \hline
 \end{longtable}
 }
@@ -207,63 +217,63 @@ verdict & FALSIFIED (Omega\_GW, N\_eff) + NO-GO (back-reaction) & QUARTIC STRONG
 
 The full machine-generated scorecard of the final model (B1+K, M11) follows. Status PASS means consistent with the benchmark or the stated criterion; FALSIFIED rows are the no-go results and the Regime A failure; CONDITIONAL rows are the price paid in Section 6.
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1102\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3524\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1299\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2484\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0517\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0925\textwidth-5pt\relax}}
 \hline
 \textbf{Category} & \textbf{Quantity} & \textbf{Prediction} & \textbf{Observation / criterion} & \textbf{z} & \textbf{Status} \\ \hline
 \endhead
-theory & ghost-free: min G\_S over t in [-20,20], k/k\_B in [1e-4,1e2] & 2.689 & $>$ 0 &  & PASS \\
-theory & gradient-stable: min F\_S & 0.6794 & $>$ 0 &  & PASS \\
-theory & max c\_s\^{}2 (scalar sound speed squared) & 1 - 2.604e-44 & $<$= 1 (causal/positivity, UV completion) &  & PASS \\
-theory & constraint determinant Dhat (gamma-crossing analogue) & 0.6332 & $>$ 0 for all t, k &  & PASS \\
-theory & S3 principal parts at t = 0 and Hdot = 0 & 9.608e-47 & 0 (no pole) &  & PASS \\
-theory & S4 principal parts at t = 0 and Hdot = 0 & 4.451e-46 & 0 (no pole) &  & PASS \\
-strong coupling & E\_B,max\^{}(3) (min\_\{$\mid$t$\mid$$<$=2\} Lambda\^{}(3) $>$= 10 H\_B) & 1.238e+16 & E\_B window &  & INFO \\
-strong coupling & E\_B,max\^{}(4) & 1.317e+16 & E\_B window &  & INFO \\
-strong coupling & T\_b/Lambda\_min at E\_B = 1e+14 GeV (hot bounce allowed iff $<$= 1) & 77.86 & $<$= 1 for a hot bounce &  & CONDITIONAL \\
-strong coupling & T\_b/Lambda\_min at E\_B = 1e+15 GeV (hot bounce allowed iff $<$= 1) & 24.62 & $<$= 1 for a hot bounce &  & CONDITIONAL \\
-strong coupling & T\_b/Lambda\_min at E\_B = 1e+16 GeV (hot bounce allowed iff $<$= 1) & 7.787 & $<$= 1 for a hot bounce &  & CONDITIONAL \\
-matter coupling & minimal test fluid m=2,k=1: Delta at t = 0, Hdot = 0 & 3.81e-06 & finite (order 0) &  & PASS \\
-matter coupling & minimal test fluid m=8,k=1: Delta at t = 0, Hdot = 0 & 1.876e-05 & finite (order 0) &  & PASS \\
-matter coupling & minimal test fluid m=2,k=0.01: Delta at t = 0, Hdot = 0 & 1.237e-06 & finite (order 0) &  & PASS \\
-matter coupling & minimal test fluid m=8,k=0.01: Delta at t = 0, Hdot = 0 & 9.75e-06 & finite (order 0) &  & PASS \\
-matter coupling & Weyl \~{} Phi + Psi (k=1), max over t & 3.416 & finite &  & PASS \\
-matter coupling & Weyl \~{} Phi + Psi (k=0.01), max over t & 85.12 & finite &  & PASS \\
-CMB & n\_s (entropic chi, kappa for 0.9743) vs P-ACT-LB & 0.9743 & 0.9743+-0.0034 & -0.00 & PASS \\
-CMB & n\_s (entropic chi, kappa for 0.9649) vs Planck 2018 & 0.9649 & 0.9649+-0.0042 & -0.00 & PASS \\
-CMB & f\_NL\^{}local (entropic conversion C2, r\_dec -$>$ 1) & -1.25 & -0.9+-5.1 & -0.07 & PASS \\
-CMB & f\_NL\^{}equil (bounce, super-horizon kappa = 0.003, t\_e -$>$ infinity) & -1.975 & -26+-47 & +0.51 & PASS \\
-theory & perturbativity max $\mid$f\_NL$\mid$ sqrt(P\_zeta) (E\_B,max) & 0.003825 & $<$$<$ 1 &  & PASS \\
-GW170817 & c\_T - 1 & 0 & (-3e-15, +7e-16) &  & PASS \\
-Cassini/LLR/MICROSC\ldots{} & log10 bound on G\_eff/G\_N - 1, gamma-1, beta-1 today & -6.678e+106 & gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1\ldots{} &  & PASS \\
-cycles & dN\_cyc (E\_B = 1e+14) & 56.59 & $>$ 0 (Regime B) &  & PASS \\
-cycles & ln(aH) growth per contraction (E\_B = 1e+14) & 96.51 & $>$= 60 &  & PASS \\
-cycles & T\_rh / Lambda\_min (E\_B = 1e+14) & 0.2843 & $<$= 1 &  & PASS \\
-KZ/EW & T\_rh/T\_c(EW) (E\_B = 1e+14) & 9.404e+08 & $>$$>$ 4 &  & PASS \\
-cycles & dN\_cyc (E\_B = 1e+15) & 57.92 & $>$ 0 (Regime B) &  & PASS \\
-cycles & ln(aH) growth per contraction (E\_B = 1e+15) & 100.5 & $>$= 60 &  & PASS \\
-cycles & T\_rh / Lambda\_min (E\_B = 1e+15) & 0.2992 & $<$= 1 &  & PASS \\
-KZ/EW & T\_rh/T\_c(EW) (E\_B = 1e+15) & 3.13e+10 & $>$$>$ 4 &  & PASS \\
-cycles & plug-in constraint max, DOP853 rtol 1e-14 (E\_B = 1e+14, 20 cycles + stress) & 2.789e-12 & $<$ 1e-11 &  & PASS \\
-cycles & plug-in constraint max, Radau cross-check rtol 5e-14 (E\_B = 1e+14) & 6.769e-14 & $<$ 1e-11 &  & PASS \\
-cycles & phi\_c' range through every bounce (E\_B = 1e+14) & 0.9589 & $>$ 0 (no cusp) &  & PASS \\
-cycles & plug-in constraint max, DOP853 rtol 1e-14 (E\_B = 1e+15, 20 cycles + stress) & 3.377e-12 & $<$ 1e-11 &  & PASS \\
-cycles & plug-in constraint max, Radau cross-check rtol 5e-14 (E\_B = 1e+15) & 6.769e-14 & $<$ 1e-11 &  & PASS \\
-cycles & phi\_c' range through every bounce (E\_B = 1e+15) & 0.9589 & $>$ 0 (no cusp) &  & PASS \\
-BBN/N\_eff & Omega\_GW h\^{}2 one cycle (E\_B = 1e+14) & 2.761e-23 & $<$= 1.232e-6 &  & PASS \\
-BBN/N\_eff & Regime B Omega\_GW h\^{}2 after m = infinity (E\_B = 1e+14) & 2.761e-23 & $<$= 1.232e-6 &  & PASS \\
-BBN/N\_eff & Regime A (dN = 0) (E\_B = 1e+14) & 7 & bounce must survive m -$>$ infinity &  & FALSIFIED \\
-BGV & lambda\_past (E\_B = 1e+14) & 1.923e+48 & finite =$>$ past-incomplete &  & CONDITIONAL \\
-BBN/N\_eff & Omega\_GW h\^{}2 one cycle (E\_B = 1e+15) & 1.257e-18 & $<$= 1.232e-6 &  & PASS \\
-BBN/N\_eff & Regime B Omega\_GW h\^{}2 after m = infinity (E\_B = 1e+15) & 1.257e-18 & $<$= 1.232e-6 &  & PASS \\
-BBN/N\_eff & Regime A (dN = 0) (E\_B = 1e+15) & 25 & bounce must survive m -$>$ infinity &  & FALSIFIED \\
-BGV & lambda\_past (E\_B = 1e+15) & 1.288e+49 & finite =$>$ past-incomplete &  & CONDITIONAL \\
-CMB & r\_0.05 (current + relic tensors) & 5.141e-62 & $<$ 0.036 (BK18) &  & PASS \\
-theory & fraction of (t, k) with c\_s\^{}2 $>$= 1 (resolved closed form) & 0 & 0 &  & PASS \\
-theory & Adams et al. positivity sign: P\_XX(Phi) = beta $>$= 0 on the bounce & 0 & $>$= 0 &  & PASS \\
-theory & cuscuton constraint mode speed c\_pi & infinite & (no propagating pi) &  & INFO \\
-theory & strict B1 (P\_Phi(Phi, X\_Phi) + standard cuscuton) & 2*sqrt(2)/3 + 1 & c\_s\^{}2(UV, H=0) $>$= this &  & FALSIFIED \\
-theory & B2 with G4 = f(phi\_c) & 1 + 4 Hdot\~{}/w\~{} & $>$ 1 at H\~{} = 0 &  & FALSIFIED \\
+theory & ghost-free: min $G_{S}$ over t in [-20,20], k/$k_{B}$ in [$10^{-4}$,$10^{2}$] & \mbox{2.689} & $>$ 0 &  & PASS \\
+theory & gradient-stable: min $F_{S}$ & \mbox{0.6794} & $>$ 0 &  & PASS \\
+theory & max $c_{s}^{2}$ (scalar sound speed squared) & 1 - $2.604{\times}10^{-44}$ & $\le$ 1 (causal/\allowbreak{}positivity, UV completion) &  & PASS \\
+theory & constraint determinant $\hat D$ ($\gamma$-crossing analogue) & \mbox{0.6332} & $>$ 0 for all t, k &  & PASS \\
+theory & S3 principal parts at t = 0 and $\dot H$ = 0 & \mbox{$9.608{\times}10^{-47}$} & 0 (no pole) &  & PASS \\
+theory & S4 principal parts at t = 0 and $\dot H$ = 0 & \mbox{$4.451{\times}10^{-46}$} & 0 (no pole) &  & PASS \\
+strong coupling & $E_{B,\mathrm{max}}^{(3)}$ ($\min_{|t|\le 2}$ $\Lambda^{(3)}$ $\ge$ 10 $H_{B}$) & \mbox{$1.238{\times}10^{16}$} & $E_{B}$ window &  & INFO \\
+strong coupling & $E_{B,\mathrm{max}}^{(4)}$ & \mbox{$1.317{\times}10^{16}$} & $E_{B}$ window &  & INFO \\
+strong coupling & $T_{b}$/$\Lambda_{\mathrm{min}}$ at $E_{B}$ = $10^{14}$ GeV (hot bounce allowed iff $\le$ 1) & \mbox{77.86} & $\le$ 1 for a hot bounce &  & CONDITIONAL \\
+strong coupling & $T_{b}$/$\Lambda_{\mathrm{min}}$ at $E_{B}$ = $10^{15}$ GeV (hot bounce allowed iff $\le$ 1) & \mbox{24.62} & $\le$ 1 for a hot bounce &  & CONDITIONAL \\
+strong coupling & $T_{b}$/$\Lambda_{\mathrm{min}}$ at $E_{B}$ = $10^{16}$ GeV (hot bounce allowed iff $\le$ 1) & \mbox{7.787} & $\le$ 1 for a hot bounce &  & CONDITIONAL \\
+matter coupling & minimal test fluid m=2,k=1: $\Delta$ at t = 0, $\dot H$ = 0 & \mbox{$3.81{\times}10^{-6}$} & finite (order 0) &  & PASS \\
+matter coupling & minimal test fluid m=8,k=1: $\Delta$ at t = 0, $\dot H$ = 0 & \mbox{$1.876{\times}10^{-5}$} & finite (order 0) &  & PASS \\
+matter coupling & minimal test fluid m=2,k=0.01: $\Delta$ at t = 0, $\dot H$ = 0 & \mbox{$1.237{\times}10^{-6}$} & finite (order 0) &  & PASS \\
+matter coupling & minimal test fluid m=8,k=0.01: $\Delta$ at t = 0, $\dot H$ = 0 & \mbox{$9.75{\times}10^{-6}$} & finite (order 0) &  & PASS \\
+matter coupling & Weyl \~{} $\Phi$ + $\Psi$ (k=1), max over t & \mbox{3.416} & finite &  & PASS \\
+matter coupling & Weyl \~{} $\Phi$ + $\Psi$ (k=0.01), max over t & \mbox{85.12} & finite &  & PASS \\
+CMB & $n_{s}$ (entropic $\chi$, $\kappa$ for 0.9743) vs P-ACT-LB & \mbox{0.9743} & 0.9743$\pm$0.0034 & \mbox{-0.00} & PASS \\
+CMB & $n_{s}$ (entropic $\chi$, $\kappa$ for 0.9649) vs Planck 2018 & \mbox{0.9649} & 0.9649$\pm$0.0042 & \mbox{-0.00} & PASS \\
+CMB & $f_{\mathrm{NL}}^{\mathrm{local}}$ (entropic conversion C2, $r_{\mathrm{dec}}$ $\to$ 1) & \mbox{-1.25} & -0.9$\pm$5.1 & \mbox{-0.07} & PASS \\
+CMB & $f_{\mathrm{NL}}^{\mathrm{equil}}$ (bounce, super-horizon $\kappa$ = 0.003, $t_{e}$ $\to$ infinity) & \mbox{-1.975} & -26$\pm$47 & \mbox{+0.51} & PASS \\
+theory & perturbativity max $\mid$$f_{\mathrm{NL}}$$\mid$ $\sqrt{P_{\zeta}}$ ($E_{B,\mathrm{max}}$) & \mbox{0.003825} & $\ll$ 1 &  & PASS \\
+GW170817 & $c_{T}$ - 1 & \mbox{0} & (-$3{\times}10^{-15}$, +$7{\times}10^{-16}$) &  & PASS \\
+Cassini/\allowbreak{}LLR/\allowbreak{}MICROSCOPE & log10 bound on $G_{\mathrm{eff}}$/$G_{N}$ - 1, $\gamma$-1, $\beta$-1 today & -$6.678{\times}10^{106}$ & $\gamma$-1 = (2.1$\pm$2.3)$\times10^{-5}$; $\beta$-1 = (-4.1$\pm$7.8)$\times10^{-5}$; $\eta$ = (-1.5$\pm$2.7)$\times10^{-15}$ &  & PASS \\
+cycles & $\mathrm{d}N_{\mathrm{cyc}}$ ($E_{B}$ = $10^{14}$) & \mbox{56.59} & $>$ 0 (Regime B) &  & PASS \\
+cycles & ln(aH) growth per contraction ($E_{B}$ = $10^{14}$) & \mbox{96.51} & $\ge$ 60 &  & PASS \\
+cycles & $T_{\mathrm{rh}}$ / $\Lambda_{\mathrm{min}}$ ($E_{B}$ = $10^{14}$) & \mbox{0.2843} & $\le$ 1 &  & PASS \\
+KZ/\allowbreak{}EW & $T_{\mathrm{rh}}$/$T_{c}$(EW) ($E_{B}$ = $10^{14}$) & \mbox{$9.404{\times}10^{8}$} & $\gg$ 4 &  & PASS \\
+cycles & $\mathrm{d}N_{\mathrm{cyc}}$ ($E_{B}$ = $10^{15}$) & \mbox{57.92} & $>$ 0 (Regime B) &  & PASS \\
+cycles & ln(aH) growth per contraction ($E_{B}$ = $10^{15}$) & \mbox{100.5} & $\ge$ 60 &  & PASS \\
+cycles & $T_{\mathrm{rh}}$ / $\Lambda_{\mathrm{min}}$ ($E_{B}$ = $10^{15}$) & \mbox{0.2992} & $\le$ 1 &  & PASS \\
+KZ/\allowbreak{}EW & $T_{\mathrm{rh}}$/$T_{c}$(EW) ($E_{B}$ = $10^{15}$) & \mbox{$3.13{\times}10^{10}$} & $\gg$ 4 &  & PASS \\
+cycles & plug-in constraint max, DOP853 rtol $10^{-14}$ ($E_{B}$ = $10^{14}$, 20 cycles + stress) & \mbox{$2.789{\times}10^{-12}$} & $<$ $10^{-11}$ &  & PASS \\
+cycles & plug-in constraint max, Radau cross-check rtol $5{\times}10^{-14}$ ($E_{B}$ = $10^{14}$) & \mbox{$6.769{\times}10^{-14}$} & $<$ $10^{-11}$ &  & PASS \\
+cycles & $\phi_{c}$' range through every bounce ($E_{B}$ = $10^{14}$) & \mbox{0.9589} & $>$ 0 (no cusp) &  & PASS \\
+cycles & plug-in constraint max, DOP853 rtol $10^{-14}$ ($E_{B}$ = $10^{15}$, 20 cycles + stress) & \mbox{$3.377{\times}10^{-12}$} & $<$ $10^{-11}$ &  & PASS \\
+cycles & plug-in constraint max, Radau cross-check rtol $5{\times}10^{-14}$ ($E_{B}$ = $10^{15}$) & \mbox{$6.769{\times}10^{-14}$} & $<$ $10^{-11}$ &  & PASS \\
+cycles & $\phi_{c}$' range through every bounce ($E_{B}$ = $10^{15}$) & \mbox{0.9589} & $>$ 0 (no cusp) &  & PASS \\
+BBN/$N_{\mathrm{eff}}$ & $\Omega_{\mathrm{GW}}$ $h^{2}$ one cycle ($E_{B}$ = $10^{14}$) & \mbox{$2.761{\times}10^{-23}$} & $\le$ $1.232{\times}10^{-6}$ &  & PASS \\
+BBN/$N_{\mathrm{eff}}$ & Regime B $\Omega_{\mathrm{GW}}$ $h^{2}$ after m = infinity ($E_{B}$ = $10^{14}$) & \mbox{$2.761{\times}10^{-23}$} & $\le$ $1.232{\times}10^{-6}$ &  & PASS \\
+BBN/$N_{\mathrm{eff}}$ & Regime A (dN = 0) ($E_{B}$ = $10^{14}$) & \mbox{7} & bounce must survive m $\to$ infinity &  & FALSIFIED \\
+BGV & $\lambda_{\mathrm{past}}$ ($E_{B}$ = $10^{14}$) & \mbox{$1.923{\times}10^{48}$} & finite $\Rightarrow$ past-incomplete &  & CONDITIONAL \\
+BBN/$N_{\mathrm{eff}}$ & $\Omega_{\mathrm{GW}}$ $h^{2}$ one cycle ($E_{B}$ = $10^{15}$) & \mbox{$1.257{\times}10^{-18}$} & $\le$ $1.232{\times}10^{-6}$ &  & PASS \\
+BBN/$N_{\mathrm{eff}}$ & Regime B $\Omega_{\mathrm{GW}}$ $h^{2}$ after m = infinity ($E_{B}$ = $10^{15}$) & \mbox{$1.257{\times}10^{-18}$} & $\le$ $1.232{\times}10^{-6}$ &  & PASS \\
+BBN/$N_{\mathrm{eff}}$ & Regime A (dN = 0) ($E_{B}$ = $10^{15}$) & \mbox{25} & bounce must survive m $\to$ infinity &  & FALSIFIED \\
+BGV & $\lambda_{\mathrm{past}}$ ($E_{B}$ = $10^{15}$) & \mbox{$1.288{\times}10^{49}$} & finite $\Rightarrow$ past-incomplete &  & CONDITIONAL \\
+CMB & $r_{0.05}$ (current + relic tensors) & \mbox{$5.141{\times}10^{-62}$} & $<$ 0.036 (BK18) &  & PASS \\
+theory & fraction of (t, k) with $c_{s}^{2}$ $\ge$ 1 (resolved closed form) & \mbox{0} & \mbox{0} &  & PASS \\
+theory & Adams et al. positivity sign: $P_{\mathrm{XX}}$($\Phi$) = $\beta$ $\ge$ 0 on the bounce & \mbox{0} & $\ge$ 0 &  & PASS \\
+theory & cuscuton constraint mode speed $c_{\pi}$ & infinite & (no propagating $\pi$) &  & INFO \\
+theory & strict B1 ($P_{\Phi}$($\Phi$, $X_{\Phi}$) + standard cuscuton) & $2\sqrt{2}/3$ + 1 & $c_{s}^{2}$(UV, H=0) $\ge$ this &  & FALSIFIED \\
+theory & B2 with G4 = f($\phi_{c}$) & 1 + 4 $\dot{\tilde H}$/$\tilde w$ & $>$ 1 at $\tilde H$ = 0 &  & FALSIFIED \\
 \hline
 \end{longtable}
 }
@@ -272,37 +282,37 @@ Counts: 40 PASS, 4 FALSIFIED, 0 PATHOLOGY, 0 TENSION, 5 CONDITIONAL, 3 INFO out 
 
 \subsection{z-scores against the 2026 table}
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2042\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1778\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1299\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0585\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0904\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3243\textwidth-5pt\relax}}
 \hline
 \textbf{Observable} & \textbf{Model} & \textbf{Prediction} & \textbf{z} & \textbf{Status} & \textbf{Note} \\ \hline
 \endhead
-n\_s (P-ACT-LB) & B1+K (M11) & 0.9743 & -0.00 & FIT & kappa fitted: input, not a prediction \\
-n\_s (Planck 2018) & B1+K (M11) & 0.9649 & -0.00 & FIT & kappa fitted: input, not a prediction \\
-alpha\_s (P-ACT-LB) & B1+K (M11) & 0 & -1.19 & PASS & exact power law in the entropic module \\
-alpha\_s (Planck 2018) & B1+K (M11) & 0 & +0.67 & PASS & exact power law in the entropic module \\
-f\_NL\^{}local & DHOST Ia (M8/M9) & -1.25 & -0.07 & PASS & entropic conversion, r -$>$ 1 \\
-f\_NL\^{}local & canonical cuscuton (M10) & -1.25 & -0.07 & PASS & entropic conversion, r -$>$ 1 \\
-f\_NL\^{}local & B1+K (M11) & -1.25 & -0.07 & PASS & entropic conversion, r -$>$ 1 \\
-f\_NL\^{}equil (super-horizon) & DHOST Ia (M9) & 29.92 & +1.19 & PASS &  \\
-f\_NL\^{}equil (super-horizon) & canonical cuscuton (M10) & -2.189 & +0.51 & PASS &  \\
-f\_NL\^{}equil (super-horizon) & B1+K (M11) & -1.975 & +0.51 & PASS &  \\
-N\_eff (Planck 2018) & LQC gamma=0.2375 (M7) & 15.24 & +72.05 & TENSION &  \\
-N\_eff (P-ACT-LB 2025) & LQC gamma=0.2375 (M7) & 15.24 & +95.22 & TENSION &  \\
-N\_eff (Planck 2018) & DHOST Ia (M9) & 3.044 & +0.32 & PASS & Regime B, E\_B = 1e15 GeV, one bounce \\
-N\_eff (P-ACT-LB 2025) & DHOST Ia (M9) & 3.044 & +1.42 & PASS & Regime B, E\_B = 1e15 GeV, one bounce \\
-N\_eff (Planck 2018) & canonical cuscuton (M10) & 3.044 & +0.32 & PASS & Regime B, E\_B = 1e15 GeV, one bounce \\
-N\_eff (P-ACT-LB 2025) & canonical cuscuton (M10) & 3.044 & +1.42 & PASS & Regime B, E\_B = 1e15 GeV, one bounce \\
-N\_eff (Planck 2018) & B1+K (M11) & 3.044 & +0.32 & PASS & Regime B, E\_B = 1e15 GeV, one bounce \\
-N\_eff (P-ACT-LB 2025) & B1+K (M11) & 3.044 & +1.42 & PASS & Regime B, E\_B = 1e15 GeV, one bounce \\
-PPN gamma - 1 & B1+K (M11) & 0 & -0.91 & PASS & deviation $<$= mu\^{}2(t0) = 10\^{}-6.678e+106 \\
-PPN beta - 1 & B1+K (M11) & 0 & +0.53 & PASS & deviation $<$= mu\^{}2(t0) \\
-WEP eta & B1+K (M11) & 0 & +0.55 & PASS & minimal matter coupling: eta = 0 identically \\
+$n_{s}$ (P-ACT-LB) & B1+K (M11) & \mbox{0.9743} & \mbox{-0.00} & FIT & $\kappa$ fitted: input, not a prediction \\
+$n_{s}$ (Planck 2018) & B1+K (M11) & \mbox{0.9649} & \mbox{-0.00} & FIT & $\kappa$ fitted: input, not a prediction \\
+$\alpha_{s}$ (P-ACT-LB) & B1+K (M11) & \mbox{0} & \mbox{-1.19} & PASS & exact power law in the entropic module \\
+$\alpha_{s}$ (Planck 2018) & B1+K (M11) & \mbox{0} & \mbox{+0.67} & PASS & exact power law in the entropic module \\
+$f_{\mathrm{NL}}^{\mathrm{local}}$ & DHOST Ia (M8/\allowbreak{}M9) & \mbox{-1.25} & \mbox{-0.07} & PASS & entropic conversion, r $\to$ 1 \\
+$f_{\mathrm{NL}}^{\mathrm{local}}$ & canonical cuscuton (M10) & \mbox{-1.25} & \mbox{-0.07} & PASS & entropic conversion, r $\to$ 1 \\
+$f_{\mathrm{NL}}^{\mathrm{local}}$ & B1+K (M11) & \mbox{-1.25} & \mbox{-0.07} & PASS & entropic conversion, r $\to$ 1 \\
+$f_{\mathrm{NL}}^{\mathrm{equil}}$ (super-horizon) & DHOST Ia (M9) & \mbox{29.92} & \mbox{+1.19} & PASS &  \\
+$f_{\mathrm{NL}}^{\mathrm{equil}}$ (super-horizon) & canonical cuscuton (M10) & \mbox{-2.189} & \mbox{+0.51} & PASS &  \\
+$f_{\mathrm{NL}}^{\mathrm{equil}}$ (super-horizon) & B1+K (M11) & \mbox{-1.975} & \mbox{+0.51} & PASS &  \\
+$N_{\mathrm{eff}}$ (Planck 2018) & LQC $\gamma$=0.2375 (M7) & \mbox{15.24} & \mbox{+72.05} & FALSIFIED &  \\
+$N_{\mathrm{eff}}$ (P-ACT-LB 2025) & LQC $\gamma$=0.2375 (M7) & \mbox{15.24} & \mbox{+95.22} & FALSIFIED &  \\
+$N_{\mathrm{eff}}$ (Planck 2018) & DHOST Ia (M9) & \mbox{3.044} & \mbox{+0.32} & PASS & Regime B, $E_{B}$ = $10^{15}$ GeV, one bounce \\
+$N_{\mathrm{eff}}$ (P-ACT-LB 2025) & DHOST Ia (M9) & \mbox{3.044} & \mbox{+1.42} & PASS & Regime B, $E_{B}$ = $10^{15}$ GeV, one bounce \\
+$N_{\mathrm{eff}}$ (Planck 2018) & canonical cuscuton (M10) & \mbox{3.044} & \mbox{+0.32} & PASS & Regime B, $E_{B}$ = $10^{15}$ GeV, one bounce \\
+$N_{\mathrm{eff}}$ (P-ACT-LB 2025) & canonical cuscuton (M10) & \mbox{3.044} & \mbox{+1.42} & PASS & Regime B, $E_{B}$ = $10^{15}$ GeV, one bounce \\
+$N_{\mathrm{eff}}$ (Planck 2018) & B1+K (M11) & \mbox{3.044} & \mbox{+0.32} & PASS & Regime B, $E_{B}$ = $10^{15}$ GeV, one bounce \\
+$N_{\mathrm{eff}}$ (P-ACT-LB 2025) & B1+K (M11) & \mbox{3.044} & \mbox{+1.42} & PASS & Regime B, $E_{B}$ = $10^{15}$ GeV, one bounce \\
+PPN $\gamma$ - 1 & B1+K (M11) & \mbox{0} & \mbox{-0.91} & PASS & deviation $\le$ $\mu^{2}$(t0) = $10^{-6.678\times10^{106}}$ \\
+PPN $\beta$ - 1 & B1+K (M11) & \mbox{0} & \mbox{+0.53} & PASS & deviation $\le$ $\mu^{2}$(t0) \\
+WEP $\eta$ & B1+K (M11) & \mbox{0} & \mbox{+0.55} & PASS & minimal matter coupling: $\eta$ = 0 identically \\
 \hline
 \end{longtable}
 }
 
-The values $n_s=0.9743$ and $0.9649$ are inputs ($\kappa_\chi$ is fitted) and are marked FIT; they are not predictions. The PPN and WEP rows carry $z=0$ because the deviations are bounded by $\mu^2(t_0)$, of order $10^{-6.7\times10^{106}}$, and matter is minimally coupled. $N_{\rm eff}$ for the sub-Planckian cyclic construction is $3.044$ plus a negligible $\Delta N_{\rm eff}=2.2\times10^{-13}$.
+The values $n_s=0.9743$ and $0.9649$ are inputs ($\kappa_\chi$ is fitted) and are marked FIT; they are not predictions. The PPN and WEP rows predict $0$ (the GR value), because the deviations are bounded by $\mu^2(t_0)$, of order $10^{-6.7\times10^{106}}$, and matter is minimally coupled; against the measured central values this gives $z=-0.91$, $z=0.53$ and $z=0.55$ for $\gamma-1$, $\beta-1$ and $\eta$. $N_{\rm eff}$ for the sub-Planckian cyclic construction is $3.044$ plus a negligible $\Delta N_{\rm eff}=2.2\times10^{-13}$.
 
 \begin{figure*}[t]
 \centering
@@ -360,23 +370,23 @@ Planck-scale polymer bounces are excluded by the BBN budget and back-reaction, a
 
 \textbf{M11 specification criteria.}
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.323\textwidth}>{\raggedright\arraybackslash}p{0.323\textwidth}>{\raggedright\arraybackslash}p{0.323\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1362\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.6578\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1760\textwidth-5pt\relax}}
 \hline
 \textbf{\#} & \textbf{Criterion (specification)} & \textbf{Result} \\ \hline
 \endhead
-1 & subluminal & PASS \\
-2 & ghost free & PASS \\
-3 & gradient stable & PASS \\
-4 & positive cs2 & PASS \\
-5 & no gamma crossing & PASS \\
-6 & zero extra dof & PASS \\
-7 & cT one & PASS \\
-8 & S3 S4 regular & PASS \\
-9 & matter regular & PASS \\
-10 & fNL planck & PASS \\
-11 & plugin & PASS \\
-12 & EB window & PASS \\
+\mbox{1} & subluminal & PASS \\
+\mbox{2} & ghost free & PASS \\
+\mbox{3} & gradient stable & PASS \\
+\mbox{4} & positive cs2 & PASS \\
+\mbox{5} & no $\gamma$ crossing & PASS \\
+\mbox{6} & zero extra dof & PASS \\
+\mbox{7} & cT one & PASS \\
+\mbox{8} & S3 S4 regular & PASS \\
+\mbox{9} & matter regular & PASS \\
+\mbox{10} & fNL planck & PASS \\
+\mbox{11} & plugin & PASS \\
+\mbox{12} & EB window & PASS \\
 \hline
 \end{longtable}
 }
@@ -385,144 +395,155 @@ Planck-scale polymer bounces are excluded by the BBN budget and back-reaction, a
 
 \textbf{Cross-mission consistency.} The following shared quantities were checked across missions (all within the stated tolerance; the tolerance is exact identity for quantities computed from the same module):
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.242\textwidth}>{\raggedright\arraybackslash}p{0.242\textwidth}>{\raggedright\arraybackslash}p{0.242\textwidth}>{\raggedright\arraybackslash}p{0.242\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3578\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4490\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0925\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0857\textwidth-5pt\relax}}
 \hline
 \textbf{Quantity checked across missions} & \textbf{Values} & \textbf{max rel. diff.} & \textbf{tol.} \\ \hline
 \endhead
-benchmark table vs M7 constants: n\_s (Planck) & bench=0.9649; M7=0.9649 & 0.0e+00 & 1e-12 \\
-benchmark table vs M7 constants: N\_eff (Planck) & bench=2.99; M7=2.99 & 0.0e+00 & 1e-12 \\
-benchmark table vs M7 constants: N\_eff (P-ACT-LB) & bench=2.86; M7=2.86 & 0.0e+00 & 1e-12 \\
-benchmark table vs M7 constants: Delta N\_eff (BBN) & bench=0.22; M7=0.22 & 0.0e+00 & 1e-12 \\
-I\_3 (tensor spectrum integral) & M9=0.030060349; M10=0.030060349; M11=0.030060349 & 0.0e+00 & 1e-12 \\
-I\_3 grid 60 vs 120 (M9) & 60=0.030060349; 120=0.030058578 & 5.9e-05 & 1e-03 \\
-Omega\_GW h\^{}2 (one bounce, E\_B=1e+14) & M9=2.7611558e-23; M10=2.7611558e-23; M11=2.7611558e-23 & 0.0e+00 & 1e-12 \\
-Delta N\_cyc (E\_B=1e+14) & M9=56.591987; M10=56.591987; M11=56.591987 & 0.0e+00 & 1e-12 \\
-lambda\_past (E\_B=1e+14) & M9=1.9232999e+48; M10=1.9232999e+48; M11=1.9232999e+48 & 0.0e+00 & 1e-12 \\
-T\_rh (E\_B=1e+14) & M9=1.5e+11; M10=1.5e+11; M11=1.5e+11 & 0.0e+00 & 1e-12 \\
-Omega\_GW h\^{}2 (one bounce, E\_B=1e+15) & M9=1.2574985e-18; M10=1.2574985e-18; M11=1.2574985e-18 & 0.0e+00 & 1e-12 \\
-Delta N\_cyc (E\_B=1e+15) & M9=57.917605; M10=57.917605; M11=57.917605 & 0.0e+00 & 1e-12 \\
-lambda\_past (E\_B=1e+15) & M9=1.2875245e+49; M10=1.2875245e+49; M11=1.2875245e+49 & 0.0e+00 & 1e-12 \\
-T\_rh (E\_B=1e+15) & M9=4.9917477e+12; M10=4.9917477e+12; M11=4.9917477e+12 & 0.0e+00 & 1e-12 \\
-f\_NL\^{}local (entropic conversion, r -$>$ 1) & M8=-1.25; M10=-1.25; M11=-1.25 & 0.0e+00 & 1e-12 \\
-n\_s after the bounce (target 0.9743) & M10=0.97429707; M11=0.97429707 & 0.0e+00 & 1e-12 \\
-n\_s after the bounce (target 0.9649) & M10=0.96489707; M11=0.96489707 & 0.0e+00 & 1e-12 \\
-n\_s after the bounce (target 0.9743), M8 vs M10 (different \ldots{} & M8=0.97429833; M10=0.97429707 & 1.3e-06 & 1e-05 \\
-relic tensor ratio r (M9 vs M11) & M9=5.1411004e-62; M11=5.1411004e-62 & 0.0e+00 & 1e-12 \\
-E\_B,max (M8) as used by M9 & M8=1.4363927e+15; M9=1.4363927e+15 & 0.0e+00 & 1e-12 \\
-M\_Pl,red [GeV] & M7=2.4353232e+18; M8=2.4353232e+18; M10=2.4353232e+18; M11=2.4353232e+18 & 0.0e+00 & 1e-12 \\
-exact LQC GW: Omega\_GW h\^{}2 gamma=0.2375 (M7 part1 vs part5) & part1=6.8293271e-05; part5=6.8293271e-05 & 0.0e+00 & 1e-12 \\
-sharp-cutoff Omega\_GW h\^{}2 gamma=0.2375: M6 vs M7 & M6=1.4681117e-06; M7=1.4681117e-06 & 0.0e+00 & 1e-06 \\
-c\_s\^{}2 max M10 grid 1x vs 2x & 1x=3.1029051; 2x=3.1029097 & 1.5e-06 & 1e-03 \\
+benchmark table vs M7 constants: $n_{s}$ (Planck) & bench=0.9649; M7=0.9649 & \mbox{0} & \mbox{$10^{-12}$} \\
+benchmark table vs M7 constants: $N_{\mathrm{eff}}$ (Planck) & bench=2.99; M7=2.99 & \mbox{0} & \mbox{$10^{-12}$} \\
+benchmark table vs M7 constants: $N_{\mathrm{eff}}$ (P-ACT-LB) & bench=2.86; M7=2.86 & \mbox{0} & \mbox{$10^{-12}$} \\
+benchmark table vs M7 constants: $\Delta$ $N_{\mathrm{eff}}$ (BBN) & bench=0.22; M7=0.22 & \mbox{0} & \mbox{$10^{-12}$} \\
+$I_{3}$ (tensor spectrum integral) & M9=0.030060349; M10=0.030060349; M11=0.030060349 & \mbox{0} & \mbox{$10^{-12}$} \\
+$I_{3}$ grid 60 vs 120 (M9) & 60=0.030060349; 120=0.030058578 & \mbox{$5.9{\times}10^{-5}$} & \mbox{$10^{-3}$} \\
+$\Omega_{\mathrm{GW}}$ $h^{2}$ (one bounce, $E_{B}$=$10^{14}$) & M9=$2.7611558{\times}10^{-23}$; M10=$2.7611558{\times}10^{-23}$; M11=$2.7611558{\times}10^{-23}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$\Delta$ $N_{\mathrm{cyc}}$ ($E_{B}$=$10^{14}$) & M9=56.591987; M10=56.591987; M11=56.591987 & \mbox{0} & \mbox{$10^{-12}$} \\
+$\lambda_{\mathrm{past}}$ ($E_{B}$=$10^{14}$) & M9=$1.9232999{\times}10^{48}$; M10=$1.9232999{\times}10^{48}$; M11=$1.9232999{\times}10^{48}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$T_{\mathrm{rh}}$ ($E_{B}$=$10^{14}$) & M9=$1.5{\times}10^{11}$; M10=$1.5{\times}10^{11}$; M11=$1.5{\times}10^{11}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$\Omega_{\mathrm{GW}}$ $h^{2}$ (one bounce, $E_{B}$=$10^{15}$) & M9=$1.2574985{\times}10^{-18}$; M10=$1.2574985{\times}10^{-18}$; M11=$1.2574985{\times}10^{-18}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$\Delta$ $N_{\mathrm{cyc}}$ ($E_{B}$=$10^{15}$) & M9=57.917605; M10=57.917605; M11=57.917605 & \mbox{0} & \mbox{$10^{-12}$} \\
+$\lambda_{\mathrm{past}}$ ($E_{B}$=$10^{15}$) & M9=$1.2875245{\times}10^{49}$; M10=$1.2875245{\times}10^{49}$; M11=$1.2875245{\times}10^{49}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$T_{\mathrm{rh}}$ ($E_{B}$=$10^{15}$) & M9=$4.9917477{\times}10^{12}$; M10=$4.9917477{\times}10^{12}$; M11=$4.9917477{\times}10^{12}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$f_{\mathrm{NL}}^{\mathrm{local}}$ (entropic conversion, r $\to$ 1) & M8=-1.25; M10=-1.25; M11=-1.25 & \mbox{0} & \mbox{$10^{-12}$} \\
+$n_{s}$ after the bounce (target 0.9743) & M10=0.97429707; M11=0.97429707 & \mbox{0} & \mbox{$10^{-12}$} \\
+$n_{s}$ after the bounce (target 0.9649) & M10=0.96489707; M11=0.96489707 & \mbox{0} & \mbox{$10^{-12}$} \\
+$n_{s}$ after the bounce (target 0.9743), M8 vs M10 (different mode grids) & M8=0.97429833; M10=0.97429707 & \mbox{$1.3{\times}10^{-6}$} & \mbox{$10^{-5}$} \\
+relic tensor ratio r (M9 vs M11) & M9=$5.1411004{\times}10^{-62}$; M11=$5.1411004{\times}10^{-62}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$E_{B,\mathrm{max}}$ (M8) as used by M9 & M8=$1.4363927{\times}10^{15}$; M9=$1.4363927{\times}10^{15}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+$M_{\mathrm{Pl},\mathrm{red}}$ [GeV] & M7=$2.4353232{\times}10^{18}$; M8=$2.4353232{\times}10^{18}$; M10=$2.4353232{\times}10^{18}$; M11=$2.4353232{\times}10^{18}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+exact LQC GW: $\Omega_{\mathrm{GW}}$ $h^{2}$ $\gamma$=0.2375 (M7 part1 vs part5) & part1=$6.8293271{\times}10^{-5}$; part5=$6.8293271{\times}10^{-5}$ & \mbox{0} & \mbox{$10^{-12}$} \\
+sharp-cutoff $\Omega_{\mathrm{GW}}$ $h^{2}$ $\gamma$=0.2375: M6 vs M7 & M6=$1.4681117{\times}10^{-6}$; M7=$1.4681117{\times}10^{-6}$ & \mbox{0} & \mbox{$10^{-6}$} \\
+$c_{s}^{2}$ max M10 grid 1x vs 2x & 1x=3.1029051; 2x=3.1029097 & \mbox{$1.5{\times}10^{-6}$} & \mbox{$10^{-3}$} \\
 \hline
 \end{longtable}
 }
 
 \textbf{Lambda windows (M10 against M11).}
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.0998\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1759\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1759\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1377\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1426\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1182\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1199\textwidth-5pt\relax}}
 \hline
-\textbf{E\_B [GeV]} & \textbf{Lambda\_min M10 [GeV]} & \textbf{Lambda\_min M11 [GeV]} & \textbf{T\_b [GeV]} & \textbf{T\_b/Lambda\_min (M11)} & \textbf{min L3/H\_B (M10)} & \textbf{min L3/H\_B (M11)} \\ \hline
+\textbf{$E_{B}$ [GeV]} & \textbf{$\Lambda_{\mathrm{min}}$ M10 [GeV]} & \textbf{$\Lambda_{\mathrm{min}}$ M11 [GeV]} & \textbf{$T_{b}$ [GeV]} & \textbf{$T_{b}$/$\Lambda_{\mathrm{min}}$ (M11)} & \textbf{min L3/$H_{B}$ (M10)} & \textbf{min L3/$H_{B}$ (M11)} \\ \hline
 \endhead
-1e+11 & 1.492e+07 & 1.668e+07 & 4.108e+10 & 2462.28 & 3146.81 & 3518.54 \\
-1e+12 & 4.718e+08 & 5.276e+08 & 4.108e+11 & 778.64 & 995.11 & 1112.66 \\
-1e+13 & 1.492e+10 & 1.668e+10 & 4.108e+12 & 246.23 & 314.68 & 351.85 \\
-1e+14 & 4.718e+11 & 5.276e+11 & 4.108e+13 & 77.86 & 99.51 & 111.27 \\
-1e+15 & 1.492e+13 & 1.668e+13 & 4.108e+14 & 24.62 & 31.47 & 35.19 \\
-1e+16 & 4.718e+14 & 5.275e+14 & 4.108e+15 & 7.79 & 9.95 & 11.13 \\
-1e+17 & 1.370e+16 & 1.492e+16 & 4.108e+16 & 2.75 & 3.15 & 3.52 \\
+\mbox{$10^{11}$} & \mbox{$1.492{\times}10^{7}$} & \mbox{$1.668{\times}10^{7}$} & \mbox{$4.108{\times}10^{10}$} & \mbox{2462.28} & \mbox{3146.81} & \mbox{3518.54} \\
+\mbox{$10^{12}$} & \mbox{$4.718{\times}10^{8}$} & \mbox{$5.276{\times}10^{8}$} & \mbox{$4.108{\times}10^{11}$} & \mbox{778.64} & \mbox{995.11} & \mbox{1112.66} \\
+\mbox{$10^{13}$} & \mbox{$1.492{\times}10^{10}$} & \mbox{$1.668{\times}10^{10}$} & \mbox{$4.108{\times}10^{12}$} & \mbox{246.23} & \mbox{314.68} & \mbox{351.85} \\
+\mbox{$10^{14}$} & \mbox{$4.718{\times}10^{11}$} & \mbox{$5.276{\times}10^{11}$} & \mbox{$4.108{\times}10^{13}$} & \mbox{77.86} & \mbox{99.51} & \mbox{111.27} \\
+\mbox{$10^{15}$} & \mbox{$1.492{\times}10^{13}$} & \mbox{$1.668{\times}10^{13}$} & \mbox{$4.108{\times}10^{14}$} & \mbox{24.62} & \mbox{31.47} & \mbox{35.19} \\
+\mbox{$10^{16}$} & \mbox{$4.718{\times}10^{14}$} & \mbox{$5.275{\times}10^{14}$} & \mbox{$4.108{\times}10^{15}$} & \mbox{7.79} & \mbox{9.95} & \mbox{11.13} \\
+\mbox{$10^{17}$} & \mbox{$1.370{\times}10^{16}$} & \mbox{$1.492{\times}10^{16}$} & \mbox{$4.108{\times}10^{16}$} & \mbox{2.75} & \mbox{3.15} & \mbox{3.52} \\
 \hline
 \end{longtable}
 }
 
 \textbf{B2 exact-jet scan per background.}
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}>{\raggedright\arraybackslash}p{0.139\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1999\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0806\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0806\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0904\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1003\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1925\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2407\textwidth-5pt\relax}}
 \hline
-\textbf{Exact background (seed)} & \textbf{P-dot} & \textbf{H-dot} & \textbf{points} & \textbf{healthy} & \textbf{healthy and subluminal} & \textbf{min c\_s\^{}2(UV) over healthy} \\ \hline
+\textbf{Exact background (seed)} & \textbf{$\dot P$} & \textbf{$\dot H$} & \textbf{points} & \textbf{healthy} & \textbf{healthy and subluminal} & \textbf{min $c_{s}^{2}$(UV) over healthy} \\ \hline
 \endhead
-1 & 4/7 & 1/16 & 642 & 31 & 0 & 2.0151 \\
-2 & 2/3 & 9/10 & 642 & 154 & 0 & 3.0317 \\
-3 & 5/7 & 1/4 & 642 & 87 & 0 & 2.0879 \\
-4 & 1 & 9/14 & 642 & 96 & 0 & 2.1647 \\
+\mbox{1} & 4/7 & 1/16 & \mbox{642} & \mbox{31} & \mbox{0} & \mbox{2.0151} \\
+\mbox{2} & 2/3 & 9/10 & \mbox{642} & \mbox{154} & \mbox{0} & \mbox{3.0317} \\
+\mbox{3} & 5/7 & 1/4 & \mbox{642} & \mbox{87} & \mbox{0} & \mbox{2.0879} \\
+\mbox{4} & \mbox{1} & 9/14 & \mbox{642} & \mbox{96} & \mbox{0} & \mbox{2.1647} \\
 \hline
 \end{longtable}
 }
 
 \textbf{M11 convergence table (DOP853 against Radau, 1x against 2x, 50-digit finite differences).}
 
-{\scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}>{\raggedright\arraybackslash}p{0.194\textwidth}}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3487\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1673\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1129\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1129\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2432\textwidth-5pt\relax}}
 \hline
 \textbf{Item} & \textbf{a} & \textbf{b} & \textbf{rel.} & \textbf{Note} \\ \hline
 \endhead
-covariant -$>$ ADM full Lagrangian (40 digits, 4 points) & 1.378e-40 &  & 1.378e-40 &  \\
-background residuals (40 digits, incl. Hdot = 0 roots) & 3.514e-41 &  & 3.514e-41 & $<$ 1e-38 required \\
-S2: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula & 35.06 & 35.06 & 1.469e-20 & h = 1e-06, 192 nodes; single h: 1.3e-10 \\
-S3: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula & -362.9 & -362.9 & 5.476e-17 & h = 1e-06, 192 nodes; single h: 6.0e-09 \\
-S4: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula & 9.247e+04 & 9.247e+04 & 3.022e-16 & h = 1e-06, 192 nodes; single h: 2.0e-08 \\
-S4 FD with 2x time nodes & 9.247e+04 & 9.247e+04 & 3.022e-16 & 384 nodes \\
-Ward identity (zeta = const) & 3.998e-10 &  & 3.998e-10 & FD in t (h = 1e-5) \\
-S2 scan: max c\_s\^{}2, 1x vs 2x grid & 1 & 1 & 0 &  \\
-S2 scan: min G\_S, 1x vs 2x grid & 2.689 & 2.689 & 3.165e-06 &  \\
-E\_B,max\^{}(3): 1x vs 2x (t, E) grid & 1.238e+16 & 1.238e+16 & 0 &  \\
-E\_B,max\^{}(4): 1x vs 2x (t, E) grid & 1.317e+16 & 1.317e+16 & 0 &  \\
-f\_NL (equil, kappa = 1, t\_e = 20): DOP853 vs Radau & -357.8 & -357.8 & 6.424e-12 &  \\
-f\_NL (kappa = 1): 1x vs 2x quadrature & -357.8 & -357.8 & 2.448e-07 &  \\
-f\_NL (kappa = 1): mode rtol 1e-12 vs 1e-13 & -357.8 & -357.8 & 6.632e-13 &  \\
-f\_NL (equil, kappa = 0.003, t\_e = 20): DOP853 vs Radau & -1.461 & -1.461 & 5.667e-12 &  \\
-f\_NL (kappa = 0.003): 1x vs 2x quadrature & -1.461 & -1.461 & 9.537e-11 &  \\
-f\_NL (kappa = 0.003): mode rtol 1e-12 vs 1e-13 & -1.461 & -1.461 & 5.621e-12 &  \\
-matter Delta (m=2,k=1) DOP853 vs Radau &  &  & 1.025e-11 &  \\
-matter Delta (m=8,k=1) DOP853 vs Radau &  &  & 7.945e-11 &  \\
-matter Delta (m=2,k=0.01) DOP853 vs Radau &  &  & 1.881e-12 &  \\
-matter Delta (m=8,k=0.01) DOP853 vs Radau &  &  & 1.461e-10 &  \\
-matter Delta (m=2, k=1): source grid 40001 vs 80001 & -116.2 & -116.2 & 2.302e-12 &  \\
-chi n\_s (target 0.9743): DOP853 vs Radau & 0.9743 & 0.9743 & 8.952e-11 &  \\
-chi n\_s (target 0.9649): DOP853 vs Radau & 0.9649 & 0.9649 & 9.212e-09 &  \\
-zeta transfer T (k = 0.001): DOP853 vs Radau & 0.9996 & 0.9996 & 1.248e-13 & Wronskian 8.9e-16 \\
-zeta transfer T (k = 0.01): DOP853 vs Radau & 0.9565 & 0.9565 & 1.632e-13 & Wronskian 1.1e-15 \\
-zeta transfer T (k = 0.1): DOP853 vs Radau & -1.997 & -1.997 & 1.31e-13 & Wronskian 3.3e-14 \\
-I3 = int k\^{}3 n dk: 60 vs 120 k-points & 0.03006 & 0.03006 & 5.892e-05 &  \\
-tensor n\_k (k = 0.01): DOP853 vs Radau & 3.128 & 3.128 & 4.446e-10 &  \\
-tensor n\_k (k = 0.3): DOP853 vs Radau & 0.6129 & 0.6129 & 8.018e-12 &  \\
-tensor n\_k (k = 1): DOP853 vs Radau & 0.01466 & 0.01466 & 2.755e-11 &  \\
-tensor n\_k (k = 3): DOP853 vs Radau & 1.217e-06 & 1.217e-06 & 7.328e-09 &  \\
-cycles E\_B=1e+14: dN\_cyc DOP853 vs Radau & 56.59 & 56.59 & 1.796e-11 &  \\
-cycles E\_B=1e+14: dN\_cyc rtol 1e-12 vs 1e-13 & 56.59 & 56.59 & 1.577e-11 &  \\
-cycles E\_B=1e+14: Hamiltonian constraint max (outer) & 6.714e-12 &  & 6.714e-12 & $<$ 1e-11 required \\
-cycles E\_B=1e+15: dN\_cyc DOP853 vs Radau & 57.92 & 57.92 & 3.607e-11 &  \\
-cycles E\_B=1e+15: dN\_cyc rtol 1e-12 vs 1e-13 & 57.92 & 57.92 & 3.28e-11 &  \\
-cycles E\_B=1e+15: Hamiltonian constraint max (outer) & 7.539e-12 &  & 7.539e-12 & $<$ 1e-11 required \\
-plug-in E\_B=1e+14: Delta ln a DOP853 vs Radau (20 cycles) &  &  & 8.66e-14 &  \\
-plug-in E\_B=1e+14: Hamiltonian constraint max (module, DOP853 rtol 1e-14) & 2.789e-12 &  & 2.789e-12 & $<$ 1e-11 required \\
-plug-in E\_B=1e+14: Hamiltonian constraint max (module, Radau rtol 5e-14) & 6.769e-14 &  & 6.769e-14 & $<$ 1e-11 required \\
-plug-in E\_B=1e+15: Delta ln a DOP853 vs Radau (20 cycles) &  &  & 3.366e-13 &  \\
-plug-in E\_B=1e+15: Hamiltonian constraint max (module, DOP853 rtol 1e-14) & 3.377e-12 &  & 3.377e-12 & $<$ 1e-11 required \\
-plug-in E\_B=1e+15: Hamiltonian constraint max (module, Radau rtol 5e-14) & 6.769e-14 &  & 6.769e-14 & $<$ 1e-11 required \\
-s2: GR-tail 1 - c\_s\^{}2 at 50 digits (400 unresolved grid points) & 2.60405309674\ldots{} &  &  & (1 - c\_s\^{}2)/(1 - c\_Phi\^{}2) in [0.9999999538066766,\ldots{} \\
-s2\_2x: GR-tail 1 - c\_s\^{}2 at 50 digits (400 unresolved grid points) & 2.60405309674\ldots{} &  &  & (1 - c\_s\^{}2)/(1 - c\_Phi\^{}2) in [0.9999999624529632,\ldots{} \\
-S2 scan: max c\_s\^{}2 over $\mid$t$\mid$ $<$= 6, 1x vs 2x & 0.9999 & 0.9999 & 0 &  \\
+covariant $\to$ ADM full Lagrangian (40 digits, 4 points) & \mbox{$1.378{\times}10^{-40}$} &  & \mbox{$1.378{\times}10^{-40}$} &  \\
+background residuals (40 digits, incl. $\dot H$ = 0 roots) & \mbox{$3.514{\times}10^{-41}$} &  & \mbox{$3.514{\times}10^{-41}$} & $<$ $10^{-38}$ required \\
+S2: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula & \mbox{35.06} & \mbox{35.06} & \mbox{$1.469{\times}10^{-20}$} & h = $10^{-6}$, 192 nodes; single h: $1.3{\times}10^{-10}$ \\
+S3: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula & \mbox{-362.9} & \mbox{-362.9} & \mbox{$5.476{\times}10^{-17}$} & h = $10^{-6}$, 192 nodes; single h: $6.0{\times}10^{-9}$ \\
+S4: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula & \mbox{$9.247{\times}10^{4}$} & \mbox{$9.247{\times}10^{4}$} & \mbox{$3.022{\times}10^{-16}$} & h = $10^{-6}$, 192 nodes; single h: $2.0{\times}10^{-8}$ \\
+S4 FD with 2x time nodes & \mbox{$9.247{\times}10^{4}$} & \mbox{$9.247{\times}10^{4}$} & \mbox{$3.022{\times}10^{-16}$} & 384 nodes \\
+Ward identity ($\zeta$ = const) & \mbox{$3.998{\times}10^{-10}$} &  & \mbox{$3.998{\times}10^{-10}$} & FD in t (h = $10^{-5}$) \\
+S2 scan: max $c_{s}^{2}$, 1x vs 2x grid & \mbox{1} & \mbox{1} & \mbox{0} &  \\
+S2 scan: min $G_{S}$, 1x vs 2x grid & \mbox{2.689} & \mbox{2.689} & \mbox{$3.165{\times}10^{-6}$} &  \\
+$E_{B,\mathrm{max}}^{(3)}$: 1x vs 2x (t, E) grid & \mbox{$1.238{\times}10^{16}$} & \mbox{$1.238{\times}10^{16}$} & \mbox{0} &  \\
+$E_{B,\mathrm{max}}^{(4)}$: 1x vs 2x (t, E) grid & \mbox{$1.317{\times}10^{16}$} & \mbox{$1.317{\times}10^{16}$} & \mbox{0} &  \\
+$f_{\mathrm{NL}}$ (equil, $\kappa$ = 1, $t_{e}$ = 20): DOP853 vs Radau & \mbox{-357.8} & \mbox{-357.8} & \mbox{$6.424{\times}10^{-12}$} &  \\
+$f_{\mathrm{NL}}$ ($\kappa$ = 1): 1x vs 2x quadrature & \mbox{-357.8} & \mbox{-357.8} & \mbox{$2.448{\times}10^{-7}$} &  \\
+$f_{\mathrm{NL}}$ ($\kappa$ = 1): mode rtol $10^{-12}$ vs $10^{-13}$ & \mbox{-357.8} & \mbox{-357.8} & \mbox{$6.632{\times}10^{-13}$} &  \\
+$f_{\mathrm{NL}}$ (equil, $\kappa$ = 0.003, $t_{e}$ = 20): DOP853 vs Radau & \mbox{-1.461} & \mbox{-1.461} & \mbox{$5.667{\times}10^{-12}$} &  \\
+$f_{\mathrm{NL}}$ ($\kappa$ = 0.003): 1x vs 2x quadrature & \mbox{-1.461} & \mbox{-1.461} & \mbox{$9.537{\times}10^{-11}$} &  \\
+$f_{\mathrm{NL}}$ ($\kappa$ = 0.003): mode rtol $10^{-12}$ vs $10^{-13}$ & \mbox{-1.461} & \mbox{-1.461} & \mbox{$5.621{\times}10^{-12}$} &  \\
+matter $\Delta$ (m=2,k=1) DOP853 vs Radau &  &  & \mbox{$1.025{\times}10^{-11}$} &  \\
+matter $\Delta$ (m=8,k=1) DOP853 vs Radau &  &  & \mbox{$7.945{\times}10^{-11}$} &  \\
+matter $\Delta$ (m=2,k=0.01) DOP853 vs Radau &  &  & \mbox{$1.881{\times}10^{-12}$} &  \\
+matter $\Delta$ (m=8,k=0.01) DOP853 vs Radau &  &  & \mbox{$1.461{\times}10^{-10}$} &  \\
+matter $\Delta$ (m=2, k=1): source grid 40001 vs 80001 & \mbox{-116.2} & \mbox{-116.2} & \mbox{$2.302{\times}10^{-12}$} &  \\
+$\chi$ $n_{s}$ (target 0.9743): DOP853 vs Radau & \mbox{0.9743} & \mbox{0.9743} & \mbox{$8.952{\times}10^{-11}$} &  \\
+$\chi$ $n_{s}$ (target 0.9649): DOP853 vs Radau & \mbox{0.9649} & \mbox{0.9649} & \mbox{$9.212{\times}10^{-9}$} &  \\
+$\zeta$ transfer T (k = 0.001): DOP853 vs Radau & \mbox{0.9996} & \mbox{0.9996} & \mbox{$1.248{\times}10^{-13}$} & Wronskian $8.9{\times}10^{-16}$ \\
+$\zeta$ transfer T (k = 0.01): DOP853 vs Radau & \mbox{0.9565} & \mbox{0.9565} & \mbox{$1.632{\times}10^{-13}$} & Wronskian $1.1{\times}10^{-15}$ \\
+$\zeta$ transfer T (k = 0.1): DOP853 vs Radau & \mbox{-1.997} & \mbox{-1.997} & \mbox{$1.31{\times}10^{-13}$} & Wronskian $3.3{\times}10^{-14}$ \\
+I3 = int $k^{3}$ n dk: 60 vs 120 k-points & \mbox{0.03006} & \mbox{0.03006} & \mbox{$5.892{\times}10^{-5}$} &  \\
+tensor $n_{k}$ (k = 0.01): DOP853 vs Radau & \mbox{3.128} & \mbox{3.128} & \mbox{$4.446{\times}10^{-10}$} &  \\
+tensor $n_{k}$ (k = 0.3): DOP853 vs Radau & \mbox{0.6129} & \mbox{0.6129} & \mbox{$8.018{\times}10^{-12}$} &  \\
+tensor $n_{k}$ (k = 1): DOP853 vs Radau & \mbox{0.01466} & \mbox{0.01466} & \mbox{$2.755{\times}10^{-11}$} &  \\
+tensor $n_{k}$ (k = 3): DOP853 vs Radau & \mbox{$1.217{\times}10^{-6}$} & \mbox{$1.217{\times}10^{-6}$} & \mbox{$7.328{\times}10^{-9}$} &  \\
+cycles $E_{B}$=$10^{14}$: $\mathrm{d}N_{\mathrm{cyc}}$ DOP853 vs Radau & \mbox{56.59} & \mbox{56.59} & \mbox{$1.796{\times}10^{-11}$} &  \\
+cycles $E_{B}$=$10^{14}$: $\mathrm{d}N_{\mathrm{cyc}}$ rtol $10^{-12}$ vs $10^{-13}$ & \mbox{56.59} & \mbox{56.59} & \mbox{$1.577{\times}10^{-11}$} &  \\
+cycles $E_{B}$=$10^{14}$: Hamiltonian constraint max (outer) & \mbox{$6.714{\times}10^{-12}$} &  & \mbox{$6.714{\times}10^{-12}$} & $<$ $10^{-11}$ required \\
+cycles $E_{B}$=$10^{15}$: $\mathrm{d}N_{\mathrm{cyc}}$ DOP853 vs Radau & \mbox{57.92} & \mbox{57.92} & \mbox{$3.607{\times}10^{-11}$} &  \\
+cycles $E_{B}$=$10^{15}$: $\mathrm{d}N_{\mathrm{cyc}}$ rtol $10^{-12}$ vs $10^{-13}$ & \mbox{57.92} & \mbox{57.92} & \mbox{$3.28{\times}10^{-11}$} &  \\
+cycles $E_{B}$=$10^{15}$: Hamiltonian constraint max (outer) & \mbox{$7.539{\times}10^{-12}$} &  & \mbox{$7.539{\times}10^{-12}$} & $<$ $10^{-11}$ required \\
+plug-in $E_{B}$=$10^{14}$: $\Delta$ ln a DOP853 vs Radau (20 cycles) &  &  & \mbox{$8.66{\times}10^{-14}$} &  \\
+plug-in $E_{B}$=$10^{14}$: Hamiltonian constraint max (module, DOP853 rtol $10^{-14}$) & \mbox{$2.789{\times}10^{-12}$} &  & \mbox{$2.789{\times}10^{-12}$} & $<$ $10^{-11}$ required \\
+plug-in $E_{B}$=$10^{14}$: Hamiltonian constraint max (module, Radau rtol $5{\times}10^{-14}$) & \mbox{$6.769{\times}10^{-14}$} &  & \mbox{$6.769{\times}10^{-14}$} & $<$ $10^{-11}$ required \\
+plug-in $E_{B}$=$10^{15}$: $\Delta$ ln a DOP853 vs Radau (20 cycles) &  &  & \mbox{$3.366{\times}10^{-13}$} &  \\
+plug-in $E_{B}$=$10^{15}$: Hamiltonian constraint max (module, DOP853 rtol $10^{-14}$) & \mbox{$3.377{\times}10^{-12}$} &  & \mbox{$3.377{\times}10^{-12}$} & $<$ $10^{-11}$ required \\
+plug-in $E_{B}$=$10^{15}$: Hamiltonian constraint max (module, Radau rtol $5{\times}10^{-14}$) & \mbox{$6.769{\times}10^{-14}$} &  & \mbox{$6.769{\times}10^{-14}$} & $<$ $10^{-11}$ required \\
+s2: GR-tail 1 - $c_{s}^{2}$ at 50 digits (400 unresolved grid points) & $2.60405309674083{\times}10^{-44}$ &  &  & (1 - $c_{s}^{2}$)/\allowbreak{}(1 - $c_{\Phi}^{2}$) in [0.9999999538066766, 1.0000000513184966] \\
+s2\_2x: GR-tail 1 - $c_{s}^{2}$ at 50 digits (400 unresolved grid points) & $2.60405309674083{\times}10^{-44}$ &  &  & (1 - $c_{s}^{2}$)/\allowbreak{}(1 - $c_{\Phi}^{2}$) in [0.9999999624529632, 1.0000000513184966] \\
+S2 scan: max $c_{s}^{2}$ over $\mid$t$\mid$ $\le$ 6, 1x vs 2x & \mbox{0.9999} & \mbox{0.9999} & \mbox{0} &  \\
 \hline
 \end{longtable}
 }
 
 \textbf{Reproducibility.} Everything in this paper is regenerated from the stored results by \texttt{python reproduce\_v1.py --from-cache} (provenance audit, figures, paper build, lint and checksum checks). The numbers come from \texttt{v1\_master\_metrics.json}, assembled by \texttt{verify\_v1\_provenance.py} from \texttt{M6}-\texttt{M11\_results.json} and the benchmark table; SHA-256 sums of the sources are in \texttt{SHA256SUMS.txt}. The mission scripts in \texttt{08\_phase3b\_deep\_dives/} regenerate the JSON files (hours of compute; the M11 pipeline took 5286 s for its slowest block and several parallel resumed runs).
 
-\section{References}
 
-\begin{itemize}
-\item Planck Collaboration (2020), A\&A 641, A6 (arXiv:1807.06209); Planck 2018 IX (arXiv:1905.05697).
-\item ACT DR6 (arXiv:2503.14452, 2503.14454); BICEP/Keck BK18 (arXiv:2110.00483, 2203.16556); NANOGrav 15-yr (arXiv:2306.16219, 2306.17718).
-\item Touboul et al. (MICROSCOPE 2022), arXiv:2209.15487; Bertotti, Iess and Tortora (2003), Nature 425, 374; Abbott et al. (2017), ApJ 848, L13 (GW170817 and GRB 170817A).
-\item Adams, Arkani-Hamed, Dubovsky, Nicolis and Rattazzi (2006), JHEP 10, 014.
-\item Afshordi, Chung and Geshnizjani (2007), Phys. Rev. D 75, 083513 (cuscuton); Iyonaga, Takahashi and Kobayashi (2018), JCAP 12, 002 (extended cuscuton).
-\item Langlois and Noui (2016), JCAP 02, 034 (DHOST); Creminelli, Lewandowski, Tambalo and Vernizzi (2018), JCAP 12, 025.
-\item Borde, Guth and Vilenkin (2003), Phys. Rev. Lett. 90, 151301; Ashtekar and Singh (2011), Class. Quantum Grav. 28, 213001.
-\item Khoury, Ovrut, Steinhardt and Turok (2001), Phys. Rev. D 64, 123522; Steinhardt and Turok (2002), Science 296, 1436.
-\item The cuscuton-bounce construction used as the baseline in M10 follows the cited literature of that mission (Boruah et al.); its bibliographic details, and those of all entries above, should be re-verified before submission.
-\end{itemize}
+\begin{thebibliography}{99}
+\bibitem{planck18} Planck Collaboration (N. Aghanim et al.), Planck 2018 results. VI. Cosmological parameters, Astron. Astrophys. 641, A6 (2020), arXiv:1807.06209.
+\bibitem{planckng} Planck Collaboration (Y. Akrami et al.), Planck 2018 results. IX. Constraints on primordial non-Gaussianity, Astron. Astrophys. 641, A9 (2020), arXiv:1905.05697.
+\bibitem{actdr6a} T. Louis et al. (Atacama Cosmology Telescope), The Atacama Cosmology Telescope: DR6 power spectra, likelihoods and LCDM parameters, arXiv:2503.14452 (2025).
+\bibitem{actdr6b} E. Calabrese et al. (Atacama Cosmology Telescope), The Atacama Cosmology Telescope: DR6 constraints on extended cosmological models, arXiv:2503.14454 (2025).
+\bibitem{bk18} BICEP/Keck Collaboration (P. A. R. Ade et al.), Improved constraints on primordial gravitational waves using Planck, WMAP and BICEP/Keck observations through the 2018 observing season, Phys. Rev. Lett. 127, 151301 (2021), arXiv:2110.00483.
+\bibitem{tristram22} M. Tristram et al., Improved limits on the tensor-to-scalar ratio using BICEP and Planck data, Phys. Rev. D 105, 083524 (2022).
+\bibitem{microscope} P. Touboul et al. (MICROSCOPE Collaboration), MICROSCOPE mission: final results of the test of the equivalence principle, Phys. Rev. Lett. 129, 121102 (2022), arXiv:2209.15487.
+\bibitem{cassini} B. Bertotti, L. Iess and P. Tortora, A test of general relativity using radio links with the Cassini spacecraft, Nature 425, 374 (2003).
+\bibitem{gw170817a} B. P. Abbott et al. (LIGO Scientific and Virgo Collaborations), GW170817: observation of gravitational waves from a binary neutron star inspiral, Phys. Rev. Lett. 119, 161101 (2017).
+\bibitem{gw170817b} B. P. Abbott et al., Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A, Astrophys. J. 848, L13 (2017).
+\bibitem{nanograv} G. Agazie et al. (NANOGrav Collaboration), The NANOGrav 15 yr data set: evidence for a gravitational-wave background, Astrophys. J. Lett. 951, L8 (2023).
+\bibitem{nanogravnp} A. Afzal et al. (NANOGrav Collaboration), The NANOGrav 15 yr data set: search for signals from new physics, Astrophys. J. Lett. 951, L11 (2023).
+\bibitem{lqcreview} A. Ashtekar and P. Singh, Loop quantum cosmology: a status report, Class. Quantum Grav. 28, 213001 (2011).
+\bibitem{ekp} J. Khoury, B. A. Ovrut, P. J. Steinhardt and N. Turok, The ekpyrotic universe: colliding branes and the origin of the hot big bang, Phys. Rev. D 64, 123522 (2001).
+\bibitem{cyclic} P. J. Steinhardt and N. Turok, A cyclic model of the universe, Science 296, 1436 (2002).
+\bibitem{bgv} A. Borde, A. H. Guth and A. Vilenkin, Inflationary spacetimes are not past-complete, Phys. Rev. Lett. 90, 151301 (2003).
+\bibitem{dhost} D. Langlois and K. Noui, Degenerate higher derivative theories beyond Horndeski: evading the Ostrogradski instability, J. Cosmol. Astropart. Phys. 02, 034 (2016).
+\bibitem{crem18} P. Creminelli, M. Lewandowski, G. Tambalo and F. Vernizzi, Gravitational wave decay into dark energy, J. Cosmol. Astropart. Phys. 12, 025 (2018).
+\bibitem{cuscuton} N. Afshordi, D. J. H. Chung and G. Geshnizjani, Cuscuton: a causal field theory with an infinite speed of sound, Phys. Rev. D 75, 083513 (2007).
+\bibitem{extcusc} N. Iyonaga, K. Takahashi and T. Kobayashi, Extended cuscuton: formulation, J. Cosmol. Astropart. Phys. 12, 002 (2018).
+\bibitem{adams06} A. Adams, N. Arkani-Hamed, S. Dubovsky, A. Nicolis and R. Rattazzi, Causality, analyticity and an IR obstruction to UV completion, J. High Energy Phys. 10, 014 (2006).
+\end{thebibliography}
 
 \end{document}

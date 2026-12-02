@@ -1,4 +1,4 @@
-# สรุปเชิงเทคนิค (ภาษาไทย): Working Paper v1.0 และสถานะโครงการหลัง Phase 3B
+# สรุปเชิงเทคนิค (ภาษาไทย): Working Paper v1.0.1 และสถานะโครงการหลัง Phase 3B
 
 > เอกสารนี้สร้างอัตโนมัติจาก `v1_master_metrics.json` ผ่าน `build_paper_v1.py` ตัวเลขทุกตัวมาจากไฟล์ผลลัพธ์ `M6`-`M11` และตารางเกณฑ์ปี 2026 ไม่มีตัวเลขที่พิมพ์ด้วยมือ ป้ายกำกับหลักฐานใช้ตามเปเปอร์: **PROVEN THEOREM** (พิสูจน์เชิงสัญลักษณ์ residual 0), **VERIFIED CONSTRUCTION** (ตรวจไขว้ 50 หลัก, DOP853/Radau, กริด 2 เท่า), **EXACT-JET NUMERICAL EVIDENCE** (สแกนเชิงตัวเลขที่ 120 หลัก ไม่ใช่ทฤษฎีบท), **CONDITIONAL ASSUMPTION** และ **OPEN LIMIT**
 

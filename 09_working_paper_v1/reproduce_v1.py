@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-command reproducibility suite for Working Paper v1.0.
+"""One-command reproducibility suite for Working Paper v1.0.1.
 
   python reproduce_v1.py --from-cache   provenance audit -> figures -> paper build -> lint / placeholder / checksum gates
   python reproduce_v1.py --smoke        quick check: sources compile, results JSON load, provenance + paper rebuild (figures reused)
@@ -109,6 +109,13 @@ def check_outputs(pdf_required):
     rep = json.load(open(os.path.join(HERE, "build_report.json")))
     gate("PDF compiled", rep.get("pdf") or not pdf_required, rep.get("latex_status", ""))
     M = json.load(open(os.path.join(HERE, "v1_master_metrics.json")))
+    zr = M["tables"]["zscores"]
+    bad_z = [r["label"] + " / " + r["model"] for r in zr if r["status"] not in ("FIT",) and ((abs(r["z"]) > 5) != (r["status"] == "FALSIFIED") or (2 < abs(r["z"]) <= 5) != (r["status"] == "TENSION"))]
+    gate("z-score status rule (|z|<=2 PASS, <=5 TENSION, >5 FALSIFIED)", not bad_z, "; ".join(bad_z[:3]))
+    bibn = len(re.findall(r"\\bibitem\{", tex)); cited = {k for g in re.findall(r"\\cite\{([^}]*)\}", tex) for k in g.split(",")}
+    bibk = set(re.findall(r"\\bibitem\{([^}]*)\}", tex))
+    gate("bibliography: every \\cite has a \\bibitem and every \\bibitem is cited", bibn > 0 and cited == bibk, f"{bibn} entries")
+    gate("no manual 'to be verified' notes left in the paper", "re-verified before submission" not in md and "Boruah" not in md)
     gate("v1_master_metrics.json: no NaN/inf", not nonfinite(M), str(nonfinite(M)[:3]))
 
 
