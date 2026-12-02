@@ -213,7 +213,7 @@ if fdr:
     if qc:
         L.append(f"| S2 (engine) vs สูตร generic ที่แก้แล้ว | 12 จุดสุ่ม | — | — | {e(qc['max_rel'], 1)} | — |")
     table("FD", L)
-for nm, key in (("REG", "regularity"), ("REGHP", "regularity_hp")):
+for nm, key in (("REG", "regularity"), ("REGHP", "regularity_hp"), ("REG96", "regularity_np96")):
     rg = P3.get(key)
     if rg:
         L = ["| จุด | $t-t_B$ (exact บน series) | S3 principal (rel) | S4 principal (rel) | constraint coeff. (rel ต่อ contour) | slope ขั้นต่ำ |", "|:---|:---|---:|---:|---:|---:|"]
@@ -221,7 +221,7 @@ for nm, key in (("REG", "regularity"), ("REGHP", "regularity_hp")):
             v4 = rg["quartic"].get(p_, {}); vc = rg["constraints"].get(p_, {})
             L.append(f"| {p_} | {v3['t'][:22]} | {e(v3['principal_rel'], 1)} | {e(v4.get('principal_rel'), 1)} | {e(vc.get('max_principal_rel'), 1)} | "
                      f"{f(min(v3['min_slope'], v4.get('min_slope', 9)), '{:+.4f}')} |")
-        L.append(f"| **สูงสุด** | {rg.get('dps', 50)} หลัก | | | **{e(rg['max_principal_rel'], 1)}** | |")
+        L.append(f"| **สูงสุด** | {rg.get('dps', 50)} หลัก, contour {rg.get('NP', 48)} จุด | | | **{e(rg['max_principal_rel'], 1)}** | |")
         table(nm, L)
 ce = P3.get("centres_hp") or P3.get("centres")
 if ce:
@@ -429,8 +429,10 @@ def values():
         put(f"cs2min{tag}", lambda s_=s_: f(s_["cs2_min"], "{:.5f}")); put(f"cs2max{tag}", lambda s_=s_: f(s_["cs2_max"], "{:.10f}"))
         put(f"gap{tag}", lambda s_=s_: e(s_["mp50_min_one_minus_cs2"], 3)); put(f"Dh{tag}", lambda s_=s_: e(s_["Dhat_over_m_min"], 2))
         put(f"nsup{tag}", lambda s_=s_: str(s_["n_cs2_ge_1"]))
-    put("reg", lambda: e((P3.get("regularity_hp") or P3["regularity"])["max_principal_rel"], 1))
-    put("reg50", lambda: e(P3["regularity"]["max_principal_rel"], 1)); put("reg_dps", lambda: str((P3.get("regularity_hp") or P3["regularity"]).get("dps", 50)))
+    put("reg", lambda: e(min(P3[k_]["max_principal_rel"] for k_ in ("regularity", "regularity_hp", "regularity_np96") if k_ in P3), 1))
+    put("reg50", lambda: e(P3["regularity"]["max_principal_rel"], 1)); put("reg70", lambda: e(P3["regularity_hp"]["max_principal_rel"], 1))
+    put("reg96", lambda: e(P3["regularity_np96"]["max_principal_rel"], 1))
+    put("reg_dps", lambda: "50 หลัก/contour 96 จุด" if "regularity_np96" in P3 else ("70 หลัก" if "regularity_hp" in P3 else "50 หลัก"))
     put("ward", lambda: e(P3["ward"]["max_rel"], 1))
     put("fd2", lambda: e(P3["fd2"]["rel"], 1)); put("fd3", lambda: e(P3["fd3"]["rel"], 1)); put("fd4", lambda: e(P3["fd4"]["rel"], 1))
     put("fd4_2x", lambda: e(P3["fd4_2x"]["rel"], 1)); put("fd3_2x", lambda: e(P3["fd3_2x"]["rel"], 1)); put("fd2_2x", lambda: e(P3["fd2_2x"]["rel"], 1))

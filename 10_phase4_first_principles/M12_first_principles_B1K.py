@@ -2058,18 +2058,18 @@ def vertex_regularity_hp(gen, BP, LP, pts, kind, kk=None, lamv=1.0, deltas=("1e-
     return ns["_vr_hp"](gen, BP, LP, pts, kind, kk=kk, lamv=lamv, deltas=deltas, R=R, NP=NP)
 
 
-def regularity_fp(G, BP, LP, pts, dps=50):
-    out = dict(dps=dps)
-    vr = M10.vertex_regularity if dps == 50 else (lambda *a, **k: vertex_regularity_hp(*a, dps=dps, **k))
+def regularity_fp(G, BP, LP, pts, dps=50, NP=48):
+    out = dict(dps=dps, NP=NP)
+    vr = (lambda *a, **k: M10.vertex_regularity(*a, NP=NP, **k)) if dps == 50 else (lambda *a, **k: vertex_regularity_hp(*a, dps=dps, NP=NP, **k))
     r3 = vr(G["v3"], BP, LP, pts, 3, kk=M10.SHAPES3["equilateral"])
     out["cubic"] = {k_: {q_: v_ for q_, v_ in v.items() if q_ != "slopes"} for k_, v in r3.items()}
     r4 = vr(G["v4"]["Q1"], BP, LP, pts, 4, kk=M9.QUADS["Q1"])
     out["quartic"] = {k_: {q_: v_ for q_, v_ in v.items() if q_ != "slopes"} for k_, v in r4.items()}
-    out["constraints"] = constraint_regularity_fp(LP, BP, pts, dps=dps)
+    out["constraints"] = constraint_regularity_fp(LP, BP, pts, dps=dps, NP=NP)
     out["max_principal_rel"] = max(max(v["principal_rel"] for v in out["cubic"].values()), max(v["principal_rel"] for v in out["quartic"].values()),
                                    max(v["max_principal_rel"] for v in out["constraints"].values()))
     V(f"[M12-S3{' VERIFIED' if out['max_principal_rel'] < 1e-30 else ''}] no poles of S3 (equilateral), S4 (Q1) or of the constraint coefficients at t_B and both "
-      f"Hdot = 0 instants ({dps} digits, contour R = 0.05, 48 nodes, no tuning): max relative principal part {out['max_principal_rel']:.1e}")
+      f"Hdot = 0 instants ({dps} digits, contour R = 0.05, {NP} nodes, no tuning): max relative principal part {out['max_principal_rel']:.1e}")
     return out
 
 
@@ -2373,7 +2373,7 @@ def run_reduced_devclock(I, x0, Phi0, x1, method="DOP853", rtol=1e-13, atol=1e-1
     return r
 
 
-def fp_long_background(fam=None, pars=None, x0=-23.0, x1=16.0, reduced=True):
+def fp_long_background(fam=None, pars=None, x0=-23.0, x1=21.0, reduced=True):
     fam = fam or family_fp1()
     pars = pars or FP1_FID
     I = Inst(fam, pars)
@@ -2424,21 +2424,49 @@ def transfers_fp(MB):
           f"(Radau {cR['ns_after']:.5f}); Wronskian {cD['wronskian_maxdev']:.1e}")
     out["chi"] = ch
     out["c2"] = M8.derive_c2_fnl()
+    # tensor modes: a(t), H(t) from a 100001-node spline of the same constraint-exact run (interpolation error ~1e-15; the 800001-node grid makes
+    # DOP853 step through every node), modes in parallel (fork pool)
+    MBt = FPModeBG(MB.I, MB.sol, n=100001, glim=1.0)
     xs = np.geomspace(1e-3, 20, 60)
-    spec = M9.gw_module_spectrum(MB, xs)
+    spec = tensor_spectrum_parallel(MBt, xs)
     I3 = float(np.trapezoid(xs**4 * np.array([r_["n"] for r_ in spec]), np.log(xs)))
     xs2 = np.geomspace(1e-3, 20, 120)
-    spec2 = M9.gw_module_spectrum(MB, xs2)
+    spec2 = tensor_spectrum_parallel(MBt, xs2)
     I3b = float(np.trapezoid(xs2**4 * np.array([r_["n"] for r_ in spec2]), np.log(xs2)))
     chk = {}
-    for k_ in (0.01, 0.3, 1.0, 3.0):
-        a_ = M9.gw_module_spectrum(MB, [k_])[0]["n"]; b_ = M9.gw_module_spectrum(MB, [k_], method="Radau")[0]["n"]
+    kc = (0.01, 0.3, 1.0, 3.0)
+    sD = tensor_spectrum_parallel(MBt, kc); sR = tensor_spectrum_parallel(MBt, kc, method="Radau")
+    sF = tensor_spectrum_parallel(MB, (0.3, 1.0))                 # dense 800001-node spline: interpolation cross-check
+    for i_, k_ in enumerate(kc):
+        a_, b_ = sD[i_]["n"], sR[i_]["n"]
         chk[f"{k_:g}"] = dict(DOP853=a_, Radau=b_, rel_radau=abs(b_ / a_ - 1))
+    for r_ in sF:
+        chk[f"{r_['k']:g}"]["dense_grid"] = r_["n"]; chk[f"{r_['k']:g}"]["rel_dense_grid"] = abs(r_["n"] / chk[f"{r_['k']:g}"]["DOP853"] - 1)
     out["tensor"] = dict(spectrum=spec, I3_60=I3, I3_120=I3b, check=chk, cT2=1.0,
                          cT_note="the FP-1 action is GR + P(X_Phi) + cuscuton + V: no operator couples to the tensor modes beyond minimal coupling => c_T^2 = 1 exactly")
     V(f"[M12-S4] tensors (c_T^2 = 1 exactly; M7 Bogoliubov solver on the forward a(t)): I3 = {I3:.8e} (120 pts {I3b:.8e}); n_k at 0.01/0.3/1/3: "
       + ", ".join(f"{v['DOP853']:.4e} (Radau rel {v['rel_radau']:.1e})" for v in chk.values()) + f"  [{time.time()-T0:.0f}s]")
     return out
+
+
+_TMB = [None, None]
+
+
+def _tensor_mode(args):
+    k, method = args
+    if _TMB[1] is None:
+        _TMB[1] = M8.load_m7()
+    r = _TMB[1].solve_mode(_TMB[0], float(k), rtol=1e-12, atol=1e-13, method=method)
+    return dict(k=float(k), n=float(r["n"]), wronskian=float(r["wronskian_err"] / (1 + 2 * r["n"])))
+
+
+def tensor_spectrum_parallel(MB, xs, method="DOP853", workers=3):
+    """M9.gw_module_spectrum (M7 Bogoliubov solver, identical per-mode call) distributed over a fork pool."""
+    import multiprocessing as mpc
+    _TMB[0] = MB
+    MB.t_scale = getattr(MB, "t_scale", 0.5)
+    with mpc.get_context("fork").Pool(workers) as pool:
+        return pool.map(_tensor_mode, [(float(k), method) for k in xs])
 
 
 def module_data_fp(MB, Tm=30.0):
@@ -3161,6 +3189,12 @@ def main():
                 pts, diag = bounce_points_fp(BP, K=72, dps=80)
             P3["centres_hp"] = diag; save(res)
             P3["regularity_hp"] = regularity_fp(G, BP, LP, pts, dps=70); save(res)
+        if want("regularity_np96") and "regularity_np96" not in P3:
+            # same 50-digit centres, contour quadrature with 96 nodes: the 48-node floor (identical at 50 and 70 digits) is trapezoid aliasing of the
+            # vertex's nearby complex singularities (c_{NP-q} R^NP), not working precision
+            BP.centres = []
+            pts, diag = bounce_points_fp(BP, K=72, dps=60)
+            P3["regularity_np96"] = regularity_fp(G, BP, LP, pts, dps=50, NP=96); save(res)
         if want("ward") and "ward" not in P3:
             P3["ward"] = ward_fp(G, BP, LP); save(res)
         if want("strong_coupling") and "strong_coupling" not in P3:

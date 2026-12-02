@@ -23,7 +23,7 @@ Grand Scorecard 2026: PASS {{n_PASS}}/{{n_rows}}, TENSION {{n_TENSION}}, FALSIFI
 - ไม่มีผีและไม่มี gradient instability: $\min G_S$ = {{GS1}} / {{GS2}}, $\min F_S$ = {{FS1}} / {{FS2}} บนกริด 8001×121 / 16001×241 ($|t-t_B|\le20$, $k/k_B\in[10^{-4},10^2]$)
 - subluminal ทุกจุด: $c_s^2\in[{{cs2min1}},\,{{cs2max1}}]$, จุดที่ $c_s^2\ge1$ มี {{nsup1}} / {{nsup2}} จุด, และ $\min(1-c_s^2)$ ที่ 50 หลักแบบไม่มี cancellation = {{gap1}} / {{gap2}}
 - $E_{B,\max}^{(3)}$ = {{EB3}} GeV, $E_{B,\max}^{(4)}$ = {{EB4}} GeV (กริด 2×: {{EB3_2x}} / {{EB4_2x}}) เทียบกับ M11 ที่ {{EB3_11}} / {{EB4_11}} GeV ได้อัตราส่วน {{EBratio}}
-- S3/S4 ไม่มีขั้ว: principal part สัมพัทธ์สูงสุด {{reg}} ({{reg_dps}} หลัก) ที่ $t_B$ และที่ $\dot H=0$ ทั้งสองจุด โดยไม่ต้องจูน
+- S3/S4 ไม่มีขั้ว: principal part สัมพัทธ์สูงสุด {{reg}} ({{reg_dps}}) ที่ $t_B$ และที่ $\dot H=0$ ทั้งสองจุด โดยไม่ต้องจูน (ที่ 50 หรือ 70 หลักกับ contour 48 จุดได้ {{reg50}} ซึ่งเป็นพื้นจาก aliasing §5.2)
 - basin ของ initial data: bounce เรียบ {{basin_smooth}} และผ่านทุกเกณฑ์บนกริดของ spec {{basin_pass}} ({{basin_pass_pct}}%) ส่วน robustness ของพารามิเตอร์ได้ {{robust}} ({{robust_pct}}%)
 - $f_{\rm NL}^{\rm equil}$ (super-horizon, $t_e\to\infty$) = {{fnl_inf}} ($z$ = {{fnl_z}} เทียบ Planck $-26\pm47$); M11 ได้ {{fnl11}}
 - plug-in 20 วัฏจักร + stress 0.3: Friedmann (constraint-exact) {{plc_1e+15}} (Radau {{plcR_1e+15}}) ที่ $E_B=10^{15}$, $\min\dot\phi_c$ = {{plmin_1e+15}}, fold: {{plfold_1e+15}}
@@ -112,11 +112,14 @@ Test background แบบ closed form ของโครงสร้าง FP ($
 Background ที่จุดซับซ้อน $t_*+Re^{i\theta}$ ได้จาก jet อันดับสูงของ ODE เดียวกันที่ 50+ หลัก ผ่าน state บน constraint surface จึงเป็นคำตอบ exact ในบริเวณนั้นของโมเดลเดียวกัน (ค่า truncation วัดจริง ไม่ได้สมมติ):
 {{TABLE:CENTRES}}
 
-50 หลัก:
+**50 หลัก, contour 48 จุด (ตั้งค่าเดียวกับ M10/M11):**
 {{TABLE:REG}}
 
-{{reg_dps}} หลัก (vertex ที่ generate ขึ้นมี cancellation ภายในราว 10–12 หลัก ทำให้ที่ 50 หลักมีพื้นอยู่ที่ {{reg50}}):
+**70 หลัก, contour 48 จุด:** ได้พื้นของ principal part เท่าเดิมทุกหลัก ({{reg70}} เทียบกับ {{reg50}}) แสดงว่าพื้นนี้**ไม่ได้มาจาก working precision**
 {{TABLE:REGHP}}
+
+**50 หลัก, contour 96 จุด:** quadrature แบบ trapezoid บนวงกลมรัศมี $R$ ที่มี $N_P$ จุดจะ alias สัมประสิทธิ์ Taylor $c_{N_P-q}R^{N_P}$ เข้าไปในค่า "principal part" อันดับ $q$ เมื่อ vertex มี complex singularity ใกล้แกนจริง (รัศมีลู่เข้าของ background ราว 0.37–0.50 และตัวส่วนของ vertex อาจใกล้กว่านั้น) พื้นที่ $N_P=48$ จึงเป็น aliasing ไม่ใช่ขั้ว การเพิ่มเป็น $N_P=96$ ทำให้พื้นลดเป็น {{reg96}} ซึ่งขั้วจริงจะไม่ลดตามแบบนี้
+{{TABLE:REG96}}
 
 ### 5.3 Ward identity ($\zeta$ = const)
 {{TABLE:WARD}}
