@@ -305,7 +305,12 @@ if ta:
          f"| bare $V_{{\\Phi\\Phi}}$ ต่ำสุด | {f(ta['VPP_min'], '{:.2f}')} ที่ $t-t_B$ = {f(ta['t_VPP_min'], '{:+.3f}')} | จาก portal $-\\hat\\kappa\\,{{\\rm sech}}^6$ |",
          f"| Hessian บน constraint surface $m_{{\\rm eff}}^2=V_{{\\Phi\\Phi}}+V_{{\\phi\\Phi}}^2/C_\\phi$ ที่ $t_B$ | **{f(ta['meff2_tB'], '{:+.4f}')}** | screening ของค่า bare: {f(ta['screening_tB'], '{:.4f}')} |",
          f"| ช่วงของ $m_{{\\rm eff}}^2$ ($|t-t_B|\\le20$) | [{f(ta['meff2_min'], '{:+.4f}')}, {f(ta['meff2_max'], '{:+.4f}')}] | ค่าต่ำสุดที่ $t$ = {f(ta['t_meff2_min'], '{:+.3f}')} |",
-         f"| ช่วงที่ $m_{{\\rm eff}}^2<0$ | {ta.get('negative_interval')} | อัตราส่วนต่อ ekpyrotic curvature $-c^2(c^2/2-3)H^2$: {ta.get('ratio_to_ekpyrotic_curvature_where_negative')} |",
+         f"| ช่วงรอบ $t_B$ ที่ $m_{{\\rm eff}}^2>0$ ($t-t_B$) | ({f((ta.get('positive_window_around_tB') or [None, None])[0], '{:+.4f}')}, "
+         f"{f((ta.get('positive_window_around_tB') or [None, None])[1], '{:+.4f}')}) | บวกทุกจุดในช่วง: {f(ta.get('positive_inside_window'))} |",
+         *[f"| {lab_}: $m_{{\\rm eff}}^2<0$ บน $t-t_B\\in$ | [{f(ta[kr_][0], '{:+.3f}')}, {f(ta[kr_][1], '{:+.3f}')}] | ค่าต่ำสุด {f(ta[km_], '{:+.4f}')}; "
+           f"อัตราส่วนต่อความโค้งของ scaling attractor $-c^2(c^2/2-3)H^2$: [{e(ta[kq_][0], 2)}, {f(ta[kq_][1], '{:.5f}')}] |"
+           for lab_, kr_, km_, kq_ in (("ก่อน bounce", "negative_before_tB", "meff2_min_before_tB", "ratio_to_ekpyrotic_curvature_before_tB"),
+                                       ("หลัง bounce", "negative_after_tB", "meff2_min_after_tB", "ratio_to_ekpyrotic_curvature_after_tB")) if ta.get(kr_)],
          f"| $\\min C_\\phi$ | {e(ta['Cphi_min'])} | > 0 ตลอด (ไม่มี fold) |"]
     table("TACH", L)
 
@@ -549,6 +554,9 @@ def values():
     put("wall_h", lambda: f(R.get("meta", {}).get("wall_total_s", 0) / 3600, "{:.2f}"))
     so_ = P3.get("scale_ordering", {})
     put("EB_order", lambda: e(so_["EB_ordering_closes"], 2)); put("EB_h3", lambda: e(so_["EB_hierarchy3"], 2))
+    ta_ = P3.get("tachyon", {})
+    put("meff_win", lambda: f"({ta_['positive_window_around_tB'][0]:+.3f}, {ta_['positive_window_around_tB'][1]:+.3f})")
+    put("meff_ratio_max", lambda: f(ta_["ratio_to_ekpyrotic_curvature_where_negative"][1], "{:.5f}"))
 
     def rec():
         crit_ = VD.get("criteria", {})

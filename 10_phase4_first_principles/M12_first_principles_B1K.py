@@ -2270,17 +2270,25 @@ def screened_hessian_fp(I, sol, n=4001, tlim=20.0):
     cc = float(dict(zip(fam.pnames, I.pv))["c"])
     ek = -cc**2 * (cc**2 / 2 - 3) * Hv**2                     # ekpyrotic-attractor curvature V'' = -c^2 |V|, |V| = (c^2/2 - 3) H^2 (time-shift mode)
     neg = meff < 0
+    negL, negR = neg & (tt < 0), neg & (tt > 0)
+    ratio = meff / ek                                         # > 0 where both are negative
+    rng = lambda a_, m_: [float(a_[m_].min()), float(a_[m_].max())] if m_.any() else None
     out = dict(VPP_min=float(VPP.min()), t_VPP_min=float(tt[np.argmin(VPP)]), VPP_tB=float(VPP[i0]), meff2_tB=float(meff[i0]), meff2_min=float(meff.min()),
                meff2_max=float(meff.max()), t_meff2_min=float(tt[np.argmin(meff)]), Cphi_min=float(Cp.min()),
                screening_tB=float(1 - abs(meff[i0]) / abs(VPP[i0])), c_ek=cc,
-               negative_interval=[float(tt[neg].min()), float(tt[neg].max())] if neg.any() else None,
-               ratio_to_ekpyrotic_curvature_where_negative=[float((meff / ek)[neg].min()), float((meff / ek)[neg].max())] if neg.any() else None,
-               positive_window_around_tB=[float(tt[(~neg) & (tt < 0)].max()) if ((~neg) & (tt < 0)).any() else None])
+               positive_window_around_tB=[float(tt[negL].max()) if negL.any() else None, float(tt[negR].min()) if negR.any() else None],
+               negative_before_tB=rng(tt, negL), negative_after_tB=rng(tt, negR),
+               meff2_min_before_tB=float(meff[negL].min()) if negL.any() else None, meff2_min_after_tB=float(meff[negR].min()) if negR.any() else None,
+               ratio_to_ekpyrotic_curvature_before_tB=rng(ratio, negL), ratio_to_ekpyrotic_curvature_after_tB=rng(ratio, negR),
+               ratio_to_ekpyrotic_curvature_where_negative=rng(ratio, neg),
+               positive_inside_window=bool(np.all(meff[(tt > (float(tt[negL].max()) if negL.any() else -np.inf)) &
+                                                       (tt < (float(tt[negR].min()) if negR.any() else np.inf))] > 0)))
+    w_ = out["positive_window_around_tB"]
     V(f"[M12-S3] tachyon audit (FP-1): bare V_PhiPhi reaches {out['VPP_min']:.2f} (t = {out['t_VPP_min']:+.2f}; portal -kap sech^6) but phi_c is a constraint "
       f"field: the Hessian on the constraint surface m_eff^2 = V_PhiPhi + V_phiPhi^2/C_phi = {out['meff2_tB']:+.4f} at t_B (screening of the bare value "
-      f"{out['screening_tB']:.4f}), range [{out['meff2_min']:+.4f}, {out['meff2_max']:+.4f}] for |t - t_B| <= {tlim:g}; where m_eff^2 < 0 it equals "
-      f"{out['ratio_to_ekpyrotic_curvature_where_negative'][0] if neg.any() else 0:.3f}..{out['ratio_to_ekpyrotic_curvature_where_negative'][1] if neg.any() else 0:.3f} x the "
-      f"ekpyrotic-attractor curvature -c^2 (c^2/2 - 3) H^2 (the standard time-shift mode of ekpyrosis, not a new tachyon); C_phi >= {out['Cphi_min']:.3e} (> 0: no fold)")
+      f"{out['screening_tB']:.4f}), > 0 on t - t_B in ({w_[0]}, {w_[1]}); m_eff^2 < 0 before ({out['negative_before_tB']}) and after ({out['negative_after_tB']}) "
+      f"that window, i.e. on the exponential tails of the well, where it is {out['ratio_to_ekpyrotic_curvature_where_negative']} x the scaling-attractor "
+      f"curvature -c^2 (c^2/2 - 3) H^2 (time-shift direction; the physical scalar is zeta, healthy in the S2 scans); min C_phi = {out['Cphi_min']:.3e} (> 0: no fold)")
     return out
 
 
@@ -2832,7 +2840,7 @@ def late_time_fp(pars, EBs, t0_Gyr=13.8, H0_GeV=1.44e-42):
 # PART 5 — merge of the partial result files, verdict, Grand Scorecard 2026 (stat (+) syst, |z| <= 2 PASS / <= 5 TENSION / > 5 FALSIFIED),
 #          head-to-head M11 (reconstructed B1+K) vs FP-1 vs FP-2, convergence table
 # =====================================================================================================================
-PARTIAL_FILES = {"part3": ("M12_results_p3.json", "M12_results_p3fd.json", "M12_results_p3hp.json"), "part4": ("M12_results_p4.json",),
+PARTIAL_FILES = {"part3": ("M12_results_p3t.json", "M12_results_p3.json", "M12_results_p3fd.json", "M12_results_p3hp.json"), "part4": ("M12_results_p4.json",),
                  "part2": ("M12_results_p2b.json", "M12_results_p2c.json", "M12_results_p2e.json"), "part1": ("M12_results_p1b.json",)}
 
 
@@ -2855,7 +2863,7 @@ def merge_partials(res):
 
 
 LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"), ("M12_stdout_fp2b.txt", "Part 2: FP-2 basin"),
-               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness (its serial edge pass stalled at c = 7 and was stopped)"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p2e.txt", "Part 2: FP-1 edge sweeps (parallel, wall budget per point)"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon"),
+               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness (its serial edge pass stalled at c = 7 and was stopped)"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p2e.txt", "Part 2: FP-1 edge sweeps (parallel, wall budget per point)"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon (first version, superseded by p3t)"), ("M12_stdout_p3t.txt", "Part 3: tachyon audit (regions on both sides of the bounce)"),
                ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4 (matter, f_NL, transfers; first-pass cycles at rtol 1e-12)"),
                ("M12_stdout_p4b.txt", "Part 4: cycles at rtol 1e-13, plug-in, GW, late time"))
 
@@ -2995,7 +3003,10 @@ def scorecard12(res):
     ta = p3.get("tachyon", {})
     if ta:
         add("theory", "screened Hessian m_eff^2 at t_B (bare V_PhiPhi = %.1f)" % ta["VPP_tB"], ta["meff2_tB"], "> 0", None, "PASS" if ta["meff2_tB"] > 0 else "FALSIFIED",
-            "phi_c is a constraint field; residual m_eff^2 < 0 only on the ekpyrotic approach, equal to the attractor curvature -c^2(c^2/2-3)H^2")
+            "phi_c is a constraint field; m_eff^2 > 0 on t - t_B in (%.3f, %.3f); outside it (Phi beyond the inflection points of the well, |c Phi| >~ 1) m_eff^2 < 0 at <= %.5f x the "
+            "scaling-attractor curvature -c^2(c^2/2-3)H^2 (time-shift direction; zeta healthy)" % (ta.get("positive_window_around_tB", [float("nan")] * 2)[0] or float("nan"),
+                                                                                                  ta.get("positive_window_around_tB", [float("nan")] * 2)[1] or float("nan"),
+                                                                                                  (ta.get("ratio_to_ekpyrotic_curvature_where_negative") or [0, float("nan")])[1]))
     reg = p3.get("regularity_np96") or p3.get("regularity_hp") or p3.get("regularity") or {}
     if reg:
         add("theory", f"S3/S4/constraint principal parts at t_B and both Hdot = 0 ({reg.get('dps', 50)} digits, {reg.get('NP', 48)}-node contour)", reg.get("max_principal_rel"), "0 (no pole)", None,
@@ -3361,8 +3372,11 @@ def main():
             if want(nm) and nm not in P3:
                 P3[nm] = fd_check_fp(order, Q, LP, BPt, tb, kint, args.workers, gen=gen, panels=pan, deg=4); save(res)
         I, sol = fp_background()
-        BP = FPBgProvider(I, sol)
-        _fpjets_fast(BP.J)
+        if want("tachyon") and "tachyon" not in P3:
+            P3["tachyon"] = screened_hessian_fp(I, sol); save(res)
+        if any(want(k_) and k_ not in P3 for k_ in ("regularity", "regularity_hp", "regularity_np96", "ward", "strong_coupling", "strong_coupling_2x")):
+            BP = FPBgProvider(I, sol)
+            _fpjets_fast(BP.J)
         if want("regularity") and "regularity" not in P3:
             pts, diag = bounce_points_fp(BP)
             P3["centres"] = diag; save(res)
@@ -3390,8 +3404,6 @@ def main():
             P3["strong_coupling_2x"] = {k_: v for k_, v in r_.items() if k_ not in ("G3_bounce_max_vs_E", "G4_bounce_max_vs_E", "E_sample")}; save(res)
         prof = loop_profile_inputs(I, sol)
         P3["loop_inputs"] = prof
-        if want("tachyon") and "tachyon" not in P3:
-            P3["tachyon"] = screened_hessian_fp(I, sol); save(res)
         if "strong_coupling" in P3:
             sc = P3["strong_coupling"]
             P3["scale_ordering"] = scale_ordering_fp(sc, prof, FP1_FID)

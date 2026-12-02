@@ -1,0 +1,69 @@
+{
+ "meta": {
+  "spec": "Phase 4 Mission 7 (M12)",
+  "started": "2026-12-02 15:58:46",
+  "finished": "2026-12-02 16:00:12",
+  "wall_total_s": 85.69432520866394
+ },
+ "part3": {
+  "test_background": {
+   "a": "(1+t^2)^(1/4)",
+   "Pd2": "1 - exp(-t^2)/2",
+   "L": 2,
+   "Kap": "3 exp(-((t-1/5)/(11/10))^2)",
+   "mu2": "w + 2 Hdot",
+   "dbi_identities_residual": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  "tachyon": {
+   "VPP_min": -175.01185894435068,
+   "t_VPP_min": 0.033375293016433716,
+   "VPP_tB": -172.12614432970219,
+   "meff2_tB": 30.56007536884431,
+   "meff2_min": -5.133924116942142,
+   "meff2_max": 32.02164806968028,
+   "t_meff2_min": -0.40401048958301544,
+   "Cphi_min": 1.4697965895028429e-09,
+   "screening_tB": 0.8224553539623392,
+   "c_ek": 5.0,
+   "positive_window_around_tB": [
+    -0.22409279644489288,
+    0.3166734129190445
+   ],
+   "negative_before_tB": [
+    -19.99868580698967,
+    -0.22409279644489288
+   ],
+   "negative_after_tB": [
+    0.3166734129190445,
+    19.999589949846268
+   ],
+   "meff2_min_before_tB": -5.133924116942142,
+   "meff2_min_after_tB": -4.197929877090866,
+   "ratio_to_ekpyrotic_curvature_before_tB": [
+    0.0004616994638994898,
+    0.9999659786970484
+   ],
+   "ratio_to_ekpyrotic_curvature_after_tB": [
+    0.00014181333693613206,
+    0.4477387153870016
+   ],
+   "ratio_to_ekpyrotic_curvature_where_negative": [
+    0.00014181333693613206,
+    0.9999659786970484
+   ],
+   "positive_inside_window": true
+  },
+  "loop_inputs": {
+   "VPP_max_abs": 175.01185894435042,
+   "Vek3_max": 190.55331048920831,
+   "ds_max": 1.428110610710045,
+   "s_tB": 0.9803627318555956,
+   "phi_c_tB": -0.08135212095623394
+  }
+ }
+}
