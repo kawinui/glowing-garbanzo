@@ -506,6 +506,8 @@ def values():
     put("n_info", lambda: str(sum(1 for r in scr if r["status"] == "INFO")))
     put("fail_list", lambda: "; ".join(f"{r['quantity']} ({r['status']})" for r in scr if r["status"] in ("FALSIFIED", "PATHOLOGY", "TENSION")))
     put("wall_h", lambda: f(R.get("wall_total_s", 0) / 3600, "{:.2f}"))
+    put("sc2_wall", lambda: f(P2["strong_coupling_2x"]["wall_s"], "{:.0f}"))
+    put("pl_wall", lambda: " / ".join(f(v["wall_s"], "{:.0f}") for v in P4["plugin"].values()))
     return V
 
 

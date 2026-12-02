@@ -3,7 +3,7 @@
 
 > รายงานนี้สร้างโดย `M11_report_tables.py` จาก `results/M11_results.json` ตัวเลขทุกตัวในเนื้อความและตารางถูกเติมผ่าน placeholder ไม่มีตัวเลขที่พิมพ์ด้วยมือ
 > โค้ดหลักคือ `M11_OH10_subluminal_cuscuton_escape_audit.py` และโมดูลช่วย `M11_b2_gf_reductions.py` (การลดรูป B2/GF แบบ exact)
-> ตารางทั้งหมดอยู่ใน `results/M11_tables.md` และ log อยู่ใน `results/M11_log.txt` เวลารันรวม {{wall_h}} ชั่วโมง (4 cores)
+> ตารางทั้งหมดอยู่ใน `results/M11_tables.md` และ log อยู่ใน `results/M11_log.txt` (มีเวลาของแต่ละขั้น เช่น $\Lambda_{\rm sc}$ กริด 2× ใช้ {{sc2_wall}} s และ plug-in ใช้ {{pl_wall}} s ต่อค่า $E_B$) รันบน 4 cores และบางส่วนรันขนานกันแล้วรวมผล (ดูบรรทัด `--- merged` ใน log)
 
 ---
 
@@ -200,6 +200,9 @@ GR ที่ $t_0$: $\log_{10}\mu^2(t_0)$ = {{lmu_t0}}, $\log_{10}(1-c_\Phi^2)$ 
 **สิ่งที่ claim ไม่ได้ / ต้องระบุเป็นข้อจำกัด:**
 - B1+K **ไม่ใช่ B1 ตามตัวอักษรของ spec** เพราะต้องมี coupling $\kappa(\phi_c)(\Phi-\bar\Phi(\phi_c))^2$ ที่ใช้ $\bar\Phi$ ของ background ในการสร้าง (ตาม reconstruction approach เดียวกับ M8–M10) ทั้ง $\Psi(\Phi)$ และ $\bar\Phi(\phi_c)$ ถูกกำหนดจาก background ที่ต้องการ ไม่ได้มาจากหลักการ
 - B2 กรณี $f_X\neq0$ ปิดด้วย**หลักฐานเชิงตัวเลขแบบ exact-jet** (4 backgrounds × 642 ค่า $C_{110}$) ไม่ใช่ทฤษฎีบทเชิงสัญลักษณ์ และยังไม่ได้สแกน $C_{110}(t)$ ที่ขึ้นกับเวลา, coupling $X_c\Phi$ ($C_{101}$) และ braiding $Q\Box\phi$
+- รายการใน scorecard ที่ไม่ใช่ PASS ({{fail_list}}) แบ่งได้สองกลุ่ม
+  - FALSIFIED ของ strict B1 และ B2[$f(\phi_c)$] คือผลของการคัดกรองเอง (ทฤษฎีบท no-go) ไม่ได้กระทบ B1+K
+  - Regime A (FALSIFIED) และรายการ CONDITIONAL (BGV past-incomplete, hot bounce) เป็นข้อจำกัดระดับ framework ของจักรวาลวงจรที่มีอยู่แล้วใน M9/M10 Regime A ล้มเพราะ Tolman radiation จึงต้องใช้ Regime B ซึ่งเป็น past-incomplete ตาม BGV ส่วน hot bounce ต้องใช้ delayed reheating $T_{\rm rh}\le\Lambda_{\min}$ B1+K ไม่ได้ทำให้ข้อจำกัดเหล่านี้แย่ลง เพราะ background และ $a(t)$ เหมือน M10 ทุกประการ
 - $c_\pi=\infty$ (instantaneous elliptic mode) ยังอยู่ทุก pathway การยอมรับ cuscuton ในฐานะ EFT ที่สมบูรณ์จึงเป็นข้อสมมติ
 - ไม่ได้ทำ 3D lattice (OH-6) และ 3+1D BKL ตาม scope ของ spec
 

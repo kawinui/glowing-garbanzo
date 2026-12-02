@@ -134,3 +134,9 @@ seed 2: Pd = 2/3, Hdot = 9/10: 642 values of C110 in [-3, 3]; healthy (G_S, F_S 
 seed 3: Pd = 5/7, Hdot = 1/4: 642 values of C110 in [-3, 3]; healthy (G_S, F_S > 0 at q = 1e-12, 1, 1e10): 87; min c_s^2(UV) over healthy = 2.0879120879120876; healthy AND c_s^2(UV) <= 1: 0
 seed 4: Pd = 1, Hdot = 9/14: 642 values of C110 in [-3, 3]; healthy (G_S, F_S > 0 at q = 1e-12, 1, 1e10): 96; min c_s^2(UV) over healthy = 2.164682829022653; healthy AND c_s^2(UV) <= 1: 0
 [M11-S1] B2 (f_X != 0) Einstein-frame image (cross coupling C110 y_c dX_Phi + exact 0-DOF compensator 2 C110^2 Pd^2 y_c^2; det K = 0, Z = zeta - (4*C110*Derivative(a(t), t)/((4*C110 + 1)*a(t))) pi): 2568 (background, C110) points with exact rational jets at 120 digits: 368 healthy (G_S, F_S > 0 at q = 1e-12, 1, 1e10), min c_s^2(UV, H -> 0) over healthy = 2.0151; healthy AND subluminal: 0 => TRADE-OFF BLOCKED (subluminal only with a ghost or gradient instability)
+--- merged: f_NL super-horizon asymptotics (t_e = 160 with the far region |t| > 90 in mpmath; M11_results_asym.json) ---
+[M11-S4] super-horizon f_NL (equilateral, kappa = 0.003) at t_e = (10.0, 20.0, 40.0, 80.0, 160.0): -1.32497, -1.46074, -1.57694, -1.67722, -1.76232; fit f_inf = -1.97549; Richardson pairs: -1.7885, -1.8575, -1.9193, -1.9678
+--- resumed (parts 5) ---
+
+=== PART 5: verdict, scorecard, 4-way head-to-head, convergence ===
+[M11-S5] VERDICT: SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c_Phi^2 < w/(w + 4 Hdot) at the bounce + direct potential coupling kappa(phi_c)(Phi - Phibar(phi_c))^2) passes every criterion; strict B1 and B2[f(phi_c)] are NO-GO theorems; E_B,max^(3) = 1.2378e+16 GeV, E_B,max^(4) = 1.3172e+16 GeV

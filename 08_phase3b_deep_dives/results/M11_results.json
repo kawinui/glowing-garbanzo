@@ -3792,19 +3792,19 @@
      -1.4607448713850244,
      -1.5769443820476192,
      -1.6772173423961316,
-     "nan"
+     -1.762322365267302
     ],
     "fit": {
-     "f_inf": "nan",
-     "c_half": "nan",
-     "d_one": "nan",
-     "max_dev": "nan"
+     "f_inf": -1.9754861268442208,
+     "c_half": 2.958684966988196,
+     "d_one": -2.8617904189387633,
+     "max_dev": 0.0037512946130979774
     },
     "richardson": [
      -1.7885383431718187,
      -1.8574748166303723,
      -1.9192976832088098,
-     "nan"
+     -1.9677840657089538
     ]
    },
    "wall_s": 743.2642192840576,
@@ -8180,5 +8180,939 @@
    },
    "relic_r": 5.141100435845092e-62
   }
- }
+ },
+ "verdict": {
+  "criteria": {
+   "subluminal": true,
+   "ghost_free": true,
+   "gradient_stable": true,
+   "positive_cs2": true,
+   "no_gamma_crossing": true,
+   "zero_extra_dof": true,
+   "cT_one": true,
+   "S3_S4_regular": true,
+   "matter_regular": true,
+   "fNL_planck": true,
+   "plugin": true,
+   "EB_window": true
+  },
+  "EBmax3": 1.2378327589039458e+16,
+  "EBmax4": 1.3171981995772364e+16,
+  "EBmax": 1.2378327589039458e+16,
+  "B1_strict": "FALSIFIED (theorem: c_s^2(UV, H = 0) >= 1 + 2 sqrt2/3 whenever c_s^2(IR, H = 0) >= 0)",
+  "B2_f_phi": "FALSIFIED (theorem: Einstein-frame image has c_Phi~ = 1 => c_s^2(UV, H~ = 0) = 1 + 4 Hdot~/w~ > 1)",
+  "B2_fX": "TRADE-OFF BLOCKED (exact-jet scan: no healthy subluminal point; min healthy c_s^2(UV, H -> 0) = 2.015)",
+  "c_pi": "infinite (cuscuton: elliptic, instantaneous constraint mode; no propagating pi) - unchanged by every pathway",
+  "headline": "SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c_Phi^2 < w/(w + 4 Hdot) at the bounce + direct potential coupling kappa(phi_c)(Phi - Phibar(phi_c))^2) passes every criterion; strict B1 and B2[f(phi_c)] are NO-GO theorems"
+ },
+ "part5": {
+  "scorecard": [
+   {
+    "category": "theory",
+    "quantity": "ghost-free: min G_S over t in [-20,20], k/k_B in [1e-4,1e2]",
+    "prediction": 2.689488275464444,
+    "observation": "> 0",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "theory",
+    "quantity": "gradient-stable: min F_S",
+    "prediction": 0.6794333496353541,
+    "observation": "> 0",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "theory",
+    "quantity": "max c_s^2 (scalar sound speed squared)",
+    "prediction": "1 - 2.604e-44",
+    "observation": "<= 1 (causal/positivity, UV completion)",
+    "z": null,
+    "status": "PASS",
+    "note": "B1+K: cancellation-free 1 - c_s^2 > 0 at every point of the 8001x121 and 16001x241 grids (min 2.604e-44, GR tail; long double vs 50 digits: 1.5e-14)"
+   },
+   {
+    "category": "theory",
+    "quantity": "constraint determinant Dhat (gamma-crossing analogue)",
+    "prediction": 0.6331656369541498,
+    "observation": "> 0 for all t, k",
+    "z": null,
+    "status": "PASS",
+    "note": "no pole of delta N, psi, pi anywhere"
+   },
+   {
+    "category": "theory",
+    "quantity": "S3 principal parts at t = 0 and Hdot = 0",
+    "prediction": 9.60789964782713e-47,
+    "observation": "0 (no pole)",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "theory",
+    "quantity": "S4 principal parts at t = 0 and Hdot = 0",
+    "prediction": 4.450503451800117e-46,
+    "observation": "0 (no pole)",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "strong coupling",
+    "quantity": "E_B,max^(3) (min_{|t|<=2} Lambda^(3) >= 10 H_B)",
+    "prediction": 1.2378327589039458e+16,
+    "observation": "E_B window",
+    "z": null,
+    "status": "INFO",
+    "note": ""
+   },
+   {
+    "category": "strong coupling",
+    "quantity": "E_B,max^(4)",
+    "prediction": 1.3171981995772364e+16,
+    "observation": "E_B window",
+    "z": null,
+    "status": "INFO",
+    "note": ""
+   },
+   {
+    "category": "strong coupling",
+    "quantity": "T_b/Lambda_min at E_B = 1e+14 GeV (hot bounce allowed iff <= 1)",
+    "prediction": 77.86422950922415,
+    "observation": "<= 1 for a hot bounce",
+    "z": null,
+    "status": "CONDITIONAL",
+    "note": "cold bounce + delayed reheating T_rh <= Lambda_min required"
+   },
+   {
+    "category": "strong coupling",
+    "quantity": "T_b/Lambda_min at E_B = 1e+15 GeV (hot bounce allowed iff <= 1)",
+    "prediction": 24.622912450476115,
+    "observation": "<= 1 for a hot bounce",
+    "z": null,
+    "status": "CONDITIONAL",
+    "note": "cold bounce + delayed reheating T_rh <= Lambda_min required"
+   },
+   {
+    "category": "strong coupling",
+    "quantity": "T_b/Lambda_min at E_B = 1e+16 GeV (hot bounce allowed iff <= 1)",
+    "prediction": 7.786870626096377,
+    "observation": "<= 1 for a hot bounce",
+    "z": null,
+    "status": "CONDITIONAL",
+    "note": "cold bounce + delayed reheating T_rh <= Lambda_min required"
+   },
+   {
+    "category": "matter coupling",
+    "quantity": "minimal test fluid m=2,k=1: Delta at t = 0, Hdot = 0",
+    "prediction": 3.8097039254237285e-06,
+    "observation": "finite (order 0)",
+    "z": null,
+    "status": "PASS",
+    "note": "REGULAR"
+   },
+   {
+    "category": "matter coupling",
+    "quantity": "minimal test fluid m=8,k=1: Delta at t = 0, Hdot = 0",
+    "prediction": 1.87620061651474e-05,
+    "observation": "finite (order 0)",
+    "z": null,
+    "status": "PASS",
+    "note": "REGULAR"
+   },
+   {
+    "category": "matter coupling",
+    "quantity": "minimal test fluid m=2,k=0.01: Delta at t = 0, Hdot = 0",
+    "prediction": 1.2367336869601971e-06,
+    "observation": "finite (order 0)",
+    "z": null,
+    "status": "PASS",
+    "note": "REGULAR"
+   },
+   {
+    "category": "matter coupling",
+    "quantity": "minimal test fluid m=8,k=0.01: Delta at t = 0, Hdot = 0",
+    "prediction": 9.749878576552526e-06,
+    "observation": "finite (order 0)",
+    "z": null,
+    "status": "PASS",
+    "note": "REGULAR"
+   },
+   {
+    "category": "matter coupling",
+    "quantity": "Weyl ~ Phi + Psi (k=1), max over t",
+    "prediction": 3.416210377251458,
+    "observation": "finite",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "matter coupling",
+    "quantity": "Weyl ~ Phi + Psi (k=0.01), max over t",
+    "prediction": 85.11784521821113,
+    "observation": "finite",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "CMB",
+    "quantity": "n_s (entropic chi, kappa for 0.9743) vs P-ACT-LB",
+    "prediction": 0.9742970735658703,
+    "observation": "0.9743+-0.0034",
+    "z": -0.0008607159205299616,
+    "status": "PASS",
+    "note": "transfer through the cuscuton bounce"
+   },
+   {
+    "category": "CMB",
+    "quantity": "n_s (entropic chi, kappa for 0.9649) vs Planck 2018",
+    "prediction": 0.9648970684569131,
+    "observation": "0.9649+-0.0042",
+    "z": -0.0006979864492469224,
+    "status": "PASS",
+    "note": "transfer through the cuscuton bounce"
+   },
+   {
+    "category": "CMB",
+    "quantity": "f_NL^local (entropic conversion C2, r_dec -> 1)",
+    "prediction": -1.25,
+    "observation": "-0.9+-5.1",
+    "z": -0.06862745098039216,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "CMB",
+    "quantity": "f_NL^equil (bounce, super-horizon kappa = 0.003, t_e -> inf)",
+    "prediction": -1.9754861268442208,
+    "observation": "-26+-47",
+    "z": 0.5111598696416123,
+    "status": "PASS",
+    "note": "on CMB scales (kappa ~ 1e-50) the bounce contribution is further suppressed"
+   },
+   {
+    "category": "theory",
+    "quantity": "perturbativity max |f_NL| sqrt(P_zeta) (E_B,max)",
+    "prediction": 0.00382521319711764,
+    "observation": "<< 1",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "GW170817",
+    "quantity": "c_T - 1",
+    "prediction": 0.0,
+    "observation": "(-3e-15, +7e-16)",
+    "z": null,
+    "status": "PASS",
+    "note": "tensor action = Einstein-Hilbert to all orders (derived)"
+   },
+   {
+    "category": "Cassini/LLR/MICROSCOPE",
+    "quantity": "log10 bound on G_eff/G_N - 1, gamma-1, beta-1 today",
+    "prediction": -6.678277064728905e+106,
+    "observation": "gamma-1 = (2.1+-2.3)e-5; beta-1 = (-4.1+-7.8)e-5; eta = (-1.5+-2.7)e-15",
+    "z": null,
+    "status": "PASS",
+    "note": "all cuscuton terms ~ mu2(t0); matter minimally coupled (eta = 0)"
+   },
+   {
+    "category": "cycles",
+    "quantity": "dN_cyc (E_B = 1e+14)",
+    "prediction": 56.59198726545065,
+    "observation": "> 0 (Regime B)",
+    "z": null,
+    "status": "PASS",
+    "note": "period 207.6 Gyr"
+   },
+   {
+    "category": "cycles",
+    "quantity": "ln(aH) growth per contraction (E_B = 1e+14)",
+    "prediction": 96.5123535110938,
+    "observation": ">= 60",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "cycles",
+    "quantity": "T_rh / Lambda_min (E_B = 1e+14)",
+    "prediction": 0.2843255192899068,
+    "observation": "<= 1",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "KZ/EW",
+    "quantity": "T_rh/T_c(EW) (E_B = 1e+14)",
+    "prediction": 940438866.8978461,
+    "observation": ">> 4",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "cycles",
+    "quantity": "dN_cyc (E_B = 1e+15)",
+    "prediction": 57.917604877352936,
+    "observation": "> 0 (Regime B)",
+    "z": null,
+    "status": "PASS",
+    "note": "period 207.6 Gyr"
+   },
+   {
+    "category": "cycles",
+    "quantity": "ln(aH) growth per contraction (E_B = 1e+15)",
+    "prediction": 100.54187742384912,
+    "observation": ">= 60",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "cycles",
+    "quantity": "T_rh / Lambda_min (E_B = 1e+15)",
+    "prediction": 0.29921174630030206,
+    "observation": "<= 1",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "KZ/EW",
+    "quantity": "T_rh/T_c(EW) (E_B = 1e+15)",
+    "prediction": 31296223668.40793,
+    "observation": ">> 4",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "cycles",
+    "quantity": "plug-in constraint max, DOP853 rtol 1e-14 (E_B = 1e+14, 20 cycles + stress)",
+    "prediction": 2.789321508139034e-12,
+    "observation": "< 1e-11",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "cycles",
+    "quantity": "plug-in constraint max, Radau cross-check rtol 5e-14 (E_B = 1e+14)",
+    "prediction": 6.768797921229031e-14,
+    "observation": "< 1e-11",
+    "z": null,
+    "status": "PASS",
+    "note": "independent implicit integration; trajectory agrees with DOP853 to 3.5e-13"
+   },
+   {
+    "category": "cycles",
+    "quantity": "phi_c' range through every bounce (E_B = 1e+14)",
+    "prediction": 0.9588721847674128,
+    "observation": "> 0 (no cusp)",
+    "z": null,
+    "status": "PASS",
+    "note": "max 1.0237; shear/radiation stress up to 0.3: bounce = True"
+   },
+   {
+    "category": "cycles",
+    "quantity": "plug-in constraint max, DOP853 rtol 1e-14 (E_B = 1e+15, 20 cycles + stress)",
+    "prediction": 3.3772789252658797e-12,
+    "observation": "< 1e-11",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "cycles",
+    "quantity": "plug-in constraint max, Radau cross-check rtol 5e-14 (E_B = 1e+15)",
+    "prediction": 6.768797921229031e-14,
+    "observation": "< 1e-11",
+    "z": null,
+    "status": "PASS",
+    "note": "independent implicit integration; trajectory agrees with DOP853 to 3.5e-13"
+   },
+   {
+    "category": "cycles",
+    "quantity": "phi_c' range through every bounce (E_B = 1e+15)",
+    "prediction": 0.9588721847674128,
+    "observation": "> 0 (no cusp)",
+    "z": null,
+    "status": "PASS",
+    "note": "max 1.0237; shear/radiation stress up to 0.3: bounce = True"
+   },
+   {
+    "category": "BBN/N_eff",
+    "quantity": "Omega_GW h^2 one cycle (E_B = 1e+14)",
+    "prediction": 2.76115584644843e-23,
+    "observation": "<= 1.232e-6",
+    "z": null,
+    "status": "PASS",
+    "note": "f_peak = 4.92e+06 Hz"
+   },
+   {
+    "category": "BBN/N_eff",
+    "quantity": "Regime B Omega_GW h^2 after m = inf (E_B = 1e+14)",
+    "prediction": 2.76115584644843e-23,
+    "observation": "<= 1.232e-6",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "BBN/N_eff",
+    "quantity": "Regime A (dN = 0) (E_B = 1e+14)",
+    "prediction": 7,
+    "observation": "bounce must survive m -> inf",
+    "z": null,
+    "status": "FALSIFIED",
+    "note": "Tolman radiation + stimulated GW destroy the bounce"
+   },
+   {
+    "category": "BGV",
+    "quantity": "lambda_past (E_B = 1e+14)",
+    "prediction": 1.923299877043329e+48,
+    "observation": "finite => past-incomplete",
+    "z": null,
+    "status": "CONDITIONAL",
+    "note": "Regime B dilution forces H_avg > 0"
+   },
+   {
+    "category": "BBN/N_eff",
+    "quantity": "Omega_GW h^2 one cycle (E_B = 1e+15)",
+    "prediction": 1.2574984780290263e-18,
+    "observation": "<= 1.232e-6",
+    "z": null,
+    "status": "PASS",
+    "note": "f_peak = 7.19e+07 Hz"
+   },
+   {
+    "category": "BBN/N_eff",
+    "quantity": "Regime B Omega_GW h^2 after m = inf (E_B = 1e+15)",
+    "prediction": 1.2574984780290263e-18,
+    "observation": "<= 1.232e-6",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "BBN/N_eff",
+    "quantity": "Regime A (dN = 0) (E_B = 1e+15)",
+    "prediction": 25,
+    "observation": "bounce must survive m -> inf",
+    "z": null,
+    "status": "FALSIFIED",
+    "note": "Tolman radiation + stimulated GW destroy the bounce"
+   },
+   {
+    "category": "BGV",
+    "quantity": "lambda_past (E_B = 1e+15)",
+    "prediction": 1.2875245104604396e+49,
+    "observation": "finite => past-incomplete",
+    "z": null,
+    "status": "CONDITIONAL",
+    "note": "Regime B dilution forces H_avg > 0"
+   },
+   {
+    "category": "CMB",
+    "quantity": "r_0.05 (current + relic tensors)",
+    "prediction": 5.141100435845092e-62,
+    "observation": "< 0.036 (BK18)",
+    "z": null,
+    "status": "PASS",
+    "note": ""
+   },
+   {
+    "category": "theory",
+    "quantity": "fraction of (t, k) with c_s^2 >= 1 (resolved closed form)",
+    "prediction": 0,
+    "observation": "0",
+    "z": null,
+    "status": "PASS",
+    "note": "raw long-double F_S/G_S - 1 <= 2.2e-19 (2 ulp) in the GR tail is round-off"
+   },
+   {
+    "category": "theory",
+    "quantity": "Adams et al. positivity sign: P_XX(Phi) = beta >= 0 on the bounce",
+    "prediction": 0.0,
+    "observation": ">= 0",
+    "z": null,
+    "status": "PASS",
+    "note": "forward amplitude 4 c2 s^2 (SymPy): positivity <=> subluminal"
+   },
+   {
+    "category": "theory",
+    "quantity": "cuscuton constraint mode speed c_pi",
+    "prediction": "infinite",
+    "observation": "(no propagating pi)",
+    "z": null,
+    "status": "INFO",
+    "note": "instantaneous elliptic mode; unchanged by B1, B1+K, B2"
+   },
+   {
+    "category": "theory",
+    "quantity": "strict B1 (P_Phi(Phi, X_Phi) + standard cuscuton)",
+    "prediction": "2*sqrt(2)/3 + 1",
+    "observation": "c_s^2(UV, H=0) >= this",
+    "z": null,
+    "status": "FALSIFIED",
+    "note": "exact theorem"
+   },
+   {
+    "category": "theory",
+    "quantity": "B2 with G4 = f(phi_c)",
+    "prediction": "1 + 4 Hdot~/w~",
+    "observation": "> 1 at H~ = 0",
+    "z": null,
+    "status": "FALSIFIED",
+    "note": "conformal image in GF[B1] (exact UV formula)"
+   }
+  ],
+  "head_to_head": [
+   {
+    "item": "bounce mechanism",
+    "LQC": "quantum geometry (holonomy), rho <= rho_c",
+    "DHOST": "DHOST Ia, NEC violation via P(X), gamma-crossing (Theta~ = 0)",
+    "cuscuton": "cuscuton (0 DOF, s_c = -1) + ekpyrotic Phi, no gamma-crossing",
+    "note": "",
+    "subluminal_M11": "cuscuton (0 DOF) + ekpyrotic Phi with c_Phi^2 = 0.3 at the bounce + kappa(phi_c)(Phi - Phibar(phi_c))^2"
+   },
+   {
+    "item": "bounce scale E_B",
+    "LQC": "9.766e+18 GeV (gamma = 0.2375), 8.773e+18 (0.274)",
+    "DHOST": "free (EFT)",
+    "cuscuton": "free (EFT)",
+    "note": "",
+    "subluminal_M11": "free (EFT)"
+   },
+   {
+    "item": "constraint pole (gamma-crossing)",
+    "LQC": "n/a",
+    "DHOST": "YES (simple pole of delta N at t_gamma)",
+    "cuscuton": "NO (min Dhat = 1.465e-07 > 0)",
+    "note": "",
+    "subluminal_M11": "NO (min Dhat/mu2 = 6.332e-01 > 0)"
+   },
+   {
+    "item": "c_s^2 range",
+    "LQC": "1 (tensor test fields)",
+    "DHOST": "1 (M2a/M9 module, by construction)",
+    "cuscuton": "[0.1998, 3.1029] (superluminal; > 1 unavoidable at H = 0)",
+    "note": "",
+    "subluminal_M11": "[0.0971, 1 - 2.60e-44] (subluminal at every grid point)"
+   },
+   {
+    "item": "S3 at the bounce",
+    "LQC": "n/a",
+    "DHOST": "poles at t_gamma, removable by P_XXX tuning (M8)",
+    "cuscuton": "analytic (no tuning)",
+    "note": "",
+    "subluminal_M11": "analytic (principal part <= 9.6e-47, no tuning)"
+   },
+   {
+    "item": "S4 at the bounce",
+    "LQC": "n/a",
+    "DHOST": "poles NOT removable (residual 1.8e-7): QUARTIC NO-GO",
+    "cuscuton": "analytic (no tuning)",
+    "note": "",
+    "subluminal_M11": "analytic (principal part <= 4.5e-46, no tuning)"
+   },
+   {
+    "item": "E_B,max (Lambda >= 10 H_B, bounce region)",
+    "LQC": "n/a (Planck-scale; EFT invalid: rho_GW^ren ~ rho_c)",
+    "DHOST": "1.436e+15 GeV (cubic, M8); 0 with quartic pole (M9)",
+    "cuscuton": "9.901e+15 (cubic), 1.135e+16 GeV (quartic)",
+    "note": "",
+    "subluminal_M11": "1.238e+16 (cubic), 1.317e+16 GeV (quartic)"
+   },
+   {
+    "item": "minimal matter coupling (w = 1/3, 1/15)",
+    "LQC": "regular (GR-like matter)",
+    "DHOST": "DIVERGENT (simple pole) (Delta simple pole at t_gamma)",
+    "cuscuton": "REGULAR",
+    "note": "",
+    "subluminal_M11": "REGULAR"
+   },
+   {
+    "item": "f_NL^equil (super-horizon kappa = 0.003, t_e -> inf)",
+    "LQC": "n/a",
+    "DHOST": "+29.918",
+    "cuscuton": "-2.1892",
+    "note": "",
+    "subluminal_M11": "-1.9755"
+   },
+   {
+    "item": "Omega_GW h^2 (one bounce)",
+    "LQC": "6.829e-05 (FALSIFIED, BBN x55)",
+    "DHOST": "1.257e-18 (E_B = 1e15)",
+    "cuscuton": "1.257e-18 (E_B = 1e15, same a(t))",
+    "note": "",
+    "subluminal_M11": "1.257e-18 (E_B = 1e15, same a(t))"
+   },
+   {
+    "item": "cyclic dN_cyc (E_B = 1e15)",
+    "LQC": "Janus/shear runaway (M6)",
+    "DHOST": "57.917605",
+    "cuscuton": "57.917605",
+    "note": "",
+    "subluminal_M11": "57.917605"
+   },
+   {
+    "item": "BGV",
+    "LQC": "past-complete only on shear-runaway wing",
+    "DHOST": "past-incomplete (Regime B)",
+    "cuscuton": "past-incomplete (Regime B)",
+    "note": "",
+    "subluminal_M11": "past-incomplete (Regime B)"
+   },
+   {
+    "item": "verdict",
+    "LQC": "FALSIFIED (Omega_GW, N_eff) + NO-GO (back-reaction)",
+    "DHOST": "QUARTIC STRONG-COUPLING NO-GO",
+    "cuscuton": "CUSCUTON NO-GO (criterion c: superluminal c_s^2 > 1 unavoidable at H = 0 in C1 and C2); every other physical criterion passes",
+    "note": "",
+    "subluminal_M11": "SUBLUMINAL ESCAPE FOUND: B1+K (non-canonical Phi with c_Phi^2 < w/(w + 4 Hdot) at the bounce + direct potential coupling kappa(phi_c)(Phi - Phibar(phi_c))^2) passes every criterion; strict B1 and B2[f(phi_c)] are NO-GO theorems"
+   }
+  ],
+  "convergence": [
+   {
+    "item": "covariant -> ADM full Lagrangian (40 digits, 4 points)",
+    "value_a": 1.3775324423698682e-40,
+    "value_b": null,
+    "rel": 1.3775324423698682e-40,
+    "note": ""
+   },
+   {
+    "item": "background residuals (40 digits, incl. Hdot = 0 roots)",
+    "value_a": 3.5136620063525447e-41,
+    "value_b": null,
+    "rel": 3.5136620063525447e-41,
+    "note": "< 1e-38 required"
+   },
+   {
+    "item": "S2: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula",
+    "value_a": 35.063982191675365,
+    "value_b": 35.063982191675365,
+    "rel": 1.469409517176759e-20,
+    "note": "h = 1e-06, 192 nodes; single h: 1.3e-10"
+   },
+   {
+    "item": "S3: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula",
+    "value_a": -362.9099262890734,
+    "value_b": -362.9099262890733,
+    "rel": 5.47575433213441e-17,
+    "note": "h = 1e-06, 192 nodes; single h: 6.0e-09"
+   },
+   {
+    "item": "S4: covariant 50-digit FD (Richardson h, h/2) vs SymPy formula",
+    "value_a": 92468.72384750648,
+    "value_b": 92468.72384750651,
+    "rel": 3.022016576833202e-16,
+    "note": "h = 1e-06, 192 nodes; single h: 2.0e-08"
+   },
+   {
+    "item": "S4 FD with 2x time nodes",
+    "value_a": 92468.72384750648,
+    "value_b": 92468.72384750651,
+    "rel": 3.0220165764524163e-16,
+    "note": "384 nodes"
+   },
+   {
+    "item": "Ward identity (zeta = const)",
+    "value_a": 3.9981956360821273e-10,
+    "value_b": null,
+    "rel": 3.9981956360821273e-10,
+    "note": "FD in t (h = 1e-5)"
+   },
+   {
+    "item": "S2 scan: max c_s^2, 1x vs 2x grid",
+    "value_a": 1.0,
+    "value_b": 1.0,
+    "rel": 0.0,
+    "note": ""
+   },
+   {
+    "item": "S2 scan: min G_S, 1x vs 2x grid",
+    "value_a": 2.689488275464444,
+    "value_b": 2.689479762902463,
+    "rel": 3.165123290793659e-06,
+    "note": ""
+   },
+   {
+    "item": "E_B,max^(3): 1x vs 2x (t, E) grid",
+    "value_a": 1.2378327589039458e+16,
+    "value_b": 1.2378327589039458e+16,
+    "rel": 0.0,
+    "note": ""
+   },
+   {
+    "item": "E_B,max^(4): 1x vs 2x (t, E) grid",
+    "value_a": 1.3171981995772364e+16,
+    "value_b": 1.3171981995772364e+16,
+    "rel": 0.0,
+    "note": ""
+   },
+   {
+    "item": "f_NL (equil, kappa = 1, t_e = 20): DOP853 vs Radau",
+    "value_a": -357.7550580404842,
+    "value_b": -357.75505804278237,
+    "rel": 6.423972465086081e-12,
+    "note": ""
+   },
+   {
+    "item": "f_NL (kappa = 1): 1x vs 2x quadrature",
+    "value_a": -357.7550580404842,
+    "value_b": -357.75497046722415,
+    "rel": 2.4478552596018943e-07,
+    "note": ""
+   },
+   {
+    "item": "f_NL (kappa = 1): mode rtol 1e-12 vs 1e-13",
+    "value_a": -357.7550580404842,
+    "value_b": -357.75505804072145,
+    "rel": 6.632472349110685e-13,
+    "note": ""
+   },
+   {
+    "item": "f_NL (equil, kappa = 0.003, t_e = 20): DOP853 vs Radau",
+    "value_a": -1.4607448713850244,
+    "value_b": -1.4607448713933031,
+    "rel": 5.667466496106499e-12,
+    "note": ""
+   },
+   {
+    "item": "f_NL (kappa = 0.003): 1x vs 2x quadrature",
+    "value_a": -1.4607448713850244,
+    "value_b": -1.460744871245709,
+    "rel": 9.537293177430683e-11,
+    "note": ""
+   },
+   {
+    "item": "f_NL (kappa = 0.003): mode rtol 1e-12 vs 1e-13",
+    "value_a": -1.4607448713850244,
+    "value_b": -1.4607448713932354,
+    "rel": 5.6210591736771676e-12,
+    "note": ""
+   },
+   {
+    "item": "matter Delta (m=2,k=1) DOP853 vs Radau",
+    "value_a": null,
+    "value_b": null,
+    "rel": 1.0252687587808396e-11,
+    "note": ""
+   },
+   {
+    "item": "matter Delta (m=8,k=1) DOP853 vs Radau",
+    "value_a": null,
+    "value_b": null,
+    "rel": 7.944689350836143e-11,
+    "note": ""
+   },
+   {
+    "item": "matter Delta (m=2,k=0.01) DOP853 vs Radau",
+    "value_a": null,
+    "value_b": null,
+    "rel": 1.8808288260174777e-12,
+    "note": ""
+   },
+   {
+    "item": "matter Delta (m=8,k=0.01) DOP853 vs Radau",
+    "value_a": null,
+    "value_b": null,
+    "rel": 1.4610912479895433e-10,
+    "note": ""
+   },
+   {
+    "item": "matter Delta (m=2, k=1): source grid 40001 vs 80001",
+    "value_a": -116.17931439133832,
+    "value_b": -116.17931439160573,
+    "rel": 2.3017143746528745e-12,
+    "note": ""
+   },
+   {
+    "item": "chi n_s (target 0.9743): DOP853 vs Radau",
+    "value_a": 0.9742970735658703,
+    "value_b": 0.9742970736553948,
+    "rel": 8.952449892518644e-11,
+    "note": ""
+   },
+   {
+    "item": "chi n_s (target 0.9649): DOP853 vs Radau",
+    "value_a": 0.9648970684569131,
+    "value_b": 0.9648970776688962,
+    "rel": 9.211983065249285e-09,
+    "note": ""
+   },
+   {
+    "item": "zeta transfer T (k = 0.001): DOP853 vs Radau",
+    "value_a": 0.9995638161981926,
+    "value_b": 0.9995638161980678,
+    "rel": 1.247890679678676e-13,
+    "note": "Wronskian 8.9e-16"
+   },
+   {
+    "item": "zeta transfer T (k = 0.01): DOP853 vs Radau",
+    "value_a": 0.95653794382711,
+    "value_b": 0.9565379438272661,
+    "rel": 1.63202784619898e-13,
+    "note": "Wronskian 1.1e-15"
+   },
+   {
+    "item": "zeta transfer T (k = 0.1): DOP853 vs Radau",
+    "value_a": -1.9971614759281262,
+    "value_b": -1.9971614759278646,
+    "rel": 1.3100631690576847e-13,
+    "note": "Wronskian 3.3e-14"
+   },
+   {
+    "item": "I3 = int k^3 n dk: 60 vs 120 k-points",
+    "value_a": 0.030060349143093863,
+    "value_b": 0.030058577875254514,
+    "rel": 5.8923728095017225e-05,
+    "note": ""
+   },
+   {
+    "item": "tensor n_k (k = 0.01): DOP853 vs Radau",
+    "value_a": 3.1284454272774873,
+    "value_b": 3.128445425886727,
+    "rel": 4.4455317205205347e-10,
+    "note": ""
+   },
+   {
+    "item": "tensor n_k (k = 0.3): DOP853 vs Radau",
+    "value_a": 0.6129176963833851,
+    "value_b": 0.6129176963882993,
+    "rel": 8.01758659463303e-12,
+    "note": ""
+   },
+   {
+    "item": "tensor n_k (k = 1): DOP853 vs Radau",
+    "value_a": 0.014660626683592522,
+    "value_b": 0.014660626683996428,
+    "rel": 2.7550406400678185e-11,
+    "note": ""
+   },
+   {
+    "item": "tensor n_k (k = 3): DOP853 vs Radau",
+    "value_a": 1.216878185267708e-06,
+    "value_b": 1.2168781941851517e-06,
+    "rel": 7.3281316570472654e-09,
+    "note": ""
+   },
+   {
+    "item": "cycles E_B=1e+14: dN_cyc DOP853 vs Radau",
+    "value_a": 56.59198726545065,
+    "value_b": 56.59198726443417,
+    "rel": 1.796152115929317e-11,
+    "note": ""
+   },
+   {
+    "item": "cycles E_B=1e+14: dN_cyc rtol 1e-12 vs 1e-13",
+    "value_a": 56.59198726545065,
+    "value_b": 56.59198726455841,
+    "rel": 1.5766166150399386e-11,
+    "note": ""
+   },
+   {
+    "item": "cycles E_B=1e+14: Hamiltonian constraint max (outer)",
+    "value_a": 6.714406808328022e-12,
+    "value_b": null,
+    "rel": 6.714406808328022e-12,
+    "note": "< 1e-11 required"
+   },
+   {
+    "item": "cycles E_B=1e+15: dN_cyc DOP853 vs Radau",
+    "value_a": 57.917604877352936,
+    "value_b": 57.91760487526397,
+    "rel": 3.606792642329992e-11,
+    "note": ""
+   },
+   {
+    "item": "cycles E_B=1e+15: dN_cyc rtol 1e-12 vs 1e-13",
+    "value_a": 57.917604877352936,
+    "value_b": 57.917604875453094,
+    "rel": 3.280253846327241e-11,
+    "note": ""
+   },
+   {
+    "item": "cycles E_B=1e+15: Hamiltonian constraint max (outer)",
+    "value_a": 7.539080471019588e-12,
+    "value_b": null,
+    "rel": 7.539080471019588e-12,
+    "note": "< 1e-11 required"
+   },
+   {
+    "item": "plug-in E_B=1e+14: Delta ln a DOP853 vs Radau (20 cycles)",
+    "value_a": null,
+    "value_b": null,
+    "rel": 8.659739592076221e-14,
+    "note": ""
+   },
+   {
+    "item": "plug-in E_B=1e+14: Hamiltonian constraint max (module, DOP853 rtol 1e-14)",
+    "value_a": 2.789321508139034e-12,
+    "value_b": null,
+    "rel": 2.789321508139034e-12,
+    "note": "< 1e-11 required"
+   },
+   {
+    "item": "plug-in E_B=1e+14: Hamiltonian constraint max (module, Radau rtol 5e-14)",
+    "value_a": 6.768797921229031e-14,
+    "value_b": null,
+    "rel": 6.768797921229031e-14,
+    "note": "< 1e-11 required"
+   },
+   {
+    "item": "plug-in E_B=1e+15: Delta ln a DOP853 vs Radau (20 cycles)",
+    "value_a": null,
+    "value_b": null,
+    "rel": 3.3661962106634746e-13,
+    "note": ""
+   },
+   {
+    "item": "plug-in E_B=1e+15: Hamiltonian constraint max (module, DOP853 rtol 1e-14)",
+    "value_a": 3.3772789252658797e-12,
+    "value_b": null,
+    "rel": 3.3772789252658797e-12,
+    "note": "< 1e-11 required"
+   },
+   {
+    "item": "plug-in E_B=1e+15: Hamiltonian constraint max (module, Radau rtol 5e-14)",
+    "value_a": 6.768797921229031e-14,
+    "value_b": null,
+    "rel": 6.768797921229031e-14,
+    "note": "< 1e-11 required"
+   },
+   {
+    "item": "s2: GR-tail 1 - c_s^2 at 50 digits (400 unresolved grid points)",
+    "value_a": "2.60405309674083e-44",
+    "value_b": null,
+    "rel": null,
+    "note": "(1 - c_s^2)/(1 - c_Phi^2) in [0.9999999538066766, 1.0000000513184966]"
+   },
+   {
+    "item": "s2_2x: GR-tail 1 - c_s^2 at 50 digits (400 unresolved grid points)",
+    "value_a": "2.60405309674083e-44",
+    "value_b": null,
+    "rel": null,
+    "note": "(1 - c_s^2)/(1 - c_Phi^2) in [0.9999999624529632, 1.0000000513184966]"
+   },
+   {
+    "item": "S2 scan: max c_s^2 over |t| <= 6, 1x vs 2x",
+    "value_a": 0.9999136131371393,
+    "value_b": 0.9999136131371393,
+    "rel": 0.0,
+    "note": ""
+   }
+  ]
+ },
+ "wall_total_s": 3.2940282821655273
 }

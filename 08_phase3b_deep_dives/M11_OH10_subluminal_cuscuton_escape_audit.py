@@ -1387,7 +1387,11 @@ def head_to_head11(res, m10res):
 
 
 def convergence11(res):
-    rows = M10.convergence10(res)
+    import copy
+    rc = copy.deepcopy(res)
+    for v in rc.get("part4", {}).get("plugin", {}).values():          # DOP853 vs Radau only where Radau was run (cycles 1, 10, 20)
+        v["cycles"] = [r_ for r_ in v["cycles"] if r_.get("dlna_Radau") is not None]
+    rows = M10.convergence10(rc)
     p2 = res.get("part2", {})
     for nm in ("s2", "s2_2x"):
         tl = p2.get(nm, {}).get("tail")
