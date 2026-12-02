@@ -1,0 +1,292 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newcommand{\claim}[1]{\textsc{\small[\,#1\,]}}
+\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\title{Nonlinear and Observational Obstructions to Nonsingular Cyclic Cosmology: Exact Audits of LQC, DHOST Ia, and an Explicit Subluminal 0-DOF Cuscuton Escape}
+\author{Technical Working Paper v1.0 (Phase 3B, missions M6-M11); derivations and numerics assembled with Claude Code}
+\date{Draft for internal and preprint review; every number is generated from v1\_master\_metrics.json}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We audit three families of nonsingular, observable-first cyclic-cosmology constructions against the 2026 benchmark table, using exact symbolic derivations (SymPy residual 0), 50-digit covariant finite-difference checks of the quadratic, cubic and quartic actions, DOP853/Radau cross-integration and doubled grids. \textbf{(i) Polymer (LQC) bounces.} Exact smooth-bounce tensor spectra exceed the sharp-cutoff estimate by factors {{m7.BG-1.exact_over_sharp|f1}}, {{m7.BG-2.exact_over_sharp|f1}}, {{m7.BG-3.exact_over_sharp|f1}}; at the LQC bounce scale the integrated $\Omega_{\rm GW}h^2={{m7.lqc.OmGW.0.2375|e2}}$ is {{m7.lqc.BBN_ratio.0.2375|f1}} times the BBN ceiling and the Picard back-reaction iteration diverges for $\epsilon\ge{{m7.br.eps_div_min|g2}}$ (LQC: $\epsilon={{m7.lqc.eps.0.274|f1}}$-${{m7.lqc.eps.0.2375|f1}}$). Sub-Planckian effective bounces survive only for $E_B\lesssim{{m7.BG-1.EB_pert|e2}}$ GeV. \textbf{(ii) DHOST Ia.} A $c_T=1$ DHOST Ia bounce needs a $\gamma$-crossing; its cubic pole is removable by a tuned $P_{XXX}$ (residual {{m8.cubic_residual_minimal|e1}} to {{m8.cubic_residual_tuned|e1}}), but the quartic pole is not (residual floor {{m9.quartic_floor|e1}}), and minimal matter develops a simple pole. \textbf{(iii) Zero-DOF cuscuton.} The canonical and extended cuscuton bounces are superluminal, $c_s^2(\infty)-1=4\dot H/(\mu^2-2\dot H)>0$ at $H=0$ (maximum $c_s^2={{m10.s2.cs2_max|f3}}$ on {{m10.s2.superluminal_fraction|pct0}} of the $(t,k)$ grid). We prove a generalized theorem, $c_s^2(\infty,H\to0)=c_\Phi^2(1+4\dot H/w)$, which turns the strict ekpyrotic-field pathway (B1, bound $1+2\sqrt2/3={{m11.B1.bound|f3}}$) and the $f(\phi_c)$ extension (B2) into no-go results, and identifies the Adams sign $P_{XX}>0$ as the only way out. An explicit escape, B1+K (non-canonical ekpyrotic field plus a direct coupling), has $c_s^2\in[{{m11.s21x.cs2_min|f3}},1)$ at every point of ${{m11.1x.nt|int}}\times{{m11.1x.nk|int}}$ and ${{m11.2x.nt|int}}\times{{m11.2x.nk|int}}$ grids ($\min(1-c_s^2)={{m11.1x.min_gap|e2}}$), $G_S,F_S,\hat\Delta>0$, analytic cubic and quartic vertices without tuning (principal parts $\le{{m11.reg4|e1}}$), $E_{B,\max}={{m11.sc.EBmax3|e2}}$ GeV, regular minimal-matter perturbations, $f_{\rm NL}^{\rm equil}={{m11.fnl_equil_inf|f2}}$, and a {{m11.plugin.ncycles.1e15|int}}-cycle bounded ekpyrotic plug-in with Friedmann constraint $\le{{m11.plugin.constraint_max.1e15|e1}}$. The price is a cold bounce with delayed reheating ($T_{\rm rh}\le\Lambda_{\min}$) and BGV past-incompleteness of the Regime B cycle ($\lambda_{\rm past}={{m9.lambda_past.1e15|e2}}$ s). We state precisely which results are theorems, verified constructions, exact-jet numerical evidence and conditional assumptions.
+\end{abstract}
+
+\section{Introduction and Methodology}
+
+The research programme asks whether a non-identical cyclic cosmology (no first cause, no external observer) can be built so that every step is checked against data rather than against internal consistency alone. Earlier phases fixed the framework and a register of eleven open bottlenecks (OH-1 to OH-11). Phase 3B (missions M6 to M11) attacks the cosmological ones, OH-7, OH-9 and OH-10, with exact derivations and high-precision numerics. This paper assembles those results into one document and keeps the evidential status of each statement explicit.
+
+\textbf{Judging criteria.} Every construction is confronted with the 2026 benchmark table (Planck 2018, ACT DR6 P-ACT-LB 2025, BICEP/Keck BK18, MICROSCOPE, Cassini and lunar laser ranging, GW170817, BBN and pulsar-timing bounds, and the forecast sensitivities of Simons Observatory, LiteBIRD and SPHEREx). Quantities are compared through $z=(\text{prediction}-\text{observation})/\sigma_{\rm obs}$. The benchmark numbers used here are parsed from the table, not retyped, and agree with the constants stored in the M7 run.
+
+\textbf{Evidence classes.} Each result carries one tag:
+
+\begin{itemize}
+\item \claim{PROVEN THEOREM} a proven theorem: a symbolic derivation whose residual is exactly zero in SymPy;
+\item \claim{VERIFIED CONSTRUCTION} a verified construction: a numerical or semi-analytic construction cross-checked at 50 digits (covariant finite differences with Richardson extrapolation), by two independent integrators (DOP853 and Radau) and on doubled grids;
+\item \claim{EXACT-JET NUMERICAL EVIDENCE} exact-jet numerical evidence: exact rational background jets evaluated at 120 digits over a finite scan, which is evidence and not a symbolic proof;
+\item \claim{CONDITIONAL ASSUMPTION} a conditional assumption, and \claim{OPEN LIMIT} an open limit (Section {{claimscope_section|int}}).
+\end{itemize}
+
+\textbf{Conventions.} Metric signature {{conv.signature|s}}, $X\equiv g^{\mu\nu}\partial_\mu\phi\partial_\nu\phi<0$ for timelike gradients, units $t_B=1$ and $M_{\rm Pl,red}=1$ with $M_{\rm Pl,red}={{conv.M_GeV|e4}}$ GeV (identical in all missions, checked). The bounce scale enters through $\mu=M/H_B=(\sqrt3/2)(M/E_B)^2$. For a k-essence scalar $P(X)$ the SymPy derivation gives $\rho+p=2XP_X$ (a specification written as $-2XP_X$ carries the opposite sign in this signature), $c^2=P_X/(P_X+2XP_{XX})$ and $c^2\le1\Leftrightarrow P_{XX}\ge0$ for $P_X<0$, $X<0$.
+
+\textbf{Verification stack.} (a) covariant-to-ADM identities of the full Lagrangians at 40 digits on generic finite-amplitude metrics (residuals {{m11.cov_adm_c1|e1}} and {{m11.cov_adm_new|e1}}); (b) covariant 50-digit finite differences of $S^{(2)}$, $S^{(3)}$, $S^{(4)}$ with Richardson extrapolation against the SymPy vertices; (c) $\hat\Delta>0$ and principal-part audits at the singular instants; (d) DOP853 against Radau and 1x against 2x grids everywhere; (e) {{cross_n|int}} cross-mission consistency checks on shared quantities (Appendix B).
+
+\section{Planckian Polymer Bounces (OH-7 and OH-9; missions M6 and M7)}
+
+\subsection{Macroscopic Janus polymer Bianchi IX}
+
+\claim{VERIFIED CONSTRUCTION} M6 integrates polymer Bianchi IX cycles ({{m6.n_ens|int}} ensembles, $\gamma={{m6.gamma_main|g4}}$, a {{m6.runtime_h|f1}} h production run). Shear grows by a median $\Delta\ln R={{m6.shear_dlnR_B2|f2}}$ per cycle at $M_r=10^5$ and {{m6.shear_dlnR_B4|f2}} at $M_r=10^{12}$. The CMB anisotropy requirement $|\beta|<{{m6.beta_bound|e1}}$ is missed by the cycles' median $|\beta|={{m6.beta_median_KA|f3}}$ and by every threshold-scan setting, by factors {{m6.beta_thr_ratio_min|int}} to {{m6.beta_thr_ratio_max|e1}}. A flat universe today ($\Omega_K={{obs.omK.val|f4}}\pm{{obs.omK.err|f4}}$) needs a curvature radius above {{m6.RcurvMin_Gpc|f1}} Gpc, i.e. $M_r\gtrsim10^{{{m6.log10_Mr_min|f1}}}$, whereas the largest simulated closed universe ($M_r={{m6.largest_Mr|e0}}$) recollapses at $T={{m6.T_turnaround_GeV|e2}}$ GeV.
+
+\claim{VERIFIED CONSTRUCTION} With a sharp tensor cutoff, one bounce at the polymer scale gives $\Omega_{\rm GW}h^2={{m6.OmGW_B_Hmax|e2}}$ and $N_{\rm eff}={{m6.Neff_one_bounce|f3}}$ ($z={{m6.Neff_z_planck|f2}}$ for Planck, $z={{m6.Neff_z_pact|f2}}$ for P-ACT-LB); the exact power-law scalar tilts of the contracting phases are blue ($n_s={{m6.ns_caseA|f2}}$, {{m6.ns_caseB|f2}}, {{m6.ns_caseC4|f3}} for stiff, radiation and $c=4$ ekpyrotic contraction; $z={{m6.ns_z_pact_caseC4|f0}}$ against P-ACT-LB for the last). A second, entropic field is therefore required to reach $n_s\simeq0.97$ (OH-11).
+
+\subsection{Exact smooth-bounce gravitational waves}
+
+\claim{VERIFIED CONSTRUCTION} M7 solves the tensor mode equation exactly on four smooth bounce backgrounds (BG-1: radiation-like, BG-2, BG-3: ekpyrotic to radiation, BG-4: DHOST-like), with Wronskian violations below {{m7.BG-1.wronskian_rel|e1}} and DOP853 against Radau agreement to {{m7.radau_max_rel|e1}}. The sharp-cutoff spectrum of M6, $n=n_{\rm IR}/x^2$ for $x<1/2$, underestimates the exact integrated spectrum by factors {{m7.BG-1.exact_over_sharp|f1}} (BG-1), {{m7.BG-2.exact_over_sharp|f1}} (BG-2) and {{m7.BG-3.exact_over_sharp|f1}} (BG-3); the peak of $x^4n$ lies at $x={{m7.BG-1.x_peak|f2}}$, {{m7.BG-2.x_peak|f2}}, {{m7.BG-3.x_peak|f2}}, above the sharp-cutoff edge (Figure 1a). The ultraviolet tail is exponential with the closed-form Stokes constant $\kappa=4\sqrt\pi\,\Gamma(3/4)/\Gamma(1/4)={{m7.BG-1.stokes_kappa|f3}}$ for BG-1 (the measured slope agrees within 3\%). At the LQC bounce scale ($\gamma=0.2375$, $E_B={{m7.lqc.EB.0.2375|e2}}$ GeV) the exact spectrum gives $\Omega_{\rm GW}h^2={{m7.lqc.OmGW.0.2375|e2}}$, $\Delta N_{\rm eff}={{m7.lqc.dNeff.0.2375|f1}}$, {{m7.lqc.BBN_ratio.0.2375|f1}} times the BBN ceiling ($z={{m7.lqc.z_planck.0.2375|f0}}$ against Planck). Smoothing the bounce does not help.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_lqc_gw_and_backreaction.pdf}
+\caption{(a) Exact smooth-bounce tensor spectra (BG-1, BG-2, BG-3) at the LQC scale against the sharp-cutoff formula of M6, with the BBN ceiling, the peaks of $x^4n$ and the Stokes tail of BG-1. (b) Semiclassical back-reaction (Picard iteration): converged for $\epsilon\le{{m7.br.eps_conv_max|g2}}$, not converged at $\epsilon={{m7.br.eps_notconv|g2}}$, divergent for $\epsilon\ge{{m7.br.eps_div_min|g2}}$; LQC sits at $\epsilon={{m7.lqc.eps.0.274|f1}}$ and ${{m7.lqc.eps.0.2375|f1}}$.}
+\end{figure*}
+
+\subsection{Back-reaction and the sub-Planckian bound}
+
+\claim{VERIFIED CONSTRUCTION} The Picard iteration for the self-consistent tensor energy density converges for $\epsilon=H_{\rm cl}^2/M^2\in\{{{m7.br.eps_conv_list|s}}\}$ (back-reaction shift of $r_{\rm GW}(0)$ of {{m7.br.rGW_shift_eps0.01|e1}} at $\epsilon=0.01$), is not converged at $\epsilon={{m7.br.eps_notconv|g2}}$ and runs away for $\epsilon\ge{{m7.br.eps_div_min|g2}}$. The LQC bounce lies deep in the runaway region ($\epsilon={{m7.lqc.eps.0.274|f1}}$ and ${{m7.lqc.eps.0.2375|f1}}$ for $\gamma=0.274$ and $0.2375$; nonlinearity parameter $\epsilon_{\rm nl}={{m7.lqc.eps_nl.0.274|f1}}$ and ${{m7.lqc.eps_nl.0.2375|f1}}$). Requiring a perturbative primordial tensor spectrum ($P_T\le10^{-2}$) bounds the effective bounce scale by $E_B\lesssim{{m7.BG-1.EB_pert|e2}}$ GeV (BG-1; the other backgrounds are lower), and the converged iteration reaches $E_B={{m7.br.EB_at_eps0.5|e2}}$ GeV at $\epsilon=0.5$. A DHOST-type effective bounce at $E_B=10^{15}$ GeV gives $\Omega_{\rm GW}h^2={{m7.dhost.OmGW_1e15|e2}}$, far below the ceiling. \textbf{Conclusion:} a Planck-scale polymer bounce is falsified by the BBN budget and by the loss of control of back-reaction; viable constructions are sub-Planckian effective-field-theory bounces.
+
+\section{Sub-Planckian Covariant DHOST Class Ia (OH-10; missions M8 and M9)}
+
+\subsection{Covariant action, tensor sector, necessity of the $\gamma$-crossing}
+
+\claim{PROVEN THEOREM} The explicit covariant DHOST Ia action $f(\phi,X)R+P(\phi,X)+Q(\phi,X)\Box\phi+\sum_iA_iL_i$ with $A_1=A_2=A_3=0$ has $c_T^2=f/(f-A_1X)=1$ identically and $\alpha_H+2\beta_1=0$ (derived effective-field-theory map, residual 0), so GW170817 and the graviton-decay bound are satisfied for all times and all $X$. \claim{PROVEN THEOREM} Its unitary-gauge reduction reproduces the covariant action up to a total derivative (40-digit check on generic finite-amplitude metrics). \claim{PROVEN THEOREM} A DHOST Ia bounce that is stable for all $t$ requires a crossing of $\gamma\equiv\Theta/\dots=0$ at $t_\gamma={{m8.t_gamma|f4}}$ (in units $t_B=1$): the crossing can be moved but not removed, and the constraint solutions develop simple poles there.
+
+\subsection{Cubic vertex: a removable pole}
+
+\claim{VERIFIED CONSTRUCTION} The minimal cubic action has a nonremovable-looking residual after integration by parts at $t_\gamma$ of {{m8.cubic_residual_minimal|e2}} (equilateral; {{m8.cubic_residual_minimal_allshapes|e2}} over all shapes). One tuned function, $P_{XXX}(t_\gamma)={{m8.p3_0|f4}}$ together with its first two derivatives, reduces it to {{m8.cubic_residual_tuned|e2}} (equilateral) and {{m8.cubic_residual_tuned_allshapes|e2}} (all shapes): the cubic vertex becomes regular. The covariant finite-difference checks of $S^{(2)}$ and $S^{(3)}$ agree with the SymPy vertices to {{m8.fd_S2_rel_best|e1}}-{{m8.fd_S2_rel_worst|e1}} and {{m8.fd_S3_rel_best|e1}}-{{m8.fd_S3_rel_worst|e1}}. The cubic strong-coupling scale limits the bounce energy to $E_{B,\max}^{(3)}={{m8.EBmax_bounce_region|e2}}$ GeV (criterion $\Lambda_{\rm sc}\ge10H_B$ in the bounce region). The entropic conversion module gives $f_{\rm NL}^{\rm local}={{m8.fnl_local_conv|f2}}$ for complete conversion, and stays within the 2$\sigma$ Planck window for conversion fractions $r\ge{{m8.c2_rmin|f3}}$.
+
+\subsection{Quartic obstruction}
+
+\claim{VERIFIED CONSTRUCTION} At fourth order the pole at $t_\gamma$ cannot be removed. In the $\zeta_n$ basis, integration by parts alone leaves {{m9.quartic_zeta_n_IBP|e1}}; adding the quartic functions $P_{XXXX}$, $f_{XXXX}$ and $Q_{XXXX}$, in either basis and for the set of three independent quadrilateral shapes, leaves a residual that never falls below {{m9.quartic_floor|e2}} (Figure 2a). A single shape $Q_1$ alone can be cleared to {{m9.quartic_Q1_single_allfun_Y|e0}} in the $\zeta_n$ basis, but no choice of free functions clears all three shapes: the obstruction is a statement about the shape-independent vertex, and it is numerical (rank and residual analysis), not a symbolic theorem. The covariant 50-digit check of $S^{(4)}$ agrees with the formula to {{m9.fd4_rel|e1}}. The practical consequence is that the tuned DHOST bounce has no consistent effective-field-theory window at the bounce: the quartic strong-coupling scale collapses near $t_\gamma$ (Figure 4a).
+
+\subsection{Minimal matter coupling}
+
+\claim{VERIFIED CONSTRUCTION} For a minimally coupled test fluid ($w=1/3$ and $1/15$), the comoving density contrast has a simple pole at $t_\gamma$, $\Delta\times\delta\to{{m9.matter.min_w13.res|f2}}$ with local order {{m9.matter.min_w13.order|f4}}; the Bardeen potentials $\Phi$ and $\Psi$ have poles of order {{m9.pot.Phi.order|f4}} with opposite residues, while the Weyl combination $\Phi+\Psi$ stays regular (order {{m9.pot.PhiPsi.order|e1}}). Coupling the matter to $X$ through $C=e^{-(X+1)}$ removes the pole (order {{m9.matter.X_w13.order|e1}}). Physical matter would have to be non-minimally coupled to the bounce clock; this is the DHOST-specific cost that the cuscuton avoids.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_dhost_quartic_obstruction.pdf}
+\caption{(a) Residual of the integration-by-parts reduction at $t_\gamma$: cubic action minimal and with the tuned $P_{XXX}$ (blue), quartic action in the $\zeta_n$ and cubic-consistent bases as quartic functions are opened (red, orange); dashed line: quartic floor. (b) Order of the singularity at the bounce of the potentials and density contrast: DHOST minimal matter against the X-coupled case, and the cuscuton (M11).}
+\end{figure*}
+
+\section{Zero-DOF Cuscuton and Extended Cuscuton (OH-10; missions M10 and M11)}
+
+\subsection{Standard cuscuton: clock, tensors, superluminality at $H=0$}
+
+\claim{VERIFIED CONSTRUCTION} The cuscuton field $\phi_c$ has no kinetic term, so it adds no degree of freedom; its constraint fixes $\phi_c$ algebraically and the bounce clock is $\phi_c=t+\pi$ with $\dot\phi_c=1$ along the reconstructed background (no cusp, no $\gamma$-crossing: the constraint determinant $\hat\Delta$ stays positive). The tensor action is exactly Einstein-Hilbert ($c_T=1$, derived to all orders), minimal matter is regular at $t=0$ and at both $\dot H=0$ instants, and the covariant checks of $S^{(2)},S^{(3)},S^{(4)}$ agree to {{m10.fd2|e1}}, {{m10.fd3|e1}}, {{m10.fd4|e1}}. The canonical cuscuton window is $E_{B,\max}^{(3)}={{m10.sc.EBmax3|e2}}$ GeV and $E_{B,\max}^{(4)}={{m10.sc.EBmax4|e2}}$ GeV.
+
+\claim{PROVEN THEOREM} \textbf{Superluminality theorem.} With the exact zero-DOF condition derived symbolically, the scalar sound speed at $H=0$ satisfies
+\begin{equation*}
+c_s^2(k\to\infty)-1=\frac{4\dot H}{\mu^2-2\dot H}>0
+\end{equation*}
+for every $\mu^2>2\dot H$ (positivity of $\dot\Phi^2$), and $c_s^2(\infty)=2$ at the edge of the stability window. Any bounce has $\dot H>0$ at $H=0$, so the canonical cuscuton bounce, and its extended version with the same zero-DOF structure, is superluminal. \claim{VERIFIED CONSTRUCTION} On the ${{m10.s2.nt|int}}\times{{m10.s2.nk|int}}$ grid, ${{m10.s2.cs2_min|f3}}\le c_s^2\le{{m10.s2.cs2_max|f3}}$ and {{m10.s2.superluminal_fraction|pct0}} of the points ({{m10.s2.superluminal_fraction_bounce|pct0}} for $|t|\le2$) have $c_s^2>1$; the maximum is unchanged on the doubled grid.
+
+\subsection{Generalized theorem and the Adams sign}
+
+\claim{PROVEN THEOREM} For any theory $\mathcal L=R/2+P_c(\phi_c,X_c)+P_\Phi(\phi_c,\Phi,X_\Phi)$ with a zero-DOF cuscuton-like $\phi_c$ and no $X_c$-$X_\Phi$ cross coupling or braiding, the exact leading terms at $H\to0$ give
+\begin{equation*}
+c_s^2(k\to\infty,H\to0)=c_\Phi^2\left(1+\frac{4\dot H}{w}\right),\qquad c_\Phi^2=\frac{P_X}{P_X+2XP_{XX}},\quad w=\rho_\Phi+p_\Phi=2XP_X
+\end{equation*}
+independent of any coupling to $\phi_c$ (SymPy residual 0; the canonical case reproduces the superluminality theorem). Subluminality at the bounce therefore requires $c_\Phi^2\le w/(w+4\dot H)<1$, i.e. $P_{XX}>0$. \claim{PROVEN THEOREM} This is the same sign demanded by positivity of the forward $2\to2$ amplitude (Adams et al. 2006): the amplitude of $c_2X^2$ is $4c_2s^2$ (SymPy), so $P_{XX}(0)>0$ is both a UV-completion condition and the condition for subluminality.
+
+\claim{PROVEN THEOREM} \textbf{B1 no-go (strict ekpyrotic non-canonical field, $\phi_c$ standard, no coupling).} At $H=0$ one finds $c_s^2(\infty)=c_\Phi^2(w+4\dot H)/w$ and $c_s^2(0)=(6c_\Phi^2\dot H-\mu^2)/(3w)$; eliminating $c_\Phi^2$ gives the identity
+\begin{equation*}
+c_s^2(\infty)=1+\frac{w^2+8\dot H^2}{6\dot Hw}+c_s^2(0)\,\frac{w+4\dot H}{2\dot H}
+\end{equation*}
+so $c_s^2(0)\ge0$ implies $c_s^2(\infty)\ge1+2\sqrt2/3={{m11.B1.bound|f4}}$ for every $c_\Phi^2$ and every $w>0$ (minimum at $w={{m11.B1.argmin_w_over_Hdot|f3}}\,\dot H$, i.e. $\mu^2/\dot H={{m11.B1.argmin_mu2_over_Hdot|f3}}$). The strict pathway cannot cure superluminality; it can only move the failure to the infrared.
+
+\claim{PROVEN THEOREM} \textbf{B2 with $G_4=f(\phi_c)$ no-go.} In the unitary gauge the zero-DOF extended cuscuton has a degenerate kinetic matrix ($\beta=-f_1/f_0$) and an auxiliary determinant $-k^4\Theta^2/f_0^2$ with $\Theta=a[2f_0(f_0+f_1)H+(f_0-2f_1)\dot f_0-f_0q_1]$. For $f_1=q_1=0$, $\Theta=2af_0^2\tilde H$, with $\tilde H$ the Hubble rate of the Einstein frame $\tilde g=2fg$. The conformal image is a member of the family above with $\tilde c_\Phi=1$, hence $c_s^2(\infty)=1+4\dot{\tilde H}/\tilde w>1$ at $\tilde H=0$, which every bounce crosses ($c_s^2$ is frame independent).
+
+\subsection{B2 with $f_X\neq0$: exact-jet evidence}
+
+\claim{EXACT-JET NUMERICAL EVIDENCE} With $f_X\ne0$ the Einstein-frame image has a cross coupling $C_{110}\,y_c\,\delta X_\Phi$ ($y_c=1+X_c$) and an exact zero-DOF compensator $2C_{110}^2\dot\Phi^2y_c^2$ (rank-1 kinetic matrix verified symbolically; $Z=\zeta-\lambda\pi$ with $\lambda=4C_{110}\dot a/[(4C_{110}+1)a]$). The elimination of the auxiliary mode was then evaluated on exact rational background jets at 120 digits: over {{m11.cross.n_points|int}} (background, $C_{110}$) points on {{m11.cross.n_backgrounds|int}} backgrounds, {{m11.cross.n_healthy|int}} points are healthy ($G_S,F_S>0$ at $q=10^{-12},1,10^{10}$), the minimum of $c_s^2(\infty,H\to0)$ among them is {{m11.cross.min_cs2_UV_healthy|f4}}, and the number of healthy and subluminal points is {{m11.cross.n_healthy_subluminal|int}} (validation: $C_{110}=0$ reproduces $1+4\dot H/\dot\Phi^2$ exactly). This is a trade-off analogous to the B1 theorem, supported by a finite scan; it is \textbf{not} a closed symbolic theorem, and time-dependent $C_{110}(t)$, the $X_c\Phi$ coupling and braiding terms were not scanned.
+
+\subsection{What the cuscuton does not change}
+
+\claim{CONDITIONAL ASSUMPTION} The cuscuton constraint mode is elliptic and instantaneous: its formal propagation speed is $c_\pi=\infty$ and no pathway considered here changes that. The statement that this infinite speed carries no information because there is no independent degree of freedom is a physical assumption, not a computed result. The sound speed that is controlled in this paper is that of the single dynamical mode.
+
+\section{Explicit Subluminal Escape: the B1+K Model (mission M11)}
+
+\subsection{Covariant action}
+
+\claim{PROVEN THEOREM} The escape is
+\begin{equation*}
+S=\int d^4x\sqrt{-g}\Big[\tfrac R2-\mu^2(\phi_c)\sqrt{-X_c}-V_c(\phi_c)-\tfrac{X_\Phi}2-V_{\rm ek}(\Phi)+\tfrac{\beta(\Phi)}2\big(X_\Phi+\Psi(\Phi)\big)^2-\tfrac{\kappa(\phi_c)}2\big(\Phi-\bar\Phi(\phi_c)\big)^2\Big]
+\end{equation*}
+with $\Psi=\dot{\bar\Phi}^2$ along the background, $\beta=(1/c_\Phi^2-1)/(4\dot{\bar\Phi}^2)\ge0$ (over the whole integration range $\beta\in[0,{{m11.beta_max|f3}}]$: the Adams sign) and $\kappa=-\mathcal K/\dot{\bar\Phi}^2$ with $\mathcal K\equiv P_{\phi\phi}$ ($\mathcal K\in[0,{{m11.Kap_max|f1}}]$). Both new terms are quadratic in quantities that vanish on the background, so all first variations vanish (symbolic) and the background is exactly that of the canonical cuscuton bounce (40-digit residuals $\le{{m11.bg_residual|e1}}$ including $t=0$ and both $\dot H=0$ instants). The fiducial profiles are $c_\Phi^2(t)=1-(1-c_{\min})e^{-(t/\tau_c)^2}$ and $\mathcal K(t)=K_0e^{-(t/\tau_k)^2}$ with $c_{\min}={{m11.fid.cmin|g3}}$, $\tau_c={{m11.fid.tau_c|g3}}$, $K_0={{m11.fid.K0|g3}}$, $\tau_k={{m11.fid.tau_k|g3}}$ ($\min c_\Phi^2={{m11.c2_min|f3}}$), so the early (CMB-scale) and late (GR) epochs are canonical: today $\log_{10}(1-c_\Phi^2)={{m11.late.log10_1mc2|e2}}$, $\log_{10}\mathcal K={{m11.late.log10_Kap|e2}}$, $\log_{10}\mu^2={{m11.late.log10_mu2|e2}}$. \claim{PROVEN THEOREM} The new terms depend only on $(\Phi,X_\Phi,\phi_c)$, so the tensor action stays Einstein-Hilbert and $c_T\equiv1$, $\alpha_H+2\beta_1\equiv0$. \claim{PROVEN THEOREM} The covariant-to-ADM identity with the exact inverse metric holds with residuals {{m11.cov_adm_c1|e1}} (canonical part) and {{m11.cov_adm_new|e1}} (new terms). The coupling does not change the ultraviolet sound speed (Section 4.2) but is what makes $F_S(k\to0)>0$ possible: the window at $H=0$ is $c_\Phi^2\le w/(w+4\dot H)$ with $\mathcal K$ above an explicit lower bound.
+
+The sign of $\kappa$ is negative ($\mathcal K>0$), so the potential $\tfrac\kappa2(\Phi-\bar\Phi)^2$ is a negative-curvature direction; this direction is not dynamical because $\phi_c$ is a cuscuton and is fixed by the constraint, so no tachyon arises.
+
+\subsection{Subluminality, stability and robustness}
+
+\claim{VERIFIED CONSTRUCTION} On the ${{m11.1x.nt|int}}\times{{m11.1x.nk|int}}$ and ${{m11.2x.nt|int}}\times{{m11.2x.nk|int}}$ grids ($|t|\le20$, $10^{-4}\le k/k_B\le10^2$) the minima are $G_S={{m11.s21x.GS_min|f3}}$ and $F_S={{m11.s21x.FS_min|f3}}$, $c_s^2\ge{{m11.s21x.cs2_min|f4}}$, $\hat\Delta/\mu^2\ge{{m11.s21x.Dhat_min|f3}}$. In the GR tail a direct ratio $F_S/G_S$ in extended precision cannot separate $c_s^2$ from 1 (a fraction {{m11.s21x.frac_raw|pct1}} of the points sit within round-off); the strict statement is therefore made with the cancellation-free closed form of $1-c_s^2=(G_S-F_S)/G_S$, which is positive at every grid point with minimum {{m11.1x.min_gap|e2}} (1x) and {{m11.2x.min_gap|e2}} (2x), zero points with $c_s^2\ge1$, and agreement with 50-digit arithmetic to {{m11.1x.mp_check_max_rel|e1}}. Over $|t|\le6$, $\max c_s^2={{m11.s21x.cs2_max_bounce|f5}}$ (Figure 3a). \claim{VERIFIED CONSTRUCTION} The result is not a single tuned point: {{m11.win_pass|int}} of {{m11.win_total|int}} configurations of $(c_{\min},\tau_c,K_0,\tau_k)$ pass all criteria (Figure 3b).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_cuscuton_subluminal_escape.pdf}
+\caption{(a) Scalar sound speed $c_s^2(t,k)$ for the canonical cuscuton (M10; superluminal region, maximum {{m10.s2.cs2_max|f3}}) and for B1+K (M11; subluminal everywhere). (b-i) Lower bound of the strict-B1 theorem, the healthy points of the B2 ($f_X\ne0$) exact-jet scan per background (only per-background minima are stored), and the B1+K maximum. (b-ii) Pass (green) and fail (red) map of the B1+K parameter window.}
+\end{figure*}
+
+\subsection{Cubic and quartic vertices, regularity, strong coupling}
+
+\claim{VERIFIED CONSTRUCTION} The covariant 50-digit finite differences (Richardson in $h$ and $h/2$) of $S^{(2)}$, $S^{(3)}$, $S^{(4)}$ agree with the SymPy vertices to {{m11.fd2.rel|e1}}, {{m11.fd3.rel|e1}} and {{m11.fd4.rel|e1}} (doubled time nodes: {{m11.fd4_2x.rel|e1}}). The second-order constraint fields were eliminated exactly. The cubic and quartic vertices are analytic at $t=0$ and at both $\dot H=0$ instants with relative principal parts $\le{{m11.reg3|e1}}$ (cubic) and $\le{{m11.reg4|e1}}$ (quartic), with no tuned function; the Ward identity for $\zeta=$ const holds to {{m11.ward|e1}} (finite-difference limited). The strong-coupling windows are $E_{B,\max}^{(3)}={{m11.sc.EBmax3|e2}}$ GeV and $E_{B,\max}^{(4)}={{m11.sc.EBmax4|e2}}$ GeV (doubled grid: {{m11.sc2x.EBmax3|e2}} and {{m11.sc2x.EBmax4|e2}}), above the canonical cuscuton values {{m10.sc.EBmax3|e2}} and {{m10.sc.EBmax4|e2}} GeV. At $E_B=10^{15}$ GeV, $\Lambda_{\min}={{m11.sc.Lambda_min_GeV.1e15|e2}}$ GeV and $T_b/\Lambda_{\min}={{m11.sc.T_b_over_Lambda.1e15|f1}}$ (Figure 4).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_strong_coupling_eb_window.pdf}
+\caption{(a) Strong-coupling scales $\Lambda^{(3)}(t)/H_B$ and $\Lambda^{(4)}(t)/H_B$ at $E_B=10^{16}$ GeV for the tuned DHOST Ia bounce (M8, M9), the canonical cuscuton (M10) and B1+K (M11; M10 and M11 are sampled at 13 times), against $10H_B$ and $10|H|$. (b) Surviving $E_B$ windows, minimum scale $\Lambda_{\min}(E_B)$, hot-bounce temperature $T_b(E_B)$, the cold-bounce ceiling, $T_c^{\rm EW}={{obs.T_EW.val|f1}}$ GeV and $v_{\rm PTA,max}={{obs.v_PTA|e2}}$ GeV.}
+\end{figure*}
+
+\subsection{Matter, non-Gaussianity and transfers}
+
+\claim{VERIFIED CONSTRUCTION} Minimal matter ($w=1/3$ and $1/15$, $k=1$ and $0.01$) is {{m11.matter.verdict|s}} at $t=0$ and at both $\dot H=0$ instants (local order {{m11.matter.w13.order_t0|e1}}, DOP853 and Radau agree); $\max|\Phi+\Psi|={{m11.weyl_k1|f2}}$ for $k=1$ with all potentials finite. \claim{VERIFIED CONSTRUCTION} The absolute in-in $f_{\rm NL}^{\rm equil}$ (boundary terms included, DOP853, Radau, $2\times$ quadrature) for the super-horizon mode $\kappa=0.003$ is {{m11.fnl.equilateral.k003|f3}} at $t_e=20$ and extrapolates to $f_\infty={{m11.fnl_equil_inf|f3}}$ ($z={{z.fnl_equil_b1k|f2}}$ against Planck); $\max|f_{\rm NL}|\sqrt{P_\zeta}={{m11.fnl_pert_EBmax|e1}}$ at $E_{B,\max}$, so the expansion is perturbative. The bounce-scale mode $\kappa=1$ has $f_{\rm NL}^{\rm equil}={{m11.fnl.equilateral.k1|f1}}$ at $t_e=20$ and still evolves with $t_e$; it is not an observable (the modes that re-enter after the bounce are far from CMB scales). The curvature transfer is $T_\zeta-1\propto k^2$ (slope {{m11.zt_slope|f2}}) and the entropic spectator keeps its tilt, $n_s={{m11.ns_after.0.9743|f4}}$ and {{m11.ns_after.0.9649|f4}}; the tilt is an input of the entropic module ($\kappa_\chi$ is fitted), not a prediction, and the conversion gives $f_{\rm NL}^{\rm local}={{m11.fnl_local|f2}}$.
+
+\section{Bounded Cyclic Ekpyrotic Integration and the BGV-Dilution Trade-Off (OH-7; missions M9 and M11)}
+
+\claim{VERIFIED CONSTRUCTION} The bounce module is inserted into the bounded ekpyrotic cycle and integrated for {{m11.plugin.ncycles.1e15|int}} cycles. At $E_B=10^{15}$ GeV (delayed reheating to $T_{\rm rh}={{m9.Trh.1e15|e2}}$ GeV) each cycle has $\Delta N_{\rm cyc}={{m9.dN.1e15|f4}}$ e-folds (cycle-to-cycle spread {{m9.dN_spread.1e15|e1}}), a contraction phase with $\ln(aH)$ growth {{m9.lnaH.1e15|f1}} and shear suppression $\ln\Omega_\sigma={{m9.shear_supp.1e15|f1}}$, a period of {{m9.period_Gyr.1e15|f1}} Gyr and a Hamiltonian constraint $\le{{m9.constraint.1e15|e1}}$ (at $10^{14}$ GeV: $\Delta N_{\rm cyc}={{m9.dN.1e14|f4}}$). These numbers are identical in M9, M10 and M11 (same $a(t)$; Appendix B). Because $T_b/\Lambda_{\min}={{m11.sc.T_b_over_Lambda.1e15|f1}}>1$ the bounce cannot be hot: the construction is a \textbf{cold bounce with delayed reheating}, and the reheating temperature must stay below the strong-coupling floor ($T_{\rm rh}/\Lambda_{\min}={{m11.TrhLambda.1e15|f3}}$ at $10^{15}$ GeV).
+
+\claim{VERIFIED CONSTRUCTION} \textbf{Plug-in of B1+K.} The full nonlinear $(a,\Phi,\phi_c)$ system of B1+K (minisuperspace equations derived with SymPy) was integrated through the bounce with the cuscuton constraint solved algebraically at every step (the constraint $3H\mu^2=V_c'+\partial_\phi V_{\rm int}$ is not integrated, because integrating its derivative lets round-off grow as $e^{(t/\tau_k)^2}$ after the bounce). For all {{m11.plugin.ncycles.1e15|int}} cycles with their actual entry states and for {{m11.plugin.nstress.1e15|int}} stress tests with shear and radiation fractions up to {{m11.plugin.stress_max_frac.1e15|f1}}, the bounce proceeds, $\dot\phi_c\in[{{m11.plugin.phidot_c_min.1e15|f4}},{{m11.plugin.phidot_c_max.1e15|f4}}]>0$ (no cusp), the physical clock branch is kept (no fold, the clock denominator never changes sign), and the Friedmann constraint stays at or below {{m11.plugin.constraint_max.1e15|e1}} (DOP853, rtol $10^{-14}$) and {{m11.plugin.constraint_max_Radau.1e15|e1}} (Radau); the two integrators agree on $\Delta\ln a$ to {{m11.plugin.dlna_DOP_vs_Radau.1e15|e1}}. The canonical cuscuton plug-in of M10 reached {{m10.plugin.constraint_Radau.1e15|e2}} with Radau, above the $10^{-11}$ target, a numerical limitation of that implementation (Figure 5a).
+
+\claim{VERIFIED CONSTRUCTION} \textbf{Regime A against Regime B.} If the cycle has $\Delta N_{\rm cyc}=0$ (Regime A), Tolman radiation and stimulated gravitational-wave growth destroy the bounce after $m={{m9.regimeA_m.1e15|int}}$ cycles at $E_B=10^{15}$ GeV ({{m9.regimeA_m.1e14|int}} at $10^{14}$ GeV). With net expansion $\Delta N_{\rm cyc}>0$ (Regime B) the accumulated spectrum converges to a steady state, $\Omega_{\rm GW}^\infty h^2={{m9.OmGW.1e15|e2}}$ for $\Delta N_{\rm cyc}\ge\Delta N_{\min}={{m9.dNmin.1e15|f3}}$ (GW part {{m9.dNmin_GW.1e15|f3}}, Tolman part {{m9.dNmin_Tolman.1e15|f3}}; at $10^{14}$ GeV: {{m9.dNmin.1e14|f3}}), far below the BBN ceiling.
+
+\claim{VERIFIED CONSTRUCTION} \textbf{BGV price.} Net expansion makes the average Hubble rate positive, $\lambda_{\rm past}=\Delta\lambda_{\rm cycle}/(1-e^{-\Delta N_{\rm cyc}})$: the past null affine length is finite, $\lambda_{\rm past}={{m9.lambda_past.1e15|e2}}$ s at the actual $\Delta N_{\rm cyc}$ and {{m9.lambda_past_dNmin.1e15|e2}} s at $\Delta N_{\min}$ (Figure 5b). The Regime B cycle is therefore past-incomplete in the sense of Borde-Guth-Vilenkin; the proper time into the past is infinite but the geodesics are not complete. This is a price of the construction, not an unresolved numerical issue.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_cyclic_regime_and_bgv.pdf}
+\caption{(a) B1+K plug-in through the bounce: $\dot\phi_c(t)$ and the Friedmann constraint for no stress and for shear and radiation up to $0.3$ (DOP853). (b) At $E_B=10^{15}$ GeV: Regime A growth of the stimulated spectrum and destruction of the bounce; Regime B steady-state $\Omega_{\rm GW}^\infty h^2$ against $\Delta N_{\rm cyc}$ with $\Delta N_{\min}$ and the BBN ceiling; BGV affine length $\lambda_{\rm past}(\Delta N_{\rm cyc})$.}
+\end{figure*}
+
+\section{Grand Observational Confrontation (2026) and Decisive Future Tests}
+
+\subsection{Four-way comparison}
+
+The table compares the four constructions on the quantities that decided each audit. M10 and M11 share the same bounce module and cyclic embedding, so their cyclic numbers coincide.
+
+{{TABLE:head2head}}
+
+\subsection{Scorecard}
+
+The full machine-generated scorecard of the final model (B1+K, M11) follows. Status PASS means consistent with the benchmark or the stated criterion; FALSIFIED rows are the no-go results and the Regime A failure; CONDITIONAL rows are the price paid in Section 6.
+
+{{TABLE:scorecard}}
+
+Counts: {{m11.score.PASS|int}} PASS, {{m11.score.FALSIFIED|int}} FALSIFIED, {{m11.score.PATHOLOGY|int}} PATHOLOGY, {{m11.score.TENSION|int}} TENSION, {{m11.score.CONDITIONAL|int}} CONDITIONAL, {{m11.score.INFO|int}} INFO out of {{m11.score.total|int}} rows. Of the four FALSIFIED rows, two are the no-go theorems for B1 and B2 ($f(\phi_c)$) that motivate the escape, and two are the Regime A failure at $E_B=10^{14}$ and $10^{15}$ GeV that selects Regime B.
+
+\subsection{z-scores against the 2026 table}
+
+{{TABLE:zscores}}
+
+The values $n_s={{m11.ns_after.0.9743|f4}}$ and ${{m11.ns_after.0.9649|f4}}$ are inputs ($\kappa_\chi$ is fitted) and are marked FIT; they are not predictions. The PPN and WEP rows carry $z=0$ because the deviations are bounded by $\mu^2(t_0)$, of order $10^{{{m11.late.log10_mu2|e1}}}$, and matter is minimally coupled. $N_{\rm eff}$ for the sub-Planckian cyclic construction is ${{obs.Neff_SM|f3}}$ plus a negligible $\Delta N_{\rm eff}={{m11.dNeff.1e15|e1}}$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_observational_scorecard_2026.pdf}
+\caption{(a) $z$-scores of the four constructions against the 2026 benchmarks (open markers: fitted inputs; arrows: off scale, LQC $N_{\rm eff}$). (b) Decisive future tests: the relic tensor-to-scalar ratio $r={{m11.relic_r|e1}}$ against BK18 and the Simons Observatory/LiteBIRD sensitivity, and $f_{\rm NL}^{\rm local}={{m11.fnl_local|f2}}$ against SPHEREx.}
+\end{figure*}
+
+\subsection{Decisive tests}
+
+The relic tensor-to-scalar ratio is $r={{m11.relic_r|e1}}$, a factor {{m11.r_relic_over_SO|e1}} of the Simons Observatory/LiteBIRD sensitivity $\sigma(r)\sim{{obs.so_sigma_r|e0}}$: a detection of primordial $B$ modes at $r\gtrsim10^{-3}$ would falsify the entire cyclic family (inflation-like tensor amplitude is not generated). The local non-Gaussianity of the entropic conversion, $f_{\rm NL}^{\rm local}={{m11.fnl_local|f2}}$, lies {{m11.fnl_loc_over_spherex|f1}} SPHEREx standard deviations ($\sigma={{obs.spherex_sigma_fnl|f1}}$) from zero, so a measurement of $|f_{\rm NL}^{\rm local}|\ll1$ or of $|f_{\rm NL}^{\rm local}|\gg1$ at that precision tests the conversion class. Neither test is within current data.
+
+\section{Claim Scope, Honest Limitations and Roadmap to Phase 4}
+
+\textbf{What is claimed, by evidence class.}
+
+\begin{itemize}
+\item \claim{PROVEN THEOREM} Proven theorems: the k-essence signs and Adams positivity ($P_{XX}>0\Leftrightarrow c_\Phi^2<1$); the B1 no-go $c_s^2(\infty)\ge1+2\sqrt2/3$; the B2 ($f(\phi_c)$) no-go; the generalized theorem $c_s^2(\infty,H\to0)=c_\Phi^2(1+4\dot H/w)$; the superluminality theorem of the canonical and extended cuscuton; the exact zero-DOF conditions; $c_T=1$ and $\alpha_H+2\beta_1=0$ of the DHOST Ia and cuscuton families; the covariant-to-ADM identities. All with SymPy residual 0 (the B1+K covariant identity at 40 digits).
+\item \claim{VERIFIED CONSTRUCTION} Verified constructions: the exact smooth-bounce LQC spectra and back-reaction iteration, the DHOST Ia cubic repair and quartic obstruction (numerical rank and residual), the minimal-matter pole, the B1+K background, quadratic, cubic and quartic actions, strong-coupling windows, in-in $f_{\rm NL}$ and transfers, and the {{m11.plugin.ncycles.1e15|int}}-cycle bounded ekpyrotic plug-in, each cross-checked at 50 digits or by two integrators and doubled grids.
+\item \claim{EXACT-JET NUMERICAL EVIDENCE} Exact-jet numerical evidence only: B2 with $f_X\ne0$ ({{m11.cross.n_points|int}} points, {{m11.cross.n_healthy|int}} healthy, {{m11.cross.n_healthy_subluminal|int}} healthy and subluminal). This is not a symbolic theorem, and $C_{110}(t)$, $C_{101}$ and braiding terms are unexplored.
+\end{itemize}
+
+\textbf{Conditional assumptions.}
+
+\begin{itemize}
+\item \claim{CONDITIONAL ASSUMPTION} B1+K is outside the strict B1 pathway of the specification: it adds the coupling $\kappa(\phi_c)(\Phi-\bar\Phi(\phi_c))^2$ and a $\phi_c$-dependent $P$. The functions $\Psi(\Phi)$, $\beta(\Phi)$ and $\kappa(\phi_c)$ are obtained by reconstruction from the desired background, as in M8 to M10; no first-principles origin is claimed.
+\item \claim{CONDITIONAL ASSUMPTION} The cuscuton constraint mode has $c_\pi=\infty$ (instantaneous, elliptic). Absence of information transfer is assumed, not derived.
+\item \claim{CONDITIONAL ASSUMPTION} The bounce is cold with delayed reheating, $T_{\rm rh}\le\Lambda_{\min}$, because $T_b/\Lambda_{\min}>1$; a hot bounce is excluded by strong coupling.
+\item \claim{CONDITIONAL ASSUMPTION} Regime B is past-incomplete (BGV, finite $\lambda_{\rm past}$); Regime A is falsified. The price of avoiding the dilution/Tolman destruction of the bounce is BGV incompleteness.
+\item \claim{CONDITIONAL ASSUMPTION} The $n_s$ entries of the scorecard are fits of the entropic spectator ($\kappa_\chi$), and the entropic conversion fraction is an assumption of the module.
+\end{itemize}
+
+\textbf{Open limits (not done here).}
+
+\begin{itemize}
+\item \claim{OPEN LIMIT} OH-6: the continuum limit of the 3D lattice; OH-8: unpolarized 3+1D BKL dynamics (only the 1+1D polarized PDE and the plug-in stress tests with shear up to {{m11.plugin.stress_max_frac.1e15|f1}} exist).
+\item \claim{OPEN LIMIT} A first-principles derivation of B1+K, and the remaining bottlenecks OH-3 (Lorentz universality), OH-4/5 (WEP and spin-2 emergence).
+\item \claim{OPEN LIMIT} A symbolic proof for B2 with $f_X\ne0$; a hot-bounce construction; consistency of the cuscuton as a full effective theory (UV completion respecting the Adams sign).
+\end{itemize}
+
+\textbf{Roadmap to Phase 4.} (1) Derive $\Psi(\Phi)$, $\beta(\Phi)$, $\kappa(\phi_c)$ from a UV-motivated action that respects positivity. (2) Symbolic treatment of $f_X\ne0$ and braiding in the generalized family. (3) OH-6 continuum lattice and OH-8 3+1D BKL runs. (4) Confront the construction with the forecast SO/LiteBIRD and SPHEREx data when available.
+
+\section{Conclusions}
+
+Planck-scale polymer bounces are excluded by the BBN budget and back-reaction, and DHOST Ia bounces fail at quartic order, with a minimal-matter pole besides. The zero-DOF cuscuton removes the pole and the quartic obstruction but is superluminal at $H=0$ for the canonical, strict-B1 and $f(\phi_c)$ constructions, by theorems that fix the sign of the cure, $P_{XX}>0$. The B1+K model realizes that cure: $c_s^2<1$ at all {{m11.1x.nt|int}}$\times${{m11.1x.nk|int}} and {{m11.2x.nt|int}}$\times${{m11.2x.nk|int}} grid points, ghost-free, gradient-stable, analytic cubic and quartic vertices, regular minimal matter, $f_{\rm NL}^{\rm equil}={{m11.fnl_equil_inf|f2}}$, and a {{m11.plugin.ncycles.1e15|int}}-cycle plug-in, passing {{m11.criteria_pass|int}} of {{m11.criteria_n|int}} specification criteria. The surviving construction is a sub-Planckian, cold-bounce, delayed-reheating, BGV-incomplete cycle with an explicit but reconstructed field content. It is ready to be written as a technical paper within the claim scope above; the main next step is to give B1+K a first-principles origin.
+
+\appendix
+
+\section{Conventions, Exact Symbolic Identities and Covariant-to-ADM Checks}
+
+\textbf{Conventions.} Signature {{conv.signature|s}}; $X<0$ timelike; $t_B=1$, $M_{\rm Pl,red}=1$; $\rho+p=2XP_X$ and $c_\Phi^2=P_X/(P_X+2XP_{XX})$ (SymPy). Unitary-gauge (DHOST, extended cuscuton) and $\Phi$-comoving (cuscuton, B1+K) gauges are used; the Fourier-mode quadratic action is reduced by eliminating the lapse and shift constraints exactly.
+
+\textbf{Identities (SymPy residual 0).} (i) $\rho+p=2XP_X$, $c_\Phi^2$ and the forward amplitude $4c_2s^2$; (ii) the DHOST degeneracy $K_{\alpha\alpha}K_{\zeta\zeta}-K_{\alpha\zeta}^2=0$ with $\beta=-f_1/f_0$; (iii) the auxiliary determinant $-k^4\Theta^2/f_0^2$ and $\Theta=2af_0^2\tilde H$ for $f_1=q_1=0$; (iv) the exact zero-DOF conditions (extended cuscuton, B2 and the generalized family: {{m11.zero_dof_cases|int}} cases, rank-1 kinetic matrix verified); (v) the identity $c_s^2(\infty)=1+(w^2+8\dot H^2)/(6\dot Hw)+c_s^2(0)(w+4\dot H)/(2\dot H)$ and its minimum $1+2\sqrt2/3$; (vi) the generalized theorem (verified: {{m11.GF.theorem_verified|s}}).
+
+\textbf{Covariant-to-ADM checks (40 digits, generic finite-amplitude metric).} DHOST Ia/cuscuton parts: residual {{m11.cov_adm_c1|e1}}; the two new terms of B1+K with the exact inverse metric: {{m11.cov_adm_new|e1}}; the B2 scalar sector with $\delta\Phi\ne0$: {{m11.cov_adm_B2|e1}}.
+
+\textbf{M11 specification criteria.}
+
+{{TABLE:criteria}}
+
+\section{Convergence, Cross-Checks and Reproducibility}
+
+\textbf{Cross-mission consistency.} The following shared quantities were checked across missions (all within the stated tolerance; the tolerance is exact identity for quantities computed from the same module):
+
+{{TABLE:crosschecks}}
+
+\textbf{Lambda windows (M10 against M11).}
+
+{{TABLE:lambda_window}}
+
+\textbf{B2 exact-jet scan per background.}
+
+{{TABLE:crossscan}}
+
+\textbf{M11 convergence table (DOP853 against Radau, 1x against 2x, 50-digit finite differences).}
+
+{{TABLE:convergence}}
+
+\textbf{Reproducibility.} Everything in this paper is regenerated from the stored results by \texttt{python reproduce\_v1.py --from-cache} (provenance audit, figures, paper build, lint and checksum checks). The numbers come from \texttt{v1\_master\_metrics.json}, assembled by \texttt{verify\_v1\_provenance.py} from \texttt{M6}-\texttt{M11\_results.json} and the benchmark table; SHA-256 sums of the sources are in \texttt{SHA256SUMS.txt}. The mission scripts in \texttt{08\_phase3b\_deep\_dives/} regenerate the JSON files (hours of compute; the M11 pipeline took {{m11.wall_s_total|f0}} s for its slowest block and several parallel resumed runs).
+
+\section{References}
+
+\begin{itemize}
+\item Planck Collaboration (2020), A\&A 641, A6 (arXiv:1807.06209); Planck 2018 IX (arXiv:1905.05697).
+\item ACT DR6 (arXiv:2503.14452, 2503.14454); BICEP/Keck BK18 (arXiv:2110.00483, 2203.16556); NANOGrav 15-yr (arXiv:2306.16219, 2306.17718).
+\item Touboul et al. (MICROSCOPE 2022), arXiv:2209.15487; Bertotti, Iess and Tortora (2003), Nature 425, 374; Abbott et al. (2017), ApJ 848, L13 (GW170817 and GRB 170817A).
+\item Adams, Arkani-Hamed, Dubovsky, Nicolis and Rattazzi (2006), JHEP 10, 014.
+\item Afshordi, Chung and Geshnizjani (2007), Phys. Rev. D 75, 083513 (cuscuton); Iyonaga, Takahashi and Kobayashi (2018), JCAP 12, 002 (extended cuscuton).
+\item Langlois and Noui (2016), JCAP 02, 034 (DHOST); Creminelli, Lewandowski, Tambalo and Vernizzi (2018), JCAP 12, 025.
+\item Borde, Guth and Vilenkin (2003), Phys. Rev. Lett. 90, 151301; Ashtekar and Singh (2011), Class. Quantum Grav. 28, 213001.
+\item Khoury, Ovrut, Steinhardt and Turok (2001), Phys. Rev. D 64, 123522; Steinhardt and Turok (2002), Science 296, 1436.
+\item The cuscuton-bounce construction used as the baseline in M10 follows the cited literature of that mission (Boruah et al.); its bibliographic details, and those of all entries above, should be re-verified before submission.
+\end{itemize}
+
+\end{document}

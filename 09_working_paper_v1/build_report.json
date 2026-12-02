@@ -1,0 +1,19 @@
+{
+ "placeholders_used": 198,
+ "registry_size": 482,
+ "tables": [
+  "convergence",
+  "criteria",
+  "crosschecks",
+  "crossscan",
+  "head2head",
+  "lambda_window",
+  "scorecard",
+  "zscores"
+ ],
+ "latex_status": "compiled with pdflatex (678 kB)",
+ "pdf": true,
+ "md_lines": 419,
+ "tex_lines": 528,
+ "th_lines": 75
+}

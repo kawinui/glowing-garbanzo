@@ -6,3 +6,8 @@ __pycache__/
 08_phase3b_deep_dives/results/M11_cache/
 08_phase3b_deep_dives/results/M11_results_*.json
 08_phase3b_deep_dives/results/M11_log_*.txt
+09_working_paper_v1/__pycache__/
+09_working_paper_v1/*.aux
+09_working_paper_v1/*.log
+09_working_paper_v1/*.out
+09_working_paper_v1/*.toc

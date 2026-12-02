@@ -117,6 +117,7 @@ def parse_bench():
     mm = re.search(r"([+-]?\d+\.\d+) \\pm (\d+\.\d+)\\,\\mathrm\{\(stat\)\} \\pm (\d+\.\d+)", we); assert mm, we
     obs["eta_wep"] = (float(mm.group(1)) * 1e-15, math.hypot(float(mm.group(2)), float(mm.group(3))) * 1e-15)
     cT = re.search(r"(-?\d+) \\times 10\^\{(-?\d+)\} < c_T - 1 < \+(\d+) \\times 10\^\{(-?\d+)\}", row("Speed of Gravity"))
+    ok_ = re.search(r"\+?(-?\d\.\d+) \\pm (\d\.\d+)", row("Spatial Curvature")); obs["omK"] = (float(ok_.group(1)), float(ok_.group(2)))
     obs["cT_lo"] = float(cT.group(1)) * 10.0 ** int(cT.group(2)); obs["cT_hi"] = float(cT.group(3)) * 10.0 ** int(cT.group(4))
     fut = row("Future Decisive Falsification Targets")
     sr = re.search(r"\\sigma\(r\) \\sim 10\^\{-(\d)\}", fut); sf = re.search(r"\\sigma\(f_\{\\mathrm\{NL\}\}\^\{\\mathrm\{local\}\}\) \\sim (\d\.\d)", fut)
@@ -300,6 +301,7 @@ def main():
         t = EB.replace("+", "")
         pull(f"m9.dN.{t}", m9, f"part3/{EB}/summary/dN_cycle_mean", T)
         pull(f"m9.Trh.{t}", m9, f"part3/{EB}/summary/T_rh_mean_GeV", T)
+        pull(f"m9.dN_spread.{t}", m9, f"part3/{EB}/summary/dN_cycle_spread", T)
         pull(f"m9.constraint.{t}", m9, f"part3/{EB}/summary/constraint_max", T)
         pull(f"m9.lnaH.{t}", m9, f"part3/{EB}/summary/ln_aH_growth_contraction", T)
         pull(f"m9.shear_supp.{t}", m9, f"part3/{EB}/summary/ln_shear_suppression", T)
@@ -319,7 +321,7 @@ def main():
     # ------------------------------------------------------------------------------------------------------------ M10
     T = "M10"
     s10 = m10["part2"]["s2"]
-    for k in ("GS_min", "FS_min", "cs2_min", "cs2_max", "Dhat_min", "superluminal_fraction", "superluminal_fraction_bounce"):
+    for k in ("nt", "nk", "GS_min", "FS_min", "cs2_min", "cs2_max", "Dhat_min", "superluminal_fraction", "superluminal_fraction_bounce"):
         add(f"m10.s2.{k}", s10[k], f"M10:part2/s2/{k}")
     add("m10.s2_2x.cs2_max", g(m10, "part2/s2_2x/cs2_max"), "M10:part2/s2_2x/cs2_max")
     bp10 = g(m10, "part2/quadratic/bounce_point")
@@ -340,6 +342,10 @@ def main():
     # ------------------------------------------------------------------------------------------------------------ M11
     T = "M11"
     crit = m11["verdict"]["criteria"]
+    for k_ in ("cmin", "tau_c", "K0", "tau_k"):
+        add(f"m11.fid.{k_}", float(g(m11, f"conventions/fiducial/{k_}")), f"M11:conventions/fiducial/{k_}")
+    add("m7.radau_max_rel", max(v["rel"] for v in g(m7, "convergence/radau").values()), "M7:convergence/radau (max rel diff DOP853 vs Radau)")
+    add("audit.n_cross_checks", len(CHECKS), "verify_v1_provenance (count so far)")
     add("m11.criteria_n", len(crit), "M11:verdict/criteria"); add("m11.criteria_pass", sum(bool(v) for v in crit.values()), "M11:verdict/criteria")
     add("m11.headline", m11["verdict"]["headline"], "M11:verdict/headline")
     for k, v in crit.items():
@@ -433,6 +439,9 @@ def main():
         add(f"m10.plugin.constraint_Radau.{t}", g(m10, f"part4/plugin/{EB}/constraint_max_Radau"), f"M10:part4/plugin/{EB}/constraint_max_Radau")
         add(f"m11.TrhLambda.{t}", g(m11, f"part4/cycles/{EB}/summary/T_rh_mean_GeV") / g(m11, f"part4/cycles/{EB}/T_rh_ceiling_GeV"), "derived: T_rh / Lambda_min")
     add("m11.relic_r", g(m11, "part4/gw/relic_r"), "M11:part4/gw/relic_r")
+    for EB in ("1e+14", "1e+15"):
+        t = EB.replace("+", "")
+        add(f"m11.Trh_over_TEW.{t}", g(m11, f"part4/cycles/{EB}/summary/T_rh_mean_GeV") / obs["T_EW"][0], "derived: T_rh / T_c^EW")
     add("m11.dNeff.1e15", g(m9, "part4/budget/1e+15/dNeff"), "M9:part4/budget/1e+15/dNeff")
     lt = g(m11, "part1/late_time/EB/1e+15")
     add("m11.late.log10_mu2", lt["log10_mu2_t0"], "M11:part1/late_time/EB/1e+15/log10_mu2_t0")
@@ -503,6 +512,8 @@ def main():
     add("m11.fnl_loc_over_spherex", -1.25 / obs["spherex_sigma_fnl"], "derived: f_NL^local / sigma_SPHEREx")
     for z_ in zrows:
         add(f"z.{z_['label']}|{z_['model']}", z_["z"], "derived z = (pred - obs)/err (benchmarks table)")
+    add("z.fnl_equil_b1k", [z_["z"] for z_ in zrows if z_["label"].startswith("f_NL^equil") and z_["model"].startswith("B1+K")][0], "derived z (alias)")
+    add("z.fnl_loc_b1k", [z_["z"] for z_ in zrows if z_["label"] == "f_NL^local" and z_["model"].startswith("B1+K")][0], "derived z (alias)")
     # ------------------------------------------------------------------------------------------------------------ tables for the paper
     tables = dict(
         head_to_head=m11["part5"]["head_to_head"], scorecard_M11=sc11, convergence_M11=m11["part5"]["convergence"],
