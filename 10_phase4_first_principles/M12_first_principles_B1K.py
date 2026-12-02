@@ -821,13 +821,16 @@ class Inst:
         sol.x0, sol.Om = x0, (Om_r, Om_s)
         return sol
 
-    def run_reduced(self, x0, Phi0, x1=12.0, method="DOP853", rtol=1e-13, atol=1e-15, Om_r=0.0, Om_s=0.0, max_step=0.02):
-        """constraint-exact integration: state (Phi, t, ln a) in the phi_c clock, Phi' from Friedmann in closed form at every step."""
+    def run_reduced(self, x0, Phi0, x1=12.0, method="DOP853", rtol=1e-13, atol=1e-15, Om_r=0.0, Om_s=0.0, max_step=0.02, deadline=None):
+        """constraint-exact integration: state (Phi, t, ln a) in the phi_c clock, Phi' from Friedmann in closed form at every step
+        (deadline: optional wall-clock limit, raises _WallBudget; classification runs only)."""
         fam = self.fam
         assert fam.Yfr is not None
         H0 = float(fam.f["H"](x0, Phi0, 0.0, 0.0, 0.0, *self.pv))
         self.fl = (3 * Om_r * H0**2, 3 * Om_s * H0**2, 0.0)
         def rhs(x, y):
+            if deadline is not None and time.time() > deadline:
+                raise _WallBudget()
             rr, rs = self._rho(y[2])
             Yv = fam.Yfr(fam.rhoPhi_m(x, y[0], 0.0, rr, rs, *self.pv), x, y[0], *self.pv)
             pd = fam.phidot_m(x, y[0], Yv, rr, rs, *self.pv)
@@ -1228,7 +1231,8 @@ def dbi_gamma(I, Y):
 
 
 def failure_mode(r):
-    """one label per audited trajectory (pass / why not)."""
+    """one label per audited trajectory (pass / why not).  "cusp / clock stop" is the terminal event phi_c' sign change, which a cusp (zero) and a
+    clock fold (pole, D_c -> 0) both trigger; fp1_cusp_check resolves every such stop (all of them turn out to be folds)."""
     if r.get("error"):
         return "error"
     if r.get("budget"):
@@ -1329,6 +1333,98 @@ def edge_sweeps(fam, center, label, sweeps=None, budget=300.0, workers=4):
         if k_ != "_meta":
             V(f"[M12-S2]   {k_}: " + ", ".join(f"{m_} {n_}" for m_, n_ in sorted(v_["modes"].items(), key=lambda z: -z[1])))
     return out
+
+
+def reduced_phidot(I, x, Phi):
+    """phi_c' on the constraint surface (Phi' from Friedmann in closed form), FP-1."""
+    fam = I.fam
+    Yv = fam.Yfr(fam.rhoPhi_m(x, Phi, 0.0, 0.0, 0.0, *I.pv), x, Phi, *I.pv)
+    return float(fam.phidot_m(x, Phi, Yv, 0.0, 0.0, *I.pv))
+
+
+def _cusp_case(job):
+    """one free-form run that stopped on the phi_c' sign-change event: (i) rerun (determinism), (ii) approach the stop on the free solution
+    (phi_c', D_c at 1e-2 ... 1e-6 before it): a FOLD has D_c -> 0 and |phi_c'| ~ 1/D_c -> infinity (the sign change goes through a pole: the
+    cuscuton constraint surface folds, the clock would run backwards), a CUSP has phi_c' -> 0 with D_c finite; (iii) the constraint-exact form
+    from the same initial data must show the same pole (sign change of 1/phi_c') or zero at the same phi_c."""
+    src, upd, free_stop, budget = job
+    fam, center = _EDGE["fam"], _EDGE["center"]
+    pars = dict(center); pars.update(upd)
+    x0 = -8.0
+    T0 = time.time()
+    out = dict(source=src, pars=upd, free_stop_phi_c=free_stop)
+    try:
+        I = Inst(fam, pars)
+        sol = I.run(x0, attractor_phi(pars, x0), x1=SCAN_X1, rtol=1e-11, atol=1e-13, max_step=0.05)
+        xs_ = float(sol.t[-1])
+        appr = []
+        for d_ in (1e-2, 1e-3, 1e-4, 1e-5, 1e-6):
+            y_ = sol.sol(xs_ - d_)
+            appr.append(dict(delta=d_, phidot=float(I("phidot", xs_ - d_, y_[0], y_[1])), Dc=float(I("Dc", xs_ - d_, y_[0], y_[1]))))
+        a0, a1 = appr[0], appr[-1]
+        kind = ("fold" if abs(a1["Dc"]) < 1e-2 * abs(a0["Dc"]) and abs(a1["phidot"]) > 1e2 * abs(a0["phidot"]) else
+                "cusp" if abs(a1["phidot"]) < 1e-2 * abs(a0["phidot"]) and abs(a1["Dc"]) > 1e-2 * abs(a0["Dc"]) else "unclear")
+        B_ = I.bounce(sol)
+        out.update(rerun_stop_phi_c=xs_, rerun_identical=bool(xs_ == free_stop), status_free=int(sol.status), approach=appr, kind=kind,
+                   bounce_phi_c=None if B_ is None else float(B_[0]),
+                   t_stop_minus_tB=None if B_ is None else float(sol.sol(xs_)[2] - B_[1][2]))
+        Ir = Inst(fam, pars)
+        s_ = Ir.run_reduced(x0, attractor_phi(pars, x0), x1=SCAN_X1, rtol=1e-11, atol=1e-13, max_step=0.05, deadline=time.time() + budget)
+        end = float(s_.t[-1])
+        xx = np.linspace(max(x0, xs_ - 0.05), end, 4001)
+        inv = np.array([1.0 / reduced_phidot(Ir, float(x_), float(s_.sol(x_)[0])) for x_ in xx])
+        ch = np.where(np.sign(inv[:-1]) != np.sign(inv[1:]))[0]
+        pole = float(0.5 * (xx[ch[0]] + xx[ch[0] + 1])) if len(ch) else None
+        out.update(reduced_status=int(s_.status), reduced_end_phi_c=end, reduced_pole_phi_c=pole,
+                   reduced_dphi_c=None if pole is None else abs(pole - xs_), reduced_phidot_end=reduced_phidot(Ir, end, float(s_.y[0][-1])))
+    except _WallBudget:
+        out.update(budget=True)
+    except Exception as ex:                            # noqa
+        out.update(error=str(ex)[:120])
+    out["wall_s"] = time.time() - T0
+    return out
+
+
+def cusp_crosscheck(fam, center, cases, label, budget=300.0, workers=4):
+    """every free-form run of the robustness map and the edge sweeps that stopped on the phi_c' sign-change event, classified as clock fold or
+    cusp (see _cusp_case) and cross-checked in the constraint-exact form."""
+    import multiprocessing as mpc
+    T0 = time.time()
+    _EDGE.update(fam=fam, center=dict(center))
+    with mpc.get_context("fork").Pool(workers) as pool:
+        rows = pool.map(_cusp_case, [(src, upd, fs, budget) for src, upd, fs in cases], chunksize=1)
+    kinds = {}
+    for r_ in rows:
+        kinds[r_.get("kind", "error")] = kinds.get(r_.get("kind", "error"), 0) + 1
+    fold_ok = [r_ for r_ in rows if r_.get("kind") == "fold" and r_.get("reduced_dphi_c") is not None and r_["reduced_dphi_c"] < 1e-2]
+    out = dict(n=len(rows), kinds=kinds, n_rerun_identical=sum(bool(r_.get("rerun_identical")) for r_ in rows),
+               n_fold_confirmed_reduced=len(fold_ok), max_dphi_c_reduced=max((r_["reduced_dphi_c"] for r_ in fold_ok), default=None),
+               stop_phi_c_range=[min(r_["free_stop_phi_c"] for r_ in rows), max(r_["free_stop_phi_c"] for r_ in rows)] if rows else None,
+               max_Dc_ratio=max((abs(r_["approach"][-1]["Dc"] / r_["approach"][0]["Dc"]) for r_ in rows if r_.get("approach")), default=None),
+               min_phidot_ratio=min((abs(r_["approach"][-1]["phidot"] / r_["approach"][0]["phidot"]) for r_ in rows if r_.get("approach")), default=None),
+               n_after_bounce=sum(r_.get("bounce_phi_c") is not None for r_ in rows),
+               t_after_bounce_range=[min(r_["t_stop_minus_tB"] for r_ in rows if r_.get("bounce_phi_c") is not None),
+                                     max(r_["t_stop_minus_tB"] for r_ in rows if r_.get("bounce_phi_c") is not None)]
+               if any(r_.get("bounce_phi_c") is not None for r_ in rows) else None,
+               before_bounce=[r_["pars"] for r_ in rows if r_.get("bounce_phi_c") is None],
+               rows=rows, wall_s=time.time() - T0)
+    V(f"[M12-S2] {label} clock-stop classification ({out['n']} free-form runs of the robustness map and the edge sweeps that stopped on the phi_c' "
+      f"sign-change event): {kinds}; rerun bit-identical {out['n_rerun_identical']}/{out['n']}; approaching the stop (1e-2 -> 1e-6 before it) "
+      f"|D_c| drops by >= {1 / out['max_Dc_ratio'] if out['max_Dc_ratio'] else float('nan'):.1e} and |phi_c'| grows by >= "
+      f"{out['min_phidot_ratio'] if out['min_phidot_ratio'] is not None else float('nan'):.1e} (sign change through a pole = clock FOLD, not a cusp); the "
+      f"constraint-exact form shows the same pole of phi_c' in {out['n_fold_confirmed_reduced']}/{kinds.get('fold', 0)} folds (max |d phi_c| "
+      f"{out['max_dphi_c_reduced'] if out['max_dphi_c_reduced'] is not None else float('nan'):.1e}); stops at phi_c in "
+      f"[{out['stop_phi_c_range'][0]:.3f}, {out['stop_phi_c_range'][1]:.3f}]; after the bounce in {out['n_after_bounce']}/{out['n']} "
+      f"(t - t_B in [{out['t_after_bounce_range'][0]:.3f}, {out['t_after_bounce_range'][1]:.3f}]), before any bounce: {out['before_bounce']}  [{out['wall_s']:.0f}s]")
+    return out
+
+
+def _p2_block(P2, key, fname):
+    """a Part-2 block from this run or, if it was computed by a parallel partial run, from that file."""
+    if key in P2:
+        return P2[key]
+    f_ = RES_DIR / fname
+    return json.loads(f_.read_text()).get("part2", {}).get(key) if f_.exists() else None
 
 
 def edges_vs_firstpass(new, path):
@@ -2841,7 +2937,7 @@ def late_time_fp(pars, EBs, t0_Gyr=13.8, H0_GeV=1.44e-42):
 #          head-to-head M11 (reconstructed B1+K) vs FP-1 vs FP-2, convergence table
 # =====================================================================================================================
 PARTIAL_FILES = {"part3": ("M12_results_p3t.json", "M12_results_p3.json", "M12_results_p3fd.json", "M12_results_p3hp.json"), "part4": ("M12_results_p4.json",),
-                 "part2": ("M12_results_p2b.json", "M12_results_p2c.json", "M12_results_p2e.json"), "part1": ("M12_results_p1b.json",)}
+                 "part2": ("M12_results_p2b.json", "M12_results_p2c.json", "M12_results_p2e.json", "M12_results_p2f.json"), "part1": ("M12_results_p1b.json",)}
 
 
 def merge_partials(res):
@@ -2863,7 +2959,7 @@ def merge_partials(res):
 
 
 LOG_SOURCES = (("M12_stdout.txt", "Parts 0-2 (main run; FP-2 family build interrupted, see below)"), ("M12_stdout_p1b.txt", "Part 1: d/dt constraint identity"), ("M12_stdout_fp2.txt", "Part 2: FP-2 profile audit + search"), ("M12_stdout_fp2v.txt", "Part 2: FP-2 best-point verification"), ("M12_stdout_fp2b.txt", "Part 2: FP-2 basin"),
-               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness (its serial edge pass stalled at c = 7 and was stopped)"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p2e.txt", "Part 2: FP-1 edge sweeps (parallel, wall budget per point)"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon (first version, superseded by p3t)"), ("M12_stdout_p3t.txt", "Part 3: tachyon audit (regions on both sides of the bounce)"),
+               ("M12_stdout_p2b.txt", "Part 2: FP-1 basin / robustness (its serial edge pass stalled at c = 7 and was stopped)"), ("M12_stdout_p2c.txt", "Part 2: basin drift check"), ("M12_stdout_p2e.txt", "Part 2: FP-1 edge sweeps (parallel, wall budget per point)"), ("M12_stdout_p2f.txt", "Part 2: cusp cross-check in the constraint-exact form"), ("M12_stdout_p3.txt", "Part 3: regularity, Ward, Lambda_sc, tachyon (first version, superseded by p3t)"), ("M12_stdout_p3t.txt", "Part 3: tachyon audit (regions on both sides of the bounce)"),
                ("M12_stdout_p3fd.txt", "Part 3: covariant 50-digit FD"), ("M12_stdout_p3hp.txt", "Part 3: 70-digit regularity pass"), ("M12_stdout_p3np.txt", "Part 3: contour 96-node regularity pass"), ("M12_stdout_p4.txt", "Part 4 (matter, f_NL, transfers; first-pass cycles at rtol 1e-12)"),
                ("M12_stdout_p4b.txt", "Part 4: cycles at rtol 1e-13, plug-in, GW, late time"))
 
@@ -3163,6 +3259,14 @@ def convergence12(res):
     if cv:
         add("covariant -> ADM (40 digits, generic finite amplitudes): GR + cuscuton, FP terms", cv.get("c1_part", {}).get("max_residual"),
             max(r_["residual"] for r_ in cv.get("new_terms", [{"residual": float("nan")}])), cv.get("max_residual"), "")
+    edc = p2.get("fp1_edges", {}).get("_firstpass_check")
+    if edc:
+        add("edge sweeps: first serial pass (stopped) vs parallel budgeted rerun, common points with the same verdict", edc["same_verdict"], edc["n_common"],
+            edc["max_abs_margin3_diff"], "rel = max |d margin3| (bit-identical)")
+    ccv = p2.get("fp1_cusp_check")
+    if ccv:
+        add("clock stops (robustness map + edges): pole of phi_c' free form vs constraint-exact form (folds confirmed / stops)", ccv["n_fold_confirmed_reduced"],
+            ccv["n"], ccv["max_dphi_c_reduced"], f"rel = max |d phi_c|; reruns bit-identical {ccv['n_rerun_identical']}/{ccv['n']}")
     fid = p2.get("fp1_fiducial", {})
     if fid:
         add("forward run: DOP853 vs Radau in |t - t_B| <= 25 (Phi; H)", fid.get("radau_rel_Phi_window"), fid.get("radau_rel_H_window"),
@@ -3350,6 +3454,17 @@ def main():
             P2["fp1_basin_big"] = basin_big(fam1, FP1_FID, P2["fp1_basin"], "FP-1"); save(res)
         if want("fp1_robust") and "fp1_robust" not in P2:
             P2["fp1_robust"] = robustness_map(fam1, FP1_FID, "FP-1"); save(res)
+        if want("fp1_cusp_check") and "fp1_cusp_check" not in P2:
+            cases = []
+            rb_ = _p2_block(P2, "fp1_robust", "M12_results_p2b.json") or {}
+            for r_ in rb_.get("rows", []):
+                if r_.get("completed") is False:
+                    cases.append(("robust", {k_: r_[k_] for k_ in ("kap", "lam", "L4", "h0", "V0")}, r_["stop_phi_c"]))
+            ed_ = _p2_block(P2, "fp1_edges", "M12_results_p2e.json") or {}
+            for k_, v_ in ed_.items():
+                if not k_.startswith("_"):
+                    cases += [("edge", {k_: r_["value"]}, r_["stop_phi_c"]) for r_ in v_["rows"] if r_["mode"] == "cusp / clock stop"]
+            P2["fp1_cusp_check"] = cusp_crosscheck(fam1, FP1_FID, cases, "FP-1", workers=max(args.workers, 1)); save(res)
         if want("fp1_edges") and "fp1_edges" not in P2:
             P2["fp1_edges"] = edge_sweeps(fam1, FP1_FID, "FP-1", workers=max(args.workers, 1))
             fp_ = RES_DIR / "M12_edges_firstpass_partial.json"

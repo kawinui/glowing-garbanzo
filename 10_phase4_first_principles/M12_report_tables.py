@@ -73,9 +73,22 @@ def tx(s):
 T = {}
 
 
+def _esc_math_pipes(line):
+    """GFM splits table cells on every unescaped '|', also inside $...$: escape the pipes of math spans (|t - t_B|, max|Phi|, ...)."""
+    parts = line.split("$")
+    for i_ in range(1, len(parts), 2):
+        parts[i_] = re.sub(r"(?<!\\)\|", r"\\|", parts[i_])
+    return "$".join(parts)
+
+
+def cx(s_):
+    """plain-text cell content from the results (e.g. '|t - t_B| <= 25'): escape its pipes."""
+    return re.sub(r"(?<!\\)\|", r"\\|", str(s_))
+
+
 def table(name, lines):
     if lines:
-        T[name] = "\n".join(lines) + "\n"
+        T[name] = "\n".join(_esc_math_pipes(l_) for l_ in lines) + "\n"
 
 
 def ok(b):
@@ -177,10 +190,26 @@ if rb:
         L.append(f"| {k_} | {', '.join(f(v, '{:.4g}') for v in vals)} | {', '.join(str(rb['per_axis'][k_][str(v)]) if str(v) in rb['per_axis'][k_] else '—' for v in vals)} |")
     L.append(f"| **รวม** | {rb['n']} configuration | **{rb['n_pass']}/{rb['n']}** ({f(100 * rb['n_pass'] / max(rb['n'], 1), '{:.1f}')}%) |")
     table("ROBUST", L)
-MODE_TH = {"pass": "ผ่าน", "superluminal": "superluminal", "cusp / clock stop": "cusp (นาฬิกา cuscuton หยุด)",
+MODE_TH = {"pass": "ผ่าน", "superluminal": "superluminal", "cusp / clock stop": "นาฬิกาหยุด (fold หรือ cusp)",
            "unclassified (wall budget, DBI speed-limit regime)": "จัดประเภทไม่ได้ในงบเวลา (DBI ชน speed limit)",
            "no Friedmann root (inadmissible initial data)": "ไม่มีราก Friedmann", "no bounce": "ไม่มี bounce",
            "|t - t_B| <= 20 window not reached": "ไปไม่ถึงหน้าต่าง $|t-t_B|\\le20$", "ghost/gradient": "ghost/gradient", "error": "error"}
+
+
+cc_ = P2.get("fp1_cusp_check", {})
+EDGE_STOP = {(list(r_["pars"])[0], round(list(r_["pars"].values())[0], 12)): r_ for r_ in cc_.get("rows", []) if r_["source"] == "edge"}
+
+
+def refined_modes(k_, v):
+    """edge-sweep failure modes with the clock stops resolved by fp1_cusp_check (fold vs cusp, before/after the bounce)."""
+    out_ = {}
+    for r_ in v["rows"]:
+        m_ = r_["mode"]
+        c_ = EDGE_STOP.get((k_, round(r_["value"], 12))) if m_ == "cusp / clock stop" else None
+        if c_ and c_.get("kind") in ("fold", "cusp"):
+            m_ = f"clock {c_['kind']} {'หลัง' if c_.get('bounce_phi_c') is not None else 'ก่อน'} bounce"
+        out_[m_] = out_.get(m_, 0) + 1
+    return out_
 
 
 def mode_th(m_):
@@ -196,11 +225,27 @@ if ed:
             continue
         vals = [r_["value"] for r_ in v["rows"]]
         pr = v.get("pass_range")
-        ms = "; ".join(f"{mode_th(m_)} {n_}" for m_, n_ in sorted(v.get("modes", {}).items(), key=lambda z: -z[1]) if m_ != "pass") or "—"
+        ms = "; ".join(f"{mode_th(m_)} {n_}" for m_, n_ in sorted(refined_modes(k_, v).items(), key=lambda z: -z[1]) if m_ != "pass") or "—"
         L.append(f"| {k_} | {f(fidp.get(k_), '{:.4g}')} | [{f(min(vals), '{:.3g}')}, {f(max(vals), '{:.3g}')}] ({v['n']} จุด) | "
                  f"{'[' + f(pr[0], '{:.3g}') + ', ' + f(pr[1], '{:.3g}') + ']' if pr else 'ไม่มี'}{'' if v.get('contiguous', True) else ' (ไม่ต่อเนื่อง)'} | "
                  f"{v['n_pass']}/{v['n']} | {ms} |")
     table("EDGES", L)
+if cc_:
+    L = ["| แหล่ง | จำนวนการหยุด | fold ($D_c\\to0$, $|\\dot\\phi_c|\\to\\infty$) | cusp ($\\dot\\phi_c\\to0$) | หลัง bounce ($t-t_B$ ของ fold) | ก่อน bounce | pole เดียวกันในรูปแบบ constraint-exact | rerun bit-identical |",
+         "|:---|---:|---:|---:|:---|:---|:---|---:|"]
+    for src_, lab_ in (("robust", "robustness map (±25%)"), ("edge", "edge sweeps 1 มิติ")):
+        rr_ = [r_ for r_ in cc_["rows"] if r_["source"] == src_]
+        if not rr_:
+            continue
+        aft_ = [r_ for r_ in rr_ if r_.get("bounce_phi_c") is not None]
+        bef_ = [r_ for r_ in rr_ if r_.get("bounce_phi_c") is None]
+        conf_ = [r_ for r_ in rr_ if r_.get("reduced_dphi_c") is not None and r_["reduced_dphi_c"] < 1e-2]
+        L.append(f"| {lab_} | {len(rr_)} | {sum(r_.get('kind') == 'fold' for r_ in rr_)} | {sum(r_.get('kind') == 'cusp' for r_ in rr_)} | "
+                 f"{len(aft_)}" + (f" ([{min(r_['t_stop_minus_tB'] for r_ in aft_):.2f}, {max(r_['t_stop_minus_tB'] for r_ in aft_):.2f}])" if aft_ else "") + " | "
+                 f"{len(bef_)}" + (" (" + ", ".join(f"{list(r_['pars'])[0]} = {list(r_['pars'].values())[0]:.3g}" for r_ in bef_) + ")" if bef_ else "") + " | "
+                 f"{len(conf_)}/{len(rr_)} (max $|\\Delta\\phi_c|$ = {e(max([r_['reduced_dphi_c'] for r_ in conf_] or [float('nan')]), 1)}) | "
+                 f"{sum(bool(r_.get('rerun_identical')) for r_ in rr_)}/{len(rr_)} |")
+    table("STOPS", L)
 f2p = P2.get("fp2_profile", {})
 if f2p:
     L = ["| profile ของ portal ใน FP-2: $U={\\rm sech}^n\\phi_c(\\Phi-\\lambda\\phi_c)$ | Friedmann มีรากบน ekpyrotic attractor ($\\phi_c=-8,-12$; $c_2\\in\\{0.1,1,10\\}$; ${\\rm sg}=\\pm1$) | ผล |",
@@ -413,20 +458,20 @@ if scr:
     for r_ in scr:
         pred = r_["prediction"]
         ps = pred if isinstance(pred, str) else (e(pred, 3) if isinstance(pred, float) and (abs(pred) < 1e-3 or abs(pred) > 1e4) and pred != 0 else f(pred, "{:.6g}"))
-        L.append(f"| {r_['category']} | {r_['quantity']} | {ps} | {r_['observation']} | {f(r_['z'], '{:+.2f}') if r_['z'] is not None else '—'} | **{r_['status']}** | {r_.get('note', '')} |")
+        L.append(f"| {cx(r_['category'])} | {cx(r_['quantity'])} | {cx(ps)} | {cx(r_['observation'])} | {f(r_['z'], '{:+.2f}') if r_['z'] is not None else '—'} | **{r_['status']}** | {cx(r_.get('note', ''))} |")
     table("SCORE", L)
 hh = P5.get("head_to_head", [])
 if hh:
     L = ["| รายการ | M11 (reconstructed B1+K) | FP-1 (forward, DBI + portal) | FP-2 (heavy-mediator image) |", "|:---|:---|:---|:---|"]
     for r_ in hh:
-        L.append(f"| {r_['item']} | {r_['M11']} | {r_['FP1']} | {r_['FP2']} |")
+        L.append(f"| {cx(r_['item'])} | {cx(r_['M11'])} | {cx(r_['FP1'])} | {cx(r_['FP2'])} |")
     table("H2H", L)
 co = P5.get("convergence", [])
 if co:
     L = ["| การตรวจ | ค่า A | ค่า B | rel/residual | หมายเหตุ |", "|:---|---:|---:|---:|:---|"]
     for r_ in co:
-        L.append(f"| {r_['item']} | {e(r_['value_a'], 4) if isinstance(r_['value_a'], float) else f(r_['value_a'])} | "
-                 f"{e(r_['value_b'], 4) if isinstance(r_['value_b'], float) else f(r_['value_b'])} | {e(r_['rel'], 1) if isinstance(r_['rel'], (int, float)) else f(r_['rel'])} | {r_.get('note', '')} |")
+        L.append(f"| {cx(r_['item'])} | {e(r_['value_a'], 4) if isinstance(r_['value_a'], float) else f(r_['value_a'])} | "
+                 f"{e(r_['value_b'], 4) if isinstance(r_['value_b'], float) else f(r_['value_b'])} | {e(r_['rel'], 1) if isinstance(r_['rel'], (int, float)) else f(r_['rel'])} | {cx(r_.get('note', ''))} |")
     table("CONV", L)
 cr = VD.get("criteria", {})
 if cr:
@@ -501,6 +546,22 @@ def values():
     put("rob_stop_range", lambda: f"[{min(q['stop_phi_c'] for q in rows_r if q.get('completed') is False):.2f}, {max(q['stop_phi_c'] for q in rows_r if q.get('completed') is False):.2f}]")
     put("rob_superlum", lambda: str(sum(1 for q in rows_r if q.get("scanned") and not q.get("subluminal"))))
     put("rob_noscan", lambda: str(sum(1 for q in rows_r if q.get("bounce") and q.get("scanned") is False)))
+    put("rob_stop_V0", lambda: ", ".join(sorted({f"{q['V0']:g}" for q in rows_r if q.get("completed") is False})))
+    put("rob_sup_counts", lambda: "; ".join(", ".join(f"{ax_} = {v_:g}: {n_}" for v_, n_ in sorted(__import__("collections").Counter(q[ax_] for q in rows_r if q.get("scanned") and not q.get("subluminal")).items()))
+                                            for ax_ in ("V0", "L4")))
+    ccs_ = P2.get("fp1_cusp_check", {})
+    put("stop_n", lambda: str(ccs_["n"])); put("stop_fold", lambda: str(ccs_["kinds"].get("fold", 0))); put("stop_cusp", lambda: str(ccs_["kinds"].get("cusp", 0)))
+    put("stop_Dc", lambda: e(1 / ccs_["max_Dc_ratio"], 1)); put("stop_pd", lambda: e(ccs_["min_phidot_ratio"], 1))
+    put("stop_conf", lambda: f"{ccs_['n_fold_confirmed_reduced']}/{ccs_['kinds'].get('fold', 0)}"); put("stop_dphi", lambda: e(ccs_["max_dphi_c_reduced"], 1))
+    put("stop_after", lambda: f"{ccs_['n_after_bounce']}/{ccs_['n']}")
+    put("stop_rob_after", lambda: f"{sum(1 for r_ in ccs_['rows'] if r_['source'] == 'robust' and r_.get('bounce_phi_c') is not None)}/{sum(1 for r_ in ccs_['rows'] if r_['source'] == 'robust')}")
+    put("stop_rob_t", lambda: (lambda tt_: f"[{min(tt_):.2f}, {max(tt_):.2f}]")([r_["t_stop_minus_tB"] for r_ in ccs_["rows"] if r_["source"] == "robust" and r_.get("bounce_phi_c") is not None]))
+    edg_ = P2.get("fp1_edges", {})
+    gam_ = lambda keys_, pred_: [r_["gamma_DBI_max"] for k_ in keys_ for r_ in edg_.get(k_, {}).get("rows", []) if pred_(k_, r_) and r_.get("gamma_DBI_max") is not None]
+    fidp_ = P2.get("fp1_fiducial", {}).get("pars", {})
+    put("edge_gamma_fid", lambda: f(gam_(("V0",), lambda k_, r_: abs(r_["value"] - fidp_["V0"]) < 1e-12)[0], "{:.2f}"))
+    put("edge_sup_gamma_VL", lambda: (lambda g_: f"[{min(g_):.2f}, {max(g_):.2f}]")(gam_(("V0", "L4"), lambda k_, r_: r_["mode"] == "superluminal" and (r_["value"] < fidp_[k_] if k_ == "V0" else r_["value"] > fidp_[k_]))))
+    put("edge_sup_gamma_other", lambda: (lambda g_: f"[{min(g_):.2f}, {max(g_):.2f}]")(gam_(("kap", "lam", "c", "mu0"), lambda k_, r_: "superluminal" in r_["mode"])))
     put("rob_dead", lambda: "; ".join(f"{k_} = {v_}" for k_, d_ in P2["fp1_robust"]["per_axis"].items() for v_, n_ in d_.items() if n_ == 0) or "ไม่มี")
     edm = P2.get("fp1_edges", {}).get("_meta", {})
     edfp = P2.get("fp1_edges", {}).get("_firstpass_check", {})

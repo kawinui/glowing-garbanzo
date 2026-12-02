@@ -34,7 +34,7 @@ Grand Scorecard 2026: PASS {{n_PASS}}/{{n_rows}}, TENSION {{n_TENSION}}, FALSIFI
 3. **Cuscuton ยังมี $c_\pi=\infty$** (โหมด constraint แบบ elliptic) และเหนือ $M_H$ ทฤษฎี UV ที่ luminal จะคืน superluminality ของ M11 กลับมาสำหรับ $k\gg M_H$ (ข้อโต้แย้งเชิงโครงสร้าง ยังไม่ใช่ทฤษฎีบท SymPy, §3 แถว heavy mediator)
 4. bare Hessian ของศักย์มีทิศ tachyonic ($V_{\Phi\Phi}$ = {{vpp}} ที่ $t_B$) แต่ $\phi_c$ เป็น constraint field ค่า Hessian บน constraint surface จึงเป็น $m_{\rm eff}^2$ = {{meff}} > 0 ที่ $t_B$ และบวกตลอดช่วง $t-t_B\in${{meff_win}} นอกช่วงนี้ (ทั้งก่อนและหลัง bounce) $\Phi$ ออกจากก้นของ well ($|c\Phi|\gtrsim1$ ซึ่ง $V_{\rm ek}''<0$) และ $m_{\rm eff}^2<0$ ในระดับไม่เกิน {{meff_ratio_max}} เท่าของความโค้งของ scaling attractor (§5.6)
 5. การอินทิเกรตแบบ free (สมการครบ 4 ตัว โดยมอนิเตอร์ Friedmann) มี drift สัมบูรณ์คงที่ระดับ {{plfree_1e+15}} (หน่วยของพลังงานที่ bounce, $E_B=10^{15}$ GeV) หลัง bounce ซึ่ง portal ทำให้ stiff ค่านี้กลายเป็นค่าสัมพัทธ์ $O(1)$ เมื่อ $3H^2$ ลดลงหลายอันดับใน kination ผลทาง background ทั้งหมดในรายงานจึงใช้รูปแบบ constraint-exact และเก็บรูปแบบ free ไว้เป็น cross-check (§6.6)
-6. **หน้าต่างพารามิเตอร์ไม่กว้างทุกทิศ**: กล่อง ±25% (5 มิติ) ผ่าน {{robust}} ({{robust_pct}}%) และ sweep 1 มิติชี้ว่าทิศที่แคบที่สุดคือ {{edge_narrow3}} (§4.5) FP-1 จึงเป็นจุดทำงานที่ต้องเลือกค่าคงที่ ไม่ใช่ผลแบบ generic ในทุกทิศของพารามิเตอร์ (ส่วน basin ของ initial data กว้าง: {{basin_pass}})
+6. **หน้าต่างพารามิเตอร์ไม่กว้างทุกทิศ**: กล่อง ±25% (5 มิติ) ผ่าน {{robust}} ({{robust_pct}}%) และ sweep 1 มิติชี้ว่าทิศที่แคบที่สุดคือ {{edge_narrow3}} (§4.5) FP-1 จึงเป็นจุดทำงานที่ต้องเลือกค่าคงที่ ไม่ใช่ผลแบบ generic ในทุกทิศของพารามิเตอร์ นอกหน้าต่างจะล้มด้วย clock fold ($D_c\to0$), superluminality หรือ DBI ชน speed limit (§4.5) ส่วน basin ของ initial data กว้าง ({{basin_pass}})
 7. {{falsified_note}}
 
 ---
@@ -95,10 +95,11 @@ Background คำนวณไปข้างหน้าเท่านั้น
 {{TABLE:ROBUST}}
 
 รูปแบบของความล้มเหลว:
-- {{rob_superlum}} configuration เป็น **superluminal** เมื่อ $\Phi$ ไม่ relativistic พอที่ bounce ($V_0$ เล็กลงหรือ $L_4$ ใหญ่ขึ้นทำให้ $c_\Phi^2$ เข้าใกล้ 1 จนเกิน $w/(w+4\dot H)$ ตามทฤษฎีบท §3)
-- {{rob_stop}} configuration เกิด **cusp หลัง bounce** (นาฬิกา cuscuton หยุด, $\dot\phi_c\to0$ ที่ $\phi_c\in$ {{rob_stop_range}} ซึ่งเป็นจริงทางฟิสิกส์ ไม่ใช่ drift เชิงตัวเลขเพราะใช้ run ถึง $\phi_c=8$) ทั้งหมดอยู่ที่ well ลึกขึ้น ($\Phi$ เข้าใกล้ speed limit ของ DBI)
+- {{rob_superlum}} configuration เป็น **superluminal** ({{rob_sup_counts}}) ส่วนใหญ่เมื่อ $V_0$ เล็กลงหรือ $L_4$ ใหญ่ขึ้น ใน sweep 1 มิติสองทิศนี้ทำให้ $\Phi$ relativistic น้อยลง ($\gamma_{\max}$ ของจุด superluminal = {{edge_sup_gamma_VL}} เทียบกับ {{edge_gamma_fid}} ที่ fiducial) คือ $c_\Phi^2=1/\gamma^2$ เข้าใกล้ 1 ซึ่งสอดคล้องกับเงื่อนไข UV ที่ bounce $c_\Phi^2\le w/(w+4\dot H)$ (§3) ส่วนในทิศ $\hat\kappa,\lambda,c,\mu_0$ superluminality เกิดโดย $\gamma$ ไม่ลดลง ($\gamma_{\max}\in${{edge_sup_gamma_other}}) จึงไม่ได้มาจาก $c_\Phi^2\to1$ อย่างเดียว (ตำแหน่ง $(t,k)$ ของค่าสูงสุดไม่ได้บันทึกใน map นี้)
+- {{rob_stop}} configuration ไปชน **clock fold หลัง bounce** ที่ $\phi_c\in$ {{rob_stop_range}} ($t-t_B\in${{stop_rob_t}}; หลัง bounce {{stop_rob_after}}) ทั้งหมดอยู่ที่ $V_0$ = {{rob_stop_V0}} (well ลึกขึ้น): $D_c\to0$ ทำให้ $|\dot\phi_c|\to\infty$ แล้วเปลี่ยนเครื่องหมาย คือ constraint surface ของ cuscuton พับและนาฬิกาต้องเดินถอยหลัง ไม่ใช่ cusp ($\dot\phi_c\to0$) ตามที่ label ของ event เดิมเขียนไว้ (ตาราง STOPS)
 - {{rob_noscan}} configuration bounce แล้วแต่ไปไม่ถึงหน้าต่าง $|t-t_B|\le20$ ก่อน $\phi_c=8$
 - ค่าที่ไม่มี configuration ใดผ่านเลย: {{rob_dead}}
+
 
 Sweep 1 มิติ (ตัวอื่นคงที่ที่ fiducial) เพื่อหาขอบของหน้าต่าง:
 {{TABLE:EDGES}}
@@ -109,6 +110,9 @@ Sweep 1 มิติ (ตัวอื่นคงที่ที่ fiducial) �
 (เวลามัธยฐานต่อจุด {{edge_median}} วินาที; ใช้ Radau {{edge_radau}} จุด) {{edge_unclass_sentence}}
 รอบแรกแบบ serial ซึ่งไม่มีงบเวลาค้างอยู่ที่ {{edge_fp_at}} นาน {{edge_fp_h}} ชั่วโมงจึงถูกหยุด แถวที่คำนวณเสร็จแล้วถูกดึงออกจากหน่วยความจำของ process ก่อนหยุด (`results/M12_edges_firstpass_partial.json`)
 และให้ผลตัดสินตรงกับรอบใหม่ {{edge_fp}} จุด ($|\Delta\,{\rm margin}_3|\le${{edge_fp_dm}})
+
+**การจำแนกการหยุดของนาฬิกา (fold หรือ cusp):** event ของ forward run คือการเปลี่ยนเครื่องหมายของ $\dot\phi_c$ ซึ่งเกิดได้ทั้งผ่านศูนย์ (cusp) และผ่าน pole (fold) จึงนำการหยุดทั้ง {{stop_n}} กรณีจาก robustness map และ edge sweeps มารันซ้ำ แล้วไล่เข้าหาจุดหยุดบนคำตอบ ($10^{-2}\to10^{-6}$ ก่อนจุดหยุด): $|D_c|$ ลดลงอย่างน้อย {{stop_Dc}} เท่า และ $|\dot\phi_c|$ เพิ่มขึ้นอย่างน้อย {{stop_pd}} เท่า ทุกกรณี จึงเป็น **fold {{stop_fold}} กรณี, cusp {{stop_cusp}} กรณี** และรูปแบบ constraint-exact จากข้อมูลเริ่มต้นเดียวกันให้ pole ของ $\dot\phi_c$ ที่ $\phi_c$ เดียวกัน {{stop_conf}} กรณี (max $|\Delta\phi_c|$ = {{stop_dphi}}) ส่วน fiducial, basin ทั้งหมด และ plug-in ไม่มี fold ($\min D_c>0$, $C_\phi$ ไม่เปลี่ยนเครื่องหมาย)
+{{TABLE:STOPS}}
 
 ### 4.6 FP-2 (heavy-mediator image)
 การ integrate out $\chi_H$ ทำให้ได้ cross term $\sqrt{2c_2\hat\kappa}\,XU$ ซึ่ง**ตัดทิ้งไม่ได้** และมันเพิ่ม $P_{\phi_c}\propto X\,\partial_{\phi_c}U$ เข้าไปใน cuscuton constraint $3\mu^2H=(V-P)_{\phi_c}$
@@ -215,8 +219,8 @@ Background ที่จุดซับซ้อน $t_*+Re^{i\theta}$ ได้�
 
 | ข้อ | การตรวจ | ผล |
 |:---|:---|:---|
-| (ก) clock fold $\partial C/\partial\phi_c=0$ | การเปลี่ยนเครื่องหมายของ $C_\phi$ และ $\min D_c$ ทั้ง run, ทุกวัฏจักร และ stress | ตาราง FID, PLUG |
-| (ข) cusp $\dot\phi_c=0$ | $\min\dot\phi_c$ ทั้ง run, basin และ plug-in | ตาราง FID, BASIN, PLUG |
+| (ก) clock fold $\partial C/\partial\phi_c=0$ | การเปลี่ยนเครื่องหมายของ $C_\phi$ และ $\min D_c$ ทั้ง run, ทุกวัฏจักร และ stress; นอกหน้าต่างพารามิเตอร์ fold คือรูปแบบความล้มเหลวหลัก ({{stop_fold}} กรณี ยืนยันด้วยรูปแบบ constraint-exact) | ตาราง FID, PLUG, STOPS |
+| (ข) cusp $\dot\phi_c=0$ | $\min\dot\phi_c$ ทั้ง run, basin และ plug-in; การหยุดทุกกรณีนอกหน้าต่างเป็น fold ไม่ใช่ cusp ({{stop_cusp}} cusp) | ตาราง FID, BASIN, PLUG, STOPS |
 | (ค) tachyon / vacuum ($\kappa<0$, เครื่องหมาย $V_{\phi\Phi}$, $\chi_H$) | screened Hessian, เครื่องหมายจากทฤษฎีบท IR, ทิศ $U$ ใน UV | §5.6, §3 |
 | (ง) superluminality | $1-c_s^2$ แบบไม่มี cancellation ที่ 50 หลักบน 8001×121 และ 16001×241 | ตาราง SCAN |
 | (จ) 1-loop | power counting ที่ $\Lambda_{\rm sc,min}$ | ตาราง LOOP |
