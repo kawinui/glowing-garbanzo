@@ -34,7 +34,7 @@ from scipy.linalg import solve_banded
 from scipy.optimize import brentq
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, 'results')
+RES = os.environ.get('M14_RES', os.path.join(HERE, 'results'))     # M14_RES: smoke-test redirect only
 INP = os.path.join(HERE, 'inputs')
 os.makedirs(RES, exist_ok=True)
 JSON_PATH = os.path.join(RES, 'M14_results.json')
@@ -108,7 +108,7 @@ def load_merged():
 
 
 def log(msg):
-    line = '[%8.1fs] %s' % (time.time() - T_START, msg)
+    line = '[%8.1fs]%s %s' % (time.time() - T_START, ('[%s]' % PART_TAG[0]) if PART_TAG and PART_TAG[0] else '', msg)
     print(line, flush=True)
     with open(LOG_PATH, 'a') as f:
         f.write(line + '\n')
@@ -1061,7 +1061,9 @@ def diag_full(sol, u, tau, apex=None):
              y2_apex=float(m['y2'][ia]), y2_max=float(np.max(m['y2'])),
              v_apex=float(v[ia]), v_median=float(np.median(v)),
              ePQ1_max=float(np.max(np.abs(np.exp(u[PP]) * J['Q1']))), P_range=float(u[PP].max() - u[PP].min()),
-             cphi_min=float(np.min(m['cphi'])) if prm.get('kin') == 'dbi' else 1.0)
+             P_max=float(u[PP].max()), med_Sig2=float(np.median(Sig2)),
+             cphi_min=float(np.min(m['cphi'])) if prm.get('kin') == 'dbi' else 1.0,
+             XL4_max=float(np.max(1 - m['cphi'] ** 2)) if prm.get('kin') == 'dbi' else 0.0)
     hP, fwhm, ip = spike_shape(sol, u[PP], ia)
     d.update(P_spike_h=hP, P_spike_fwhm=fwhm)
     return d
@@ -1257,6 +1259,58 @@ def make_profiles(N, fam, seed, Om0, fQ, mmax=3, eps=0.3, c=4.0, th=None):
     return P, Q, Sm, Sx, Spb
 
 
+def u3_setup(sol, prm, cfg):
+    """U3 data: unpolarized GW profiles (f_Q = 1) + inhomogeneous Phi (modes 1..3, amplitude dPhi); Phi-dot follows
+       pointwise from the Hamiltonian constraint.  Sigma^2 is not quadratic in the GW amplitude here: the scalar
+       momentum flux x Phi' sources S+ through the momentum constraint (a shear floor at zero GW amplitude).
+       The potential amplitude is the ekpyrotic-shape value of the target state, modulated by e^{-c dPhi}, so pixels
+       with dPhi < 0 sit above the attractor potential and pixels with dPhi > 0 below it (off-attractor strip)."""
+    N, th = sol.N, sol.th
+    P, Q, Sm, Sx, Spb = make_profiles(N, 'U3', cfg.get('seed', 3), cfg['Om0'], cfg.get('fQ', 1.0), mmax=cfg.get('mmax', 3))
+    rng = np.random.default_rng(cfg.get('seed', 3) + 7)
+    dPhi = cfg['dPhi'] * sum(np.cos(m_ * th + rng.uniform(0, 2 * np.pi)) / m_ for m_ in (1, 2, 3))
+    y2o = (prm['c'] ** 2 / 6 - 1) * (1 - cfg['Om0'] - cfg.get('g0', 0.05))
+    E0 = build_id(sol, P, Q, 0 * Sm, 0 * Sx, 0.0, g0=cfg.get('g0', 0.05), dPhi=dPhi, y2_override=y2o)[1]['E0']
+
+    def fA(a):
+        try:
+            uu = build_id(sol, P, Q, a * Sm, a * Sx, a * Spb, E0=E0, dPhi=dPhi, y2_override=y2o)[0]
+        except (ValueError, FloatingPointError):
+            return None
+        S2_ = uu[SP] ** 2 + uu[SM] ** 2 + uu[SX] ** 2
+        if not np.all(np.isfinite(S2_)) or not np.all(np.isfinite(uu[XX])):
+            return None
+        return float(S2_.max()) - cfg['Om0']
+    return P, Q, Sm, Sx, Spb, dPhi, y2o, E0, fA
+
+
+def u3_floor(args):
+    """shear floor max_theta Sigma^2 of U3 data at zero GW amplitude (None: no constraint-consistent data)."""
+    c, Om0, dPhi, N = args
+    prm = dict(c=float(c), V0=3.0, kin='canon', L4=1.0)
+    sol = Solver(N, prm)
+    try:
+        f0 = u3_setup(sol, prm, dict(Om0=Om0, dPhi=dPhi, g0=G0))[-1](0.0)
+    except (ValueError, FloatingPointError):
+        return None
+    return None if f0 is None else f0 + Om0
+
+
+def u3_dphi_max(args):
+    """largest dPhi with shear floor <= Om0 (bisection, 16 steps)."""
+    c, Om0, N = args
+    ok = lambda d: (lambda f: f is not None and f <= Om0)(u3_floor((c, Om0, d, N)))
+    lo, hi = 0.0, 0.05
+    while ok(hi):
+        lo, hi = hi, 2 * hi
+        if hi > 8:
+            return dict(c=c, Om0=Om0, dphi_max=None, status='floor stays below target up to dPhi = 8')
+    for _ in range(16):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+    return dict(c=c, Om0=Om0, dphi_max=lo, bracket=[lo, hi], floor_at_max=u3_floor((c, Om0, lo, N)), status='ok')
+
+
 def run_case(cfg):
     """cfg keys: name, fam ('U1','U2','U3','POL','VAC','HOM'), N, c, kin, L4, tau_end, dsnap, cfl, dtmax, sigma_ko,
        and family parameters.  Returns a summary dict (and optionally saves final profiles)."""
@@ -1289,21 +1343,7 @@ def run_case(cfg):
             apex = int(np.argmin(np.abs(th - ths)))
             u0, info = build_id(sol, cfg.get('P0', 0.0), Q, Smb, 0.0, Spb, g0=cfg.get('g0', 0.05), shape_idx=apex)
         elif fam == 'U3':
-            P, Q, Sm, Sx, Spb = make_profiles(N, fam, cfg.get('seed', 3), cfg['Om0'], cfg.get('fQ', 1.0), mmax=cfg.get('mmax', 3))
-            rng = np.random.default_rng(cfg.get('seed', 3) + 7)
-            dPhi = cfg['dPhi'] * sum(np.cos(m_ * th + rng.uniform(0, 2 * np.pi)) / m_ for m_ in (1, 2, 3))
-            # Sigma^2 is not quadratic in the amplitude here: the scalar momentum flux x Phi' sources S+ through the
-            # momentum constraint (a shear floor at zero GW amplitude).  Root-find the amplitude.
-            # potential amplitude fixed at the ekpyrotic-shape value of the target state, modulated by e^{-c dPhi}
-            y2o = (prm['c'] ** 2 / 6 - 1) * (1 - cfg['Om0'] - cfg.get('g0', 0.05))
-            E0 = build_id(sol, P, Q, 0 * Sm, 0 * Sx, 0.0, g0=cfg.get('g0', 0.05), dPhi=dPhi, y2_override=y2o)[1]['E0']
-
-            def fA(a):
-                try:
-                    uu = build_id(sol, P, Q, a * Sm, a * Sx, a * Spb, E0=E0, dPhi=dPhi, y2_override=y2o)[0]
-                except ValueError:
-                    return None
-                return float((uu[SP] ** 2 + uu[SM] ** 2 + uu[SX] ** 2).max()) - cfg['Om0']
+            P, Q, Sm, Sx, Spb, dPhi, y2o, E0, fA = u3_setup(sol, prm, cfg)
             f0 = fA(0.0)
             if f0 is None or f0 > 0:
                 raise ValueError('target Omega_sigma,0 = %.3f below the shear floor set by x Phi\' (momentum constraint)'
@@ -1324,31 +1364,84 @@ def run_case(cfg):
             raise ValueError(fam)
     except ValueError as e:
         return dict(name=cfg['name'], cfg=cfg, status='infeasible: %s' % e)
-    diag_fn = lambda s, u, t: diag_full(s, u, t, apex)
+    # off-attractor measure of the data: y^2 / y^2_shape, y^2_shape = (c^2/6 - 1)(1 - Sigma^2 - Omega_grav - E^2 Phi'^2/6)
+    offattr = None
+    if prm['V0'] > 0:
+        E_ = np.exp(-u0[AL]); P1_, Q1_, F1_ = sol.d1(u0[PP]), sol.d1(u0[QQ]), sol.d1(u0[FF])
+        tot_ = (u0[SP] ** 2 + u0[SM] ** 2 + u0[SX] ** 2 + E_ ** 2 * (P1_ ** 2 + np.exp(2 * u0[PP]) * Q1_ ** 2) / 12
+                + E_ ** 2 * F1_ ** 2 / 6)
+        rat = np.exp(-prm['c'] * u0[FF]) / np.maximum((prm['c'] ** 2 / 6 - 1) * (1 - tot_), 1e-300)
+        offattr = dict(y2_ratio_min=float(rat.min()), y2_ratio_max=float(rat.max()),
+                       frac_off2=float(np.mean(np.abs(np.log(rat)) > math.log(2))),
+                       x_min=float(u0[XX].min()), x_max=float(u0[XX].max()), x_att=float(prm['c'] / S6),
+                       dPhi_pp=float(u0[FF].max() - u0[FF].min()))
+    # spike seeds of the data: zeros of Q_theta (sign changes) with Gowdy velocity v > 1
+    Q1_0 = sol.d1(u0[QQ]); v_0 = -S3 * u0[SM] / (1 + u0[SP])
+    zc = np.where(np.sign(Q1_0) != np.sign(np.roll(Q1_0, -1)))[0] if np.max(np.abs(Q1_0)) > 1e-12 else np.array([], int)
+    seeds = [float(max(v_0[i], v_0[(i + 1) % N])) for i in zc]
+    keep_t = sorted(set(cfg.get('keep', ())))
+    prof = {}
+
+    def diag_fn(s, uu, t):
+        d = diag_full(s, uu, t, apex)
+        for tk in keep_t:
+            if abs(t - tk) < 1e-9:
+                prof[tk] = (uu[SP] ** 2 + uu[SM] ** 2 + uu[SX] ** 2, np.exp(uu[AL] + uu[LA]))
+        return d
     u, tau, snaps, status = sol.evolve(u0, 0.0, cfg.get('tau_end', 16.0), cfg.get('dsnap', 0.5), diag_fn)
     d0, d1 = snaps[0], snaps[-1]
     out = dict(name=cfg['name'], cfg=cfg, status=status, N=N, tau_end=tau, nrhs=sol.nrhs, wall_s=time.time() - t0,
                init=d0, final=d1, cls=classify(d1) if status == 'ok' else 'CRASH',
+               offattr=offattr,
                E0=info.get('E0'), A=info.get('A'), shear_floor=info.get('shear_floor'),
                supp_max=d1['max_Sig2'] / d0['max_Sig2'], supp_avg=d1['avg_Sig2'] / max(d0['avg_Sig2'], 1e-300),
                supp100=bool(d1['max_Sig2'] <= 1e-2 * d0['max_Sig2']),
                CH_inf_max=max(s['CH_inf'] for s in snaps), CM_inf_max=max(s['CM_inf'] for s in snaps),
                CH_2_max=max(s['CH_2'] for s in snaps), CM_2_max=max(s['CM_2'] for s in snaps),
-               series={k_: [s[k_] for s in snaps] for k_ in ('tau', 'max_Sig2', 'apex_Sig2', 'avg_Sig2', 'f_s', 'f_K',
-                                                           'CH_inf', 'CM_inf', 'CH_2', 'CM_2', 'W2_apex', 'max_Omg',
-                                                           'v_apex', 'v_median', 'P_spike_h', 'P_spike_fwhm',
-                                                           'ePQ1_max', 'x_apex', 'cphi_min', 'Nn_max', 'E_max')})
-    # late-time logarithmic slopes d ln Omega_sigma / d ln|H| (last 4 units of tau)
+               n_seeds=len(seeds), n_seeds_v_gt1=int(sum(1 for s_ in seeds if s_ > 1)), v_max0=float(np.max(v_0)),
+               series={k_: [s[k_] for s in snaps] for k_ in ('tau', 'max_Sig2', 'apex_Sig2', 'avg_Sig2', 'med_Sig2', 'f_s',
+                                                           'f_K', 'CH_inf', 'CM_inf', 'CH_2', 'CM_2', 'W2_apex',
+                                                           'W2_absmax', 'max_Omg', 'v_apex', 'v_median', 'P_spike_h',
+                                                           'P_spike_fwhm', 'P_max', 'ePQ1_max', 'x_apex', 'y2_apex',
+                                                           'cphi_min', 'XL4_max', 'Nn_max', 'E_max', 'th_max')})
+    # classification at intermediate windows (snapshots every dsnap)
     tt = np.array(out['series']['tau'])
+    out['cls_at'] = {}
+    for tc in TAU_CLS:
+        k_ = np.where(np.abs(tt - tc) < 1e-9)[0]
+        if len(k_) and status == 'ok':
+            k_ = k_[0]
+            dd = {q: out['series'][q][k_] for q in ('max_Sig2', 'f_s', 'f_K')}
+            out['cls_at']['%g' % tc] = classify(dd)
+    # late-time logarithmic slopes d ln Omega_sigma / d ln|H| (last 4 units of tau)
     sel = tt >= tt[-1] - 4.0
-    for key in ('max_Sig2', 'apex_Sig2', 'avg_Sig2'):
+    for key in ('max_Sig2', 'apex_Sig2', 'avg_Sig2', 'med_Sig2'):
         yv = np.log(np.maximum(np.array(out['series'][key])[sel], 1e-300))
         out['slope_' + key] = float(np.polyfit(tt[sel], yv, 1)[0]) if sel.sum() >= 3 else None
+    # ultralocal (BKL) comparison: every pixel evolved without spatial gradients from the same data
+    if cfg.get('ul') and status == 'ok' and keep_t:
+        ul = ultralocal(u0, prm, keep_t)
+        out['ul'] = {}
+        for tk in keep_t:
+            if tk not in prof:
+                continue
+            s_pde, w_pde = prof[tk]
+            s_ul, w_ul = ul[tk]
+            ok_ = (s_pde > 1e-14) | (s_ul > 1e-14)
+            dex = np.log10(np.maximum(s_pde, 1e-300) / np.maximum(s_ul, 1e-300))
+            iw = int(np.argmax(s_pde))
+            dd = dict(max_Sig2=float(s_ul.max()), f_s=wmean((s_ul < OM_SMOOTH).astype(float), w_ul),
+                      f_K=wmean((s_ul >= OM_KASNER).astype(float), w_ul))
+            out['ul']['%g' % tk] = dict(ul_max=float(s_ul.max()), ul_f_s=dd['f_s'], ul_f_K=dd['f_K'], ul_cls=classify(dd),
+                                        pde_max=float(s_pde.max()),
+                                        dex_max=float(np.max(np.abs(dex[ok_]))) if ok_.any() else 0.0,
+                                        dex_med=float(np.median(np.abs(dex[ok_]))) if ok_.any() else 0.0,
+                                        dex_worst=float(dex[iw]), n_cmp=int(ok_.sum()))
     if cfg.get('save'):
         J, m = sol.fields(u, tau, full=True)
         CH, CM, Mb, Omg = constraints_point(J, tau, prm, NPB, m)
         np.savez_compressed(os.path.join(CACHE, 'final_%s.npz' % cfg['name']), u=u, th=th, tau=tau, Nn=J['Nn'],
-                            Omg=Omg, y2=m['y2'], CH=CH, CM=CM, u0=u0)
+                            Omg=Omg, y2=m['y2'], CH=CH, CM=CM, u0=u0, cphi=np.asarray(m['cphi']) * np.ones(N))
     return out
 
 
@@ -2252,7 +2345,7 @@ def ultralocal(u0, prm, times, dt=0.005):
             k1 = f(u, tau); k2 = f(u + h / 2 * k1, tau + h / 2); k3 = f(u + h / 2 * k2, tau + h / 2); k4 = f(u + h * k3, tau + h)
             u = u + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
             tau += h
-        out[tt] = u[SP] ** 2 + u[SM] ** 2 + u[SX] ** 2
+        out[tt] = (u[SP] ** 2 + u[SM] ** 2 + u[SX] ** 2, np.exp(u[AL] + u[LA]))
     return out
 
 
@@ -2357,3 +2450,1347 @@ def pmap_fork(fn, items, nproc=4):
         return [fn(it) for it in items]
     with mpc.get_context('fork').Pool(nproc) as pool:
         return pool.map(fn, items, chunksize=1)
+
+
+# ==============================================================================================
+# 13. production settings and helpers shared by the Part runners
+# ==============================================================================================
+G0 = 0.02                 # initial max gradient-energy fraction Omega_grav,0 of every ekpyrotic family run
+TAU_END = 20.0            # fiducial contraction window Delta ln|H| (= bounce entry of the FP modules)
+TAU_CLS = (12.0, 16.0, 20.0)
+TAU_WIN = (2.0, 4.0, 6.0, 8.0, 12.0, 16.0, 20.0)
+NPROC = [4]
+QUICK = [False]
+REG_KEYS = ['p3.oh8.sup_max', 'p3.oh8.partial_lo', 'p3.oh8.partial_hi', 'p3.oh8.trapped_min', 'p3.oh8.c6_sup',
+            'p3.oh8.c6_trapped', 'p3.oh8.ultralocal_dex', 'p3.oh8.grad_fail_eps', 'p3.oh8.grad_fail_factor',
+            'm6.beta_bound', 'm6.sigH0_per_beta', 'nb.oh8.ekp.H7.slope_c', 'nb.oh8.ekp.H7.slope_s',
+            'nb.oh8.mix.H7.Om_s', 'm12.plugin.stress_max.1e15']
+
+
+def run_safe(cfg):
+    try:
+        return run_case(cfg)
+    except Exception as e:          # report, never hide
+        return dict(name=cfg['name'], cfg=cfg, status='exception: %s: %s' % (type(e).__name__, e))
+
+
+def qN(N):
+    return max(64, N // 4) if QUICK[0] else N
+
+
+def qT(T):
+    return min(T, 8.0) if QUICK[0] else T
+
+
+def summ(r, series=False):
+    """compact JSON summary of one PDE run."""
+    cfg = r['cfg']
+    s = dict(name=r['name'], status=r['status'])
+    for k_ in ('fam', 'c', 'kin', 'Om0', 'Om_star', 'v', 'fQ', 'seed', 'dPhi', 'frac', 'g0', 'N', 'L4', 'q_dbi', 'tau_end', 'dtmax',
+               'cfl'):
+        if k_ in cfg:
+            s[k_] = cfg[k_]
+    if 'wall_s' not in r:
+        s['cls'] = 'INFEASIBLE' if r['status'].startswith('infeasible') else 'ERROR'
+        return s
+    i, f = r['init'], r['final']
+    ser = r['series']
+    tt = np.array(ser['tau'])
+    max_at = {}
+    for T in TAU_WIN:
+        k_ = np.where(np.abs(tt - T) < 1e-9)[0]
+        if len(k_):
+            max_at['%g' % T] = ser['max_Sig2'][k_[0]]
+    s.update(cls=r['cls'], cls_at=r.get('cls_at', {}),
+             sp_strong=bool(r['cls'] == 'SP' and (f['max_Sig2'] >= OM_KASNER or f['W2_absmax'] >= i['W2_absmax'])),
+             sp_kasner=bool(r['cls'] == 'SP' and f['max_Sig2'] >= OM_KASNER),
+             sp_curv=bool(r['cls'] == 'SP' and f['W2_absmax'] >= i['W2_absmax']),
+             max0=i['max_Sig2'], avg0=i['avg_Sig2'], max_end=f['max_Sig2'], apex_end=f['apex_Sig2'], avg_end=f['avg_Sig2'],
+             med_end=f['med_Sig2'], f_s=f['f_s'], f_K=f['f_K'], th_max_end=f['th_max'], max_at=max_at,
+             supp_max=r['supp_max'], supp100=r['supp100'], slope_max=r['slope_max_Sig2'], slope_apex=r['slope_apex_Sig2'],
+             slope_avg=r['slope_avg_Sig2'], slope_med=r['slope_med_Sig2'],
+             CH_inf_0=i['CH_inf'], CM_inf_0=i['CM_inf'], CH_2_0=i['CH_2'], CM_2_0=i['CM_2'],
+             CH_inf_max=r['CH_inf_max'], CM_inf_max=r['CM_inf_max'], CH_2_max=r['CH_2_max'], CM_2_max=r['CM_2_max'],
+             CH_inf_end=f['CH_inf'], CM_inf_end=f['CM_inf'], lapse_res_end=f['lapse_res'],
+             W2_apex_end=f['W2_apex'], W2_absmax_end=f['W2_absmax'], W2_absmax_0=i['W2_absmax'],
+             P_spike_h_max=float(np.max(ser['P_spike_h'])), P_spike_h_end=f['P_spike_h'], P_spike_fwhm_end=f['P_spike_fwhm'],
+             P_max_end=f['P_max'], x_apex_end=f['x_apex'], y2_apex_end=f['y2_apex'], x_min_end=f['x_min'],
+             v_apex0=i['v_apex'], v_max0=r['v_max0'], n_seeds=r['n_seeds'], n_seeds_v_gt1=r['n_seeds_v_gt1'],
+             Omg_max0=i['max_Omg'], E0=r['E0'], A=r['A'], shear_floor=r['shear_floor'], wall_s=r['wall_s'], nrhs=r['nrhs'],
+             XL4_max_end=f['XL4_max'], cphi_min_end=f['cphi_min'], y2_0=i['y2_apex'], x_apex0=i['x_apex'])
+    s['offattr'] = r.get('offattr')
+    if 'ul' in r:
+        s['ul'] = r['ul']
+    if series:
+        s['series'] = ser
+    return s
+
+
+def cfg_u1(c, fQ, Om0, seed=1, N=512, tau_end=TAU_END, **kw):
+    fam = 'POL' if fQ == 0 else 'U1'
+    d = dict(name='%s_c%g_f%g_O%.5f_s%d_N%d%s' % (fam, c, fQ, Om0, seed, N, kw.pop('tag', '')), fam=fam, c=float(c),
+             fQ=float(fQ), Om0=float(Om0), seed=int(seed), N=qN(N), tau_end=qT(tau_end), g0=G0, keep=list(TAU_CLS), ul=True)
+    d['keep'] = [t for t in d['keep'] if t <= d['tau_end']] or [d['tau_end']]
+    d.update(kw)
+    return d
+
+
+def cfg_u2(c, v, Om_star, g0=None, N=512, tau_end=TAU_END, **kw):
+    g0 = G0 if g0 is None else g0
+    d = dict(name='U2_c%g_v%g_O%.5f_g%g_N%d%s' % (c, v, Om_star, g0, N, kw.pop('tag', '')), fam='U2', c=float(c), v=float(v),
+             Om_star=float(Om_star), g0=float(g0), N=qN(N), tau_end=qT(tau_end), keep=list(TAU_CLS), ul=True)
+    d['keep'] = [t for t in d['keep'] if t <= d['tau_end']] or [d['tau_end']]
+    d.update(kw)
+    return d
+
+
+def cfg_u3(c, Om0, dPhi, seed=3, N=512, tau_end=TAU_END, **kw):
+    d = dict(name='U3_c%g_O%.5f_d%g_s%d_N%d%s' % (c, Om0, dPhi, seed, N, kw.pop('tag', '')), fam='U3', c=float(c),
+             Om0=float(Om0), dPhi=float(dPhi), fQ=1.0, seed=int(seed), g0=G0, N=qN(N), tau_end=qT(tau_end),
+             keep=list(TAU_CLS), ul=True)
+    d['keep'] = [t for t in d['keep'] if t <= d['tau_end']] or [d['tau_end']]
+    d.update(kw)
+    return d
+
+
+def dbi_L4(c, q, tau_end):
+    """L4 such that |X|/L4 = q at tau_end on the canonical ekpyrotic attractor (x^2 = c^2/6):
+       |X|/L4 = 6x^2/(ell + 6x^2), ell = L4 e^{-2 tau}."""
+    return c * c * (1 - q) / q * math.exp(2 * tau_end)
+
+
+def with_dbi(cfg, q):
+    d = dict(cfg)
+    d.update(kin='dbi', q_dbi=float(q), L4=dbi_L4(d['c'], q, d['tau_end']), name=cfg['name'] + '_dbi%g' % q)
+    return d
+
+
+PRED = {
+    'GS': lambda s: s.get('cls') == 'GS',
+    'fs95': lambda s: s.get('cls') in ('GS', 'SP'),
+    'notKT': lambda s: s.get('cls') in ('GS', 'SP', 'PARTIAL'),
+}
+
+
+def bisect_task(args):
+    """bisection of the amplitude where PRED[pred] switches from True (low) to False (high)."""
+    base, key, lo, hi, pred, niter = args
+    ev = []
+    for _ in range(niter):
+        mid = 0.5 * (lo + hi)
+        cfg = dict(base)
+        cfg[key] = mid
+        cfg['name'] = base['name'] + '_bis_%s_%.6f' % (pred, mid)
+        cfg['ul'] = False
+        s = summ(run_safe(cfg))
+        ok = PRED[pred](s)
+        ev.append(dict(val=mid, ok=bool(ok), cls=s.get('cls'), max_end=s.get('max_end'), f_s=s.get('f_s'), f_K=s.get('f_K')))
+        if s.get('cls') in ('INFEASIBLE', 'ERROR', 'CRASH'):
+            break
+        if ok:
+            lo = mid
+        else:
+            hi = mid
+    return dict(lo=lo, hi=hi, thr=0.5 * (lo + hi), evals=ev)
+
+
+def grid_bracket(rows, key, pred):
+    """rows sorted by key: returns (lo, hi, status)."""
+    rows = [r for r in rows if r.get('cls') not in ('INFEASIBLE', 'ERROR')]
+    rows = sorted(rows, key=lambda r: r[key])
+    if not rows:
+        return None, None, 'no feasible runs'
+    if not PRED[pred](rows[0]):
+        return None, rows[0][key], 'below grid (first feasible point already fails)'
+    for a_, b_ in zip(rows[:-1], rows[1:]):
+        if PRED[pred](a_) and not PRED[pred](b_):
+            return a_[key], b_[key], 'bracketed'
+    return rows[-1][key], None, 'above grid (all feasible points pass)'
+
+
+def interp_cross(xs, ys, y0, log=False):
+    """first crossing of y0 by the piecewise-linear curve (x, y) (log10 in y if log)."""
+    xs = np.asarray(xs, float); ys = np.asarray(ys, float)
+    f = (np.log10(np.maximum(ys, 1e-300)) - math.log10(y0)) if log else (ys - y0)
+    for i in range(len(xs) - 1):
+        if f[i] <= 0 < f[i + 1] or f[i] >= 0 > f[i + 1]:
+            if f[i] == f[i + 1]:
+                return float(xs[i])
+            return float(xs[i] + (xs[i + 1] - xs[i]) * (-f[i]) / (f[i + 1] - f[i]))
+    return None
+
+
+def conv_order(q):
+    """q: values at N, 2N, 4N (, 8N): observed orders log2(|q_N - q_2N| / |q_2N - q_4N|)."""
+    out = []
+    for i in range(len(q) - 2):
+        d1, d2 = abs(q[i] - q[i + 1]), abs(q[i + 1] - q[i + 2])
+        out.append(float(math.log2(d1 / d2)) if d1 > 0 and d2 > 0 else None)
+    return out
+
+
+# ==============================================================================================
+# 14. Part 1: SymPy residual-0 proofs, 40-digit check, benchmarks 1A / 1B / 1C
+# ==============================================================================================
+def bench_1A(args):
+    c, dtmax = args
+    prm = dict(c=c, V0=3.0, kin='canon', L4=1.0)
+    sol = Solver(64, prm, sigma_ko=0.05, cfl=0.4, dtmax=dtmax)
+    u0, info = build_id(sol, 0.3, 0.2, -0.55, 0.25, 0.3)
+    d0 = diag_full(sol, u0, 0.0)
+    t0 = time.time()
+    T = qT(12.0)
+    u, tau, snaps, st = sol.evolve(u0, 0.0, T, 1.0, lambda s, uu, t: diag_full(s, uu, t))
+    wall = time.time() - t0
+    r = solve_ivp(homog_rhs, (0, T), u0[:, 0], method='DOP853', rtol=1e-13, atol=1e-15, args=(prm,), dense_output=True)
+    ref = r.y[:, -1]
+    pde = u.mean(axis=1)
+    rel = float(np.max(np.abs(pde - ref)) / np.max(np.abs(ref)))
+    # Sigma^2 time series (PDE vs ODE) and late-time slope
+    tt = np.array([s_['tau'] for s_ in snaps])
+    S_pde = np.array([s_['max_Sig2'] for s_ in snaps])
+    Y = r.sol(tt)
+    S_ode = Y[SP] ** 2 + Y[SM] ** 2 + Y[SX] ** 2
+    sel = tt >= tt[-1] - 4
+    return dict(c=c, dtmax=dtmax, status=st, rel=rel, rel_field={nm: float(abs(pde[k_] - ref[k_]) / max(abs(ref[k_]), 1e-3))
+                                                             for k_, nm in enumerate(FIELDS)},
+                inhom=float(np.max(np.abs(u - u[:, :1]))), Sig2_0=d0['max_Sig2'], Sig2_end_pde=float(S_pde[-1]),
+                Sig2_end_ode=float(S_ode[-1]), Sig2_series_maxrel=float(np.max(np.abs(S_pde / S_ode - 1))),
+                slope_ode=float(np.polyfit(tt[sel], np.log(S_ode[sel]), 1)[0]), slope_attr=12 / c ** 2 - 2,
+                CH0=d0['CH_inf'], CM0=d0['CM_inf'], CH_end=snaps[-1]['CH_inf'], CM_end=snaps[-1]['CM_inf'], wall_s=wall,
+                nrhs=sol.nrhs, tau_end=T, x_end=float(pde[XX]), x_attr=c / S6)
+
+
+def vac_analysis(r):
+    """1C: spike location / velocity, bounce law away from the spike, Q_theta zero, P and e^P Q_theta spikes."""
+    name = r['name']
+    d = np.load(os.path.join(CACHE, 'final_%s.npz' % name))
+    u, th, u0 = d['u'], d['th'], d['u0']
+    N = len(th)
+    sol = Solver(N, dict(c=4.0, V0=0.0, kin='canon', L4=1.0))
+    v = -S3 * u[SM] / (1 + u[SP]); v0 = -S3 * u0[SM] / (1 + u0[SP])
+    win = np.abs(th - np.pi / 2) < 0.6
+    i_s = int(np.where(win)[0][np.argmax(v[win])])
+    far = np.ones(N, bool)
+    for ts in (th[i_s], 2 * np.pi - th[i_s]):
+        far &= np.abs(np.angle(np.exp(1j * (th - ts)))) > 0.7
+    b = far & (v0 > 1.05) & (v0 < 1.95)
+    res_b = np.abs(v[b] - (2 - v0[b])) if b.any() else np.array([np.nan])
+    Q1 = sol.d1(u[QQ])
+    zc = np.where(np.sign(Q1) != np.sign(np.roll(Q1, -1)))[0]
+    zth = [th[i] + sol.h * Q1[i] / (Q1[i] - Q1[(i + 1) % N]) for i in zc]
+    dz = min(abs(float(np.angle(np.exp(1j * (z - th[i_s]))))) for z in zth) if zth else None
+    ePQ1 = np.abs(np.exp(u[PP]) * Q1)
+    near = np.abs(np.angle(np.exp(1j * (th - th[i_s])))) < 0.5
+    hP, fwhm, ip = spike_shape(sol, u[PP], i_s)
+    s = r['series']
+    tt = np.array(s['tau'])
+    cons_at = {}
+    for T in (5.0, 10.0, 15.0):
+        k_ = np.where(np.abs(tt - T) < 1e-9)[0]
+        if len(k_):
+            k_ = k_[0]
+            cons_at['%g' % T] = dict(CH_2=s['CH_2'][k_], CM_2=s['CM_2'][k_], CH_inf=s['CH_inf'][k_], CM_inf=s['CM_inf'][k_])
+    return dict(N=N, status=r['status'], wall_s=r['wall_s'], nrhs=r['nrhs'], th_spike=float(th[i_s]),
+                v_spike=float(v[i_s]), v0_spike=float(v0[i_s]), v_far_max=float(v[far].max()), v_far_med=float(np.median(v[far])),
+                v0_min=float(v0.min()), v0_max=float(v0.max()), n_bounce=int(b.sum()), bounce_res_max=float(np.max(res_b)),
+                bounce_res_med=float(np.median(res_b)), P_spike_h=hP, P_spike_fwhm=fwhm, P_max=float(u[PP].max()),
+                dist_Qzero=dz, ePQ1_near_max=float(ePQ1[near].max()), ePQ1_far_med=float(np.median(ePQ1[~near])),
+                CH_inf_max=r['CH_inf_max'], CM_inf_max=r['CM_inf_max'], CH_2_max=r['CH_2_max'], CM_2_max=r['CM_2_max'],
+                CH_inf_0=r['init']['CH_inf'], CM_inf_0=r['init']['CM_inf'], cons_at=cons_at,
+                Omg_max_series=s['max_Omg'], P_h_series=s['P_spike_h'], fwhm_series=s['P_spike_fwhm'], tau_series=s['tau'],
+                W2_absmax_end=r['final']['W2_absmax'], lapse_res_end=r['final']['lapse_res'])
+
+
+def run_part1(a):
+    prov = load_inputs()
+    put('p1.provenance', prov)
+    for k_ in REG_KEYS:
+        put('ref.' + k_, reg(k_))
+    put('p1.settings', dict(G0=G0, TAU_END=TAU_END, OM_SMOOTH=OM_SMOOTH, OM_KASNER=OM_KASNER, sigma_ko=0.05, cfl=0.4,
+                            dtmax=0.01, quick=QUICK[0]))
+    if QUICK[0]:
+        log('Part 1.1/1.2 skipped in --quick mode (smoke test only)')
+    else:
+        part1_proofs()
+    part1_benchmarks()
+
+
+def part1_proofs():
+    # ---- (1) SymPy residual-0 proofs
+    log('Part 1.1: SymPy residual-0 proofs (unpolarized T^2 metric, canonical + DBI)')
+    t0 = time.time()
+    out, allzero = part1_symbolic()
+    put('p1.sympy', {blk: {nm: dict(zero=bool(v[0]), nterms=int(v[1]), dNt_in_unreduced=bool(v[2])) for nm, v in res.items()}
+                     for blk, res in out.items()})
+    put('p1.sympy.allzero', bool(allzero))
+    put('p1.sympy.n_identities', int(sum(len(r_) for r_ in out.values())))
+    put('p1.sympy.wall_s', time.time() - t0)
+    log('  SymPy: %d identities, all residuals 0: %s (%.0f s)' % (R['p1.sympy.n_identities'], allzero, time.time() - t0))
+    save()
+    # ---- (2) 40-digit pointwise check
+    log('Part 1.2: 40-digit mpmath pointwise check (60 working digits, 4 generic points x {off-, on-shell} x {canon, DBI})')
+    t0 = time.time()
+    mpo, worst = part1_mp40()
+    put('p1.mp40', mpo)
+    put('p1.mp40.worst', worst)
+    put('p1.mp40.pass', bool(worst < 1e-38))
+    put('p1.mp40.n_points', len(mpo))
+    put('p1.mp40.wall_s', time.time() - t0)
+    log('  mp40: worst residual %.2e over %d point evaluations (pass < 1e-38: %s)' % (worst, len(mpo), worst < 1e-38))
+    save()
+
+
+def part1_benchmarks():
+    # ---- (3) Benchmark 1A
+    log('Part 1.3: Benchmark 1A (homogeneous limit, N = 64 PDE vs DOP853 rtol 1e-13)')
+    res = pmap_fork(bench_1A, [(4.0, 1e-3), (5.0, 1e-3), (4.0, 5e-4), (5.0, 5e-4)], NPROC[0])
+    for b_ in res:
+        key = 'p1.1A.c%g.dt%g' % (b_['c'], b_['dtmax'])
+        put(key, b_)
+        log('  1A c=%g dtmax=%g: rel diff %.2e, inhom %.1e, Sigma^2 %.3f -> %.3e (ODE %.3e), slope %.4f (attractor %.4f), '
+            'C_H %.1e -> %.1e (%.1f s)' % (b_['c'], b_['dtmax'], b_['rel'], b_['inhom'], b_['Sig2_0'], b_['Sig2_end_pde'],
+                                         b_['Sig2_end_ode'], b_['slope_ode'], b_['slope_attr'], b_['CH0'], b_['CH_end'], b_['wall_s']))
+    put('p1.1A.rel_max', max(R['p1.1A.c4.dt0.001']['rel'], R['p1.1A.c5.dt0.001']['rel']))
+    put('p1.1A.pass', bool(R['p1.1A.rel_max'] < 1e-10))
+    save()
+    # ---- (4) Benchmark 1B: polarized (Q = 0), c = 4 amplitude scan
+    log('Part 1.4: Benchmark 1B (polarized Q = 0, c = 4): dense amplitude scan, windows Delta tau = 2..20')
+    om = np.round(np.linspace(0.05, 0.98, 8 if QUICK[0] else 32), 5)
+    res = [summ(r_) for r_ in pmap_fork(run_safe, [cfg_u1(4.0, 0.0, o_, 1) for o_ in om], NPROC[0])]
+    put('p1.1B.runs', res)
+    ok = [s_ for s_ in res if s_['cls'] not in ('INFEASIBLE', 'ERROR')]
+    xs = [s_['Om0'] for s_ in ok]
+    thr = {}
+    for T in TAU_WIN:
+        ys = [s_['max_at'].get('%g' % T, np.nan) / s_['max0'] for s_ in ok]
+        thr['supp100.T%g' % T] = interp_cross(xs, ys, 1e-2, log=True)
+    thr['GS'] = interp_cross(xs, [s_['max_end'] for s_ in ok], OM_SMOOTH, log=True)
+    thr['fs95'] = interp_cross(xs, [-s_['f_s'] for s_ in ok], -0.95)
+    thr['KT'] = interp_cross(xs, [s_['f_K'] for s_ in ok], 0.5)
+    # secondary reading of 'trapped': the worst pixel stays Kasner-like (max Omega_sigma(end) >= 0.3)
+    thr['KT_worst'] = interp_cross(xs, [s_['max_end'] for s_ in ok], OM_KASNER, log=True)
+    put('p1.1B.thr', thr)
+    # class boundaries at each classification window (first amplitude whose class changes; midpoint of the bracket)
+    cw = {}
+    for T in TAU_CLS:
+        cl = [(s_['Om0'], s_['cls_at'].get('%g' % T)) for s_ in ok if s_['cls_at'].get('%g' % T)]
+        cl.sort()
+        row = {}
+        for nm, test in (('GS', lambda c_: c_ == 'GS'), ('fs95', lambda c_: c_ in ('GS', 'SP')),
+                         ('notKT', lambda c_: c_ != 'KT')):
+            b_ = None
+            for (o1, c1), (o2, c2) in zip(cl[:-1], cl[1:]):
+                if test(c1) and not test(c2):
+                    b_ = 0.5 * (o1 + o2)
+                    break
+            row[nm] = b_
+        row['counts'] = {c_: sum(1 for _, k_ in cl if k_ == c_) for c_ in ('GS', 'SP', 'PARTIAL', 'KT')}
+        cw['T%g' % T] = row
+    put('p1.1B.cls_windows', cw)
+    # window at which the >= 100x suppression boundary equals the Phase 3 value 0.263
+    Ts = [T for T in TAU_WIN if thr['supp100.T%g' % T] is not None]
+    ws = [thr['supp100.T%g' % T] for T in Ts]
+    put('p1.1B.window_match_sup', interp_cross(Ts, ws, reg('p3.oh8.sup_max')) if len(Ts) > 1 else None)
+    put('p1.1B.counts', {c_: sum(1 for s_ in res if s_['cls'] == c_) for c_ in ('GS', 'SP', 'PARTIAL', 'KT', 'INFEASIBLE', 'CRASH')})
+    kt = thr['KT']
+    put('p1.1B.trapped_consistent', bool(kt is not None and abs(kt - reg('p3.oh8.trapped_min')) <= 0.03))
+    put('p1.1B.cons_max', dict(CH_inf_0=max(s_['CH_inf_0'] for s_ in ok), CM_inf_0=max(s_['CM_inf_0'] for s_ in ok),
+                               CH_inf=max(s_['CH_inf_max'] for s_ in ok), CM_inf=max(s_['CM_inf_max'] for s_ in ok)))
+    log('  1B thresholds: %s; Phase 3: suppressed <= %.3f, trapped >= %.2f; window matching 0.263: %s' % (
+        {k_: (None if v_ is None else round(v_, 4)) for k_, v_ in thr.items()}, reg('p3.oh8.sup_max'),
+        reg('p3.oh8.trapped_min'), R['p1.1B.window_match_sup']))
+    save()
+    # ---- (5) Benchmark 1C: vacuum unpolarized spike
+    log('Part 1.5: Benchmark 1C (vacuum, Q_theta(theta*) = 0, v0 = 1.5): N = 256..2048 + dtau/2 + Omega_grav,0 trend')
+    Ns = (64, 128, 256) if QUICK[0] else (256, 512, 1024, 2048)
+    T1C = qT(15.0)
+    cf = [dict(name='VAC_N%d' % N, fam='VAC', N=N, v0=1.5, Sig2_0=0.99, p1=0.03, tau_end=T1C, dsnap=0.5, save=True) for N in Ns]
+    Nh = Ns[-2]
+    cf.append(dict(name='VAC_N%d_dt2' % Nh, fam='VAC', N=Nh, v0=1.5, Sig2_0=0.99, p1=0.03, tau_end=T1C, dsnap=0.5, save=True,
+                   dtmax=0.005, cfl=0.2))
+    for S0 in (0.95, 0.97, 0.98):
+        cf.append(dict(name='VAC_trend_S%g' % S0, fam='VAC', N=Nh, v0=1.5, Sig2_0=S0, p1=0.03, tau_end=T1C, dsnap=0.5, save=True))
+    res = pmap_fork(run_safe, cf, NPROC[0])
+    va = {}
+    for r_ in res:
+        if 'wall_s' not in r_:
+            va[r_['name']] = dict(status=r_['status'])
+            continue
+        va[r_['name']] = vac_analysis(r_)
+        va[r_['name']]['Sig2_0'] = r_['cfg']['Sig2_0']
+        va[r_['name']]['Omg_0'] = r_['init']['max_Omg']
+    put('p1.1C', va)
+    conv = {}
+    seq = [va['VAC_N%d' % N] for N in Ns]
+    for q in ('P_spike_h', 'P_spike_fwhm', 'v_spike', 'P_max', 'bounce_res_med'):
+        conv[q] = dict(values=[x_[q] for x_ in seq], order=conv_order([x_[q] for x_ in seq]))
+    for T in ('5', '10', '15'):
+        for q in ('CH_2', 'CM_2'):
+            vals = [x_['cons_at'].get(T, {}).get(q) for x_ in seq]
+            if all(v_ is not None for v_ in vals):
+                conv['%s@%s' % (q, T)] = dict(values=vals, order=[float(math.log2(vals[i] / vals[i + 1])) for i in range(len(vals) - 1)])
+    put('p1.1C.conv', conv)
+    hi = va['VAC_N%d' % Ns[-1]]
+    dt2 = va.get('VAC_N%d_dt2' % Nh, {})
+    put('p1.1C.dt_halving', dict(dP_h=abs(dt2.get('P_spike_h', np.nan) - va['VAC_N%d' % Nh]['P_spike_h']),
+                                 dfwhm=abs(dt2.get('P_spike_fwhm', np.nan) - va['VAC_N%d' % Nh]['P_spike_fwhm']),
+                                 dv=abs(dt2.get('v_spike', np.nan) - va['VAC_N%d' % Nh]['v_spike'])))
+    spike_ok = all(va['VAC_N%d' % N].get('v_spike', 0) > 1 and va['VAC_N%d' % N].get('v_far_max', 9) < 1 for N in Ns)
+    put('p1.1C.spike_formed', bool(spike_ok and hi['P_spike_h'] > 1.0))
+    put('p1.1C.pass', bool(R['p1.1C.spike_formed'] and hi['bounce_res_med'] < 0.1))
+    for nm_, x_ in va.items():
+        if 'th_spike' in x_:
+            log('  1C %s: theta_s %.4f v_s %.4f (v0 %.4f) far max v %.4f bounce |v-(2-v0)| med %.4f max %.4f; P spike h %.3f '
+                'FWHM %.3f; |theta_s - Q_theta zero| %.4f; C_H max %.2e C_M max %.2e (%.1f s)' % (
+                    nm_, x_['th_spike'], x_['v_spike'], x_['v0_spike'], x_['v_far_max'], x_['bounce_res_med'], x_['bounce_res_max'],
+                    x_['P_spike_h'], x_['P_spike_fwhm'], x_['dist_Qzero'] if x_['dist_Qzero'] is not None else -1,
+                    x_['CH_inf_max'], x_['CM_inf_max'], x_['wall_s']))
+    save()
+
+
+# ==============================================================================================
+# 15. Part 2: U1 / U2 / U3 phase diagram, bisected regime boundaries, ultralocal comparison
+# ==============================================================================================
+OM_U1 = (0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 0.9, 0.95, 0.98)
+OM_U2 = (0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.9, 0.95)
+
+
+def run_part2(a):
+    t0 = time.time()
+    seeds = (1,) if QUICK[0] else (1, 2)
+    oms = (0.3, 0.9, 0.98) if QUICK[0] else OM_U1
+    cf = [cfg_u1(c, fQ, o_, s_) for c in (4.0, 5.0) for fQ in (0.0, 0.5, 1.0, 2.0) for o_ in oms for s_ in seeds]
+    log('Part 2.1: U1 (incl. polarized f_Q = 0): %d runs, N = %d, Delta tau = %g' % (len(cf), qN(512), qT(TAU_END)))
+    U1 = [summ(r_) for r_ in pmap_fork(run_safe, cf, NPROC[0])]
+    put('p2.u1.runs', U1)
+    save()
+    oms2 = (0.6, 0.95) if QUICK[0] else OM_U2
+    cf = [cfg_u2(c, v, o_) for c in (4.0, 5.0) for v in (1.2, 1.5, 1.8) for o_ in oms2]
+    cf += [cfg_u2(c, 1.5, o_, g0=0.1) for c in (4.0, 5.0) for o_ in ((0.95,) if QUICK[0] else (0.6, 0.85, 0.95))]
+    log('Part 2.2: U2 (pre-formed spike, Q_theta(theta*) = 0, v(theta*) > 1): %d configurations' % len(cf))
+    U2 = [summ(r_) for r_ in pmap_fork(run_safe, cf, NPROC[0])]
+    put('p2.u2.runs', U2)
+    save()
+    # U3: the scalar momentum flux x Phi' sources S+ through the momentum constraint, so Omega_sigma,0 >= floor(dPhi).
+    # The nominal amplitudes are recorded with their floors; the evolved amplitudes are fractions of the limit dPhi_max.
+    oms3 = (0.6,) if QUICK[0] else (0.3, 0.6, 0.9)
+    nominal = (0.3,) if QUICK[0] else (0.1, 0.3, 0.6, 1.0)
+    log('Part 2.3: U3 (inhomogeneous Phi, Phi-dot + unpolarized GW): momentum-constraint shear floor at the nominal '
+        'dPhi = %s and the feasibility limit dPhi_max(c, Omega_sigma,0)' % (nominal,))
+    fl_items = [(c, o_, dp, qN(512)) for c in (4.0, 5.0) for o_ in oms3 for dp in nominal]
+    fls = pmap_fork(u3_floor, fl_items, NPROC[0])
+    put('p2.u3.floor_nominal', [dict(c=it_[0], Om0=it_[1], dPhi=it_[2], floor=f_,
+                                     feasible=bool(f_ is not None and f_ <= it_[1])) for it_, f_ in zip(fl_items, fls)])
+    dm = pmap_fork(u3_dphi_max, [(c, o_, qN(512)) for c in (4.0, 5.0) for o_ in oms3], NPROC[0])
+    put('p2.u3.dphi_max', dm)
+    for it_, f_ in zip(fl_items, fls):
+        log('  c = %g, Omega_sigma,0 = %.2f, dPhi = %.2f: shear floor %s' % (it_[0], it_[1], it_[2],
+                                                                           'none (no data)' if f_ is None else '%.4f' % f_))
+    for d_ in dm:
+        log('  c = %g, Omega_sigma,0 = %.2f: dPhi_max = %s' % (d_['c'], d_['Om0'], d_.get('dphi_max')))
+    fracs = (0.5, 0.9) if QUICK[0] else (0.25, 0.5, 0.75, 0.95)
+    cf = [cfg_u3(d_['c'], d_['Om0'], round(fr * d_['dphi_max'], 6), tag='_fr%g' % fr, frac=fr)
+          for d_ in dm if d_.get('dphi_max') for fr in fracs]
+    log('  evolving %d U3 configurations (dPhi = %s x dPhi_max)' % (len(cf), fracs))
+    U3 = [summ(r_) for r_ in pmap_fork(run_safe, cf, NPROC[0])]
+    put('p2.u3.runs', U3)
+    save()
+    cf = [with_dbi(cfg_u1(5.0, 1.0, o_, 1), q) for o_ in ((0.9,) if QUICK[0] else (0.5, 0.85, 0.9, 0.95, 0.98)) for q in (0.1, 0.5)]
+    cf += [with_dbi(cfg_u2(5.0, 1.5, o_), q) for o_ in ((0.95,) if QUICK[0] else (0.6, 0.85, 0.95)) for q in (0.1, 0.5)]
+    log('Part 2.4: DBI (FP-1 kinetic term, c = 5) rows of the phase diagram: %d runs' % len(cf))
+    DB = [summ(r_) for r_ in pmap_fork(run_safe, cf, NPROC[0])]
+    put('p2.dbi.runs', DB)
+    save()
+    # ---- regime boundaries: grid brackets -> bisection
+    fams = []
+    for c in (4.0, 5.0):
+        for fQ in (0.0, 1.0, 2.0):
+            rows = [s_ for s_ in U1 if s_['c'] == c and s_['fQ'] == fQ and s_['seed'] == 1]
+            fams.append(('%s_c%g_f%g' % ('POL' if fQ == 0 else 'U1', c, fQ), rows, 'Om0', cfg_u1(c, fQ, 0.5, 1, tag='_thr')))
+        rows = [s_ for s_ in U2 if s_['c'] == c and s_['v'] == 1.5 and s_['g0'] == G0]
+        fams.append(('U2_c%g_v1.5' % c, rows, 'Om_star', cfg_u2(c, 1.5, 0.5, tag='_thr')))
+    tasks, meta = [], []
+    for fname, rows, key, base in fams:
+        for pred in ('GS', 'fs95', 'notKT'):
+            lo, hi, st = grid_bracket(rows, key, pred)
+            rec = dict(family=fname, pred=pred, key=key, grid_lo=lo, grid_hi=hi, status=st)
+            if st == 'bracketed':
+                tasks.append((base, key, lo, hi, pred, 4 if QUICK[0] else 9))
+                meta.append(rec)
+            else:
+                put('p2.thr.%s.%s' % (fname, pred), dict(rec, thr=None))
+    log('Part 2.5: bisection of %d regime boundaries' % len(tasks))
+    outs = pmap_fork(bisect_task, tasks, NPROC[0])
+    for rec, o_ in zip(meta, outs):
+        put('p2.thr.%s.%s' % (rec['family'], rec['pred']), dict(rec, **o_))
+        log('  %-14s %-6s: threshold %.4f (bracket %.4f-%.4f, %d evaluations)' % (rec['family'], rec['pred'], o_['thr'],
+                                                                              o_['lo'], o_['hi'], len(o_['evals'])))
+    # ---- polarized vs unpolarized comparison, counts, spike-punctured search, constraints, ultralocal agreement
+    def thr_of(fn, pred):
+        x_ = R.get('p2.thr.%s.%s' % (fn, pred), {})
+        if x_.get('thr') is not None:
+            return x_['thr'], 'bisected'
+        if x_.get('status', '').startswith('above'):
+            return x_.get('grid_lo'), 'lower bound (above grid)'
+        if x_.get('status', '').startswith('below'):
+            return x_.get('grid_hi'), 'upper bound (below grid)'
+        return None, x_.get('status', 'n/a')
+    cmp_ = {}
+    for c in (4.0, 5.0):
+        for pred in ('GS', 'fs95', 'notKT'):
+            p0, s0_ = thr_of('POL_c%g_f0' % c, pred)
+            row = dict(POL=p0, POL_status=s0_)
+            for fQ in (1.0, 2.0):
+                p1_, s1_ = thr_of('U1_c%g_f%g' % (c, fQ), pred)
+                row['U1_f%g' % fQ] = p1_; row['U1_f%g_status' % fQ] = s1_
+                row['d_f%g' % fQ] = (p1_ - p0) if (p1_ is not None and p0 is not None) else None
+            p2_, s2_ = thr_of('U2_c%g_v1.5' % c, pred)
+            row['U2'] = p2_; row['U2_status'] = s2_
+            cmp_['c%g.%s' % (c, pred)] = row
+    put('p2.cmp', cmp_)
+    allr = U1 + U2 + U3 + DB
+    ok = [s_ for s_ in allr if s_.get('cls') not in ('INFEASIBLE', 'ERROR')]
+    cnt = {}
+    for grp, rows in (('U1', [s_ for s_ in U1 if s_['fQ'] > 0]), ('POL', [s_ for s_ in U1 if s_['fQ'] == 0]), ('U2', U2), ('U3', U3),
+                      ('DBI', DB)):
+        for c in (4.0, 5.0):
+            rr = [s_ for s_ in rows if s_.get('c') == c]
+            if rr:
+                cnt['%s.c%g' % (grp, c)] = {k_: sum(1 for s_ in rr if s_['cls'] == k_) for k_ in
+                                            ('GS', 'SP', 'PARTIAL', 'KT', 'CRASH', 'INFEASIBLE', 'ERROR')}
+    put('p2.counts', cnt)
+    put('p2.n_runs_total', len(allr))
+    put('p2.n_runs_evolved', len(ok))
+    sp_runs = [s_['name'] for s_ in ok if s_['cls'] == 'SP']
+    put('p2.sp_runs', sp_runs)
+    put('p2.sp_strong_runs', [s_['name'] for s_ in ok if s_.get('sp_strong')])
+    put('p2.sp_strong_runs_unpol', [s_['name'] for s_ in ok if s_.get('sp_strong') and s_.get('fam') != 'POL'])
+    put('p2.cons', dict(CH_inf_0=max(s_['CH_inf_0'] for s_ in ok), CM_inf_0=max(s_['CM_inf_0'] for s_ in ok),
+                        CH_inf_max=max(s_['CH_inf_max'] for s_ in ok), CM_inf_max=max(s_['CM_inf_max'] for s_ in ok),
+                        CH_2_max=max(s_['CH_2_max'] for s_ in ok), CM_2_max=max(s_['CM_2_max'] for s_ in ok),
+                        n_crash=sum(1 for s_ in ok if s_['cls'] == 'CRASH')))
+    # ultralocal agreement (fiducial window): class agreement and dex statistics
+    agree, n_ul, dex_gs = 0, 0, []
+    for s_ in ok:
+        u_ = s_.get('ul', {}).get('%g' % qT(TAU_END))
+        if u_ is None:
+            continue
+        n_ul += 1
+        agree += int(u_['ul_cls'] == s_['cls'])
+        if s_['cls'] == 'GS':
+            dex_gs.append(u_['dex_med'])
+    put('p2.ul', dict(n=n_ul, class_agree=agree, dex_med_GS_median=float(np.median(dex_gs)) if dex_gs else None,
+                      dex_med_GS_max=float(np.max(dex_gs)) if dex_gs else None))
+    disagree = [(s_['name'], s_['cls'], s_['ul']['%g' % qT(TAU_END)]['ul_cls'], s_['max_end'],
+                 s_['ul']['%g' % qT(TAU_END)]['ul_max']) for s_ in ok
+                if s_.get('ul', {}).get('%g' % qT(TAU_END)) and s_['ul']['%g' % qT(TAU_END)]['ul_cls'] != s_['cls']]
+    put('p2.ul_disagree', disagree)
+    # spike vs generic slopes (U2: apex fixed at theta*)
+    sl = [(s_['slope_apex'], s_['slope_med']) for s_ in U2 if s_.get('cls') not in ('INFEASIBLE', 'ERROR') and s_.get('slope_apex') is not None]
+    put('p2.slopes.U2', dict(apex_med=float(np.median([x_[0] for x_ in sl])) if sl else None,
+                             generic_med=float(np.median([x_[1] for x_ in sl])) if sl else None))
+    put('p2.wall_s', time.time() - t0)
+    log('Part 2 done: %d runs (%d evolved), classes %s; SP runs %d (strong %d); max |C_H|_inf %.2e, |C_M|_inf %.2e; '
+        'ultralocal class agreement %d/%d (%.0f s)' % (len(allr), len(ok), cnt, len(sp_runs), len(R['p2.sp_strong_runs']),
+                                                     R['p2.cons']['CH_inf_max'], R['p2.cons']['CM_inf_max'], agree, n_ul,
+                                                     time.time() - t0))
+    save()
+
+
+# ==============================================================================================
+# 16. Part 3: 4-resolution convergence + dtau/2 for two decisive cases; DBI vs canonical (c = 5)
+# ==============================================================================================
+def pick_cases():
+    """(A) near-critical globally smoothed unpolarized spike case; (B) a spike-punctured / partial / trapped case."""
+    A = None
+    for fn, mk in (('U2_c5_v1.5', lambda o_: cfg_u2(5.0, 1.5, o_)), ('U1_c5_f1', lambda o_: cfg_u1(5.0, 1.0, o_, 1)),
+                   ('U2_c4_v1.5', lambda o_: cfg_u2(4.0, 1.5, o_)), ('U1_c4_f1', lambda o_: cfg_u1(4.0, 1.0, o_, 1))):
+        t_ = R.get('p2.thr.%s.GS' % fn, {})
+        if t_.get('lo') is not None and t_.get('thr') is not None:
+            A = (fn, mk(t_['lo']))
+            break
+    B = None
+    rows = [s_ for s_ in R['p2.u2.runs'] + R['p2.u1.runs'] if s_.get('cls') in ('SP', 'PARTIAL', 'KT') and s_.get('fam') != 'POL']
+    # SP first; otherwise the c = 5 run with the sharpest structure (largest free-evolution |C_M|_inf: truncation-dominated)
+    rows.sort(key=lambda s_: (s_['cls'] != 'SP', not s_.get('sp_strong'), s_['c'] != 5.0, -s_.get('CM_inf_max', 0)))
+    if rows:
+        s_ = rows[0]
+        if s_['fam'] == 'U2':
+            B = (s_['name'], cfg_u2(s_['c'], s_['v'], s_['Om_star'], g0=s_['g0']))
+        else:
+            B = (s_['name'], cfg_u1(s_['c'], s_['fQ'], s_['Om0'], s_['seed']))
+    return A, B
+
+
+def run_part3(a):
+    t0 = time.time()
+    A, B = pick_cases()
+    put('p3.case_A', None if A is None else dict(source=A[0], cfg={k_: v_ for k_, v_ in A[1].items() if k_ != 'keep'}))
+    put('p3.case_B', None if B is None else dict(source=B[0], cfg={k_: v_ for k_, v_ in B[1].items() if k_ != 'keep'}))
+    Ns = (64, 128, 256) if QUICK[0] else (256, 512, 1024, 2048)
+    cf = []
+    for tag, case in (('A', A), ('B', B)):
+        if case is None:
+            continue
+        for N in Ns:
+            d = dict(case[1]); d.update(N=N, name='conv%s_N%d' % (tag, N), ul=False, dsnap=0.5)
+            cf.append(d)
+        for N in Ns[-2:]:
+            d = dict(case[1]); d.update(N=N, name='conv%s_N%d_dt2' % (tag, N), ul=False, dsnap=0.5, dtmax=0.005, cfl=0.2)
+            cf.append(d)
+    log('Part 3.1: convergence audit, %d runs (cases A = %s, B = %s)' % (len(cf), A and A[0], B and B[0]))
+    res = {r_['name']: r_ for r_ in pmap_fork(run_safe, cf, NPROC[0])}
+    conv = {}
+    for tag in ('A', 'B'):
+        rr = [res.get('conv%s_N%d' % (tag, N)) for N in Ns]
+        if any(r_ is None or 'wall_s' not in r_ for r_ in rr):
+            continue
+        out = dict(N=list(Ns), status=[r_['status'] for r_ in rr], cls=[r_['cls'] for r_ in rr], wall_s=[r_['wall_s'] for r_ in rr])
+        for T in (2.0, 4.0, 8.0, qT(TAU_END)):
+            blk = {}
+            for q in ('P_max', 'P_spike_h', 'P_spike_fwhm', 'max_Sig2', 'apex_Sig2', 'W2_apex', 'CH_2', 'CM_2', 'CH_inf', 'CM_inf'):
+                vals = []
+                for r_ in rr:
+                    tt = np.array(r_['series']['tau']); k_ = np.where(np.abs(tt - T) < 1e-9)[0]
+                    vals.append(r_['series'][q][k_[0]] if len(k_) else None)
+                if any(v_ is None for v_ in vals):
+                    continue
+                if q in ('CH_2', 'CM_2', 'CH_inf', 'CM_inf'):
+                    order = [float(math.log2(vals[i] / vals[i + 1])) if vals[i + 1] > 0 else None for i in range(len(vals) - 1)]
+                else:
+                    order = conv_order(vals)
+                blk[q] = dict(values=vals, order=order)
+            out['T%g' % T] = blk
+        # time-step halving at the two finest resolutions
+        dtb = {}
+        for N in Ns[-2:]:
+            r1, r2 = res.get('conv%s_N%d' % (tag, N)), res.get('conv%s_N%d_dt2' % (tag, N))
+            if r1 is None or r2 is None or 'wall_s' not in r2:
+                continue
+            f1, f2 = r1['final'], r2['final']
+            dtb['N%d' % N] = {q: dict(dt=f1[q], dt2=f2[q], rel=abs(f1[q] - f2[q]) / max(abs(f1[q]), 1e-300))
+                              for q in ('P_max', 'P_spike_h', 'P_spike_fwhm', 'max_Sig2', 'W2_apex', 'CH_2', 'CM_2')}
+            for q in ('CH_2_max', 'CM_2_max', 'CH_inf_max', 'CM_inf_max'):
+                dtb['N%d' % N][q] = dict(dt=r1[q], dt2=r2[q], rel=abs(r1[q] - r2[q]) / max(abs(r1[q]), 1e-300))
+        out['dt_halving'] = dtb
+        out['P_spike_h_max'] = [float(np.max(r_['series']['P_spike_h'])) for r_ in rr]
+        out['CH_inf_max'] = [r_['CH_inf_max'] for r_ in rr]
+        out['CM_inf_max'] = [r_['CM_inf_max'] for r_ in rr]
+        out['CH_2_max'] = [r_['CH_2_max'] for r_ in rr]
+        out['CM_2_max'] = [r_['CM_2_max'] for r_ in rr]
+        conv[tag] = out
+        log('  case %s: classes %s, max Sigma^2(end) %s, P spike h(T=4) %s, ||C_H||_2(end) %s' % (
+            tag, out['cls'], ['%.3e' % r_['final']['max_Sig2'] for r_ in rr],
+            ['%.4f' % x_ for x_ in out.get('T4', {}).get('P_spike_h', {}).get('values', [])],
+            ['%.2e' % r_['final']['CH_2'] for r_ in rr]))
+    put('p3.conv', conv)
+    save()
+    # ---- DBI vs canonical, c = 5, same data
+    bases = []
+    t_ = R.get('p2.thr.U2_c5_v1.5.GS', {})
+    if t_.get('lo') is not None and t_.get('thr') is not None:
+        bases.append(('U2_c5_nearcrit', cfg_u2(5.0, 1.5, t_['lo'])))
+    bases.append(('U2_c5_0.95', cfg_u2(5.0, 1.5, 0.95)))
+    t_ = R.get('p2.thr.U1_c5_f1.GS', {})
+    if t_.get('lo') is not None and t_.get('thr') is not None:
+        bases.append(('U1_c5_nearcrit', cfg_u1(5.0, 1.0, t_['lo'], 1)))
+    bases.append(('U1_c5_0.98', cfg_u1(5.0, 1.0, 0.98, 1)))
+    if QUICK[0]:
+        bases = bases[:2]
+    cf = []
+    for bn, b_ in bases:
+        d = dict(b_); d.update(name='dbiCMP_%s_can' % bn, ul=False); cf.append(d)
+        for q in (0.01, 0.1, 0.5):
+            d = with_dbi(b_, q); d.update(name='dbiCMP_%s_q%g' % (bn, q), ul=False); cf.append(d)
+    log('Part 3.2: DBI vs canonical (c = 5), %d runs, |X|/L4 at the window end = 0.01, 0.1, 0.5' % len(cf))
+    res = {r_['name']: summ(r_) for r_ in pmap_fork(run_safe, cf, NPROC[0])}
+    dbi = {}
+    for bn, b_ in bases:
+        can = res.get('dbiCMP_%s_can' % bn)
+        row = dict(can=can)
+        for q in (0.01, 0.1, 0.5):
+            s_ = res.get('dbiCMP_%s_q%g' % (bn, q))
+            row['q%g' % q] = s_
+            if can and s_ and can.get('max_end') and s_.get('max_end'):
+                row['ratio_max_q%g' % q] = s_['max_end'] / can['max_end']
+                row['ratio_avg_q%g' % q] = s_['avg_end'] / can['avg_end'] if can.get('avg_end') else None
+        dbi[bn] = row
+        log('  %s: canonical %s max %.3e; DBI q=0.5 %s max %.3e (ratio %.3f), c_Phi^2 min %.3f' % (
+            bn, can and can.get('cls'), can and can.get('max_end') or np.nan, row['q0.5'] and row['q0.5'].get('cls'),
+            row['q0.5'] and row['q0.5'].get('max_end') or np.nan, row.get('ratio_max_q0.5', np.nan),
+            (row['q0.5'] and row['q0.5'].get('cphi_min_end') or np.nan) ** 2))
+    put('p3.dbi', dbi)
+    rat = [row.get('ratio_max_q0.5') for row in dbi.values() if row.get('ratio_max_q0.5') is not None]
+    cls_change = [bn for bn, row in dbi.items() if row['can'] and row['q0.5'] and row['can'].get('cls') != row['q0.5'].get('cls')]
+    if rat:
+        lo_, hi_ = min(rat), max(rat)
+        verdict = 'HELPS' if hi_ < 0.5 else ('HURTS' if lo_ > 2.0 else 'NO SIGNIFICANT DIFFERENCE')
+        if cls_change:
+            verdict += ' (class changes in: %s)' % ', '.join(cls_change)
+    else:
+        verdict = 'n/a'
+    put('p3.dbi.verdict', verdict)
+    put('p3.dbi.ratio_range_q0.5', [min(rat), max(rat)] if rat else None)
+    put('p3.wall_s', time.time() - t0)
+    log('Part 3 done: DBI verdict %s (%.0f s)' % (verdict, time.time() - t0))
+    save()
+
+
+# ==============================================================================================
+# 17. Part 4: pixel -> FP-1 / FP-2 bounce map, survivability thresholds, delta ln a, Bianchi IX (c = 5)
+# ==============================================================================================
+FP_GRID = ((801, 41),)
+Y2_ATT5 = 25.0 / 6 - 1
+
+
+def fp_ok(args):
+    """pass/fail of the FP bounce at entry (Om_s, Om_r, dF) (helper for bisections)."""
+    name, Om_s, Om_r, dF = args
+    o_ = fp_pixel((name, Om_s, Om_r, dF, None, FP_GRID, 'crit'))
+    return o_
+
+
+def fp_bisect(args):
+    name, key, lo, hi, fixed, niter = args
+    ev = []
+    for _ in range(niter):
+        mid = 0.5 * (lo + hi)
+        p = dict(fixed); p[key] = mid
+        if key == 'Om_s' and p.get('Om_r') == 'same':
+            p['Om_r'] = mid
+        o_ = fp_ok((name, p['Om_s'], p['Om_r'], p['dF']))
+        ev.append(dict(val=mid, ok=bool(o_.get('ok')), cls=o_.get('cls')))
+        if o_.get('ok'):
+            lo = mid
+        else:
+            hi = mid
+    return dict(lo=lo, hi=hi, thr=0.5 * (lo + hi), evals=ev)
+
+
+def pixel_set(Sig2, N):
+    iw = int(np.argmax(Sig2))
+    idx = {iw}
+    for k_ in (1, 2, 4, 8, 16):
+        idx.add((iw + k_) % N); idx.add((iw - k_) % N)
+    half = Sig2[iw] / 2      # half-maximum edges of the worst feature
+    j = iw
+    for _ in range(N // 2):
+        j = (j + 1) % N
+        if Sig2[j] < half:
+            idx.add(j); break
+    j = iw
+    for _ in range(N // 2):
+        j = (j - 1) % N
+        if Sig2[j] < half:
+            idx.add(j); break
+    for j in range(0, N, max(1, N // 21)):
+        idx.add(j)
+    return iw, sorted(idx)
+
+
+def map_case(case_name, npz, models, phi_end, dlna_ref, nproc):
+    d = np.load(npz)
+    u, Omg, y2 = d['u'], d['Omg'], d['y2']
+    N = u.shape[1]
+    Sig2 = u[SP] ** 2 + u[SM] ** 2 + u[SX] ** 2
+    iw, pix = pixel_set(Sig2, N)
+    items, meta = [], []
+    for i in pix:
+        dF = math.log(max(y2[i], 1e-300) / Y2_ATT5) / 5.0
+        og = max(float(Omg[i]), 0.0)
+        for m_ in models:
+            for gm in ('rad', 'stiff'):
+                if u[XX][i] <= 0:
+                    meta.append(dict(i=i, model=m_, gmode=gm, unmappable=True))
+                    continue
+                Om_s = float(Sig2[i]) + (og if gm == 'stiff' else 0.0)
+                Om_r = og if gm == 'rad' else 0.0
+                items.append((m_, Om_s, Om_r, dF, phi_end[m_], FP_GRID, '%s:%d:%s' % (case_name, i, gm)))
+                meta.append(dict(i=i, model=m_, gmode=gm, unmappable=False))
+    outs = iter(pmap_fork(fp_pixel, items, nproc))
+    recs = []
+    for mt in meta:
+        i = mt['i']
+        rec = dict(i=i, theta=float(2 * np.pi * i / N), Sig2=float(Sig2[i]), Omg=float(Omg[i]), y2=float(y2[i]),
+                   x=float(u[XX][i]), dF=math.log(max(y2[i], 1e-300) / Y2_ATT5) / 5.0, model=mt['model'], gmode=mt['gmode'],
+                   worst=bool(i == iw))
+        if mt['unmappable']:
+            rec.update(ok=False, cls='unmappable (x <= 0: field rolling away from the attractor)')
+        else:
+            o_ = next(outs)
+            rec.update({k_: o_.get(k_) for k_ in ('ok', 'cls', 'beta', 'Om_s_exit', 'min_Dhat', 'min_pd', 'xB', 'dlna', 'cs2_max',
+                                                  'cs2_min', 'GS_min', 'FS_min', 'cphi2_tB')})
+            if rec.get('dlna') is not None:
+                rec['ddlna'] = rec['dlna'] - dlna_ref[mt['model']]
+        recs.append(rec)
+    summ_ = {}
+    for m_ in models:
+        for gm in ('rad', 'stiff'):
+            rr = [r_ for r_ in recs if r_['model'] == m_ and r_['gmode'] == gm]
+            w_ = [r_ for r_ in rr if r_['worst']]
+            bet = [r_['beta'] for r_ in rr if r_.get('beta') is not None]
+            dd = [abs(r_['ddlna']) for r_ in rr if r_.get('ddlna') is not None]
+            summ_['%s.%s' % (m_, gm)] = dict(n=len(rr), n_pass=sum(1 for r_ in rr if r_['ok']),
+                                             fails=sorted(set(r_['cls'] for r_ in rr if not r_['ok'])),
+                                             worst_ok=bool(w_ and w_[0]['ok']), worst_cls=w_[0]['cls'] if w_ else None,
+                                             beta_max=max(bet) if bet else None, beta_worst=w_[0].get('beta') if w_ else None,
+                                             ddlna_max=max(dd) if dd else None,
+                                             ddlna_worst=abs(w_[0]['ddlna']) if w_ and w_[0].get('ddlna') is not None else None,
+                                             min_Dhat_min=min((r_['min_Dhat'] for r_ in rr if r_.get('min_Dhat') is not None), default=None),
+                                             min_pd_min=min((r_['min_pd'] for r_ in rr if r_.get('min_pd') is not None), default=None),
+                                             cs2_max=max((r_['cs2_max'] for r_ in rr if r_.get('cs2_max') is not None), default=None))
+    return dict(N=N, i_worst=iw, n_pix=len(pix), Sig2_max=float(Sig2.max()), Sig2_median=float(np.median(Sig2)),
+                Omg_max=float(Omg.max()), dF_min=float(min(math.log(max(v_, 1e-300) / Y2_ATT5) / 5 for v_ in y2)),
+                dF_max=float(max(math.log(max(v_, 1e-300) / Y2_ATT5) / 5 for v_ in y2)), x_min=float(u[XX].min()),
+                pixels=recs, summary=summ_)
+
+
+def fine_one(it):
+    """worst pixel on a fine quadratic-action grid (+ 50-digit 1 - c_s^2 at the top points)."""
+    cn, m_, Om_s, dF, grid = it
+    mm = _model_cache(dict(name=m_, pv=FP1 if m_ == 'fp1' else FP2))
+    try:
+        F0, r0v, s0v = basin_initial(mm, PHI_I, dF, 0.0, Om_s)
+        rec = evaluate_point(mm, x0=PHI_I, F0=F0, r0v=r0v, s0v=s0v, grids=grid, mp_top=0 if QUICK[0] else 8)
+    except Exception as e:
+        return dict(case=cn, model=m_, ok=False, cls='exception %s' % e)
+    o_ = _strip(rec)
+    o_.update(case=cn, model=m_, cls=fp_classify(rec), Om_s=Om_s, dF=dF)
+    return o_
+
+
+def bounce_profile_ok(cfg, phi_end):
+    """PDE run to the end of contraction, then FP-1 and FP-2 at the critical pixels (4 largest Sigma^2, smallest x,
+       smallest and largest y^2): ok if every pixel crosses both bounces with both Omega_grad assignments (no fold, cusp,
+       superluminality, ghost, gradient instability, unmappable x <= 0).  The CMB bound is not part of this test."""
+    r_ = run_safe(dict(cfg, save=True, ul=False))
+    if 'wall_s' not in r_ or r_['status'] != 'ok':
+        return False, dict(cls=r_.get('cls', 'INFEASIBLE' if str(r_.get('status', '')).startswith('infeasible') else 'ERROR'),
+                           status=r_.get('status'), fails=['no end-of-contraction profile'])
+    d = np.load(os.path.join(CACHE, 'final_%s.npz' % cfg['name']))
+    u, Omg, y2 = d['u'], d['Omg'], d['y2']
+    Sig2 = u[SP] ** 2 + u[SM] ** 2 + u[SX] ** 2
+    idx = list(np.argsort(Sig2)[-4:]) + [int(np.argmin(u[XX])), int(np.argmin(y2)), int(np.argmax(y2))]
+    fails, nev = [], 0
+    for i in sorted(set(int(j) for j in idx)):
+        if u[XX][i] <= 0:
+            fails.append(dict(i=i, Sig2=float(Sig2[i]), cls='unmappable (x <= 0)'))
+            continue
+        dF = math.log(max(y2[i], 1e-300) / Y2_ATT5) / 5.0
+        og = max(float(Omg[i]), 0.0)
+        for m_ in ('fp1', 'fp2'):
+            for gm in ('rad', 'stiff'):
+                o_ = fp_pixel((m_, float(Sig2[i]) + (og if gm == 'stiff' else 0.0), og if gm == 'rad' else 0.0, dF, phi_end[m_],
+                               FP_GRID, 'onset'))
+                nev += 1
+                if not o_.get('ok'):
+                    fails.append(dict(i=i, Sig2=float(Sig2[i]), dF=dF, model=m_, gmode=gm, cls=o_.get('cls')))
+    return len(fails) == 0, dict(cls=r_['cls'], max_end=float(Sig2.max()), n_eval=nev, fails=fails[:6])
+
+
+def bounce_onset_task(args):
+    """smallest initial amplitude at which some critical pixel of the end-of-contraction profile fails the FP-1 or FP-2
+       bounce (bisection between a passing lo and the largest feasible amplitude hi)."""
+    base, key, lo, hi, niter, phi_end = args
+    ev = []
+
+    def test(val):
+        cfg = dict(base); cfg[key] = val; cfg['name'] = base['name'] + '_onset_%.6f' % val
+        ok, info = bounce_profile_ok(cfg, phi_end)
+        ev.append(dict(val=val, ok=bool(ok), **info))
+        return ok, info
+    ok_hi, info_hi = test(hi)
+    if ok_hi:
+        return dict(lo=hi, hi=None, onset=None, evals=ev, status='no bounce failure up to the largest amplitude')
+    if info_hi.get('cls') in ('INFEASIBLE', 'ERROR'):
+        return dict(lo=None, hi=hi, onset=None, evals=ev, status='largest amplitude infeasible')
+    ok_lo, _ = test(lo)
+    if not ok_lo:
+        return dict(lo=None, hi=lo, onset=lo, evals=ev, status='fails already at the lowest amplitude')
+    for _ in range(niter):
+        mid = 0.5 * (lo + hi)
+        ok, info = test(mid)
+        if ok:
+            lo = mid
+        else:
+            hi = mid
+    return dict(lo=lo, hi=hi, onset=0.5 * (lo + hi), evals=ev, status='bisected')
+
+
+def crit_pde_task(args):
+    """largest initial amplitude whose end-of-contraction profile satisfies max Sigma^2 <= Om_crit (bisection)."""
+    base, key, lo, hi, Om_crit, niter, tag = args
+    ev = []
+
+    def test(val):
+        cfg = dict(base); cfg[key] = val; cfg['name'] = base['name'] + '_crit%s_%.6f' % (tag, val); cfg['ul'] = False
+        s = summ(run_safe(cfg))
+        ok = s.get('max_end') is not None and s['max_end'] <= Om_crit and s.get('cls') not in ('CRASH', 'INFEASIBLE', 'ERROR')
+        ev.append(dict(val=val, ok=bool(ok), max_end=s.get('max_end'), cls=s.get('cls')))
+        return ok
+    if not test(lo):
+        return dict(lo=None, hi=lo, thr=None, evals=ev, Om_crit=Om_crit, status='below range (lowest amplitude fails)')
+    if test(hi):
+        return dict(lo=hi, hi=None, thr=hi, evals=ev, Om_crit=Om_crit, status='above range (highest amplitude passes)')
+    for _ in range(niter):
+        mid = 0.5 * (lo + hi)
+        cfg = dict(base); cfg[key] = mid; cfg['name'] = base['name'] + '_crit%s_%.6f' % (tag, mid); cfg['ul'] = False
+        s = summ(run_safe(cfg))
+        ok = s.get('max_end') is not None and s['max_end'] <= Om_crit and s.get('cls') not in ('CRASH', 'INFEASIBLE', 'ERROR')
+        ev.append(dict(val=mid, ok=bool(ok), max_end=s.get('max_end'), cls=s.get('cls')))
+        if s.get('cls') in ('INFEASIBLE', 'ERROR'):
+            hi = mid
+            continue
+        if ok:
+            lo = mid
+        else:
+            hi = mid
+    return dict(lo=lo, hi=hi, thr=0.5 * (lo + hi), evals=ev, Om_crit=Om_crit, status='bisected',
+                n_infeasible=sum(1 for e_ in ev if e_['cls'] == 'INFEASIBLE'))
+
+
+def bix_task(args):
+    Om0, ang, bp, bm, c = args
+    r_ = bix_run(Om0, ang, bp, bm, c=c, Omc0=G0, dlnH=qT(TAU_END))
+    r_.update(ang=ang, bp0=bp, bm0=bm, VM0=float(VM(bp, bm)))
+    return r_
+
+
+def sympy_bix_walls():
+    """SymPy residual-0 check of the wall normalization of Section 11.  (i) For h = A2 w1^2 + B2 w2^2 + C2 w3^2 with the
+       explicit SU(2) one-forms w^a (coordinates theta, phi, psi), the 3-curvature computed from Christoffel symbols is
+       R3 = -(A2^2 + B2^2 + C2^2 - 2A2B2 - 2B2C2 - 2C2A2)/(2 A2 B2 C2) for all (theta, psi) (residual reduced modulo
+       sin^2 + cos^2 = 1).  (ii) With A2, B2, C2 = a^2 e^{2b+ +- 2sqrt3 b-}, a^2 e^{-4b+} this equals -(3/2) a^-2 V_M(b).
+       (iii) sigma_ab sigma^ab / 2 = 3 (b+dot^2 + b-dot^2), i.e. Omega_sigma = b+'^2 + b-'^2 (' = d/dN) and b' = Sigma.
+       In the P2-D1 normalization (beta = sqrt6 b) the walls read V_M(beta/sqrt6)."""
+    th_, ph_, ps_ = sp.symbols('theta phi psi', real=True)
+    A2, B2, C2 = sp.symbols('A2 B2 C2', positive=True)
+    W = sp.Matrix([[sp.sin(ps_), -sp.cos(ps_) * sp.sin(th_), 0], [sp.cos(ps_), sp.sin(ps_) * sp.sin(th_), 0],
+                   [0, sp.cos(th_), 1]])
+    h = W.T * sp.diag(A2, B2, C2) * W
+    Wi = sp.simplify(W.inv())
+    hi = Wi * sp.diag(1 / A2, 1 / B2, 1 / C2) * Wi.T
+    X3 = (th_, ph_, ps_)
+    dh = [[[sp.diff(h[i, j], X3[k]) for k in range(3)] for j in range(3)] for i in range(3)]
+    Gm = [[[sum(hi[i, l] * (dh[l][k][j] + dh[l][j][k] - dh[j][k][l]) for l in range(3)) / 2 for k in range(3)]
+           for j in range(3)] for i in range(3)]
+    R3 = 0
+    for j in range(3):
+        for k in range(3):
+            v_ = 0
+            for i in range(3):
+                v_ += sp.diff(Gm[i][j][k], X3[i]) - sp.diff(Gm[i][j][i], X3[k])
+                for l in range(3):
+                    v_ += Gm[i][i][l] * Gm[l][j][k] - Gm[i][k][l] * Gm[l][j][i]
+            R3 += hi[j, k] * v_
+    milnor = -(A2 ** 2 + B2 ** 2 + C2 ** 2 - 2 * A2 * B2 - 2 * B2 * C2 - 2 * C2 * A2) / (2 * A2 * B2 * C2)
+    Ss, Cs, ss, cs = sp.symbols('S C s c')
+    e = (R3 - milnor).subs({sp.tan(th_): ss / cs, sp.tan(ps_): Ss / Cs})
+    e = e.subs({sp.sin(ps_): Ss, sp.cos(ps_): Cs, sp.sin(th_): ss, sp.cos(th_): cs})
+    num = sp.expand(sp.numer(sp.together(e)))
+    r1 = sp.simplify(sp.reduced(num, [Ss ** 2 + Cs ** 2 - 1, ss ** 2 + cs ** 2 - 1], Ss, Cs, ss, cs)[1])
+    bp, bm, a_ = sp.symbols('bp bm a', positive=True)
+    s3 = sp.sqrt(3)
+    sub = {A2: a_ ** 2 * sp.exp(2 * bp + 2 * s3 * bm), B2: a_ ** 2 * sp.exp(2 * bp - 2 * s3 * bm), C2: a_ ** 2 * sp.exp(-4 * bp)}
+    VMs = (sp.exp(-8 * bp) - 4 * sp.exp(-2 * bp) * sp.cosh(2 * s3 * bm) + 2 * sp.exp(4 * bp) * (sp.cosh(4 * s3 * bm) - 1)) / 3
+    r2 = sp.simplify(sp.expand((milnor.subs(sub) + sp.Rational(3, 2) * VMs / a_ ** 2).rewrite(sp.exp)))
+    t_ = sp.Symbol('t')
+    Bp, Bm_ = sp.Function('Bp')(t_), sp.Function('Bm')(t_)
+    sig = sp.diff(sp.diag(Bp + s3 * Bm_, Bp - s3 * Bm_, -2 * Bp), t_)
+    r3 = sp.simplify((sig * sig).trace() / 2 - 3 * (sp.diff(Bp, t_) ** 2 + sp.diff(Bm_, t_) ** 2))
+    return dict(R3_minus_SU2_formula=str(r1), SU2_formula_plus_1p5_VM=str(r2), sigma2_residual=str(r3),
+                all_zero=bool(r1 == 0 and r2 == 0 and r3 == 0))
+
+
+def run_part4(a):
+    t0 = time.time()
+    nproc = NPROC[0]
+    # ---- 4.0 validation of the M13 port
+    log('Part 4.0: FP-1 / FP-2 module (M13 port) validation against inputs/M13_results.json')
+    val = {}
+    fid = {}
+    for nm in ('fp2', 'fp1'):
+        m_ = _model_cache(dict(name=nm, pv=FP1 if nm == 'fp1' else FP2))
+        rec = evaluate_point(m_, grids=FP_GRID)
+        bg = rec['bg']
+        ref = 'p2.fid' if nm == 'fp2' else 'p2.fp1'
+        val[nm] = dict(ok=bool(rec['ok']), xB=rec['xB'], xB_M13=M13R['%s.phiB' % ref], min_pd=rec['min_pd'],
+                       min_pd_M13=M13R['%s.min_phidot' % ref], min_Dhat=rec['min_Dhat'],
+                       s2={k_: rec['s2_801x41'][k_] for k_ in ('GS_min', 'FS_min', 'cs2_min', 'cs2_max')})
+        if nm == 'fp2':
+            val[nm]['min_Dhat_M13'] = M13R['p2.fid.min_Dhat']
+            val[nm]['s2_M13'] = {k_: M13R['p2.s2.801x41'][k_] for k_ in ('GS_min', 'FS_min', 'cs2_min', 'cs2_max')}
+            val[nm]['s2_reldiff_max'] = max(abs(val[nm]['s2'][k_] / val[nm]['s2_M13'][k_] - 1) for k_ in val[nm]['s2'])
+            val[nm]['cphi2_tB'] = cphi2_at(m_, bg, 0.0)[0]; val[nm]['cphi2_tB_M13'] = M13R['p2.fid.cphi2_tB']
+        val[nm]['xB_absdiff'] = abs(val[nm]['xB'] - val[nm]['xB_M13'])
+        val[nm]['min_pd_reldiff'] = abs(val[nm]['min_pd'] / val[nm]['min_pd_M13'] - 1)
+        fid[nm] = dict(phi_end=float(bg.phis_at(np.array([20.0]))[0][0]))
+        fid[nm]['dlna_ref'] = float(bg.sol.sol(fid[nm]['phi_end'])[2])
+        log('  %s: xB %.15f (M13 %.15f), min phidot %.6f (M13 %.6f), s2 %s' % (nm, val[nm]['xB'], val[nm]['xB_M13'], val[nm]['min_pd'],
+                                                                              val[nm]['min_pd_M13'], val[nm]['s2']))
+    put('p4.port', val)
+    put('p4.port.pass', bool(all(v_['ok'] and v_['xB_absdiff'] < 1e-9 and v_['min_pd_reldiff'] < 1e-3 for v_ in val.values())
+                             and val['fp2']['s2_reldiff_max'] < 1e-4))
+    put('p4.fid', fid)
+    phi_end = {nm: fid[nm]['phi_end'] for nm in fid}
+    dlna_ref = {nm: fid[nm]['dlna_ref'] for nm in fid}
+    save()
+    # ---- 4.1 homogeneous entry thresholds (fold / cusp / superluminal) in Om_s and dF
+    log('Part 4.1: homogeneous bounce-entry thresholds of FP-1 / FP-2 (shear, shear+radiation, field offset)')
+    probes = []
+    for nm in ('fp1', 'fp2'):
+        for Om_s in (0.5, 0.9, 0.99, 0.999):
+            probes.append((nm, Om_s, 0.0, 0.0))
+        for Om_s in (0.25, 0.45, 0.495):
+            probes.append((nm, Om_s, Om_s, 0.0))
+        for dF in (-8.0, -6.0, -4.0, -2.0, -1.0, 1.0, 2.0, 3.0):
+            probes.append((nm, 0.0, 0.0, dF))
+        for dF in (-6.0, -4.0, -2.0, 0.0):
+            probes.append((nm, 0.95, 0.0, dF))
+    if QUICK[0]:
+        probes = probes[::4] + [(nm, 0.95, 0.0, 0.0) for nm in ('fp1', 'fp2')]
+    outs = pmap_fork(fp_ok, probes, nproc)
+    pr = [dict(model=p[0], Om_s=p[1], Om_r=p[2], dF=p[3], ok=bool(o_.get('ok')), cls=o_.get('cls'), beta=o_.get('beta'))
+          for p, o_ in zip(probes, outs)]
+    put('p4.entry_probes', pr)
+    # bisections where a probe fails
+    tasks = []
+    for nm in ('fp1', 'fp2'):
+        sh = [p for p in pr if p['model'] == nm and p['Om_r'] == 0 and p['dF'] == 0 and p['Om_s'] > 0]
+        bad = [p['Om_s'] for p in sh if not p['ok']]
+        if bad:
+            tasks.append((nm, 'Om_s', 0.0, min(bad), dict(Om_r=0.0, dF=0.0), 12))
+        sr = [p for p in pr if p['model'] == nm and p['Om_r'] > 0]
+        bad = [p['Om_s'] for p in sr if not p['ok']]
+        if bad:
+            tasks.append((nm, 'Om_s', 0.0, min(bad), dict(Om_r='same', dF=0.0), 12))
+        dfl = [p for p in pr if p['model'] == nm and p['Om_s'] == 0 and p['dF'] < 0]
+        bad = [p['dF'] for p in dfl if not p['ok']]
+        if bad:
+            tasks.append((nm, 'dF', 0.0, max(bad), dict(Om_s=0.0, Om_r=0.0), 12))
+        dfh = [p for p in pr if p['model'] == nm and p['Om_s'] == 0 and p['dF'] > 0]
+        bad = [p['dF'] for p in dfh if not p['ok']]
+        if bad:
+            tasks.append((nm, 'dF', 0.0, min(bad), dict(Om_s=0.0, Om_r=0.0), 12))
+        dfs = [p for p in pr if p['model'] == nm and p['Om_s'] == 0.95 and p['dF'] < 0]
+        bad = [p['dF'] for p in dfs if not p['ok']]
+        if bad and any(p['ok'] for p in pr if p['model'] == nm and p['Om_s'] == 0.95 and p['dF'] == 0.0 and p['Om_r'] == 0.0):
+            tasks.append((nm, 'dF', 0.0, max(bad), dict(Om_s=0.95, Om_r=0.0), 12))
+    bo = pmap_fork(fp_bisect, tasks, nproc) if tasks else []
+    put('p4.entry_thr', [dict(model=t_[0], key=t_[1], fixed={k_: str(v_) for k_, v_ in t_[4].items()}, **o_) for t_, o_ in zip(tasks, bo)])
+    for t_, o_ in zip(tasks, bo):
+        log('  %s: %s threshold %.5f (fixed %s)' % (t_[0], t_[1], o_['thr'], t_[4]))
+    log('  entry probes: %d/%d pass; failures: %s' % (sum(p['ok'] for p in pr), len(pr),
+                                                       [(p['model'], p['Om_s'], p['Om_r'], p['dF'], p['cls']) for p in pr if not p['ok']]))
+    save()
+    # ---- 4.2 beta(Om_s) and the CMB-critical entry shear
+    log('Part 4.2: post-bounce anisotropy beta = Sigma(t_B + 20) vs entry shear; CMB-critical entry shear')
+    oms = (1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 0.1, 0.3, 0.6, 0.9)
+    items = [(nm, o_, 0.0, 0.0) for nm in ('fp1', 'fp2') for o_ in oms]
+    outs = pmap_fork(fp_ok, items, nproc)
+    bs = {}
+    for (nm, o_, _, _), r_ in zip(items, outs):
+        bs.setdefault(nm, []).append(dict(Om_s=o_, beta=r_.get('beta'), ok=bool(r_.get('ok')), Om_s_exit=r_.get('Om_s_exit')))
+    bb = reg('m6.beta_bound')
+    cmb = {}
+    for nm in ('fp1', 'fp2'):
+        lin = [x_ for x_ in bs[nm] if x_['Om_s'] <= 1e-4 and x_['beta']]
+        k_ = float(np.median([x_['beta'] / math.sqrt(x_['Om_s']) for x_ in lin]))
+        Oc = (bb / k_) ** 2
+        chk = fp_ok((nm, Oc, 0.0, 0.0))
+        cmb[nm] = dict(k=k_, k_spread=float(np.ptp([x_['beta'] / math.sqrt(x_['Om_s']) for x_ in lin]) / k_), Om_s_crit=Oc,
+                       beta_at_crit=chk.get('beta'), beta_bound=bb, series=bs[nm])
+        log('  %s: beta = %.4e sqrt(Om_s) (spread %.1e) -> CMB-critical entry shear Om_s = %.3e (check beta %.3e vs %.3e)' % (
+            nm, k_, cmb[nm]['k_spread'], Oc, chk.get('beta') or np.nan, bb))
+    put('p4.cmb', cmb)
+    save()
+    # ---- 4.3 end-of-contraction profiles (c = 5) -> pixel maps
+    log('Part 4.3: end-of-contraction pixel profiles (c = 5) -> FP-1 / FP-2 bounce, >= 32 pixels per case')
+    cases = [('GS', cfg_u1(5.0, 1.0, 0.9, 1))]
+    t_ = R.get('p2.thr.U2_c5_v1.5.GS', {})
+    if t_.get('lo') is not None and t_.get('thr') is not None:
+        cases.append(('NC_U2', cfg_u2(5.0, 1.5, t_['lo'])))
+    t_ = R.get('p2.thr.U1_c5_f1.GS', {})
+    if t_.get('lo') is not None and t_.get('thr') is not None:
+        cases.append(('NC_U1', cfg_u1(5.0, 1.0, t_['lo'], 1)))
+    nonGS = [s_ for s_ in R['p2.u1.runs'] + R['p2.u2.runs'] if s_.get('c') == 5.0 and s_.get('cls') in ('SP', 'PARTIAL', 'KT')
+             and s_.get('fam') != 'POL']
+    nonGS.sort(key=lambda s_: (s_['cls'] != 'SP', not s_.get('sp_strong'), -s_.get('max0', 0)))
+    if nonGS:
+        s_ = nonGS[0]
+        cases.append(('NONGS', cfg_u2(5.0, s_['v'], s_['Om_star'], g0=s_['g0']) if s_['fam'] == 'U2'
+                      else cfg_u1(5.0, s_['fQ'], s_['Om0'], s_['seed'])))
+    cases.append(('U2_0.95', cfg_u2(5.0, 1.5, 0.95)))
+    if t_.get('lo') is not None and t_.get('thr') is not None:
+        cases.append(('NC_U1_DBI', with_dbi(cfg_u1(5.0, 1.0, t_['lo'], 1), 0.5)))
+    if QUICK[0]:
+        cases = cases[:2]
+    cf = []
+    for cn, c_ in cases:
+        d = dict(c_); d.update(name='pix_%s' % cn, save=True, ul=False); cf.append(d)
+    runs = {r_['name']: r_ for r_ in pmap_fork(run_safe, cf, nproc)}
+    pm = {}
+    for cn, c_ in cases:
+        r_ = runs.get('pix_%s' % cn)
+        if r_ is None or 'wall_s' not in r_ or r_['status'] != 'ok':
+            pm[cn] = dict(status=(r_ or {}).get('status', 'missing'))
+            continue
+        mc = map_case(cn, os.path.join(CACHE, 'final_pix_%s.npz' % cn), ('fp1', 'fp2'), phi_end, dlna_ref, nproc)
+        mc.update(run=summ(r_), source={k_: v_ for k_, v_ in c_.items() if k_ != 'keep'})
+        pm[cn] = mc
+        log('  %s (%s): max Sigma^2 %.3e, %d pixels; %s' % (cn, r_['cls'], mc['Sig2_max'], mc['n_pix'],
+                                                          {k_: (v_['n_pass'], v_['n'], v_['beta_max'], v_['fails'])
+                                                           for k_, v_ in mc['summary'].items()}))
+    put('p4.pixmap', pm)
+    save()
+    # ---- 4.4 worst pixel: fine (8001 x 121) quadratic-action scan + 50-digit 1 - c_s^2
+    log('Part 4.4: worst pixel of each case on the 8001 x 121 grid with a 50-digit check of the top c_s^2 points')
+    fine = {}
+    grid = ((801, 41),) if QUICK[0] else ((8001, 121),)
+    items = []
+    for cn, mc in pm.items():
+        if 'pixels' not in mc:
+            continue
+        for m_ in ('fp1', 'fp2'):
+            w_ = [p for p in mc['pixels'] if p['worst'] and p['model'] == m_ and p['gmode'] == 'stiff']
+            if w_ and w_[0]['x'] > 0:
+                items.append((cn, m_, w_[0]['Sig2'] + max(w_[0]['Omg'], 0), w_[0]['dF'], grid))
+
+    for o_ in pmap_fork(fine_one, items, nproc):
+        fine['%s.%s' % (o_['case'], o_['model'])] = o_
+        s2 = o_.get('s2_%dx%d' % grid[0], {})
+        log('  %s %s: %s, c_s^2 in [%s, %s], 50-digit min(1 - c_s^2) %s' % (o_['case'], o_['model'], o_['cls'], s2.get('cs2_min'),
+                                                                         s2.get('cs2_max'), s2.get('omc_50d')))
+    put('p4.fine', fine)
+    save()
+    # ---- 4.5 maximum survivable initial amplitude (PDE initial Om_sigma -> bounce + CMB)
+    log('Part 4.5: maximum survivable initial amplitude Omega_sigma^{crit,bounce} (PDE -> FP bounce + CMB)')
+    fams = [('U2_c5_v1.5', cfg_u2(5.0, 1.5, 0.5, tag='_cb'), 'Om_star', 0.43, 0.99),
+            ('U1_c5_f1', cfg_u1(5.0, 1.0, 0.5, 1, tag='_cb'), 'Om0', 0.05, 0.99),
+            ('POL_c5_f0', cfg_u1(5.0, 0.0, 0.5, 1, tag='_cb'), 'Om0', 0.05, 0.99),
+            ('U2_c5_v1.5_DBI', with_dbi(cfg_u2(5.0, 1.5, 0.5, tag='_cb'), 0.5), 'Om_star', 0.43, 0.99)]
+    if QUICK[0]:
+        fams = fams[:2]
+    tasks = []
+    for fn, base, key, lo, hi in fams:
+        for nm in ('fp1', 'fp2'):
+            tasks.append((base, key, lo, hi, cmb[nm]['Om_s_crit'], 4 if QUICK[0] else 10, nm))
+    outs = pmap_fork(crit_pde_task, tasks, nproc)
+    crit = {}
+    k_ = 0
+    for fn, base, key, lo, hi in fams:
+        for nm in ('fp1', 'fp2'):
+            crit['%s.%s' % (fn, nm)] = dict(outs[k_], family=fn, model=nm, key=key)
+            k_ += 1
+    # verify: map the worst pixel of the profile at the critical amplitude (lo) into the bounce
+    ver = []
+    for kk, cr in crit.items():
+        if cr.get('lo') is None:
+            continue
+        base = [f_ for f_ in fams if f_[0] == cr['family']][0][1]
+        d = dict(base); d[cr['key']] = cr['lo']; d.update(name='critver_%s' % kk.replace('.', '_'), save=True, ul=False)
+        ver.append((kk, d))
+    vr = {r_['name']: r_ for r_ in pmap_fork(run_safe, [v_[1] for v_ in ver], nproc)}
+    for kk, d in ver:
+        r_ = vr.get(d['name'])
+        if r_ is None or 'wall_s' not in r_:
+            continue
+        mc = map_case(kk, os.path.join(CACHE, 'final_%s.npz' % d['name']), (crit[kk]['model'],), phi_end, dlna_ref, nproc)
+        crit[kk]['verify'] = dict(max_end=r_['final']['max_Sig2'], cls=r_['cls'], summary=mc['summary'])
+        log('  %s: Omega_sigma^{crit,bounce} = %.4f (bracket %.4f-%.4f; target max Sigma^2(end) <= %.2e); verification %s' % (
+            kk, crit[kk]['thr'], crit[kk]['lo'], crit[kk]['hi'], crit[kk]['Om_crit'],
+            {k2: (v2['n_pass'], v2['n'], v2['beta_max']) for k2, v2 in mc['summary'].items()}))
+    put('p4.crit_bounce', crit)
+    save()
+    # ---- 4.7 onset amplitude of a local bounce failure (fold / cusp / superluminality): polarized vs unpolarized
+    log('Part 4.7: onset of a local FP-1/FP-2 bounce failure (fold / cusp / superluminal / unmappable) vs initial amplitude, '
+        'polarized vs unpolarized (c = 5)')
+    ofams = []
+    for fn, mk, key, hi in (('POL_c5_f0', lambda o_: cfg_u1(5.0, 0.0, o_, 1, tag='_on'), 'Om0', 0.98),
+                            ('U1_c5_f1', lambda o_: cfg_u1(5.0, 1.0, o_, 1, tag='_on'), 'Om0', 0.98),
+                            ('U2_c5_v1.5', lambda o_: cfg_u2(5.0, 1.5, o_, tag='_on'), 'Om_star', 0.95)):
+        t_ = R.get('p2.thr.%s.GS' % fn, {})
+        lo = t_.get('lo') if t_.get('lo') is not None else 0.5
+        ofams.append((fn, mk(lo), key, lo, hi))
+    if QUICK[0]:
+        ofams = ofams[:2]
+    outs = pmap_fork(bounce_onset_task, [(b_, k_, lo, hi, 3 if QUICK[0] else 7, phi_end) for _, b_, k_, lo, hi in ofams], nproc)
+    onset = {}
+    for (fn, _, key, lo, hi), o_ in zip(ofams, outs):
+        onset[fn] = dict(o_, key=key, range=[lo, hi])
+        log('  %s: %s, onset %s (bracket %s - %s); failing pixels at the first failure: %s' % (
+            fn, o_['status'], o_['onset'], o_['lo'], o_['hi'],
+            next(([(x_.get('model'), x_.get('gmode'), x_.get('cls')) for x_ in e_['fails']] for e_ in o_['evals'] if not e_['ok']), [])))
+    put('p4.onset', onset)
+    save()
+    # ---- 4.6 Bianchi IX (3+1D ultralocal, c = 5) with the P2-D1 walls
+    log('Part 4.6: 3+1D ultralocal Bianchi IX + c = 5 ekpyrosis, 200 initial conditions, walls V_M (P2-D1 normalization)')
+    sw = sympy_bix_walls()
+    put('p4.bix.sympy', sw)
+    log('  SymPy: R3 - SU(2) formula = %s; formula + (3/2) a^-2 V_M(b) = %s; sigma^2/2 - 3(b+dot^2 + b-dot^2) = %s' % (
+        sw['R3_minus_SU2_formula'], sw['SU2_formula_plus_1p5_VM'], sw['sigma2_residual']))
+    rng = np.random.default_rng(2026)
+    nb = 40 if QUICK[0] else 200
+    ics = [(float(rng.uniform(0.3, 0.97)), float(rng.uniform(0, 2 * np.pi)), float(rng.uniform(-0.5, 0.5)),
+            float(rng.uniform(-0.5, 0.5)), 5.0) for _ in range(nb)]
+    bx = pmap_fork(bix_task, ics, nproc)
+    put('p4.bix.runs', bx)
+    okb = [b_ for b_ in bx if b_.get('ok')]
+    bins = [(0.3, 0.5), (0.5, 0.7), (0.7, 0.85), (0.85, 0.9), (0.9, 0.95), (0.95, 0.97)]
+    tab = []
+    pde5 = [s_ for s_ in R['p2.u1.runs'] + R['p2.u2.runs'] if s_.get('c') == 5.0 and s_.get('cls') not in ('INFEASIBLE', 'ERROR')]
+    for lo_, hi_ in bins:
+        bb_ = [b_ for b_ in okb if lo_ <= b_['Om0'] < hi_]
+        pp_ = [s_ for s_ in pde5 if lo_ <= s_['max0'] < hi_ + 1e-9]
+        tab.append(dict(lo=lo_, hi=hi_, n_bix=len(bb_), bix_smoothed=sum(b_['smoothed'] for b_ in bb_),
+                        bix_trapped=sum(b_['trapped'] for b_ in bb_), bix_walls_mean=float(np.mean([b_['n_wall'] for b_ in bb_])) if bb_ else None,
+                        n_pde=len(pp_), pde_GS=sum(1 for s_ in pp_ if s_['cls'] == 'GS'),
+                        pde_fs_mean=float(np.mean([s_['f_s'] for s_ in pp_])) if pp_ else None))
+    put('p4.bix.table', tab)
+    put('p4.bix.summary', dict(n=len(bx), n_ok=len(okb), smoothed=sum(b_['smoothed'] for b_ in okb),
+                               trapped=sum(b_['trapped'] for b_ in okb), walls_max=max((b_['n_wall'] for b_ in okb), default=0),
+                               walls_mean=float(np.mean([b_['n_wall'] for b_ in okb])) if okb else None,
+                               cons_max=max((b_['cons_max'] for b_ in okb), default=None),
+                               Sig2_end_max=max((b_['Sig2_end'] for b_ in okb), default=None),
+                               infeasible=sum(1 for b_ in bx if b_.get('reason') == 'infeasible')))
+    log('  Bianchi IX: %s' % R['p4.bix.summary'])
+    put('p4.wall_s', time.time() - t0)
+    log('Part 4 done (%.0f s)' % (time.time() - t0))
+    save()
+
+
+# ==============================================================================================
+# 18. Part 5: head-to-head, OH-8 scorecard, verdict
+# ==============================================================================================
+def run_part5(a):
+    load_merged()
+    g = R.get
+    sc = []
+
+    def crit(name, ok, value, note=''):
+        sc.append(dict(criterion=name, ok=bool(ok), value=value, note=note))
+    crit('SymPy residual 0 (all identities, canonical + DBI + geometry + Weyl)', g('p1.sympy.allzero'), g('p1.sympy.n_identities'))
+    crit('40-digit pointwise check < 1e-38', g('p1.mp40.pass'), g('p1.mp40.worst'))
+    crit('Benchmark 1A homogeneous limit rel. diff < 1e-10', g('p1.1A.pass'), g('p1.1A.rel_max'))
+    crit('Benchmark 1B polarized suppression boundary: Phase 3 value 0.263 reproduced at some window Delta tau in [2, 20]',
+         g('p1.1B.window_match_sup') is not None, g('p1.1B.window_match_sup'), 'window-dependent (>= 100x suppression)')
+    crit('Benchmark 1B polarized Kasner-trapped threshold (f_K >= 0.5) vs Phase 3 (|diff| <= 0.03)',
+         g('p1.1B.trapped_consistent'), dict(KT=(g('p1.1B.thr') or {}).get('KT'), KT_worst=(g('p1.1B.thr') or {}).get('KT_worst')),
+         'Phase 3: %.2f' % reg('p3.oh8.trapped_min'))
+    crit('Benchmark 1C vacuum unpolarized spike (v* > 1 kept, v -> 2 - v elsewhere)', g('p1.1C.pass'), g('p1.1C.spike_formed'))
+    cv = g('p3.conv') or {}
+    FLOOR = 1e-10            # double-precision round-off floor of the discrete constraint norms
+    co = []
+    for tag in ('A', 'B'):
+        for q in ('CH_2_max', 'CM_2_max', 'CH_inf_max', 'CM_inf_max'):
+            v_ = (cv.get(tag) or {}).get(q) or []
+            if len(v_) < 2:
+                continue
+            # floor: double-precision round-off or the RK4 time-step error (dtau vs dtau/2 at the finest resolutions)
+            dtb = (cv.get(tag) or {}).get('dt_halving', {}) or {}
+            tfl = max([abs(b_[q]['dt'] - b_[q]['dt2']) for b_ in dtb.values() if q in b_] or [0.0])
+            fl_ = max(FLOOR, 2.0 * tfl)
+            o_ = None                                    # order of the last resolution pair above the floor
+            for i in range(len(v_) - 1):
+                if v_[i + 1] > fl_ and v_[i] > 0:
+                    o_ = float(math.log2(v_[i] / v_[i + 1]))
+            at_floor = v_[-1] <= fl_
+            co.append(dict(case=tag, q=q, values=v_, order=o_, floor=fl_, time_floor=tfl, at_floor=at_floor,
+                           ok=bool(at_floor or (o_ is not None and o_ >= 3.0)),
+                           status=('order %.2f, then floor %.1e reached' % (o_, fl_) if (at_floor and o_ is not None) else
+                                   ('floor %.1e (round-off / time step) at every N' % fl_ if at_floor else
+                                    ('order %.2f' % o_ if o_ is not None else 'n/a')))))
+    put('p5.conv_orders', co)
+    gate = [c_ for c_ in co if c_['q'] in ('CH_2_max', 'CM_2_max')]
+    crit('4-resolution convergence of max_t ||H||_2, ||M||_2 (order >= 3 above the round-off / time-step floor)',
+         bool(gate) and all(c_['ok'] for c_ in gate), [(c_['case'], c_['q'], c_['status']) for c_ in gate])
+    cons = g('p2.cons') or {}
+    crit('Initial data constraint-consistent (< 1e-11)', max(cons.get('CH_inf_0', 1), cons.get('CM_inf_0', 1)) < 1e-11,
+         [cons.get('CH_inf_0'), cons.get('CM_inf_0')])
+    crit('Free-evolution constraints monitored (no projection), max |H|_inf, |M|_inf', True,
+         [cons.get('CH_inf_max'), cons.get('CM_inf_max')], 'reported, not a pass/fail gate')
+    cmpd = g('p2.cmp') or {}
+    red = []
+    for c in (4, 5):
+        row = cmpd.get('c%d.GS' % c, {})
+        for fQ in (1, 2):
+            d_ = row.get('d_f%d' % fQ)
+            if d_ is not None:
+                red.append(d_)
+    res_tol = 0.01
+    reduced = bool(red) and min(red) < -res_tol
+    crit('Unpolarized GS basin not reduced vs polarized (tolerance 0.01)', not reduced, red)
+    sps = g('p2.sp_strong_runs_unpol') or []
+    crit('No spike-punctured run with Kasner apex (Omega_sigma(theta*) >= 0.3)', len(sps) == 0, len(sps))
+    crit('DBI comparison (c = 5)', True, g('p3.dbi.verdict'), 'reported')
+    pm = g('p4.pixmap') or {}
+    gs_ok = all(v_.get('summary', {}).get('%s.stiff' % m_, {}).get('n_pass') == v_.get('summary', {}).get('%s.stiff' % m_, {}).get('n')
+                for k_, v_ in pm.items() if k_ in ('GS', 'NC_U1', 'NC_U2') for m_ in ('fp1', 'fp2'))
+    crit('FP-1 & FP-2: every pixel of the GS / near-critical profiles crosses the bounce', gs_ok, None)
+    worst = {k_: {m_: v_.get('summary', {}).get('%s.stiff' % m_, {}).get('worst_cls') for m_ in ('fp1', 'fp2')} for k_, v_ in pm.items()}
+    crit('Worst spike pixel: no local fold / cusp / superluminality (all mapped cases)',
+         all(c_ == 'pass' for w_ in worst.values() for c_ in w_.values() if c_ is not None), worst)
+    bmax = {k_: max((v_.get('summary', {}).get('%s.stiff' % m_, {}).get('beta_max') or 0) for m_ in ('fp1', 'fp2')) for k_, v_ in pm.items()}
+    crit('CMB |beta| < 4.5e-9 for the GS / near-critical profiles',
+         all(bmax.get(k_, 0) < reg('m6.beta_bound') for k_ in ('GS', 'NC_U1', 'NC_U2') if k_ in bmax), bmax)
+    crit('3+1D honesty: 1+1D + ultralocal Bianchi IX do not capture 3D twists or colliding spikes', True, None, 'stated')
+    # verdict.  Local bounce failure over a wider amplitude range than polarized: onset amplitude of the first failing
+    # critical pixel (Part 4.7), unpolarized vs polarized (no failure up to the largest amplitude counts as onset = hi).
+    on = g('p4.onset') or {}
+
+    def onset_val(d_):
+        if not d_:
+            return None
+        if d_.get('onset') is not None:
+            return d_['onset']
+        if str(d_.get('status', '')).startswith('no bounce failure'):
+            return d_['range'][1]
+        return None
+    pol_on = onset_val(on.get('POL_c5_f0'))
+    unp_on = {k_: onset_val(v_) for k_, v_ in on.items() if k_ != 'POL_c5_f0'}
+    if pol_on is not None and any(v_ is not None for v_ in unp_on.values()):
+        fold_wider = any(v_ is not None and v_ < pol_on - res_tol for v_ in unp_on.values())
+        fold_src = 'onset bisection: polarized %s vs unpolarized %s' % (pol_on, unp_on)
+    else:
+        fold_wider = not all(c_ == 'pass' for w_ in worst.values() for c_ in w_.values() if c_ is not None)
+        fold_src = 'mapped profiles (no onset bisection available)'
+    crit('Local bounce failure not over a wider amplitude range than polarized (onset of fold / cusp / superluminality)',
+         not fold_wider, dict(POL=pol_on, **unp_on), fold_src)
+    obstruction = reduced or len(sps) > 0 or fold_wider
+    put('p5.flags', dict(reduced_basin=reduced, sp_strong_unpol=len(sps), fold_or_cusp=fold_wider, fold_source=fold_src,
+                         onset_pol=pol_on, onset_unpol=unp_on))
+    put('p5.verdict', 'UNPOLARIZED SPIKE OBSTRUCTION / REDUCED BASIN' if obstruction else 'OH-8 1+1D UNPOLARIZED VERIFIED')
+    put('p5.scorecard', sc)
+    put('p5.n_criteria', len(sc))
+    put('p5.n_pass', sum(1 for s_ in sc if s_['ok']))
+    log('Part 5: scorecard %d/%d, verdict: %s' % (R['p5.n_pass'], R['p5.n_criteria'], R['p5.verdict']))
+    save()
+
+
+# ==============================================================================================
+# 19. main
+# ==============================================================================================
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--parts', default='1,2,3,4,5')
+    ap.add_argument('--quick', action='store_true')
+    ap.add_argument('--nproc', type=int, default=4)
+    a = ap.parse_args()
+    NPROC[0] = a.nproc
+    QUICK[0] = a.quick
+    load_inputs()
+    log('M14 start: parts %s, nproc %d, quick %s' % (a.parts, a.nproc, a.quick))
+    for p in [int(x_) for x_ in a.parts.split(',')]:
+        PART_TAG[0] = 'part%d' % p
+        MY_KEYS.clear()
+        if p > 1:
+            load_merged()
+        {1: run_part1, 2: run_part2, 3: run_part3, 4: run_part4, 5: run_part5}[p](a)
+        save()
+    merge_results()
+    log('M14 done: %d result keys in %s' % (len(R), os.path.relpath(JSON_PATH, HERE)))
+
+
+if __name__ == '__main__':
+    main()
