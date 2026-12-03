@@ -604,7 +604,7 @@ def main():
         dict(oh="OH-4/5", topic="WEP, spin-2, gamma = 1, 2PN", phase="Phase 3", status="CLOSED given spin-2 + LI; emergent graviton open", evidence="PT, CA, OL",
              numbers=f"massive FP z = {p3['p3.oh45.z_massiveFP']:.0f}; Cassini z = {p3['p3.oh45.z_cassini']:+.2f}; 2PN 15 pi/4 vs 4 pi ({p3['p3.oh45.dtheta_2PN_uas']:.1f} uas)"),
         dict(oh="OH-6", topic="Linde barrier / EW transition", phase="Phase 3", status="CROSSOVER at m_H = 125 GeV; continuum and T_c open", evidence="VC, OL",
-             numbers=f"x=0.30 chi_max {p3['p3.oh6.x03.L12.chi']:.0f}, {p3['p3.oh6.x03.L16.chi']:.0f}, {p3['p3.oh6.x03.L20.chi']:.0f} (FSS {p3['p3.oh6.x03.fss_direct']:+.2f}); x=0.0675 FS {p3['p3.oh6.x0675.L20.chiFS']:.0f}"),
+             numbers=f"x=0.30 chi_max {p3['p3.oh6.exec_chi12']:.0f}, {p3['p3.oh6.exec_chi16']:.0f}, {p3['p3.oh6.exec_chi20']:.0f} (FSS {p3['p3.oh6.x03.fss_direct']:+.2f}); x=0.0675 FS {p3['p3.oh6.x0675.L20.chiFS']:.0f}"),
         dict(oh="OH-7", topic="Tolman / BGV in cycles", phase="Phase 3, M6, M9-M12", status="Regime A FALSIFIED; Regime B BGV-incomplete", evidence="VC, CA",
              numbers=f"Regime A fails at m = {REG['m12.regimeA_m.1e14']['value']}/{REG['m12.regimeA_m.1e15']['value']}; dN_min = {REG['m12.dNmin.1e15']['value']:.3f}; lambda_past = {REG['m12.lambda_past.1e15']['value']:.2e} s"),
         dict(oh="OH-8", topic="BKL / anisotropy (Bianchi IX, 1+1D Gowdy)", phase="Phase 2 (P2-D1), Phase 3", status="1+1D polarized CLOSED; 3+1D unpolarized open", evidence="VC, OL",
@@ -680,6 +680,8 @@ def main():
     files = sorted(f for f in files if f.exists() and f.is_file())
     sums = [(v1.sha(f), str(f.relative_to(ROOT))) for f in files]
     (HERE / "SHA256SUMS.txt").write_text("".join(f"{h}  {p}\n" for h, p in sums))
+    nonfinite = [k for k, v in REG.items() if isinstance(v["value"], float) and not math.isfinite(v["value"])]
+    gate("registry: every numeric value is finite and every value carries a source path", not nonfinite and all(v.get("src") for v in REG.values()), len(REG))
     master = dict(schema="v2_master_metrics/1", n_metrics=len(REG), metrics={k: v["value"] for k, v in REG.items()}, sources={k: v["src"] for k, v in REG.items()},
                   tables=tables, notes=NOTES, gates=GATES, source_modes=SRC_MODE, environment=env, checksums={p: h for h, p in sums})
     txt = json.dumps(master, indent=1, default=str)

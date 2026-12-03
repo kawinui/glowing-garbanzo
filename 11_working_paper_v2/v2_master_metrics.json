@@ -1,6 +1,6 @@
 {
  "schema": "v2_master_metrics/1",
- "n_metrics": 1119,
+ "n_metrics": 1120,
  "metrics": {
   "obs.ns_planck.val": 0.9649,
   "obs.ns_planck.err": 0.0042,
@@ -577,6 +577,7 @@
   "nb.oh10.wb_crit": 1.4142,
   "nb.oh10.n1_noturn": 2.27532,
   "nb.oh10.n1_pi4": -0.03706,
+  "nb.rerun_values_compared": 90,
   "p3.oh9.rho_c": 0.4094,
   "p3.oh9.Rcurv_lPl": 0.156,
   "p3.oh7.dNeff_reset": 0.871,
@@ -1120,7 +1121,7 @@
   "audit.n_checks_total": 67,
   "audit.n_checks_v1": 24,
   "audit.n_checks_new": 43,
-  "audit.n_gates": 19
+  "audit.n_gates": 20
  },
  "sources": {
   "obs.ns_planck.val": "benchmarks:ns_planck",
@@ -1698,6 +1699,7 @@
   "nb.oh10.wb_crit": "notebooks_audit_fast.log",
   "nb.oh10.n1_noturn": "notebooks_audit_fast.log",
   "nb.oh10.n1_pi4": "notebooks_audit_fast.log",
+  "nb.rerun_values_compared": "reproduce_v2: fresh notebook audit vs stored log",
   "p3.oh9.rho_c": "PHASE3_FRONTIER_REPORT.md (regex)",
   "p3.oh9.Rcurv_lPl": "PHASE3_FRONTIER_REPORT.md (regex)",
   "p3.oh7.dNeff_reset": "PHASE3_FRONTIER_REPORT.md (regex)",
@@ -4784,6 +4786,11 @@
     "detail": "2"
    },
    {
+    "name": "fresh notebook rerun reproduces every parsed Step 1-6 / Phase 2 value exactly",
+    "ok": true,
+    "detail": "{}"
+   },
+   {
     "name": "M12 zero-reconstruction audit CLEAN over 27 functions",
     "ok": true,
     "detail": "27"
@@ -4852,6 +4859,11 @@
     "name": "LQC N_eff rows are FALSIFIED (z > 5)",
     "ok": true,
     "detail": ""
+   },
+   {
+    "name": "registry: every numeric value is finite and every value carries a source path",
+    "ok": true,
+    "detail": "1120"
    }
   ],
   "M12_criteria": [
@@ -4971,7 +4983,7 @@
     "phase": "Phase 3",
     "status": "CROSSOVER at m_H = 125 GeV; continuum and T_c open",
     "evidence": "VC, OL",
-    "numbers": "x=0.30 chi_max 176, 165, 162 (FSS -0.16); x=0.0675 FS 6053"
+    "numbers": "x=0.30 chi_max 176, 165, 163 (FSS -0.16); x=0.0675 FS 6053"
    },
    {
     "oh": "OH-7",
@@ -8241,6 +8253,11 @@
    "detail": "2"
   },
   {
+   "name": "fresh notebook rerun reproduces every parsed Step 1-6 / Phase 2 value exactly",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
    "name": "M12 zero-reconstruction audit CLEAN over 27 functions",
    "ok": true,
    "detail": "27"
@@ -8309,6 +8326,11 @@
    "name": "LQC N_eff rows are FALSIFIED (z > 5)",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "registry: every numeric value is finite and every value carries a source path",
+   "ok": true,
+   "detail": "1120"
   }
  ],
  "source_modes": {
@@ -8408,8 +8430,14 @@
   "10_phase4_first_principles/REPORT_M12_FIRST_PRINCIPLES_B1K.md": "0d1343fc0d23b9357a65eb70d0e8f30f26d6ce3955c6fb36641b2d0165674148",
   "10_phase4_first_principles/results/M12_results.json": "e1ecb1e345fdb5d2b58bade7317c6b2126e78feec669a916f3f1c30fa8a82bc6",
   "10_phase4_first_principles/results/M12_tables.md": "04f10026ad2f905baa9ab9fa30373b359e4d75f8ca89abf64a7b50ae44316d67",
+  "11_working_paper_v2/build_paper_v2.py": "cd39be4abd15eeae99f08908d986b0782573009ecc6a8ee6198b5a1f65d8c440",
+  "11_working_paper_v2/make_paper_figures_v2.py": "35b0f66b6fc4d052ca80b328c6f92390758d33077fe4d76885abe99cf46fb635",
+  "11_working_paper_v2/reproduce_v2.py": "d9745fff7748c36d49fc8c55ce330fb6d83772238fb64a512fd71f7dfb09cb6f",
   "11_working_paper_v2/sources/notebooks_audit_fast.log": "cd664d42db6a55d8ffc8e8bf22d5ed7dc5ca7f4aeeebabdd7c00ced6573efb86",
-  "11_working_paper_v2/verify_v2_provenance.py": "fea452d42c308b283c381317d7cd9b3af900717a253c04f55abe4adc8af07dff",
+  "11_working_paper_v2/templates/paper_v2_complete_th.md.tmpl": "f5875626664854a5b531939e711d30580881ae864334003df6cbef5a605fc2d4",
+  "11_working_paper_v2/templates/paper_v2_en.md.tmpl": "1737d544187e830568bfb42f884c403277ca4809a93e6cd93c4d9807ccf23554",
+  "11_working_paper_v2/templates/paper_v2_en.tex.tmpl": "b0c5509369ba11df8438c3f7127c1c1144c95b35b09de844f096d08a64880c46",
+  "11_working_paper_v2/verify_v2_provenance.py": "22f2ccc72b141fe6c213ecf6a93e463cea333bfa8c161d2b75f006c62afb0fe0",
   "OBSERVATIONAL_BENCHMARKS_2026.md": "b0fcce261c923fcab041e9028b1d45501de2ca3a09a54865a51270a9446b074a",
   "run_all_notebooks_audit.py": "d9b76c57c2f52278edd9f7d6a9eeae5dfe8f039eae587a5508d72a4333013524"
  }

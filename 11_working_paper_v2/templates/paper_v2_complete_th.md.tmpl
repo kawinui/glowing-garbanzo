@@ -1,0 +1,125 @@
+# จักรวาลวิทยาแบบวัฏจักรที่ยึดค่าสังเกตเป็นหลัก: จากรากฐานควอนตัมสู่การเด้งกลับแบบ Cuscuton 0-DOF ที่ช้ากว่าแสงจากหลักการพื้นฐาน
+
+**ฉบับภาษาไทยสมบูรณ์ (Working Paper v2.0, Complete Unified Edition)** ครอบคลุม Steps 1–6, Phase 2, Phase 3, Phase 3B (M6–M11) และ Phase 4 (M12)
+
+> ตัวเลขทุกตัวในเอกสารนี้สร้างอัตโนมัติจาก `v2_master_metrics.json` (ผ่านการตรวจความสอดคล้องข้ามเฟส {{audit.n_checks_total|int}} รายการ และ provenance gate {{gates_prov_n|int}} ด่าน) ไม่มีตัวเลขที่พิมพ์ด้วยมือ ฉบับภาษาอังกฤษฉบับเต็มคือ `paper_v2_en.pdf`
+
+## สารบัญเชิงโครงสร้าง: ต้นไม้ของโครงการ
+
+โครงการนี้จัดเป็นต้นไม้ห้าชั้น
+
+| ชั้น | ขั้นตอน | คำถามหลัก |
+|---|---|---|
+| **ดิน** | Steps 1–2 | ออนโทโลยี (ค่าสังเกตเชิงสัมพันธ์ ไม่มีนาฬิกาภายนอก วัฏจักรไม่ซ้ำเดิม) และตารางเกณฑ์อ้างอิง |
+| **ราก** | Step 3, OH-1 ถึง OH-5 | กรวยแสงจาก commutator, ระยะทางและความโค้งเกิดขึ้นเอง, redshift และการเลี้ยวเบนแสงจากนาฬิกาควอนตัม |
+| **ลำต้น** | Steps 4–5, OH-6, OH-8, OH-9, OH-11 | การแตกสมมาตร (Kibble–Zurek), พื้นหลังแบบวัฏจักรและการรบกวน |
+| **กิ่ง** | Step 6, Phase 2–3 (OH-1 ถึง OH-11) | คอขวดเปิด 11 ข้อ และการโจมตีแต่ละข้อ |
+| **ผล** | Phase 3B (M6–M11), Phase 4 (M12: FP-1, FP-2) | แบบจำลองการเด้งกลับ และการเผชิญหน้ากับข้อมูลปี 2026 |
+
+**เกณฑ์ตัดสิน:** $z=(\text{ค่าทำนาย}-\text{ค่าสังเกต})/\sigma$ โดย $|z|\le2$ = PASS, $2<|z|\le5$ = TENSION, $|z|>5$ = FALSIFIED แถวที่ค่าทำนายถูก fit จากข้อมูลเดียวกันจะระบุว่าเป็น fit ไม่นับเป็นการทำนาย
+
+**ป้ายระดับหลักฐาน 5 ระดับ:** [[PT]] ทฤษฎีบทพิสูจน์แล้ว (SymPy residual เป็นศูนย์), [[VC]] การสร้างที่ตรวจสอบแล้ว (50 หลัก, สองอินทิเกรเตอร์, กริดสองเท่า), [[EJ]] หลักฐานเชิงตัวเลขแบบ exact jet (ช่วงสแกนจำกัด ไม่ใช่บทพิสูจน์), [[CA]] สมมติฐานเงื่อนไข, [[OL]] ขีดจำกัดที่ยังเปิดอยู่
+
+## 1. ดิน: ออนโทโลยีและเกณฑ์อ้างอิง (Steps 1–2)
+
+[[CA]] กรอบความคิดคือจักรวาลที่ไม่มีเหตุแรกและไม่มีผู้สังเกตภายนอก วัฏจักรแต่ละรอบไม่ใช่สำเนาของรอบก่อน และทุกข้อความต้องตรวจได้ด้วยค่าสังเกต ตารางเกณฑ์อ้างอิงปี 2026 ประกอบด้วย Planck 2018, ACT DR6 (P-ACT-LB), BICEP/Keck BK18, MICROSCOPE, Cassini, GW170817, BBN และ pulsar timing รวมถึงความไวที่คาดของ Simons Observatory, LiteBIRD และ SPHEREx หน่วยที่ใช้: ลายเซ็นเมตริก {{conv.signature|s}}, $t_B=1$, $M_{\rm Pl,red}=1$ โดย $M_{\rm Pl,red}={{conv.M_GeV|e4}}$ GeV
+
+## 2. ราก: จากควอนตัมสู่เรขาคณิต (Step 3, OH-1, OH-2, OH-3, OH-4/5)
+
+notebook ของ Steps 3–6 และ Phase 2 ถูกรันซ้ำสำหรับฉบับนี้: ผ่าน {{nb.summary.passed|int}} จาก {{nb.summary.total|int}} ล้มเหลว {{nb.summary.failed|int}}
+
+- [[PT]] **พีชคณิตความโค้ง (Step 3.3):** มิติของปริภูมิเทนเซอร์ความโค้งใน 4 มิติคือ {{nb.s33.dimR4|int}} และ Bianchi identity ทั้ง {{nb.s33.n_bianchi|int}} องค์ประกอบเป็นศูนย์แบบเอกลักษณ์
+- [[PT]] **Steps 3.5A/B:** กรวยแสงเชิงปฏิบัติการจาก commutator บนกราฟ 6 คิวบิต และการกู้คืนค่าคัปปลิงจาก response ได้ถึงความกำกวมแบบเกจ $2^{N-c}$
+- [[PT]] **OH-1 (กรวยแสงที่คมชัด):** ในปริภูมิ Hilbert มิติจำกัดที่เวลาต่อเนื่อง commutator เป็นฟังก์ชันวิเคราะห์ทั้งระนาบ จึงหายไปนอกกรวยบนช่วงเวลาไม่ได้ [[VC]] การแก้ใน Phase 2: quantum cellular automaton แบบ brick-wall ที่เวลาไม่ต่อเนื่องมีกรวยแสงแม่นตรง ($j\le2n-1$) ครบทั้ง {{nb.oh1.cone_steps_verified|int}} ขั้น ส่วนโซ่ Heisenberg เวลาต่อเนื่องมีหาง ${{nb.oh1.heis_tail|e2}}$ ตามที่ทฤษฎีบททำนาย ความสัมพันธ์การกระจาย $\omega^2=k^2+m^2-a^2k^2m^2/3$ เป็น Lorentz covariant ถึงอันดับ $O(a^2)$ **OH-1 ปิดแล้วใน 1+1 มิติ**
+- [[PT]] **OH-2 (เมตริกจากกราฟ):** เมตริก $L_1$ ฝังแบบ isometric ในปริภูมิ Euclid ไม่ได้ ($\lambda_{\min}={{nb.s36.lmin_a1|int}}$) [[VC]] การแก้: random geometric graph แบบถ่วงน้ำหนัก $N=600$ อธิบายความแปรปรวนใน 2 มิติได้ {{nb.oh2.w600_var|f2}}% และกู้อัตราส่วน {{nb.oh2.aspect_w|f4}} ของโดเมน $1{:}2$; causal set ให้มิติ Myrheim–Meyer {{nb.oh2.mm_D2|f4}}, {{nb.oh2.mm_D3|f4}}, {{nb.oh2.mm_D4|f4}}
+- [[VC]] **Steps 3.7–3.9:** gap ของ LMG ที่ $N=80$ คือ ${{nb.s37A.lmg_gap|e3}}>0$ และการเลี้ยวเบนแสงกำหนด $\gamma=1$ ได้หนึ่งเดียว สัมประสิทธิ์ 2PN ของ Schwarzschild คือ ${{nb.s39.c2PN_GR_num|int}}\pi/{{nb.s39.c2PN_GR_den|int}}$ ต่างจากเมตริกแบบ exponential (${{nb.s39.c2PN_exp_over_pi|f0}}\pi$)
+- [[VC]] **OH-3 (ความเป็นสากลของ Lorentz):** การไหลของ renormalization group คงค่าเบี่ยงเบนระดับพลังค์ไว้ {{p3.oh3.frac_egamma|f0}}% (อิเล็กตรอน–โฟตอน) และ {{p3.oh3.frac_quark|f0}}% (ควาร์ก) จึงต้องการ $|\Delta c(M_{\rm Pl})|\le{{p3.oh3.fine_tune|e1}}$ [[OL]] ความไม่แปรเปลี่ยนแบบ Lorentz จึงเป็นข้อสมมติขาเข้า ไม่ได้เกิดเองจากการไหล
+- [[PT]] **OH-4/5 (WEP และ $\gamma=1$):** เมื่อมีสปิน-2 ไร้มวลคัปปลิงแบบสากลกับ Lorentz invariance (Weinberg–Witten, Deser) ทฤษฎีคือ GR ที่พลังงานต่ำ [[VC]] graviton มีมวลแบบ Fierz–Pauli ให้ $z={{p3.oh45.z_massiveFP|f0}}$ และ Nordström ให้ $z={{p3.oh45.z_nordstrom|f0}}$ (FALSIFIED) ส่วน GR ให้ $z={{p3.oh45.z_cassini|f2}}$ และ ${{p3.oh45.z_beta|f2}}$ ความต่าง 2PN ระหว่างสปิน-2 กับเมตริก exponential คือ {{p3.oh45.dtheta_2PN_uas|f1}} μas ที่ขอบดวงอาทิตย์ [[OL]] การเกิดขึ้นของ graviton เองจากระดับควอนตัมยังเปิด
+
+## 3. ลำต้น: การแตกสมมาตรและพื้นหลังวัฏจักร (Steps 4–6, OH-6, OH-8, OH-9, OH-11)
+
+- [[VC]] **Step 4 (Kibble–Zurek):** เลขชี้กำลังความหนาแน่นของ defect ${{nb.s4.kzm_exp|f4}}$ เทียบกับทฤษฎี ${{nb.s4.kzm_theory|f2}}$
+- [[VC]] **OH-6 (lattice SU(2)-Higgs 3 มิติ):** ที่ $x=0.30$ ($m_H=125$ GeV) $\chi_{\max}$ อิ่มตัว ({{p3.oh6.exec_chi12|f0}}, {{p3.oh6.exec_chi16|f0}}, {{p3.oh6.exec_chi20|f0}}; เลขชี้กำลัง finite-size ${{p3.oh6.exec_fss|f2}}$ เทียบกับ 3 ของ first-order) จึงเป็น **crossover** สอดคล้อง Kajantie et al. และ D'Onofrio–Rummukainen [[OL]] ยังไม่ได้ทำ continuum limit และ $T_c$
+- [[VC]] **Step 5:** วัฏจักรไม่เอกฐาน 5 รอบ (residual Friedmann สูงสุด {{nb.s5A.friedmann_res|e2}}) เอนโทรปีแบบ Tolman $T_5/T_1={{nb.s5A.T5_over_T1|f3}}$ (ทฤษฎี ${{nb.s5A.T5_over_T1_theory|f4}}$); ใน ekpyrotic basin shear ถูกบดเหลือ $\Omega_\sigma={{nb.s5B.W1c_Oms|e2}}$, $n_s-1={{nb.s5B.ns_minus1|f5}}$, $n_T={{nb.s5B.nT|f4}}$
+- [[VC]] **Step 6:** $\delta_b={{nb.s6.db_planck|f5}}\pm{{nb.s6.db_planck_err|f5}}$ (Planck), $r(0.05)={{nb.s6.r_1e15|e2}}$ ที่ $E_B=10^{15}$ GeV; ตัดทิ้งสามทางเลือก: การยืด $k_B$ ถึงสเกล CMB ($D_2$ เป็น {{nb.s6.D2_radbounce|f2}} เท่า), non-Gaussianity จากศักย์ ($f_{\rm NL}={{nb.s6.fnl_potential|f0}}$), และ cosmic string ระดับ GUT ($G\mu={{nb.s6.gmu_gut|e2}}$)
+- [[VC]] **OH-8 และการแก้ P2-D1:** กำแพงศักย์ Bianchi IX ที่ถูกต้องคือ $V_M(\beta/\sqrt6)$ หลังแก้ ekpyrotic $c=4$ ให้ความชัน ${{p2d1.slope_c.after_H7|f4}}$ และ ${{p2d1.slope_s.after_H7|f4}}$ ตรงกับค่า attractor ${{p2d1.slope_c.attractor|f2}}$ และ ${{p2d1.slope_s.attractor|f2}}$; เกณฑ์ที่ลงทะเบียนล่วงหน้า {{nb.oh8.prereg_fail|int}} ข้อล้มเหลวและรายงานตรง ๆ PDE Gowdy 1+1 มิติ: shear เริ่มต้น $\le{{p3.oh8.sup_max|f3}}$ ถูกกด, $\ge{{p3.oh8.trapped_min|f2}}$ ติดกับดัก Kasner [[OL]] BKL แบบ unpolarized 3+1 มิติยังเปิด
+- [[PT]] **OH-11:** สนามเดี่ยว $P(X)$ ให้สเปกตรัมไม่แปรตามสเกลที่เข้ากับ CMB ไม่ได้ (ต้องการ $c_s\le{{p3.oh11.cs_l2|e1}}$ แต่ Planck บังคับ $c_s\ge{{p3.oh11.cs_min_planck|f3}}$) ต้องใช้สนามที่สองแบบ entropic
+- [[VC]] **OH-9:** การเด้งแบบ polymer มี $\rho_c={{p3.oh9.rho_c|f4}}\,\rho_{\rm Pl}$ คือเหตุการณ์ระดับพลังค์
+
+## 4. กิ่ง: ตารางคอขวดเปิด OH-1 ถึง OH-11
+
+{{TABLE:oh_ledger}}
+
+## 5. ผล (I): การเด้งกลับแบบ Planck และ DHOST (M6–M9)
+
+- [[VC]] **M6 (polymer Bianchi IX):** shear โตต่อวัฏจักร ($\Delta\ln R={{m6.shear_dlnR_B2|f2}}$) และพลาดเกณฑ์ $|\beta|<{{m6.beta_bound|e1}}$ ด้วยค่ามัธยฐาน {{m6.beta_median_KA|f3}}
+- [[VC]] **M7 (คลื่นความโน้มถ่วงแบบเด้งเรียบ):** ที่สเกล LQC $\Delta N_{\rm eff}={{m7.lqc.dNeff.0.2375|f1}}$ คือ {{m7.lqc.BBN_ratio.0.2375|f1}} เท่าของเพดาน BBN ($z={{z2.lqc_neff_planck|f1}}$ และ ${{z2.lqc_neff_pact|f1}}$: **FALSIFIED**) back-reaction ลู่ออกสำหรับ $\epsilon\ge{{m7.br.eps_div_min|g2}}$ ขณะที่ LQC อยู่ที่ $\epsilon={{m7.lqc.eps.0.2375|f1}}$ ข้อสรุป: การเด้งระดับพลังค์ถูกตัดทิ้ง ต้องเป็นการเด้งต่ำกว่าพลังค์
+- [[PT]] **M8 (DHOST Ia):** $c_T^2=1$ เสมอ แต่ **γ-crossing หลีกไม่ได้**: เพราะ $\tilde\Theta=H(1+2f_1)-q_1\to H$ และ $H$ เปลี่ยนเครื่องหมาย จึงมีเวลา $t_\gamma$ ที่ $\tilde\Theta(t_\gamma)=0$ และ $F_S$ จะปกติได้ก็ต่อเมื่อ $\mathcal N(t_\gamma)=0$ พร้อมกัน ($t_\gamma={{m8.t_gamma|f4}}$) [[VC]] vertex อันดับสามแก้ได้ด้วยการปรับ $P_{XXX}$ (residual {{m8.cubic_residual_tuned|e2}})
+- [[VC]] **M9:** vertex อันดับสี่มี residual ไม่ต่ำกว่า {{m9.quartic_floor|e2}} ในทุกฐานและทุกรูปทรง จึงไม่มีหน้าต่าง EFT ที่สอดคล้องที่ $t_\gamma$; สสารแบบ minimal มีขั้วที่ $t_\gamma$
+
+## 6. ผล (II): Cuscuton 0-DOF, B1+K และ erratum ของ M11 (M10–M11)
+
+- [[PT]] **M10:** cuscuton แบบ canonical เร็วกว่าแสงโดยทฤษฎีบท ($c_s^2(\infty)-1=4\dot H/(\mu^2-2\dot H)>0$ ที่ $H=0$; $\max c_s^2={{m10.s2.cs2_max|f3}}$)
+- [[PT]] **ทฤษฎีบททั่วไป:** $c_s^2(k\to\infty,H\to0)=c_\Phi^2(1+4\dot H/w)$ ดังนั้นต้องมี $P_{XX}>0$ (เครื่องหมาย Adams) จึงช้ากว่าแสงได้; เส้นทาง B1 เคร่งครัดมีขอบล่าง $1+2\sqrt2/3={{m11.B1.bound|f4}}$
+- [[EJ]] B2 ที่ $f_X\ne0$: สแกน {{m11.cross.n_points|int}} จุดที่ 120 หลัก ไม่พบจุดที่ทั้งเสถียรและช้ากว่าแสง
+- [[VC]] **B1+K:** ไร้ ghost, เสถียร, $c_s^2<1$ ทุกจุด, vertex วิเคราะห์ได้, หน้าต่าง $E_{B,\max}^{(3)}={{m11.sc.EBmax3|e2}}$ GeV [[CA]] แต่ฟังก์ชันถูก reconstruct จากพื้นหลังที่ต้องการ
+- [[VC]] **Erratum ของ M11:** สูตร $F_S$ ขาดพจน์ $H\,\mathrm{d}\mathcal K/\mathrm{d}t$ หลังแก้ หน้าต่างพารามิเตอร์ผ่าน {{m12.p0.window_pass_corrected|int}}/{{m12.p0.window_total|int}} (ตีพิมพ์เดิม {{m12.p0.window_pass_published|int}}/{{m12.p0.window_total|int}}) **คำตัดสินของจุด fiducial ไม่เปลี่ยน** ($\max c_s^2={{m12.p0.fid_corr.cs2_max_bounce|f5}}$)
+
+## 7. ผล (III): FP-1 และ FP-2 จากหลักการพื้นฐาน (M12)
+
+[[VC]] **FP-1** คือ action รูปปิดที่มีค่าคงที่ 7 ตัว (นาฬิกา cuscuton, สนาม ekpyrotic แบบ DBI, portal แบบการแลกเปลี่ยนสเกลาร์หนัก) และอินทิเกรตไปข้างหน้าเท่านั้น ไม่มีการ reconstruct (ตรวจซอร์สแล้วพบการใช้ฟังก์ชันต้องห้าม {{m12.zr.n_hits|int}} ครั้ง)
+
+- ผ่านเกณฑ์ข้อกำหนด {{m12.criteria_pass|int}}/{{m12.criteria_n|int}}; $c_s^2\in[{{m12.s2.16001x241.cs2_min|f4}},{{m12.s2.16001x241.cs2_max|f5}}]$ บน ${{m12.s2.16001x241.nt|int}}\times{{m12.s2.16001x241.nk|int}}$ จุด; $\min G_S={{m12.s2.16001x241.GS_min|f4}}$, $\min F_S={{m12.s2.16001x241.FS_min|f4}}$
+- vertex อันดับ 3 และ 4 วิเคราะห์ได้ (principal part $\le{{m12.reg96|e1}}$ บน contour 96 โหนด; ค่า {{m12.reg48|e1}} ของ 48 โหนดคือ aliasing ไม่ใช่ขั้ว)
+- basin {{m12.fp1_basin.pass|int}}/{{m12.fp1_basin.n|int}}; กล่อง ±25% ผ่าน {{m12.robust.pass|int}}/{{m12.robust.n|int}}
+- **หน้าต่างสองแบบ:** strong coupling $E_{B,\max}={{m12.EBmax|e3}}$ GeV และลำดับสเกลของตัวกลางหนัก ($M_H\ge{{m12.MH_min_over_HB|f1}}H_B$) ปิดที่ $E_B={{m12.EB_ordering_closes|e3}}$ GeV (ลำดับชั้น 3 เท่าถึง ${{m12.EB_hierarchy3|e3}}$ GeV)
+- one-loop $\le{{m12.loop.1e15|e1}}$ ที่ $10^{15}$ GeV (เป็นธรรมชาติเชิงเทคนิค)
+- plug-in ไปข้างหน้า {{m12.plugin.ncycles.1e15|int}} วัฏจักร Friedmann constraint $\le{{m12.plugin.constraint_max.1e15|e1}}$
+- Hessian เปล่า $V_{\Phi\Phi}(t_B)={{m12.tach.VPP_tB|f1}}$ แต่ Hessian ที่ถูก screen บนผิว constraint คือ ${{m12.tach.meff2_tB|f2}}>0$
+
+[[VC]] **FP-2** (ภาพของการ integrate-out ตัวกลางหนัก): $P=-X/2+c_2X^2+s_g\sqrt{2c_2\hat\kappa}XU$ ไร้ ghost และ $c_s^2\in[{{m12.fp2.cs2_min|f4}},{{m12.fp2.cs2_max|f4}}]$ basin {{m12.fp2_basin.pass|int}}/{{m12.fp2_basin.n|int}} [[OL]] ตรวจเฉพาะ **อันดับกำลังสอง** เท่านั้น
+
+[[CA]] **ราคาที่ต้องจ่าย:** การเด้งเย็น ($T_b/\Lambda_{\min}={{m12.sc.T_b_over_Lambda.1e15|f1}}>1$) ต้อง reheating ภายหลัง; Regime A ถูกทำลายหลัง {{m12.regimeA_m.1e15|int}} วัฏจักร (FALSIFIED); Regime B ต้องขยายสุทธิ $\Delta N\ge{{m12.dNmin.1e15|f3}}$ จึงไม่สมบูรณ์ในอดีตตาม BGV ($\lambda_{\rm past}={{m12.lambda_past.1e15|e2}}$ s)
+
+## 8. การเผชิญหน้ากับข้อมูลปี 2026: ตารางเปรียบเทียบ 5 ทาง
+
+{{TABLE:head5}}
+
+[[VC]] รวม {{z2.count.total|int}} แถว: PASS {{z2.count.PASS|int}}, TENSION {{z2.count.TENSION|int}}, FALSIFIED {{z2.count.FALSIFIED|int}} แถว PPN/WEP ของทุกแบบจำลองต่ำกว่าพลังค์ทำนาย $0$ (ค่า GR) ได้ $z={{z2.fp1.ppn_gamma|f2}}$, ${{z2.fp1.ppn_beta|f2}}$, ${{z2.fp1.wep_eta|f2}}$; LQC $N_{\rm eff}$ ($z={{z2.lqc_neff_planck|f0}}$/${{z2.lqc_neff_pact|f0}}$) คือ FALSIFIED; FP-1 มี $\max|z|={{z2.fp1.max_abs|f2}}$ scorecard ของ FP-1: PASS {{m12.score.PASS|int}}, CONDITIONAL {{m12.score.CONDITIONAL|int}}, FALSIFIED {{m12.score.FALSIFIED|int}} (Regime A) จาก {{m12.score.total|int}}
+
+**การทดสอบชี้ขาดในอนาคต:** $r$ ที่เหลือของ FP-1 คือ {{m12.relic_r|e1}} (การตรวจพบ $B$-mode ที่ $r\gtrsim10^{-3}$ จะล้มทั้งตระกูลวัฏจักร); $f_{\rm NL}^{\rm local}={{m12.fnl_local|f2}}$ คือ {{m12.fnl_loc_over_spherex|f1}} เท่าของ σ ของ SPHEREx; ความต่าง 2PN {{p3.oh45.dtheta_2PN_uas|f1}} μas
+
+## 9. บัญชีการแก้ไข (Revision ledger)
+
+{{TABLE:errata}}
+
+## 10. ขอบเขตข้อกล่าวอ้างและข้อจำกัด
+
+- [[PT]] ทฤษฎีบท: QCA และทฤษฎีบทเอกลักษณ์ (OH-1), $L_1$ ฝังไม่ได้ (OH-2), no-go ของ $P(X)$ (OH-11), γ-crossing ของ DHOST, superluminality ของ cuscuton และทฤษฎีบททั่วไป, $c_T=1$
+- [[VC]] การสร้างที่ตรวจแล้ว: QCA, RGG, OH-3, lattice OH-6, Bianchi IX/Gowdy, LQC, DHOST อันดับสี่, B1+K, FP-1
+- [[EJ]] หลักฐาน exact jet: B2 ที่ $f_X\ne0$
+
+**ข้อจำกัด 7 ข้อของ FP-1:**
+
+1. [[CA]] ทิศทางพารามิเตอร์แคบ: $V_0$ {{m12.edge.V0.n_pass|int}}/{{m12.edge.V0.n|int}}, $\lambda$ {{m12.edge.lam.n_pass|int}}/{{m12.edge.lam.n|int}}, $L_4$ {{m12.edge.L4.n_pass|int}}/{{m12.edge.L4.n|int}}
+2. [[VC]] นาฬิกาหยุดนอกหน้าต่างเป็น fold ทั้งหมด ({{m12.cusp.n_fold|int}}/{{m12.cusp.n|int}})
+3. [[CA]] ลำดับสเกล $M_H$ ปิดที่ $E_B={{m12.EB_ordering_closes|e3}}$ GeV
+4. [[CA]] โหมด constraint มี $c_\pi=\infty$ (สมมติว่าไม่ส่งข้อมูล)
+5. [[VC]] Hessian เปล่าเป็น tachyonic มีเพียงแบบ screen ที่เป็นบวกในช่วงจำกัด
+6. [[VC]] การอินทิเกรตอิสระสี่สมการ drift ถึง {{m12.plugin.free.constraint_max.1e15|e1}} (ผลหลักใช้รูป constraint-exact)
+7. [[CA]] Regime B ไม่สมบูรณ์ในอดีตตาม BGV
+
+[[OL]] เพิ่มเติม: FP-2 ตรวจเฉพาะอันดับกำลังสอง; โปรไฟล์ sech ไม่ได้มาจากทฤษฎี UV; OH-3 (Lorentz เป็นข้อสมมติ), OH-4/5 (กำเนิด graviton), OH-6 (continuum และ $T_c$), OH-8 (BKL 3+1 มิติ) ยังเปิด
+
+## 11. แผนงาน Phase 4B
+
+1. UV completion ของ portal ที่ $M_H\gg\sqrt{\hat\kappa}H_B$ โดยไม่ต้องปรับละเอียด เพื่อยกหน้าต่างตัวกลางหนักขึ้นสู่ $E_{B,\max}$
+2. อนุพันธ์ของโปรไฟล์ sech จากโครงสร้างลึกกว่า (เช่น brane หรือ modulus)
+3. vertex อันดับ 3–4, strong coupling และค่าสังเกตของ FP-2 (ขยาย engine ให้รองรับ $P_{\phi X}$)
+4. สถานะของ $c_\pi=\infty$ เหนือ EFT
+5. continuum limit และ $T_c$ ของ OH-6 และ BKL 3+1 มิติแบบ unpolarized (OH-8)
+6. เผชิญข้อมูล Simons Observatory, LiteBIRD และ SPHEREx เมื่อเผยแพร่
+
+## 12. บทสรุป
+
+รากควอนตัมยืนได้ในจุดที่ทดสอบได้ (กรวยแสงแม่นตรงของ QCA, เมตริกจากกราฟ, สปิน-2 กำหนด $\gamma=1$) แต่ความเป็นสากลของ Lorentz ยังเป็นข้อสมมติ และการเปลี่ยนเฟส electroweak เป็น crossover การเด้งระดับพลังค์ถูกตัดทิ้งด้วย BBN และ back-reaction, DHOST ล้มที่อันดับสี่, cuscuton 0-DOF เร็วกว่าแสงโดยทฤษฎีบทที่บอกวิธีแก้ ($P_{XX}>0$) FP-1 ทำให้วิธีแก้นั้นเป็นจริงจากหลักการพื้นฐาน ผ่าน {{m12.criteria_pass|int}}/{{m12.criteria_n|int}} เกณฑ์และ $\max|z|={{z2.fp1.max_abs|f2}}$ จักรวาลที่เหลือรอดคือวัฏจักร Regime B ต่ำกว่าพลังค์ เด้งเย็น reheating ภายหลัง และไม่สมบูรณ์ในอดีตตาม BGV ใช้ได้ที่ $E_B\lesssim{{m12.EB_ordering_closes|e2}}$ GeV ในการตีความแบบตัวกลางหนัก
