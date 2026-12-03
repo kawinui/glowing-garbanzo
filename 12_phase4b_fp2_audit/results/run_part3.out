@@ -1,0 +1,19 @@
+[     0.0s] M13 run: parts [3] quick False
+[     0.0s] PART 3: 50-digit analyticity, Ward identity, strong coupling, heavy-mediator self-consistency, Hessian, one loop
+[   451.0s]   fp2 analyticity (32 components: constraints, S3 equil, S4 Q1): principal parts <= 3.89e-60 (96 nodes), 2.66e-33 (half), series truncation 4.4e-46 (448s)
+[   451.0s]   fp1 analyticity (32 components: constraints, S3 equil, S4 Q1): principal parts <= 4.53e-46 (96 nodes), 3.98e-21 (half), series truncation 2.4e-31 (448s)
+[   451.8s]   fp2 Ward identity: |W3_000(k->0) - 27 L0| / scale = 5.88e-15; on-shell L0 = d/dt[a^3 (M0 - 2H)] to 4.61e-15
+[   452.0s]   fp1 Ward identity: |W3_000(k->0) - 27 L0| / scale = 1.87e-13; on-shell L0 = d/dt[a^3 (M0 - 2H)] to 5.27e-15
+[   485.0s]   fp2 strong coupling (grid 1x: [81, 71, 29]): E_B,max^(3) = 1.7642e+15, ^(4) = 3.2760e+15 GeV (far: 2.271e+17 / 2.546e+17); Lambda_min/H_B at 1e15: 13.24 (cubic, t=2.00) 19.61 (quartic, t=2.00); UV slopes 4.000 / 8.000, IR -1.001 (33s)
+[   552.5s]   fp2 strong coupling (grid 2x: [161, 141, 57]): E_B,max^(3) = 1.7637e+15, ^(4) = 3.2749e+15 GeV (far: 2.271e+17 / 2.552e+17); Lambda_min/H_B at 1e15: 13.24 (cubic, t=2.00) 19.61 (quartic, t=2.00); UV slopes 4.000 / 8.000, IR -1.001 (68s)
+[   585.0s]   fp1 strong coupling (grid 1x: [81, 71, 29]): E_B,max^(3) = 1.4165e+15, ^(4) = 2.7271e+15 GeV (far: 2.774e+17 / 3.080e+17); Lambda_min/H_B at 1e15: 11.9 (cubic, t=-2.00) 17.76 (quartic, t=-2.00); UV slopes 4.000 / 8.000, IR -1.000 (32s)
+[   652.0s]   fp1 strong coupling (grid 2x: [161, 141, 57]): E_B,max^(3) = 1.4165e+15, ^(4) = 2.7274e+15 GeV (far: 2.779e+17 / 3.091e+17); Lambda_min/H_B at 1e15: 11.9 (cubic, t=-2.00) 17.76 (quartic, t=-2.00); UV slopes 4.000 / 8.000, IR -1.000 (67s)
+[   685.6s]   fp2b strong coupling (grid 1x: [81, 71, 29]): E_B,max^(3) = 1.9822e+15, ^(4) = 3.6760e+15 GeV (far: 2.227e+17 / 2.511e+17); Lambda_min/H_B at 1e15: 14.03 (cubic, t=2.00) 20.94 (quartic, t=2.00); UV slopes 4.000 / 8.000, IR -1.001 (34s)
+[   686.1s]   fp2 heavy mediator: M_H,min = 3.0512 H_B (bounce 2.9559); ordering H_B < M_H <= Lambda_sc closes at E_B = 2.1354e+16 GeV (3x hierarchy 2.1103e+15); Lambda_sc,min/M_H,min(1e15) = 4.340; R_42 sup (M_H,min) = 6.928e-02, pointwise 1.467e-01; |J~dd|/(M^2 J~) 2.519e-01; max chi_H = 5.907e-02 M_Pl; min M_H,eff^2 = 1.776e-15; eps_X = 2 c2 |X| max 8.690e+00; T_b/Lambda_min(1e15) = 65.419
+[   686.1s]   fp2 screened Hessian: V_PhiPhi(t_B) = -9.2688, m_eff^2(t_B) = 0.3333, positive on [-1.6139999999999999, 0.40200000000000014]
+[   686.4s]   fp1 heavy mediator: M_H,min = 14.1415 H_B (bounce 14.0026); ordering H_B < M_H <= Lambda_sc closes at E_B = 7.0889e+14 GeV (3x hierarchy 7.8823e+13); Lambda_sc,min/M_H,min(1e15) = 0.842; R_42 sup (M_H,min) = 1.660e-01, pointwise 1.121e+03; |J~dd|/(M^2 J~) 6.683e+00; max chi_H = 7.396e-03 M_Pl; min M_H,eff^2 = 0.000e+00; eps_X = 2 c2 |X| max nan; T_b/Lambda_min(1e15) = 72.776
+[   686.4s]   fp1 screened Hessian: V_PhiPhi(t_B) = -172.1267, m_eff^2(t_B) = 30.5603, positive on [-0.22399999999999975, 0.3160000000000003]
+[   686.9s]   fp2b heavy mediator: M_H,min = 2.1239 H_B (bounce 2.0738); ordering H_B < M_H <= Lambda_sc closes at E_B = 5.4837e+16 GeV (3x hierarchy 4.9753e+15); Lambda_sc,min/M_H,min(1e15) = 6.607; R_42 sup (M_H,min) = 1.035e-01, pointwise 2.076e-01; |J~dd|/(M^2 J~) 4.158e-01; max chi_H = 1.084e-01 M_Pl; min M_H,eff^2 = 8.882e-16; eps_X = 2 c2 |X| max 5.530e+00; T_b/Lambda_min(1e15) = 61.735
+[   686.9s]   fp2b screened Hessian: V_PhiPhi(t_B) = -4.7512, m_eff^2(t_B) = 1.0221, positive on [-0.5550000000000002, 0.5660000000000003]
+[   686.9s] PART 3 done (687s)
+[   686.9s] M13 run finished

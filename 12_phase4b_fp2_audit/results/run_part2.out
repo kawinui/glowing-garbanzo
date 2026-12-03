@@ -1,0 +1,17 @@
+[     0.0s] M13 run: parts [2] quick False
+[     0.0s] PART 2: FP-2 fiducial forward integration, grids, basin, robustness, edges, FP-2b
+[    13.3s]   fiducial: phi_B = 0.126160, Hdot = 0 at t - t_B = ['-1.1075', '1.5572'], min phidot_c = 7.5684e-02, min D_c/(1.5 mu^2) = 7.8268e-01; DOP853 vs Radau: max|dH| = 5.43e-09, |dphi_B| = 1.02e-14; c_Phi^2(t_B) = 0.04439; M_H,min = 2.9559 H_B
+[    14.2s]   independent minisuperspace Euler-Lagrange residuals on 40-digit jets (52 checks): max 3.25e-45
+[    14.9s]   S2 801x41: min G_S 2.191548848, min F_S 0.1177186486, c_s^2 in [0.04619009412, 0.9798842515], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-20 points = 2.011572e-02 (|50d - double| <= 4.6e-08) (1s)
+[    17.9s]   S2 8001x121: min G_S 2.191532881, min F_S 0.1177186486, c_s^2 in [0.04611945014, 0.9798842516], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-20 points = 2.011572e-02 (|50d - double| <= 4.6e-08) (3s)
+[    28.4s]   S2 16001x241: min G_S 2.191532881, min F_S 0.1177186486, c_s^2 in [0.04611945014, 0.9798842876], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-400 points = 2.011572e-02 (|50d - double| <= 4.8e-08) (10s)
+[    30.9s]   FP-1 recomputed (calibration vs M12): min G_S 3.15490949, min F_S 3.151633416, c_s^2 in [0.218291253, 0.9996128395]
+[   299.2s]   basin (60 Halton initial data): pass 801x41 60, 8001x121 60, 16001x241 60; all criteria (all grids + 50 digits) 60/60; failures [] (268s)
+[   412.9s]   5D +-25% box (h0, V0, c2, kap, lam; 801x41): 57/243 pass; classes {'ghost/gradient+negative cs2+superluminal': 41, 'superluminal': 12, 'ghost/gradient+negative cs2': 39, 'fold (D_c -> 0)': 93, 'pass': 57, 'integration exception: f(a) and f(b) must have different signs': 1} (114s)
+[   471.8s]   1D edges: h0 1/15 [0.31849134184410516, 0.31849134184410516]; V0 7/15 [0.10158058717337536, 0.26047844726949926]; c2 8/15 [7.346092044245303, 22.03827613273591]; kap 8/15 [6.801903056355017, 20.405709169065048]; lam 5/15 [0.44735913502674884, 0.8381022894074873]; c 7/13 [4.666666666666667, 7.166666666666667]; mu0 1/13 [1.541666666666667, 1.541666666666667]; clock stops: folds 35, cusps 0 (59s)
+/home/user/glowing-garbanzo/12_phase4b_fp2_audit/M13_fp2_full_nonlinear_audit.py:571: RuntimeWarning: divide by zero encountered in scalar divide
+  pd = Nm / D
+[   590.2s]   FP-2b search: 108 scanned, 27 healthy (margin >= 0.01); fiducial ratio Lambda3(1e15)/M_H,min = 4.481; best ratio 6.768 at {'mu0': 1.5, 'h0': np.float64(0.325), 'V0': np.float64(0.1892), 'c': 5.0, 'c2': np.float64(11.2188), 'kap': np.float64(4.5111), 'lam': np.float64(0.7268), 'sg': 1.0} (118s)
+[   591.7s]   FP-2 with n = 5 (same constants): {'ok': False, 'reason': 'ghost/gradient+negative cs2+superluminal', 'lam3_1e15': None, 'MH_min': None, 'cphi2_tB': None, 'ratio': None, 'omc': None, 'event': None}
+[   591.7s] PART 2 done (592s)
+[   591.7s] M13 run finished

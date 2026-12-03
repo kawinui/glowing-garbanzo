@@ -1,0 +1,56 @@
+[     0.0s] M13 run: parts [1] quick False
+[     0.0s] PART 1: vertex-engine extension to P(phi_c, Phi, X) and verification
+[     3.3s]   symbolic: L_n terms [3, 12, 30, 54, 87]; L0 identity True; tadpoles (alpha->C2 True, pi->phidot C1 True, pidot True); no pidot^2 in L2 True; K22 = 0 True; det K(H=0) = 2*M1**2*a**5*k2**2*(p01 - 2*p02); no bare 1/mu^2 True; Faa di Bruno 15 identities zero: True  (3.3s)
+[     9.1s]   Taylor-mode jets vs SymPy series (35 digits): 5.72e-36
+[    12.7s]   (G_S, F_S): symbolic closed form vs engine at 12 random points, 30(+10) digits: max rel 1.01e-39
+[    12.7s]   covariant-to-ADM pointwise identity at 4 finite-amplitude points (40 digits): max rel 3.10e-52
+[    12.8s]   zero-reconstruction static audit: VIOLATION (32335 AST nodes, 17 imports, hits [('part1_zero_reconstruction_audit', 1567), ('part1_zero_reconstruction_audit', 1567), ('part1_zero_reconstruction_audit', 1612), ('part1_zero_reconstruction_audit', 1612)])
+[     0.0s] M13 run: parts [2] quick False
+[     0.0s] PART 2: FP-2 fiducial forward integration, grids, basin, robustness, edges, FP-2b
+[    14.1s]   fiducial: phi_B = 0.126160, Hdot = 0 at t - t_B = ['-1.1075', '1.5572'], min phidot_c = 7.5684e-02, min D_c/(1.5 mu^2) = 7.8268e-01; DOP853 vs Radau: max|dH| = 5.43e-09, |dphi_B| = 1.02e-14; c_Phi^2(t_B) = 0.04439; M_H,min = 2.9559 H_B
+[    15.2s]   independent minisuperspace Euler-Lagrange residuals on 40-digit jets (52 checks): max 3.25e-45
+[    16.1s]   S2 801x41: min G_S 2.191548848, min F_S 0.1177186486, c_s^2 in [0.04619009412, 0.9798842515], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-20 points = 2.011572e-02 (|50d - double| <= 4.6e-08) (1s)
+[    19.5s]   S2 8001x121: min G_S 2.191532881, min F_S 0.1177186486, c_s^2 in [0.04611945014, 0.9798842516], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-20 points = 2.011572e-02 (|50d - double| <= 4.6e-08) (3s)
+[    30.8s]   S2 16001x241: min G_S 2.191532881, min F_S 0.1177186486, c_s^2 in [0.04611945014, 0.9798842876], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-400 points = 2.011572e-02 (|50d - double| <= 4.8e-08) (11s)
+[    33.6s]   FP-1 recomputed (calibration vs M12): min G_S 3.15490949, min F_S 3.151633416, c_s^2 in [0.218291253, 0.9996128395]
+[     0.0s] M13 run: parts [2] quick False
+[     0.0s] PART 2: FP-2 fiducial forward integration, grids, basin, robustness, edges, FP-2b
+[    13.3s]   fiducial: phi_B = 0.126160, Hdot = 0 at t - t_B = ['-1.1075', '1.5572'], min phidot_c = 7.5684e-02, min D_c/(1.5 mu^2) = 7.8268e-01; DOP853 vs Radau: max|dH| = 5.43e-09, |dphi_B| = 1.02e-14; c_Phi^2(t_B) = 0.04439; M_H,min = 2.9559 H_B
+[    14.2s]   independent minisuperspace Euler-Lagrange residuals on 40-digit jets (52 checks): max 3.25e-45
+[    14.9s]   S2 801x41: min G_S 2.191548848, min F_S 0.1177186486, c_s^2 in [0.04619009412, 0.9798842515], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-20 points = 2.011572e-02 (|50d - double| <= 4.6e-08) (1s)
+[    17.9s]   S2 8001x121: min G_S 2.191532881, min F_S 0.1177186486, c_s^2 in [0.04611945014, 0.9798842516], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-20 points = 2.011572e-02 (|50d - double| <= 4.6e-08) (3s)
+[    28.4s]   S2 16001x241: min G_S 2.191532881, min F_S 0.1177186486, c_s^2 in [0.04611945014, 0.9798842876], #(c_s^2 >= 1) = 0, ghosts 0, gradient 0; min(1 - c_s^2) at 50 digits over the top-400 points = 2.011572e-02 (|50d - double| <= 4.8e-08) (10s)
+[    30.9s]   FP-1 recomputed (calibration vs M12): min G_S 3.15490949, min F_S 3.151633416, c_s^2 in [0.218291253, 0.9996128395]
+[   466.2s]   50-digit covariant FD (Richardson h, h/2; 192 GL nodes, 9x9 periodic box): S1 rel 3.39e-18; S2 rel 5.53e-23; S3 rel 9.00e-17; S4 rel 1.08e-16  (453s)
+[   299.2s]   basin (60 Halton initial data): pass 801x41 60, 8001x121 60, 16001x241 60; all criteria (all grids + 50 digits) 60/60; failures [] (268s)
+[   412.9s]   5D +-25% box (h0, V0, c2, kap, lam; 801x41): 57/243 pass; classes {'ghost/gradient+negative cs2+superluminal': 41, 'superluminal': 12, 'ghost/gradient+negative cs2': 39, 'fold (D_c -> 0)': 93, 'pass': 57, 'integration exception: f(a) and f(b) must have different signs': 1} (114s)
+[   471.8s]   1D edges: h0 1/15 [0.31849134184410516, 0.31849134184410516]; V0 7/15 [0.10158058717337536, 0.26047844726949926]; c2 8/15 [7.346092044245303, 22.03827613273591]; kap 8/15 [6.801903056355017, 20.405709169065048]; lam 5/15 [0.44735913502674884, 0.8381022894074873]; c 7/13 [4.666666666666667, 7.166666666666667]; mu0 1/13 [1.541666666666667, 1.541666666666667]; clock stops: folds 35, cusps 0 (59s)
+[   590.2s]   FP-2b search: 108 scanned, 27 healthy (margin >= 0.01); fiducial ratio Lambda3(1e15)/M_H,min = 4.481; best ratio 6.768 at {'mu0': 1.5, 'h0': np.float64(0.325), 'V0': np.float64(0.1892), 'c': 5.0, 'c2': np.float64(11.2188), 'kap': np.float64(4.5111), 'lam': np.float64(0.7268), 'sg': 1.0} (118s)
+[   591.7s]   FP-2 with n = 5 (same constants): {'ok': False, 'reason': 'ghost/gradient+negative cs2+superluminal', 'lam3_1e15': None, 'MH_min': None, 'cphi2_tB': None, 'ratio': None, 'omc': None, 'event': None}
+[   591.7s] PART 2 done (592s)
+[   591.7s] M13 run finished
+[     0.0s] M13 run: parts [3] quick False
+[     0.0s] PART 3: 50-digit analyticity, Ward identity, strong coupling, heavy-mediator self-consistency, Hessian, one loop
+[  1369.5s]   50-digit covariant FD (Richardson h, h/2; 384 GL nodes, 9x9 periodic box): S1 rel 3.39e-18; S2 rel 5.53e-23; S3 rel 9.00e-17; S4 rel 1.08e-16  (903s)
+[  1369.5s] PART 1 done (1370s)
+[  1369.5s] M13 run finished
+[   451.0s]   fp2 analyticity (32 components: constraints, S3 equil, S4 Q1): principal parts <= 3.89e-60 (96 nodes), 2.66e-33 (half), series truncation 4.4e-46 (448s)
+[   451.0s]   fp1 analyticity (32 components: constraints, S3 equil, S4 Q1): principal parts <= 4.53e-46 (96 nodes), 3.98e-21 (half), series truncation 2.4e-31 (448s)
+[   451.8s]   fp2 Ward identity: |W3_000(k->0) - 27 L0| / scale = 5.88e-15; on-shell L0 = d/dt[a^3 (M0 - 2H)] to 4.61e-15
+[   452.0s]   fp1 Ward identity: |W3_000(k->0) - 27 L0| / scale = 1.87e-13; on-shell L0 = d/dt[a^3 (M0 - 2H)] to 5.27e-15
+[   485.0s]   fp2 strong coupling (grid 1x: [81, 71, 29]): E_B,max^(3) = 1.7642e+15, ^(4) = 3.2760e+15 GeV (far: 2.271e+17 / 2.546e+17); Lambda_min/H_B at 1e15: 13.24 (cubic, t=2.00) 19.61 (quartic, t=2.00); UV slopes 4.000 / 8.000, IR -1.001 (33s)
+[   552.5s]   fp2 strong coupling (grid 2x: [161, 141, 57]): E_B,max^(3) = 1.7637e+15, ^(4) = 3.2749e+15 GeV (far: 2.271e+17 / 2.552e+17); Lambda_min/H_B at 1e15: 13.24 (cubic, t=2.00) 19.61 (quartic, t=2.00); UV slopes 4.000 / 8.000, IR -1.001 (68s)
+[   585.0s]   fp1 strong coupling (grid 1x: [81, 71, 29]): E_B,max^(3) = 1.4165e+15, ^(4) = 2.7271e+15 GeV (far: 2.774e+17 / 3.080e+17); Lambda_min/H_B at 1e15: 11.9 (cubic, t=-2.00) 17.76 (quartic, t=-2.00); UV slopes 4.000 / 8.000, IR -1.000 (32s)
+[   652.0s]   fp1 strong coupling (grid 2x: [161, 141, 57]): E_B,max^(3) = 1.4165e+15, ^(4) = 2.7274e+15 GeV (far: 2.779e+17 / 3.091e+17); Lambda_min/H_B at 1e15: 11.9 (cubic, t=-2.00) 17.76 (quartic, t=-2.00); UV slopes 4.000 / 8.000, IR -1.000 (67s)
+[   685.6s]   fp2b strong coupling (grid 1x: [81, 71, 29]): E_B,max^(3) = 1.9822e+15, ^(4) = 3.6760e+15 GeV (far: 2.227e+17 / 2.511e+17); Lambda_min/H_B at 1e15: 14.03 (cubic, t=2.00) 20.94 (quartic, t=2.00); UV slopes 4.000 / 8.000, IR -1.001 (34s)
+[   686.1s]   fp2 heavy mediator: M_H,min = 3.0512 H_B (bounce 2.9559); ordering H_B < M_H <= Lambda_sc closes at E_B = 2.1354e+16 GeV (3x hierarchy 2.1103e+15); Lambda_sc,min/M_H,min(1e15) = 4.340; R_42 sup (M_H,min) = 6.928e-02, pointwise 1.467e-01; |J~dd|/(M^2 J~) 2.519e-01; max chi_H = 5.907e-02 M_Pl; min M_H,eff^2 = 1.776e-15; eps_X = 2 c2 |X| max 8.690e+00; T_b/Lambda_min(1e15) = 65.419
+[   686.1s]   fp2 screened Hessian: V_PhiPhi(t_B) = -9.2688, m_eff^2(t_B) = 0.3333, positive on [-1.6139999999999999, 0.40200000000000014]
+[   686.4s]   fp1 heavy mediator: M_H,min = 14.1415 H_B (bounce 14.0026); ordering H_B < M_H <= Lambda_sc closes at E_B = 7.0889e+14 GeV (3x hierarchy 7.8823e+13); Lambda_sc,min/M_H,min(1e15) = 0.842; R_42 sup (M_H,min) = 1.660e-01, pointwise 1.121e+03; |J~dd|/(M^2 J~) 6.683e+00; max chi_H = 7.396e-03 M_Pl; min M_H,eff^2 = 0.000e+00; eps_X = 2 c2 |X| max nan; T_b/Lambda_min(1e15) = 72.776
+[   686.4s]   fp1 screened Hessian: V_PhiPhi(t_B) = -172.1267, m_eff^2(t_B) = 30.5603, positive on [-0.22399999999999975, 0.3160000000000003]
+[   686.9s]   fp2b heavy mediator: M_H,min = 2.1239 H_B (bounce 2.0738); ordering H_B < M_H <= Lambda_sc closes at E_B = 5.4837e+16 GeV (3x hierarchy 4.9753e+15); Lambda_sc,min/M_H,min(1e15) = 6.607; R_42 sup (M_H,min) = 1.035e-01, pointwise 2.076e-01; |J~dd|/(M^2 J~) 4.158e-01; max chi_H = 1.084e-01 M_Pl; min M_H,eff^2 = 8.882e-16; eps_X = 2 c2 |X| max 5.530e+00; T_b/Lambda_min(1e15) = 61.735
+[   686.9s]   fp2b screened Hessian: V_PhiPhi(t_B) = -4.7512, m_eff^2(t_B) = 1.0221, positive on [-0.5550000000000002, 0.5660000000000003]
+[   686.9s] PART 3 done (687s)
+[   686.9s] M13 run finished
+[     0.0s] M13 run: parts [4] quick False
+[     0.0s] PART 4: minimal matter, absolute in-in f_NL, transfers, tensors, coupled constraint-exact plug-in
+[   575.9s]   fp2 minimal matter (w = 1/3, 1/15; k = 1, 0.01; DOP853 + Radau; 1x and 2x source grids): max |local order| at t_B and Hdot = 0 = 1.78e-04; max |Phi_B + Psi_B| (zeta_i = 1): {'k=1': '6.851', 'k=0.01': '71.47'}

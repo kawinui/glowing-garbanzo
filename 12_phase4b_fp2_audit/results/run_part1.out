@@ -1,0 +1,11 @@
+[     0.0s] M13 run: parts [1] quick False
+[     0.0s] PART 1: vertex-engine extension to P(phi_c, Phi, X) and verification
+[     3.3s]   symbolic: L_n terms [3, 12, 30, 54, 87]; L0 identity True; tadpoles (alpha->C2 True, pi->phidot C1 True, pidot True); no pidot^2 in L2 True; K22 = 0 True; det K(H=0) = 2*M1**2*a**5*k2**2*(p01 - 2*p02); no bare 1/mu^2 True; Faa di Bruno 15 identities zero: True  (3.3s)
+[     9.1s]   Taylor-mode jets vs SymPy series (35 digits): 5.72e-36
+[    12.7s]   (G_S, F_S): symbolic closed form vs engine at 12 random points, 30(+10) digits: max rel 1.01e-39
+[    12.7s]   covariant-to-ADM pointwise identity at 4 finite-amplitude points (40 digits): max rel 3.10e-52
+[    12.8s]   zero-reconstruction static audit: VIOLATION (32335 AST nodes, 17 imports, hits [('part1_zero_reconstruction_audit', 1567), ('part1_zero_reconstruction_audit', 1567), ('part1_zero_reconstruction_audit', 1612), ('part1_zero_reconstruction_audit', 1612)])
+[   466.2s]   50-digit covariant FD (Richardson h, h/2; 192 GL nodes, 9x9 periodic box): S1 rel 3.39e-18; S2 rel 5.53e-23; S3 rel 9.00e-17; S4 rel 1.08e-16  (453s)
+[  1369.5s]   50-digit covariant FD (Richardson h, h/2; 384 GL nodes, 9x9 periodic box): S1 rel 3.39e-18; S2 rel 5.53e-23; S3 rel 9.00e-17; S4 rel 1.08e-16  (903s)
+[  1369.5s] PART 1 done (1370s)
+[  1369.5s] M13 run finished
