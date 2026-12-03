@@ -3722,7 +3722,8 @@ def run_part5(a):
     reduced = bool(red) and min(red) < -res_tol
     crit('Unpolarized GS basin not reduced vs polarized (tolerance 0.01)', not reduced, red)
     sps = g('p2.sp_strong_runs_unpol') or []
-    crit('No spike-punctured run with Kasner apex (Omega_sigma(theta*) >= 0.3)', len(sps) == 0, len(sps))
+    crit('No spec-literal spike-punctured unpolarized run (apex Omega_sigma >= 0.3 or curvature not suppressed)', len(sps) == 0,
+         len(sps), 'weak SP (1e-4 <= max < 0.3, curvature suppressed): %d' % (len(g('p2.sp_runs') or []) - len(g('p2.sp_strong_runs') or [])))
     crit('DBI comparison (c = 5)', True, g('p3.dbi.verdict'), 'reported')
     pm = g('p4.pixmap') or {}
     gs_ok = all(v_.get('summary', {}).get('%s.stiff' % m_, {}).get('n_pass') == v_.get('summary', {}).get('%s.stiff' % m_, {}).get('n')
@@ -3734,6 +3735,27 @@ def run_part5(a):
     bmax = {k_: max((v_.get('summary', {}).get('%s.stiff' % m_, {}).get('beta_max') or 0) for m_ in ('fp1', 'fp2')) for k_, v_ in pm.items()}
     crit('CMB |beta| < 4.5e-9 for the GS / near-critical profiles',
          all(bmax.get(k_, 0) < reg('m6.beta_bound') for k_ in ('GS', 'NC_U1', 'NC_U2') if k_ in bmax), bmax)
+    # e-fold spread across the bounce: spike apex vs the smooth background of the same profile (median pixel), and the
+    # largest pixel-to-pixel spread; compared with the curvature-perturbation scale 1e-5
+    dd = {}
+    for k_, v_ in pm.items():
+        for m_ in ('fp1', 'fp2'):
+            for gm in ('rad', 'stiff'):
+                rr = [p_ for p_ in v_.get('pixels', []) if p_['model'] == m_ and p_['gmode'] == gm and p_.get('ddlna') is not None]
+                if not rr:
+                    continue
+                vals = np.array([p_['ddlna'] for p_ in rr])
+                med = float(np.median(vals))
+                ap = [p_['ddlna'] for p_ in rr if p_['worst']]
+                dd['%s.%s.%s' % (k_, m_, gm)] = dict(n=len(rr), median_vs_fiducial=med, apex_minus_median=(ap[0] - med) if ap else None,
+                                                     spread_max=float(np.max(np.abs(vals - med))),
+                                                     max_abs_vs_fiducial=float(np.max(np.abs(vals))))
+    put('p5.ddlna', dd)
+    gsk = [v_ for k_, v_ in dd.items() if k_.split('.')[0] in ('GS', 'NC_U1', 'NC_U2')]
+    crit('Spike apex vs background e-folds |delta(Delta ln a)| < 1e-5 (GS / near-critical profiles)',
+         bool(gsk) and all(abs(v_['apex_minus_median'] or 0) < 1e-5 and v_['spread_max'] < 1e-5 for v_ in gsk),
+         dict(apex_max=max((abs(v_['apex_minus_median'] or 0) for v_ in gsk), default=None),
+              spread_max=max((v_['spread_max'] for v_ in gsk), default=None)), 'curvature-perturbation scale 1e-5')
     crit('3+1D honesty: 1+1D + ultralocal Bianchi IX do not capture 3D twists or colliding spikes', True, None, 'stated')
     # verdict.  Local bounce failure over a wider amplitude range than polarized: onset amplitude of the first failing
     # critical pixel (Part 4.7), unpolarized vs polarized (no failure up to the largest amplitude counts as onset = hi).

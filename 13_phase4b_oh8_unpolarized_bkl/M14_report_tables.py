@@ -96,6 +96,39 @@ def thr_s(fam, pred, fmt='%.4f'):
 
 
 # ------------------------------------------------------------------------------------------ tables
+CRIT_TH = {
+    'SymPy residual 0 (all identities, canonical + DBI + geometry + Weyl)': 'SymPy residual = 0 (ทุกเอกลักษณ์: canonical + DBI + geometry + Weyl)',
+    '40-digit pointwise check < 1e-38': 'ตรวจรายจุดด้วยความแม่นยำ 40 หลัก: residual < 10⁻³⁸',
+    'Benchmark 1A homogeneous limit rel. diff < 1e-10': 'Benchmark 1A: homogeneous limit, rel. diff < 10⁻¹⁰',
+    'Benchmark 1B polarized suppression boundary: Phase 3 value 0.263 reproduced at some window Delta tau in [2, 20]':
+        'Benchmark 1B: ขอบ suppression 0.263 ของ Phase 3 ถูก reproduce ที่หน้าต่าง Δτ หนึ่งใน [2, 20]',
+    'Benchmark 1B polarized Kasner-trapped threshold (f_K >= 0.5) vs Phase 3 (|diff| <= 0.03)':
+        'Benchmark 1B: ขอบ Kasner-trapped (f_K ≥ 0.5) เทียบ Phase 3 (|Δ| ≤ 0.03)',
+    'Benchmark 1C vacuum unpolarized spike (v* > 1 kept, v -> 2 - v elsewhere)':
+        'Benchmark 1C: vacuum unpolarized spike (v* > 1 คงอยู่, ที่อื่น v → 2 − v)',
+    '4-resolution convergence of max_t ||H||_2, ||M||_2 (order >= 3 above the round-off / time-step floor)':
+        'การลู่เข้า 4 ความละเอียดของ max_τ ‖H‖₂, ‖M‖₂ (อันดับ ≥ 3 เหนือ floor ของ round-off / time step)',
+    'Initial data constraint-consistent (< 1e-11)': 'ข้อมูลเริ่มต้นสอดคล้อง constraint (< 10⁻¹¹)',
+    'Free-evolution constraints monitored (no projection), max |H|_inf, |M|_inf':
+        'ติดตาม constraint ระหว่าง free evolution (ไม่มี projection): max ‖H‖_∞, ‖M‖_∞',
+    'Unpolarized GS basin not reduced vs polarized (tolerance 0.01)': 'basin GS ของ unpolarized ไม่หดเมื่อเทียบ polarized (ค่าคลาดเคลื่อน 0.01)',
+    'No spec-literal spike-punctured unpolarized run (apex Omega_sigma >= 0.3 or curvature not suppressed)':
+        'ไม่มี SPIKE-PUNCTURED ตามนิยาม spec ใน unpolarized (apex Ω_σ ≥ 0.3 หรือความโค้งไม่ถูกกด)',
+    'DBI comparison (c = 5)': 'เปรียบเทียบ DBI กับ canonical (c = 5)',
+    'FP-1 & FP-2: every pixel of the GS / near-critical profiles crosses the bounce':
+        'FP-1 & FP-2: ทุก pixel ของโปรไฟล์ GS / near-critical ข้าม bounce',
+    'Worst spike pixel: no local fold / cusp / superluminality (all mapped cases)':
+        'worst spike pixel: ไม่มี local fold / cusp / superluminality (ทุกเคสที่ map)',
+    'CMB |beta| < 4.5e-9 for the GS / near-critical profiles': 'CMB |β| < 4.5×10⁻⁹ สำหรับโปรไฟล์ GS / near-critical',
+    'Spike apex vs background e-folds |delta(Delta ln a)| < 1e-5 (GS / near-critical profiles)':
+        'e-fold ข้าม bounce: apex เทียบพื้นหลัง |δ(Δ ln a)| < 10⁻⁵ (GS / near-critical)',
+    '3+1D honesty: 1+1D + ultralocal Bianchi IX do not capture 3D twists or colliding spikes':
+        'ความซื่อสัตย์ต่อขอบเขต 3+1D: 1+1D + ultralocal Bianchi IX ไม่ครอบคลุม 3D twist และ spike ที่ชนกัน',
+    'Local bounce failure not over a wider amplitude range than polarized (onset of fold / cusp / superluminality)':
+        'local bounce failure (fold / cusp / superluminality) ไม่เกิดในช่วงแอมพลิจูดที่กว้างกว่า polarized',
+}
+
+
 def T_score():
     rows = []
     for i, s in enumerate(get('p5.scorecard', []) or []):
@@ -109,7 +142,7 @@ def T_score():
                            ', '.join('%s %s' % (a, b) for a, b in x.items()))) for k, x in v.items())
         else:
             vs = f(v, '%.3e')
-        rows.append([i + 1, s['criterion'], ok_mark(s['ok']), vs, s.get('note', '')])
+        rows.append([i + 1, CRIT_TH.get(s['criterion'], s['criterion']), ok_mark(s['ok']), vs, s.get('note', '')])
     return table(['#', 'เกณฑ์', 'ผล', 'ค่า (จาก JSON)', 'หมายเหตุ'], rows)
 
 
@@ -296,9 +329,13 @@ def T_counts():
     out += '\n\nrun ที่เป็น SPIKE-PUNCTURED: %d (ในนั้น apex ค้าง Kasner Ω_σ(θ*) ≥ 0.3: %d, เฉพาะ unpolarized: %d)' % (
         len(sp), len(get('p2.sp_strong_runs', []) or []), len(get('p2.sp_strong_runs_unpol', []) or []))
     if sp:
-        out += '\n\n' + table(['run', 'Ω_σ^max(end)', 'f_s', 'θ ของจุดสูงสุด'],
-                              [[s.get('name'), f(s.get('max_end'), '%.2e'), f(s.get('f_s'), '%.3f'), f(s.get('th_max_end'), '%.3f')]
-                               for s in sp[:30]])
+        allr = {s_['name']: s_ for k_ in ('p2.u1.runs', 'p2.u2.runs', 'p2.u3.runs', 'p2.dbi.runs') for s_ in (get(k_, []) or [])}
+        rows = []
+        for nm in sp[:40]:
+            s_ = allr.get(nm, {}) if isinstance(nm, str) else nm
+            rows.append([s_.get('name', nm), f(s_.get('max_end'), '%.2e'), f(s_.get('f_s'), '%.4f'), f(s_.get('th_max_end'), '%.3f'),
+                         'ใช่' if s_.get('sp_kasner') else 'ไม่', 'ใช่' if s_.get('sp_curv') else 'ไม่'])
+        out += '\n\n' + table(['run (SP)', 'Ω_σ^max(end)', 'f_s', 'θ ของจุดสูงสุด', 'apex ≥ 0.3', 'ความโค้งไม่ถูกกด'], rows)
     return out
 
 
@@ -416,6 +453,15 @@ def T_pixmap():
                   'ผ่าน/ทั้งหมด', 'pixel แย่สุด', 'min D̂_c', 'min φ̇_c', 'max c_s²', 'max β', 'max |δ(Δ ln a)|'], rows)
 
 
+def T_ddlna():
+    dd = get('p5.ddlna', {}) or {}
+    rows = [[k, v.get('n'), f(v.get('apex_minus_median'), '%+.3e'), f(v.get('spread_max'), '%.3e'), f(v.get('median_vs_fiducial'), '%+.3e'),
+             f(v.get('max_abs_vs_fiducial'), '%.3e'), ok_mark(abs(v.get('apex_minus_median') or 0) < 1e-5 and v.get('spread_max', 1) < 1e-5)]
+            for k, v in dd.items()]
+    return table(['เคส.โมเดล.Ω_grad →', '# pixel', 'apex − median', 'max |pixel − median|', 'median − fiducial', 'max |pixel − fiducial|',
+                  'ผ่าน 10⁻⁵ (apex และ spread)'], rows)
+
+
 def T_fine():
     fi = get('p4.fine', {}) or {}
     rows = []
@@ -440,6 +486,22 @@ def T_crit():
                      d.get('status'), f((d.get('verify') or {}).get('max_end'), '%.3e'), vs or 'n/a'])
     return table(['family.โมเดล', 'เป้าหมาย Ω_σ^max(τ = 20) ≤ (CMB)', 'Ω_σ^{crit,bounce} [bracket]', 'สถานะ',
                   'Ω_σ^max(end) ที่ lo', 'ตรวจซ้ำ: pixel ผ่าน/ทั้งหมด และ β สูงสุด'], rows)
+
+
+def T_onset():
+    on = get('p4.onset', {}) or {}
+    rows = []
+    for fn, d in on.items():
+        first_fail = next((e for e in d.get('evals', []) if not e.get('ok')), None)
+        ff = '; '.join('%s/%s: %s' % (x.get('model', '-'), x.get('gmode', '-'), x.get('cls')) for x in (first_fail or {}).get('fails', [])[:4])
+        rows.append([fn, '%s ∈ [%s, %s]' % (d.get('key'), f((d.get('range') or [None, None])[0], '%.4f'), f((d.get('range') or [None, None])[1], '%.4f')),
+                     d.get('status'), f(d.get('onset'), '%.4f'), '[%s, %s]' % (f(d.get('lo'), '%.4f'), f(d.get('hi'), '%.4f')),
+                     len(d.get('evals', [])), ff or '—'])
+    out = table(['family (c = 5)', 'ช่วงที่ค้น', 'สถานะ', 'แอมพลิจูดเริ่มล้ม (onset)', 'bracket [ผ่าน, ล้ม]', '# PDE run', 'pixel ที่ล้มครั้งแรก (โมเดล/Ω_grad: ผล)'],
+                rows)
+    fl = get('p5.flags', {}) or {}
+    out += '\n\nที่มาของ flag fold/cusp: %s → **%s**' % (f(fl.get('fold_source')), 'กว้างกว่า polarized' if fl.get('fold_or_cusp') else 'ไม่กว้างกว่า polarized')
+    return out
 
 
 def T_bix():
@@ -495,7 +557,7 @@ def T_h2h():
          f(att[4], '%.4f'), f(att[5], '%.4f'), 'apex %s / generic %s (median U2)' % (f(sl.get('apex_med'), '%.3f'), f(sl.get('generic_med'), '%.3f')),
          'n/a', 'n/a'],
         ['Ω_σ^{crit,bounce} (FP-1 / FP-2)', 'n/a', crit('POL_c5_f0') + ' (POL c = 5)', 'n/a', crit('U1_c5_f1'), crit('U2_c5_v1.5'),
-         crit('U2_c5_v1.5_dbi'), 'n/a'],
+         crit('U2_c5_v1.5_DBI'), 'n/a'],
     ]
     return table(['ปริมาณ', 'Phase 3 polarized (Q = 0, c = 4)', 'M14 polarized (Q = 0, c = 4)', 'Unpolarized U1 (c = 4)',
                   'Unpolarized U1 canonical (c = 5)', 'Unpolarized U2 spike (c = 5)', 'Unpolarized DBI (FP-1 kinetic, c = 5)',
@@ -540,7 +602,7 @@ def T_scope():
 
 TABLES = dict(score=T_score, proofs=T_proofs, b1A=T_1A, b1B=T_1B, b1C=T_1C, u1=T_U1, u2=T_U2, u3=T_U3, dbi_rows=T_DBI_rows,
               thr=T_thr, cmp=T_cmp, counts=T_counts, conv=T_conv, dbi_cmp=T_dbi_cmp, port=T_port, entry=T_entry, cmb=T_cmb,
-              pixmap=T_pixmap, fine=T_fine, crit=T_crit, bix=T_bix, h2h=T_h2h, cons=T_cons, scope=T_scope)
+              pixmap=T_pixmap, ddlna=T_ddlna, fine=T_fine, crit=T_crit, onset=T_onset, bix=T_bix, h2h=T_h2h, cons=T_cons, scope=T_scope)
 TITLES = dict(score='Scorecard', proofs='SymPy residual-0 และ mpmath 40 หลัก', b1A='Benchmark 1A: homogeneous limit (PDE vs DOP853)',
               b1B='Benchmark 1B: polarized Q = 0, c = 4 เทียบ Phase 3', b1C='Benchmark 1C: vacuum unpolarized spike',
               u1='Phase diagram U1 (รวม polarized f_Q = 0)', u2='Phase diagram U2 (spike ที่ก่อตัวแล้ว)',
@@ -548,8 +610,8 @@ TITLES = dict(score='Scorecard', proofs='SymPy residual-0 และ mpmath 40 �
               thr='ขอบเขตระหว่าง regime (bisection)', cmp='polarized vs unpolarized: ขอบเขตเทียบกัน', counts='จำนวน run ตาม class',
               conv='การลู่เข้า 4 ความละเอียด + Δτ/2', dbi_cmp='DBI vs canonical (ข้อมูลเริ่มต้นเดียวกัน)',
               port='FP-1/FP-2 port validation (เทียบ M13)', entry='bounce-entry probes (homogeneous)', cmb='β ↔ shear ขาเข้า และขอบ CMB',
-              pixmap='แผนที่ pixel → bounce (Ω_σ(θ), Ω_grad(θ), δΦ(θ))', fine='worst pixel บนกริดละเอียด + 50 หลัก',
-              crit='Ω_σ^{crit,bounce} (แอมพลิจูดเริ่มต้นสูงสุดที่รอด bounce + CMB)', bix='3+1D ultralocal Bianchi IX + ekpyrosis c = 5',
+              pixmap='แผนที่ pixel → bounce (Ω_σ(θ), Ω_grad(θ), δΦ(θ))', ddlna='δ(Δ ln a(θ)) ข้าม bounce: apex เทียบพื้นหลัง', fine='worst pixel บนกริดละเอียด + 50 หลัก',
+              crit='Ω_σ^{crit,bounce} (แอมพลิจูดเริ่มต้นสูงสุดที่รอด bounce + CMB)', onset='จุดเริ่มเกิด local bounce failure (polarized vs unpolarized)', bix='3+1D ultralocal Bianchi IX + ekpyrosis c = 5',
               h2h='ตารางเปรียบเทียบหัวชนหัว', cons='constraint และ ultralocal', scope='ขอบเขตของ claim OH-8')
 
 
@@ -568,7 +630,9 @@ def texts():
     if fl.get('sp_strong_unpol'):
         why.append('มี run unpolarized ที่เป็น SPIKE-PUNCTURED โดย apex ค้าง Kasner (Ω_σ(θ*) ≥ 0.3) %s run' % fl.get('sp_strong_unpol'))
     if fl.get('fold_or_cusp'):
-        why.append('pixel แย่สุดเกิด fold / cusp / superluminality ใน FP-1 หรือ FP-2')
+        why.append('local bounce failure (fold / cusp / superluminality / integration failure) เริ่มที่แอมพลิจูดเริ่มต้นต่ำกว่า polarized: '
+                   'polarized %s vs unpolarized %s' % (f(fl.get('onset_pol'), '%.4f'), '; '.join('%s %s' % (k, f(v, '%.4f'))
+                                                                                            for k, v in (fl.get('onset_unpol') or {}).items())))
     X['verdict'] = '**%s**' % v + ((' — เหตุผล: ' + '; '.join(why) + '.') if why else
                                     ' — ไม่พบ basin ที่หดเกินค่าคลาดเคลื่อน, ไม่พบ SP ที่ apex ค้าง Kasner และไม่พบ fold/cusp ที่ pixel แย่สุด.')
     if v.startswith('UNPOLARIZED'):
@@ -610,14 +674,17 @@ def texts():
         parts.append('%s (max Ω_σ = %s): %d/%d pixel-model ผ่าน, β สูงสุด %s' % (case, f(d.get('Sig2_max'), '%.2e'), ps, tot, f(bm, '%.2e')))
     cb = get('p4.crit_bounce', {}) or {}
     cbs = '; '.join('%s = %s' % (k, f(d.get('thr'), '%.4f')) for k, d in cb.items())
-    dd = []
-    for case, d in pm.items():
-        for k, s in (d.get('summary') or {}).items():
-            if s.get('ddlna_max') is not None:
-                dd.append(abs(s['ddlna_max']))
-    X['q4'] = ('%s. ขอบ CMB: Ω_σ,entry วิกฤต FP-1 = %s, FP-2 = %s. Ω_σ^{crit,bounce}: %s. max |δ(Δ ln a(θ))| = %s เทียบ ~10⁻⁵' % (
-        '; '.join(parts), f(get('p4.cmb/fp1/Om_s_crit'), '%.3e'), f(get('p4.cmb/fp2/Om_s_crit'), '%.3e'), cbs or 'n/a',
-        f(max(dd) if dd else None, '%.2e')))
+    ddl = get('p5.ddlna', {}) or {}
+    dds = '; '.join('%s: apex − พื้นหลัง %s, spread %s' % (case, f(max((abs(v.get('apex_minus_median') or 0) for k, v in ddl.items()
+                                                                       if k.startswith(case + '.')), default=None), '%.2e'),
+                                                       f(max((v.get('spread_max') or 0 for k, v in ddl.items() if k.startswith(case + '.')),
+                                                             default=None), '%.2e')) for case in pm)
+    on = get('p4.onset', {}) or {}
+    ons = '; '.join('%s: %s' % (k, ('onset %s' % f(d.get('onset'), '%.4f')) if d.get('onset') is not None else d.get('status')) for k, d in on.items())
+    X['q4'] = ('%s. ขอบ CMB (β proxy): Ω_σ,entry วิกฤต FP-1 = %s, FP-2 = %s. Ω_σ^{crit,bounce} (initial amplitude สูงสุดที่รอดทั้ง bounce และ CMB): %s. '
+               'แอมพลิจูดที่เริ่มเกิด local bounce failure: %s. |δ(Δ ln a(θ))| เทียบ ~10⁻⁵: %s' % (
+                   '; '.join(parts), f(get('p4.cmb/fp1/Om_s_crit'), '%.3e'), f(get('p4.cmb/fp2/Om_s_crit'), '%.3e'), cbs or 'n/a',
+                   ons or 'n/a', dds or 'n/a'))
     X['conditions'] = ('(i) β ของ CMB ใช้ proxy β := Σ(t_B + 20) ของ pixel (สมมติฐานเงื่อนไข: ไม่ได้ transfer ถึง last scattering); '
                        '(ii) ผลจำแนกที่หน้าต่าง Δτ = %s; (iii) ตระกูลข้อมูลเริ่มต้น U1/U2/U3 ที่สร้างให้สอดคล้อง constraint '
                        '(Ω_grad,0 = %s, potential แบบ shape rule); (iv) 1+1D T²-symmetric เท่านั้น' % (
