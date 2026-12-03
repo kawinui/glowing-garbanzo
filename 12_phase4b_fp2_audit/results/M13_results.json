@@ -2,6 +2,7 @@
  "meta.wall_s.2": 591.7029469013214,
  "meta.wall_s.3": 686.9327812194824,
  "meta.wall_s.4": 3370.4723246097565,
+ "meta.wall_s.5": 80.06675219535828,
  "p1.cov_adm.max_rel": 3.104553518909282e-52,
  "p1.cov_adm.points": [
   0.0,
@@ -8785,6 +8786,18 @@
  "p3.sc.fp2b.g1.slope3_UV": 3.99999999758662,
  "p3.sc.fp2b.g1.slope4_UV": 7.999998225136039,
  "p3.sc.fp2b.g1.wall": 33.66042613983154,
+ "p3.uv.fp2": {
+  "Kuv_min": 1.036157448077868,
+  "Kuv_tB": 1.6098994540369749,
+  "cUV2": 1.0,
+  "identity": 7.105427357601002e-15
+ },
+ "p3.uv.fp2b": {
+  "Kuv_min": 1.0251876402678983,
+  "Kuv_tB": 1.7391049638325449,
+  "cUV2": 1.0,
+  "identity": 3.9968028886505635e-15
+ },
  "p3.ward.fp1": 1.8661759561232244e-13,
  "p3.ward.fp2": 5.8800693720047395e-15,
  "p3.ward_shell.fp1": 5.273773832138542e-15,
@@ -9495,5 +9508,1610 @@
   0.11324153022919403
  ],
  "p4.transfer.fp2.coef": 1814.0871845917507,
- "p4.transfer.fp2.slope": 1.9885210824067125
+ "p4.transfer.fp2.slope": 1.9885210824067125,
+ "p5.EB_ratio_fp2_fp1": 1.2454259246142492,
+ "p5.EB_ratio_fp2b_fp1": 1.3993422392536978,
+ "p5.EB_tBonly_ratio_fp2_fp1": 0.22436395441615023,
+ "p5.EBmax_M13.fp1": 1416527295962680.8,
+ "p5.EBmax_M13.fp2": 1764179817315644.0,
+ "p5.EBmax_M13.fp2b": 1982206478296403.2,
+ "p5.EBmax_tBonly.fp1": 2.943237542397457e+16,
+ "p5.EBmax_tBonly.fp2": 6603564137983650.0,
+ "p5.EBmax_tBonly.fp2b": 7276302955967615.0,
+ "p5.EBmax_transferred.fp1": 6273457037563274.0,
+ "p5.EBmax_transferred.fp2": 7536110183041143.0,
+ "p5.EBmax_transferred.fp2b": 8456167091572012.0,
+ "p5.I3_ratio": 0.030914404476741236,
+ "p5.I3_vs_M12": 7.944671798076897e-05,
+ "p5.L3tB_ratio_fp2_fp1": 0.4110885213023829,
+ "p5.Lambda_ratio_fp1_fp2": 0.8989147367410341,
+ "p5.Q1": true,
+ "p5.Q2_R42": 0.06928452976130606,
+ "p5.Q2_crushed": false,
+ "p5.Q3_fp2b_beats_fp1": true,
+ "p5.Q3_fp2b_beats_fp2": true,
+ "p5.X3_radiative": 1.1109271323298456e-09,
+ "p5.audit": {
+  "bad_imports": [],
+  "clean": true,
+  "hits": [],
+  "imports": [
+   "argparse",
+   "ast",
+   "gmpy2",
+   "gmpy2.mpfr",
+   "itertools",
+   "json",
+   "math",
+   "mpmath",
+   "multiprocessing",
+   "numpy",
+   "os",
+   "pickle",
+   "re",
+   "scipy.integrate.solve_ivp",
+   "scipy.interpolate.CubicSpline",
+   "scipy.optimize.brentq",
+   "sympy",
+   "sys",
+   "time"
+  ],
+  "n_nodes": 57344
+ },
+ "p5.conditions": [
+  "heavy-mediator completion required (eps_X = 8.69 >= 1: no DBI-like/X-expansion reading)",
+  "cold bounce + delayed reheating (T_b/Lambda_min(1e15) = 65.4)",
+  "the E_B-window comparison with FP-1 depends on the window: x1.245 with the M12 window (min over |t| <= 2) but x0.2244 with a t_B-only criterion (Lambda3(t_B) ratio 0.4111)",
+  "outer cyclic embedding, n_s module, GW/N_eff amplitudes transferred from the M12 registry",
+  "Regime B (dN_cyc > 0) of the outer cyclic embedding is required: 2 inherited Regime A (dN = 0) rows are FALSIFIED (model-independent, identical for FP-1)",
+  "f_NL^equil engines disagree on FP-1 (M13 i-epsilon 3.19 vs M12 -1.467); the Planck verdict does not depend on it (|z| = 0.504, 0.621, 0.522 for FP-2 M13, FP-1 M13, FP-1 M12)",
+  "FP-2 is more fine-tuned than FP-1 along 1D directions: mu0 0.124, h0 0.169 (FP-1 thinnest: V0 0.312); relative pass-window widths"
+ ],
+ "p5.convergence": [
+  {
+   "item": "50-digit covariant FD rel. error S2: 192 vs 384 GL nodes",
+   "note": "Richardson (h, h/2); both << 1e-12",
+   "rel": 0.0,
+   "value_a": 5.534747349714194e-23,
+   "value_b": 5.534747349714194e-23
+  },
+  {
+   "item": "S2: single h vs Richardson (384 nodes)",
+   "note": "",
+   "rel": 0.999999649003366,
+   "value_a": 1.5768662188568428e-16,
+   "value_b": 5.534747349714194e-23
+  },
+  {
+   "item": "50-digit covariant FD rel. error S3: 192 vs 384 GL nodes",
+   "note": "Richardson (h, h/2); both << 1e-12",
+   "rel": 0.0,
+   "value_a": 9.001389186543088e-17,
+   "value_b": 9.001389186543088e-17
+  },
+  {
+   "item": "S3: single h vs Richardson (384 nodes)",
+   "note": "",
+   "rel": 0.9999980063731608,
+   "value_a": 4.515082265982462e-11,
+   "value_b": 9.001389186543088e-17
+  },
+  {
+   "item": "50-digit covariant FD rel. error S4: 192 vs 384 GL nodes",
+   "note": "Richardson (h, h/2); both << 1e-12",
+   "rel": 0.0,
+   "value_a": 1.0750124912440494e-16,
+   "value_b": 1.0750124912440494e-16
+  },
+  {
+   "item": "S4: single h vs Richardson (384 nodes)",
+   "note": "",
+   "rel": 0.9999986031751907,
+   "value_a": 7.696115390249157e-11,
+   "value_b": 1.0750124912440494e-16
+  },
+  {
+   "item": "covariant <-> ADM pointwise identity (40 digits)",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 3.104553518909282e-52,
+   "value_b": 0.0
+  },
+  {
+   "item": "jets vs SymPy series (35 digits)",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 5.724883308480056e-36,
+   "value_b": 0.0
+  },
+  {
+   "item": "background DOP853 vs Radau: max |dH|",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 5.42559636107498e-09,
+   "value_b": 0.0
+  },
+  {
+   "item": "minisuperspace EL residual (40 digits, 52 checks)",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 3.251335630482438e-45,
+   "value_b": 0.0
+  },
+  {
+   "item": "min G_S: 8001x121 vs 16001x241",
+   "note": "",
+   "rel": 0.0,
+   "value_a": 2.1915328814290365,
+   "value_b": 2.1915328814290365
+  },
+  {
+   "item": "min F_S: 8001x121 vs 16001x241",
+   "note": "",
+   "rel": 0.0,
+   "value_a": 0.11771864863953642,
+   "value_b": 0.11771864863953642
+  },
+  {
+   "item": "max c_s^2: 8001x121 vs 16001x241",
+   "note": "",
+   "rel": 3.6652479901877556e-08,
+   "value_a": 0.9798842516465336,
+   "value_b": 0.9798842875617227
+  },
+  {
+   "item": "50-digit min 1 - c_s^2: top-20 vs top-400",
+   "note": "",
+   "rel": 0.0,
+   "value_a": 0.020115718508997404,
+   "value_b": 0.020115718508997404
+  },
+  {
+   "item": "basin pass: 801x41 vs 16001x241",
+   "note": "",
+   "rel": 0.0,
+   "value_a": 60,
+   "value_b": 60
+  },
+  {
+   "item": "fp2 principal parts: 96 vs 48 nodes (absolute)",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 3.885484738594378e-60,
+   "value_b": 2.6608348195480673e-33
+  },
+  {
+   "item": "fp2 E_B,max^(3): 1x vs 2x strong-coupling grid",
+   "note": "",
+   "rel": 0.0002789686396869686,
+   "value_a": 1764179817315644.0,
+   "value_b": 1763687666471844.2
+  },
+  {
+   "item": "fp2 E_B,max^(4): 1x vs 2x strong-coupling grid",
+   "note": "",
+   "rel": 0.00033997443923536135,
+   "value_a": 3276004374287548.0,
+   "value_b": 3274890616537467.0
+  },
+  {
+   "item": "fp2 tensor I3: 60 vs 120 k",
+   "note": "",
+   "rel": 5.629083850024524e-06,
+   "value_a": 0.008881724425199973,
+   "value_b": 0.008881774421452928
+  },
+  {
+   "item": "fp2 plug-in: clock vs 2x2-Newton integrator, max |dH|",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 9.61332013993399e-10,
+   "value_b": 0.0
+  },
+  {
+   "item": "fp1 principal parts: 96 vs 48 nodes (absolute)",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 4.531044450467717e-46,
+   "value_b": 3.982594661499735e-21
+  },
+  {
+   "item": "fp1 E_B,max^(3): 1x vs 2x strong-coupling grid",
+   "note": "",
+   "rel": 1.3028660390369918e-05,
+   "value_a": 1416527295962680.8,
+   "value_b": 1416545751656206.5
+  },
+  {
+   "item": "fp1 E_B,max^(4): 1x vs 2x strong-coupling grid",
+   "note": "",
+   "rel": 0.00011682413648763149,
+   "value_a": 2727119455234494.5,
+   "value_b": 2727438085833695.5
+  },
+  {
+   "item": "fp1 tensor I3: 60 vs 120 k",
+   "note": "",
+   "rel": 2.526382305058679e-06,
+   "value_a": 0.2873014095865074,
+   "value_b": 0.28730213542153854
+  },
+  {
+   "item": "fp1 plug-in: clock vs 2x2-Newton integrator, max |dH|",
+   "note": "",
+   "rel": 1.0,
+   "value_a": 1.7894722634248517e-08,
+   "value_b": 0.0
+  },
+  {
+   "item": "f_NL^equil FP-2 kappa = 1, t_e = 20: DOP853 vs Radau",
+   "note": "",
+   "rel": 8.288060459815497e-09,
+   "value_a": -171.36442232323267,
+   "value_b": -171.36442090295398
+  },
+  {
+   "item": "f_NL^equil FP-2 kappa = 1, t_e = 20: 1x vs 2x source grid",
+   "note": "",
+   "rel": 2.8138666741379475e-08,
+   "value_a": -171.36442232323267,
+   "value_b": -171.3644175012663
+  },
+  {
+   "item": "f_NL^equil FP-2 kappa = 1, t_e = 20: 40 vs 60 damping e-folds",
+   "note": "",
+   "rel": 3.4417790461624227e-07,
+   "value_a": -171.36442232323267,
+   "value_b": -171.36448130310077
+  },
+  {
+   "item": "f_NL^equil FP-2 kappa = 0.003, t_e = 20: 40 vs 60 damping e-folds",
+   "note": "",
+   "rel": 7.3601738983178595e-06,
+   "value_a": 8.357500308652265,
+   "value_b": 8.357561821760639
+  },
+  {
+   "item": "fp2.equil.k1, t_e = 20: eps = 0.1 vs eps -> 0",
+   "note": "eps-extrapolation uncertainty 2.1e-01",
+   "rel": 0.003964852697864822,
+   "value_a": -171.36442232323267,
+   "value_b": -172.04656159713946
+  },
+  {
+   "item": "fp2.equil.k0.003, t_e = 20: eps = 0.1 vs eps -> 0",
+   "note": "eps-extrapolation uncertainty 4.0e-01",
+   "rel": 0.7803535879467223,
+   "value_a": 8.357500308652265,
+   "value_b": 1.8356949565296308
+  },
+  {
+   "item": "fp1.equil.k1, t_e = 20: eps = 0.1 vs eps -> 0",
+   "note": "eps-extrapolation uncertainty 5.3e-01",
+   "rel": 0.01861257020944058,
+   "value_a": -467.5329246926964,
+   "value_b": -458.8309353066285
+  },
+  {
+   "item": "fp1.equil.k0.003, t_e = 20: eps = 0.1 vs eps -> 0",
+   "note": "eps-extrapolation uncertainty 5.3e-02",
+   "rel": 0.5385220958819393,
+   "value_a": 20.663836894104627,
+   "value_b": 9.53590414092886
+  }
+ ],
+ "p5.criteria": {
+  "EB_window_1e15": true,
+  "EB_window_not_narrower_than_FP1": true,
+  "S3_S4_regular_96": true,
+  "UV_luminal_ghost_free": true,
+  "Ward": true,
+  "basin": true,
+  "covariant_FD_50digit": true,
+  "fNL_planck": true,
+  "ghost_gradient_subluminal_50digit": true,
+  "heavy_mediator_MHeff2": true,
+  "heavy_mediator_R42": true,
+  "heavy_mediator_X3_radiative": true,
+  "heavy_mediator_chiH": true,
+  "matter_regular": true,
+  "no_clock_fold": true,
+  "no_constraint_pole": true,
+  "no_cusp": true,
+  "no_tachyon_at_bounce": true,
+  "plugin_20_cycles": true,
+  "scale_ordering_1e15": true,
+  "technically_natural": true,
+  "zero_reconstruction": true
+ },
+ "p5.criteria_failed": [],
+ "p5.criteria_list": [
+  [
+   "zero_reconstruction",
+   true
+  ],
+  [
+   "ghost_gradient_subluminal_50digit",
+   true
+  ],
+  [
+   "no_constraint_pole",
+   true
+  ],
+  [
+   "no_clock_fold",
+   true
+  ],
+  [
+   "no_cusp",
+   true
+  ],
+  [
+   "no_tachyon_at_bounce",
+   true
+  ],
+  [
+   "S3_S4_regular_96",
+   true
+  ],
+  [
+   "covariant_FD_50digit",
+   true
+  ],
+  [
+   "Ward",
+   true
+  ],
+  [
+   "EB_window_1e15",
+   true
+  ],
+  [
+   "EB_window_not_narrower_than_FP1",
+   true
+  ],
+  [
+   "scale_ordering_1e15",
+   true
+  ],
+  [
+   "heavy_mediator_R42",
+   true
+  ],
+  [
+   "heavy_mediator_MHeff2",
+   true
+  ],
+  [
+   "heavy_mediator_X3_radiative",
+   true
+  ],
+  [
+   "heavy_mediator_chiH",
+   true
+  ],
+  [
+   "UV_luminal_ghost_free",
+   true
+  ],
+  [
+   "technically_natural",
+   true
+  ],
+  [
+   "matter_regular",
+   true
+  ],
+  [
+   "fNL_planck",
+   true
+  ],
+  [
+   "plugin_20_cycles",
+   true
+  ],
+  [
+   "basin",
+   true
+  ]
+ ],
+ "p5.criteria_n": 22,
+ "p5.criteria_pass": 22,
+ "p5.edges_fine": {
+  "fp1.V0": {
+   "bracket_res": 0.0004954251100834917,
+   "class_hi": "window |t - t_B| <= 20 not reached",
+   "class_lo": "superluminal",
+   "coarse_n": 15,
+   "coarse_pass": 2,
+   "fail_factor": [
+    0.8420828851863444,
+    1.154572634346094
+   ],
+   "fiducial": 1.0,
+   "fiducial_pass": true,
+   "n_eval": 51,
+   "rel_width": 0.3116323664862144,
+   "window": [
+    0.8424448427497961,
+    1.1540772092360105
+   ],
+   "window_factor": [
+    0.8424448427497961,
+    1.1540772092360105
+   ]
+  },
+  "fp2.h0": {
+   "bracket_res": 0.0004954251100834917,
+   "class_hi": "fold (D_c -> 0)",
+   "class_lo": "ghost/gradient+negative cs2",
+   "coarse_n": 15,
+   "coarse_pass": 1,
+   "fail_factor": [
+    0.9390209958793875,
+    1.108498099108316
+   ],
+   "fiducial": 0.3184913418441052,
+   "fiducial_pass": true,
+   "n_eval": 51,
+   "rel_width": 0.16855821281245187,
+   "window": [
+    0.2992049270310717,
+    0.35288925840855373
+   ],
+   "window_factor": [
+    0.9394444611857806,
+    1.1080026739982325
+   ]
+  },
+  "fp2.mu0": {
+   "bracket_res": 0.0004954251100834917,
+   "class_hi": "ghost/gradient+negative cs2",
+   "class_lo": "fold (D_c -> 0)",
+   "coarse_n": 15,
+   "coarse_pass": 1,
+   "fail_factor": [
+    0.9144600081085852,
+    1.0391385836966072
+   ],
+   "fiducial": 1.5,
+   "fiducial_pass": true,
+   "n_eval": 51,
+   "rel_width": 0.12375968517154534,
+   "window": [
+    1.3723252101224674,
+    1.5579647378797854
+   ],
+   "window_factor": [
+    0.9148834734149783,
+    1.0386431585865237
+   ]
+  }
+ },
+ "p5.edges_fine.wall": 52.29204559326172,
+ "p5.fnl_eq.fp1_M12": -1.4667039621580245,
+ "p5.fnl_eq.fp1_M13": 3.190095779290416,
+ "p5.fnl_eq.fp2": -2.2995552974064113,
+ "p5.fnl_eq.fp2b": -0.07386378066595249,
+ "p5.fnl_legacy_switch.fp1_k1": {
+  "-100.0": -320363.712345239,
+  "-20.0": 2207.260103561734,
+  "-400.0": -18708242.48648621
+ },
+ "p5.fnl_pert.fp1": 1.0235816435251777e-08,
+ "p5.fnl_pert.fp2": 7.203992212138561e-09,
+ "p5.fnl_pert.fp2b": 8.337796436736892e-09,
+ "p5.fp2b.basin20": 20,
+ "p5.fp2b.basin_n": 20,
+ "p5.fp2b.cphi2_tB": 0.07291160607310877,
+ "p5.fp2b.min_Dhat": 0.7376421146121281,
+ "p5.fp2b.min_phidot": 0.07445058414980728,
+ "p5.fp2b.ok": true,
+ "p5.fp2b.s2.8001x121": {
+  "FS_min": 0.05539472588271199,
+  "GS_min": 2.0710583669147318,
+  "cs2_max": 0.9672438677543649,
+  "cs2_min": 0.02343272384595031,
+  "n_ghost": 0,
+  "n_grad": 0,
+  "n_super": 0,
+  "omc_50d": 0.03275614998983733
+ },
+ "p5.h2h": [
+  {
+   "FP1_M12": "closed form: mu0 sech^4, DBI(L4), -3mu0h0/5 sech^5 - V0 sech(c Phi) - kap/2 sech^6 (Phi - lam phi_c)^2",
+   "FP1_M13": "same",
+   "FP2": "P = -X/2 + c2 X^2 + sg sqrt(2 c2 kap) X U + (kap/2) U^2 + (3/5) mu0 h0 sech^5 + V0 sech(c Phi) = -X/2 + J~^2/2 + ..., U = sech^4 (Phi - lam phi_c)",
+   "FP2b": "FP-2 form, constants of Part 2 search",
+   "M11": "reconstructed: V_ek(Phi), mu2(phi_c), V_c(phi_c), Phibar(phi_c) from a chosen a(t) + profiles c_Phi^2(t), Kap(t)",
+   "item": "action",
+   "note": "registry text for FP-2: \"closed form: heavy-mediator image -X/2 + c2 X^2 + sg sqrt(2 c2 kap) X U - kap U^2/2\" (potential terms listed as -V)"
+  },
+  {
+   "FP1_M12": "7 (mu0, h0, V0, c, L4, kap, lam) + E_B",
+   "FP1_M13": "same",
+   "FP2": "8 (mu0, h0, V0, c, c2, kap, lam, sg) + E_B",
+   "FP2b": "same 8 (c2 = 11.22, kap = 4.511, lam = 0.7268, h0 = 0.325, V0 = 0.1892)",
+   "M11": "4 profile constants + 4 reconstructed functions",
+   "item": "constant parameters",
+   "note": ""
+  },
+  {
+   "FP1_M12": "YES (forward ODE from ekpyrotic initial data)",
+   "FP1_M13": "YES (M13 audit CLEAN)",
+   "FP2": "YES (M13 audit CLEAN)",
+   "FP2b": "YES",
+   "M11": "NO (inverse problem)",
+   "item": "zero-reconstruction",
+   "note": ""
+  },
+  {
+   "FP1_M12": 3.1549095043868456,
+   "FP1_M13": 3.154909489501078,
+   "FP2": 2.1915328814290365,
+   "FP2b": 2.0710583669147318,
+   "M11": 2.689488275464444,
+   "item": "min G_S (8001x121)",
+   "note": ""
+  },
+  {
+   "FP1_M12": 3.151633430076379,
+   "FP1_M13": 3.151633415619452,
+   "FP2": 0.11771864863953642,
+   "FP2b": 0.05539472588271199,
+   "M11": 0.6794333496353541,
+   "item": "min F_S (8001x121)",
+   "note": ""
+  },
+  {
+   "FP1_M12": "[n/a, 0.9996]",
+   "FP1_M13": "[0.2183, 0.99961284]",
+   "FP2": "[0.04612, 0.97988425]",
+   "FP2b": "[0.02343, 0.96724387]",
+   "M11": "[0.09706, 0.9999]",
+   "item": "c_s^2 range (8001x121)",
+   "note": ""
+  },
+  {
+   "FP1_M12": 0.0003872,
+   "FP1_M13": 0.0003871605480374623,
+   "FP2": 0.020115718508997404,
+   "FP2b": 0.03275614998983733,
+   "M11": null,
+   "item": "min 1 - c_s^2 (50 digits; FP-1 M13 column: double precision on 8001x121)",
+   "note": "M12 value parsed from the registry row text"
+  },
+  {
+   "FP1_M12": 8.588046923897652e-09,
+   "FP1_M13": 8.588046923897654e-09,
+   "FP2": 1.64115991592538e-08,
+   "FP2b": 1.6746468341303648e-08,
+   "M11": null,
+   "item": "min phi_c' (clock), whole forward run (M12 definition)",
+   "note": "attained at the initial point of the forward run"
+  },
+  {
+   "FP1_M12": null,
+   "FP1_M13": 0.04584258438299359,
+   "FP2": 0.07568412008066124,
+   "FP2b": 0.07445058414980728,
+   "M11": null,
+   "item": "min phi_c' (clock), |t - t_B| <= 20",
+   "note": ""
+  },
+  {
+   "FP1_M12": null,
+   "FP1_M13": null,
+   "FP2": 0.04439310518364437,
+   "FP2b": 0.07291160607310877,
+   "M11": null,
+   "item": "c_Phi^2(t_B)",
+   "note": ""
+  },
+  {
+   "FP1_M12": 30.56007536884431,
+   "FP1_M13": "30.56 (-172.1)",
+   "FP2": "0.3333 (-9.269)",
+   "FP2b": "1.022 (-4.751)",
+   "M11": null,
+   "item": "screened m_eff^2(t_B) (bare V_PhiPhi)",
+   "note": ""
+  },
+  {
+   "FP1_M12": "V0 1/15 coarse",
+   "FP1_M13": "V0: 0.3116",
+   "FP2": "mu0: 0.1238",
+   "FP2b": null,
+   "M11": null,
+   "item": "thinnest 1D pass window (refined; relative width of the parameter)",
+   "note": "fine-tuning measure, not a pass/fail criterion"
+  },
+  {
+   "FP1_M12": "pass (M12)",
+   "FP1_M13": null,
+   "FP2": "60/60",
+   "FP2b": "20/20",
+   "M11": null,
+   "item": "basin (pass / tried)",
+   "note": ""
+  },
+  {
+   "FP1_M12": null,
+   "FP1_M13": 1416527295962680.8,
+   "FP2": 1764179817315644.0,
+   "FP2b": 1982206478296403.2,
+   "M11": null,
+   "item": "E_B,max (M13 definition) [GeV]",
+   "note": ""
+  },
+  {
+   "FP1_M12": 6273457037563274.0,
+   "FP1_M13": 6273457037563274.0,
+   "FP2": 7536110183041143.0,
+   "FP2b": 8456167091572012.0,
+   "M11": 1.2378327589039458e+16,
+   "item": "E_B,max (M12 normalisation) [GeV]",
+   "note": "M13 values x (M12/M13 on FP-1)"
+  },
+  {
+   "FP1_M12": "25.07, 28.56",
+   "FP1_M13": "11.9, 17.76",
+   "FP2": "13.24, 19.61",
+   "FP2b": "14.03, 20.94",
+   "M11": null,
+   "item": "Lambda_min/H_B at 1e15 (cubic, quartic; M13 def.)",
+   "note": "M12 column in the M12 definition"
+  },
+  {
+   "FP1_M12": 14.002590702120774,
+   "FP1_M13": 14.141494338790446,
+   "FP2": 3.051229584209706,
+   "FP2b": 2.1239376428378622,
+   "M11": null,
+   "item": "M_H,min/H_B",
+   "note": ""
+  },
+  {
+   "FP1_M12": 3099800506906174.5,
+   "FP1_M13": 708891146643578.2,
+   "FP2": 2.1354083494016856e+16,
+   "FP2b": 5.483654593970626e+16,
+   "M11": null,
+   "item": "E_B where H_B < M_H <= Lambda_sc closes [GeV] (M13 def.)",
+   "note": "M12 column in the M12 definition"
+  },
+  {
+   "FP1_M12": 1.7905085825306537,
+   "FP1_M13": 0.8418153113378389,
+   "FP2": 4.340289895800381,
+   "FP2b": 6.607344061636395,
+   "M11": null,
+   "item": "Lambda_min/M_H,min at 1e15",
+   "note": ""
+  },
+  {
+   "FP1_M12": null,
+   "FP1_M13": 0.16604571158184417,
+   "FP2": 0.06928452976130606,
+   "FP2b": 0.10348355382128001,
+   "M11": null,
+   "item": "R_4/2 sup (heavy mediator)",
+   "note": ""
+  },
+  {
+   "FP1_M12": 1.3203822183902186e-11,
+   "FP1_M13": 6.803726217273848e-12,
+   "FP2": 1.2784569507376715e-10,
+   "FP2b": 1.0466406706767095e-10,
+   "M11": null,
+   "item": "one-loop max at 1e15",
+   "note": ""
+  },
+  {
+   "FP1_M12": -1.4667039621580245,
+   "FP1_M13": 3.190095779290416,
+   "FP2": -2.2995552974064113,
+   "FP2b": -0.07386378066595249,
+   "M11": -1.9754861268442208,
+   "item": "f_NL^equil (kappa = 0.003, t_e -> inf)",
+   "note": "M11/M12 engines vs M13 i-epsilon engine"
+  },
+  {
+   "FP1_M12": 0.28727931202305457,
+   "FP1_M13": 0.28730213542153854,
+   "FP2": 0.008881774421452928,
+   "FP2b": 0.007595885202584378,
+   "M11": null,
+   "item": "tensor I3",
+   "note": ""
+  },
+  {
+   "FP1_M12": "20/7",
+   "FP1_M13": "20/7",
+   "FP2": "20/7",
+   "FP2b": null,
+   "M11": null,
+   "item": "plug-in cycles / stress",
+   "note": ""
+  },
+  {
+   "FP1_M12": "62/69 PASS",
+   "FP1_M13": null,
+   "FP2": "66/73 PASS",
+   "FP2b": null,
+   "M11": "40/52 PASS",
+   "item": "M12 / M13 scorecard",
+   "note": ""
+  }
+ ],
+ "p5.kpeak_ratio": 0.27850268051409766,
+ "p5.min_pd_fullrun.fp1": {
+  "at_start": true,
+  "min": 8.588046923897654e-09,
+  "min_w20": 0.04584258438299359,
+  "t": -116439526.72103463,
+  "t_start": -116439526.72103463
+ },
+ "p5.min_pd_fullrun.fp2": {
+  "at_start": true,
+  "min": 1.64115991592538e-08,
+  "min_w20": 0.07568412008066124,
+  "t": -60932962.9290133,
+  "t_start": -60932962.9290133
+ },
+ "p5.min_pd_fullrun.fp2b": {
+  "at_start": true,
+  "min": 1.6746468341303648e-08,
+  "min_w20": 0.07445058414980728,
+  "t": -59714283.1088294,
+  "t_start": -59714283.1088294
+ },
+ "p5.n.fp2": 4,
+ "p5.norm.E3": 4.4378282966450495,
+ "p5.norm.E4": 2.30039686216233,
+ "p5.norm.L3": 2.106069394269061,
+ "p5.norm.L4": 1.6082951690424467,
+ "p5.ns_after.fp2.pact": 0.9742950333625532,
+ "p5.ns_after.fp2.planck": 0.9648950420804189,
+ "p5.part1_audit_name_hit": [
+  "part1_zero_reconstruction_audit",
+  "part1_zero_reconstruction_audit",
+  "part1_zero_reconstruction_audit",
+  "part1_zero_reconstruction_audit"
+ ],
+ "p5.pv.fp1": {
+  "L4": 1.0,
+  "V0": 1.0,
+  "c": 5.0,
+  "h0": 0.16666666666666666,
+  "kap": 200.0,
+  "lam": 0.3333333333333333,
+  "mu0": 1.5
+ },
+ "p5.pv.fp2": {
+  "V0": 0.22264431744924584,
+  "c": 5.0,
+  "c2": 16.10116356503025,
+  "h0": 0.3184913418441052,
+  "kap": 9.31002391091917,
+  "lam": 0.8381022894074874,
+  "mu0": 1.5,
+  "sg": 1.0
+ },
+ "p5.score": {
+  "CONDITIONAL": 5,
+  "FALSIFIED": 2,
+  "PASS": 66
+ },
+ "p5.score.max_abs_z": 1.4153846153874963,
+ "p5.score.total": 73,
+ "p5.scorecard": [
+  {
+   "category": "theory",
+   "fp1_M12": "3.155 (PASS)",
+   "note": "",
+   "observation": "> 0",
+   "prediction": 2.1915328814290365,
+   "quantity": "ghost-free: min G_S (8001x121, |t| <= 20, k/k_B in [1e-4, 1e2])",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "3.152 (PASS)",
+   "note": "",
+   "observation": "> 0",
+   "prediction": 0.11771864863953642,
+   "quantity": "gradient-stable: min F_S (8001x121)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "0.9996 (PASS)",
+   "note": "",
+   "observation": "< 1 (subluminal)",
+   "prediction": 0.9798842516465336,
+   "quantity": "max c_s^2 (8001x121; 50-digit min 1 - c_s^2 = 2.0116e-02)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "> 0",
+   "prediction": 0.046119450135468504,
+   "quantity": "min c_s^2 (8001x121)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "3.155 (PASS)",
+   "note": "",
+   "observation": "> 0",
+   "prediction": 2.1915328814290365,
+   "quantity": "ghost-free: min G_S (16001x241, |t| <= 20, k/k_B in [1e-4, 1e2])",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "3.152 (PASS)",
+   "note": "",
+   "observation": "> 0",
+   "prediction": 0.11771864863953642,
+   "quantity": "gradient-stable: min F_S (16001x241)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "0.9996 (PASS)",
+   "note": "",
+   "observation": "< 1 (subluminal)",
+   "prediction": 0.9798842875617227,
+   "quantity": "max c_s^2 (16001x241; 50-digit min 1 - c_s^2 = 2.0116e-02)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "> 0",
+   "prediction": 0.046119450135468504,
+   "quantity": "min c_s^2 (16001x241)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "9.137e-08 (PASS)",
+   "note": "",
+   "observation": "> 0 (no pole of the constraint)",
+   "prediction": 0.782675545122088,
+   "quantity": "constraint determinant min Dhat (|t| <= 20)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "8.588e-09 (PASS)",
+   "note": "minimum at the initial point t - t_B = -6.093e+07; FP-1 recomputed by M13: 8.588047e-09; |t - t_B| <= 20: FP-2 0.07568",
+   "observation": "> 0",
+   "prediction": 1.64115991592538e-08,
+   "quantity": "clock: min phi_c' over the whole forward run (cusp test; M12 definition)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "> 0",
+   "prediction": 7.726970022227335e-07,
+   "quantity": "clock fold: min D_c over the whole forward run",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "30.56 (PASS)",
+   "note": "",
+   "observation": "> 0",
+   "prediction": 0.3333163886862156,
+   "quantity": "screened Hessian m_eff^2 at t_B (bare V_PhiPhi = -9.269)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "9.368e-53 (PASS)",
+   "note": "",
+   "observation": "0 (no pole)",
+   "prediction": 3.885484738594378e-60,
+   "quantity": "S3/S4/constraint principal parts at t_B and both Hdot = 0 (50 digits, 96-node contour)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "1.695e-20 (PASS)",
+   "note": "",
+   "observation": "< 1e-12",
+   "prediction": 5.534747349714194e-23,
+   "quantity": "covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S2 (192 GL nodes)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "1.024e-16 (PASS)",
+   "note": "",
+   "observation": "< 1e-12",
+   "prediction": 9.001389186543088e-17,
+   "quantity": "covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S3 (192 GL nodes)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "4.119e-16 (PASS)",
+   "note": "",
+   "observation": "< 1e-12",
+   "prediction": 1.0750124912440494e-16,
+   "quantity": "covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S4 (192 GL nodes)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "1.695e-20 (PASS)",
+   "note": "",
+   "observation": "< 1e-12",
+   "prediction": 5.534747349714194e-23,
+   "quantity": "covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S2 (384 GL nodes)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "1.024e-16 (PASS)",
+   "note": "",
+   "observation": "< 1e-12",
+   "prediction": 9.001389186543088e-17,
+   "quantity": "covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S3 (384 GL nodes)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "4.119e-16 (PASS)",
+   "note": "",
+   "observation": "< 1e-12",
+   "prediction": 1.0750124912440494e-16,
+   "quantity": "covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S4 (384 GL nodes)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "< 1e-10",
+   "prediction": 5.8800693720047395e-15,
+   "quantity": "Ward identity W3_000(k -> 0) = 27 L0",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "strong coupling",
+   "fp1_M12": "1.4165e+15 (M13 def.)",
+   "note": "",
+   "observation": ">= 1e15 GeV",
+   "prediction": 1764179817315644.0,
+   "quantity": "E_B,max^(3) (min_{|t|<=2} Lambda^(3) >= 10 H_B), M13 definition",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "strong coupling",
+   "fp1_M12": "6.286e+15 (PASS)",
+   "note": "",
+   "observation": ">= 1e15 GeV",
+   "prediction": 7829127113653459.0,
+   "quantity": "E_B,max^(3), transferred to the M12 normalisation (x FP-1 ratio)",
+   "source": "M13 x ratio",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "strong coupling",
+   "fp1_M12": "2.7271e+15 (M13 def.)",
+   "note": "",
+   "observation": ">= 1e15 GeV",
+   "prediction": 3276004374287548.0,
+   "quantity": "E_B,max^(4) (min_{|t|<=2} Lambda^(4) >= 10 H_B), M13 definition",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "strong coupling",
+   "fp1_M12": "6.273e+15 (PASS)",
+   "note": "",
+   "observation": ">= 1e15 GeV",
+   "prediction": 7536110183041143.0,
+   "quantity": "E_B,max^(4), transferred to the M12 normalisation (x FP-1 ratio)",
+   "source": "M13 x ratio",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "strong coupling",
+   "fp1_M12": "109.3 (CONDITIONAL)",
+   "note": "cold bounce + delayed reheating T_rh <= Lambda_min",
+   "observation": "<= 1 (hot bounce)",
+   "prediction": 207.60666668175793,
+   "quantity": "T_b/Lambda_min at E_B = 1e+14 GeV (M13 definition)",
+   "source": "M13",
+   "status": "CONDITIONAL",
+   "z": null
+  },
+  {
+   "category": "strong coupling",
+   "fp1_M12": "34.56 (CONDITIONAL)",
+   "note": "cold bounce + delayed reheating T_rh <= Lambda_min",
+   "observation": "<= 1 (hot bounce)",
+   "prediction": 65.4194697698024,
+   "quantity": "T_b/Lambda_min at E_B = 1e+15 GeV (M13 definition)",
+   "source": "M13",
+   "status": "CONDITIONAL",
+   "z": null
+  },
+  {
+   "category": "1-loop",
+   "fp1_M12": "1.186e-19 (PASS)",
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 1.2585180262408012e-18,
+   "quantity": "max(dc2/c2, dP_phiX, dV/V, dK/K) at E_B = 1e+11 (power counting)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "1-loop",
+   "fp1_M12": "1.186e-17 (PASS)",
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 1.2585360504874914e-16,
+   "quantity": "max(dc2/c2, dP_phiX, dV/V, dK/K) at E_B = 1e+12 (power counting)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "1-loop",
+   "fp1_M12": "1.186e-15 (PASS)",
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 1.2587162852932113e-14,
+   "quantity": "max(dc2/c2, dP_phiX, dV/V, dK/K) at E_B = 1e+13 (power counting)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "1-loop",
+   "fp1_M12": "1.186e-13 (PASS)",
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 1.2605178671152328e-12,
+   "quantity": "max(dc2/c2, dP_phiX, dV/V, dK/K) at E_B = 1e+14 (power counting)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "1-loop",
+   "fp1_M12": "1.32e-11 (PASS)",
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 1.2784569507376715e-10,
+   "quantity": "max(dc2/c2, dP_phiX, dV/V, dK/K) at E_B = 1e+15 (power counting)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "scales",
+   "fp1_M12": "1 < 14.0 <= 2.51e+03 (PASS)",
+   "note": "",
+   "observation": "ordered",
+   "prediction": "1 < 3.05 <= 1.32e+03",
+   "quantity": "H_B < M_H <= Lambda_sc at E_B = 1e+11 (heavy-mediator UV completion)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "scales",
+   "fp1_M12": "1 < 14.0 <= 793 (PASS)",
+   "note": "",
+   "observation": "ordered",
+   "prediction": "1 < 3.05 <= 417",
+   "quantity": "H_B < M_H <= Lambda_sc at E_B = 1e+12 (heavy-mediator UV completion)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "scales",
+   "fp1_M12": "1 < 14.0 <= 251 (PASS)",
+   "note": "",
+   "observation": "ordered",
+   "prediction": "1 < 3.05 <= 132",
+   "quantity": "H_B < M_H <= Lambda_sc at E_B = 1e+13 (heavy-mediator UV completion)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "scales",
+   "fp1_M12": "1 < 14.0 <= 79.3 (PASS)",
+   "note": "",
+   "observation": "ordered",
+   "prediction": "1 < 3.05 <= 41.7",
+   "quantity": "H_B < M_H <= Lambda_sc at E_B = 1e+14 (heavy-mediator UV completion)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "scales",
+   "fp1_M12": "1 < 14.0 <= 25.1 (PASS)",
+   "note": "",
+   "observation": "ordered",
+   "prediction": "1 < 3.05 <= 13.2",
+   "quantity": "H_B < M_H <= Lambda_sc at E_B = 1e+15 (heavy-mediator UV completion)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "scales",
+   "fp1_M12": "7.0889e+14 (M13 def.)",
+   "note": "",
+   "observation": "vs E_B,max = 1.7642e+15 (M13)",
+   "prediction": 2.1354083494016856e+16,
+   "quantity": "E_B where H_B < M_H <= Lambda_sc closes (M13 definition)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 0.06928452976130606,
+   "quantity": "R_4/2 = sup J~dot^2/(M_H^2 J~^2) (dropped -(dJ~)^2/(2 M_H^4) vs kept J~^2/2)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "< 1",
+   "prediction": 0.14674000077694754,
+   "quantity": "R_4/2 pointwise max where |J~| > 1% max",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 0.059074040168629154,
+   "quantity": "max chi_H = |J~|/M_H (M_Pl = 1)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "zero by construction: M_H,min = sqrt(kap max sech^8)",
+   "observation": ">= 0",
+   "prediction": 1.7763568394002505e-15,
+   "quantity": "min M_H,eff^2 = M_H^2 - kap sech^8 phi_c at M_H = M_H,min (lower edge of the allowed M_H window)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "> 0",
+   "prediction": 166.0728987341613,
+   "quantity": "min M_H,eff^2 at M_H = Lambda_sc,min(1e15) (upper edge of the window)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 1.1109271323298456e-09,
+   "quantity": "tree-level X^3: absent in the heavy-mediator completion (J~ linear in X); radiative c3 X^3/(c2 X^2) ~ loop x eps_X at 1e15",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "FP-2 is not a small-X EFT: it is valid only in the heavy-mediator completion, not as a truncated DBI/X-expansion",
+   "observation": "< 1 (only if not heavy-mediator)",
+   "prediction": 8.689593589278381,
+   "quantity": "eps_X = 2 c2 |X| max (= X^3/X^2 ratio of a DBI-like completion with c3 = 2 c2^2)",
+   "source": "M13",
+   "status": "CONDITIONAL",
+   "z": null
+  },
+  {
+   "category": "heavy mediator",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "> 0 (ghost-free, luminal)",
+   "prediction": 1.036157448077868,
+   "quantity": "UV (E > M_H): Phi kinetic coefficient -2 P_X = 1 - 2 sqrt(2 c2) J~ (min) ; c_UV^2 = 1 exactly",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "matter coupling",
+   "fp1_M12": "0.00136 (M13 recomputed)",
+   "note": "",
+   "observation": "finite (order 0)",
+   "prediction": 0.00017844865813516255,
+   "quantity": "minimal test fluids (w = 1/3, 1/15; k = 1, 0.01): local order at t_B and Hdot = 0",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "cycles",
+   "fp1_M12": "1.46e-15 (PASS)",
+   "note": "",
+   "observation": "< 1e-11",
+   "prediction": 1.2022069520986406e-14,
+   "quantity": "plug-in Friedmann constraint (constraint-exact, 20 cycles + 7 stress tests)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "cycles",
+   "fp1_M12": "0.02848 (PASS)",
+   "note": "cycles 20/20, stress 7/7",
+   "observation": "> 0",
+   "prediction": 0.07567805817193263,
+   "quantity": "plug-in phi_c' > 0, no fold (20 cycles + 7 stress)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "theory",
+   "fp1_M12": null,
+   "note": "",
+   "observation": "60/60",
+   "prediction": 60,
+   "quantity": "basin: 60 Halton initial data on 3 grids + 50 digits",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "0.974294 (PASS)",
+   "note": "kind: fit",
+   "observation": "0.9743+-0.0034",
+   "prediction": 0.9742950333625532,
+   "quantity": "n_s (entropic module tuned to 0.9743) vs P-ACT-LB",
+   "source": "transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift)",
+   "status": "PASS",
+   "z": -0.0014607757196671192
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "0.964894 (PASS)",
+   "note": "kind: fit",
+   "observation": "0.9649+-0.0042",
+   "prediction": 0.9648950420804189,
+   "quantity": "n_s (entropic module tuned to 0.9649) vs Planck 2018",
+   "source": "transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift)",
+   "status": "PASS",
+   "z": -0.0011804570431203775
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "0.0062+-0.0052",
+   "prediction": 0.0,
+   "quantity": "alpha_s vs P-ACT-LB",
+   "source": "inherited (exact power law of the entropic module)",
+   "status": "PASS",
+   "z": -1.1923076923076923
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "-0.0045+-0.0067",
+   "prediction": 0.0,
+   "quantity": "alpha_s vs Planck 2018",
+   "source": "inherited (exact power law of the entropic module)",
+   "status": "PASS",
+   "z": 0.6716417910447761
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "-1.25 (PASS)",
+   "note": "",
+   "observation": "-0.9+-5.1",
+   "prediction": -1.25,
+   "quantity": "f_NL^local (entropic conversion, r_dec -> 1)",
+   "source": "inherited (bounce-independent conversion)",
+   "status": "PASS",
+   "z": -0.06862745098039216
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "-1.467 (PASS)",
+   "note": "FP-1 with the same M13 engine: 3.19 (z = 0.621)",
+   "observation": "-26+-47",
+   "prediction": -2.2995552974064113,
+   "quantity": "f_NL^equil (bounce, kappa = 0.003, t_e -> inf, eps -> 0; M13 i-epsilon in-in)",
+   "source": "M13",
+   "status": "PASS",
+   "z": 0.5042647809062466
+  },
+  {
+   "category": "theory",
+   "fp1_M12": "0.0008923 (PASS)",
+   "note": "",
+   "observation": "<< 1",
+   "prediction": 7.203992212138561e-09,
+   "quantity": "perturbativity max |f_NL| Delta_zeta at E_B,max (kappa = 0.003)",
+   "source": "M13",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "GW170817",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "(-3e-15, +7e-16) on c_T - 1",
+   "prediction": 0.0,
+   "quantity": "c_T^2 - 1",
+   "source": "exact: no tensor operator in the FP-2 action",
+   "status": "PASS",
+   "z": 0.0
+  },
+  {
+   "category": "Cassini/LLR/MICROSCOPE",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "2.1e-05+-2.3e-05",
+   "prediction": 0.0,
+   "quantity": "PPN gamma - 1 today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1)",
+   "source": "inherited late-time bound (M12 10^(-103.7))",
+   "status": "PASS",
+   "z": -0.9130434782608696
+  },
+  {
+   "category": "Cassini/LLR/MICROSCOPE",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "-4.1e-05+-7.8e-05",
+   "prediction": 0.0,
+   "quantity": "PPN beta - 1 today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1)",
+   "source": "inherited late-time bound (M12 10^(-103.7))",
+   "status": "PASS",
+   "z": 0.5256410256410257
+  },
+  {
+   "category": "Cassini/LLR/MICROSCOPE",
+   "fp1_M12": "0 (PASS)",
+   "note": "",
+   "observation": "-1.5e-15+-2.7e-15",
+   "prediction": 0.0,
+   "quantity": "WEP eta today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1)",
+   "source": "inherited late-time bound (M12 10^(-103.7))",
+   "status": "PASS",
+   "z": 0.5462677805469224
+  },
+  {
+   "category": "BBN/N_eff",
+   "fp1_M12": "1.485e-21 (PASS)",
+   "note": "f_peak = 8.09e+06 Hz",
+   "observation": "<= 1.232e-06",
+   "prediction": 4.589757912745545e-23,
+   "quantity": "Omega_GW h^2 one bounce (E_B = 1e+14), I3-ratio transfer",
+   "source": "M13 I3 ratio x M12",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "BBN/N_eff",
+   "fp1_M12": "7 (FALSIFIED)",
+   "note": "",
+   "observation": "bounce must survive m -> inf",
+   "prediction": 7,
+   "quantity": "Regime A (dN = 0) (E_B = 1e+14)",
+   "source": "inherited (cyclic embedding, model-independent)",
+   "status": "FALSIFIED",
+   "z": null
+  },
+  {
+   "category": "BGV",
+   "fp1_M12": "1.851e+48 (CONDITIONAL)",
+   "note": "",
+   "observation": "finite => past-incomplete",
+   "prediction": 1.8514381700597867e+48,
+   "quantity": "lambda_past (E_B = 1e+14)",
+   "source": "inherited",
+   "status": "CONDITIONAL",
+   "z": null
+  },
+  {
+   "category": "cycles",
+   "fp1_M12": "0.399 (PASS)",
+   "note": "",
+   "observation": "<= 1",
+   "prediction": 0.3586859690715571,
+   "quantity": "T_rh/Lambda_min (E_B = 1e+14), Lambda-ratio transfer",
+   "source": "M12 x Lambda_FP1/Lambda_FP2 (M13)",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "cycles",
+   "fp1_M12": "61.65 (PASS)",
+   "note": "",
+   "observation": "> 0 (Regime B)",
+   "prediction": 61.6456751835778,
+   "quantity": "dN_cyc (E_B = 1e+14)",
+   "source": "inherited",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "BBN/N_eff",
+   "fp1_M12": "6.785e-17 (PASS)",
+   "note": "f_peak = 1.18e+08 Hz",
+   "observation": "<= 1.232e-06",
+   "prediction": 2.097470457409657e-18,
+   "quantity": "Omega_GW h^2 one bounce (E_B = 1e+15), I3-ratio transfer",
+   "source": "M13 I3 ratio x M12",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "BBN/N_eff",
+   "fp1_M12": "28 (FALSIFIED)",
+   "note": "",
+   "observation": "bounce must survive m -> inf",
+   "prediction": 28,
+   "quantity": "Regime A (dN = 0) (E_B = 1e+15)",
+   "source": "inherited (cyclic embedding, model-independent)",
+   "status": "FALSIFIED",
+   "z": null
+  },
+  {
+   "category": "BGV",
+   "fp1_M12": "1.239e+49 (CONDITIONAL)",
+   "note": "",
+   "observation": "finite => past-incomplete",
+   "prediction": 1.2394176422888454e+49,
+   "quantity": "lambda_past (E_B = 1e+15)",
+   "source": "inherited",
+   "status": "CONDITIONAL",
+   "z": null
+  },
+  {
+   "category": "cycles",
+   "fp1_M12": "0.4196 (PASS)",
+   "note": "",
+   "observation": "<= 1",
+   "prediction": 0.37715594910370814,
+   "quantity": "T_rh/Lambda_min (E_B = 1e+15), Lambda-ratio transfer",
+   "source": "M12 x Lambda_FP1/Lambda_FP2 (M13)",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "cycles",
+   "fp1_M12": "63.18 (PASS)",
+   "note": "",
+   "observation": "> 0 (Regime B)",
+   "prediction": 63.17852535765575,
+   "quantity": "dN_cyc (E_B = 1e+15)",
+   "source": "inherited",
+   "status": "PASS",
+   "z": null
+  },
+  {
+   "category": "N_eff",
+   "fp1_M12": "3.044 (PASS)",
+   "note": "",
+   "observation": "2.99+-0.17",
+   "prediction": 3.0440000000003744,
+   "quantity": "N_eff vs Planck 2018 (Regime B, E_B = 1e15, one bounce)",
+   "source": "M13 I3 ratio x M12 dN_eff",
+   "status": "PASS",
+   "z": 0.3176470588257305
+  },
+  {
+   "category": "N_eff",
+   "fp1_M12": "3.044 (PASS)",
+   "note": "",
+   "observation": "2.86+-0.13",
+   "prediction": 3.0440000000003744,
+   "quantity": "N_eff vs P-ACT-LB 2025 (Regime B, E_B = 1e15, one bounce)",
+   "source": "M13 I3 ratio x M12 dN_eff",
+   "status": "PASS",
+   "z": 1.4153846153874963
+  },
+  {
+   "category": "CMB",
+   "fp1_M12": "1.819e-71 (PASS)",
+   "note": "",
+   "observation": "< 0.036 (BK18)",
+   "prediction": 5.6222000360263915e-73,
+   "quantity": "r_0.05 (relic tensors)",
+   "source": "M13 I3 ratio x M12",
+   "status": "PASS",
+   "z": null
+  }
+ ],
+ "p5.transfer_ratio": 0.8347571613424752,
+ "p5.verdict": "FP-2 FULL NONLINEAR VERIFIED",
+ "p5.z.fnl_eq.fp1_M13": 0.6210658676444769,
+ "p5.z.fnl_eq.fp2": 0.5042647809062466
 }

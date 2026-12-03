@@ -4,8 +4,30 @@
 
 | เกณฑ์ (FP-2 fiducial) | ผล |
 |---|---|
-| **รวม** | 19/22 |
-| **คำตัดสิน** | **FP-2 NONLINEAR OBSTRUCTION** |
+| zero_reconstruction | PASS |
+| ghost_gradient_subluminal_50digit | PASS |
+| no_constraint_pole | PASS |
+| no_clock_fold | PASS |
+| no_cusp | PASS |
+| no_tachyon_at_bounce | PASS |
+| S3_S4_regular_96 | PASS |
+| covariant_FD_50digit | PASS |
+| Ward | PASS |
+| EB_window_1e15 | PASS |
+| EB_window_not_narrower_than_FP1 | PASS |
+| scale_ordering_1e15 | PASS |
+| heavy_mediator_R42 | PASS |
+| heavy_mediator_MHeff2 | PASS |
+| heavy_mediator_X3_radiative | PASS |
+| heavy_mediator_chiH | PASS |
+| UV_luminal_ghost_free | PASS |
+| technically_natural | PASS |
+| matter_regular | PASS |
+| fNL_planck | PASS |
+| plugin_20_cycles | PASS |
+| basin | PASS |
+| **รวม** | 22/22 |
+| **คำตัดสิน** | **FP-2 FULL NONLINEAR VERIFIED** |
 
 ## T2. Symbolic identities and cross-checks
 
@@ -16,7 +38,7 @@
 | SymPy: no pi-dot^2 in L2 (0-DOF clock); K22 = 0 | ใช่ / ใช่ |
 | SymPy: det K(H = 0) | 2*M1**2*a**5*k2**2*(p01 - 2*p02) |
 | SymPy: no bare 1/mu^2 in G_S | ใช่ |
-| Faà di Bruno identities (residual 0) | 15/ใช่ |
+| Faà di Bruno identities: number / all residuals exactly 0 | 15 / ใช่ |
 | Taylor-mode jets vs SymPy series (35 digits) | 5.72e-36 |
 | (G_S, F_S) closed form vs engine (30 digits, 12 points) | 1.01e-39 |
 | covariant <-> ADM pointwise identity (40 digits, 4 points) | 3.10e-52 |
@@ -25,7 +47,7 @@
 
 ## T3. 50-digit covariant FD (S1-S4)
 
-| order | GL nodes | covariant FD (Richardson h, h/2) | vertex engine (SymPy -> ADM) | rel. err (single h) | rel. err (Richardson) | |Im| engine |
+| order | GL nodes | covariant FD (Richardson h, h/2) | vertex engine (SymPy -> ADM) | rel. err (single h) | rel. err (Richardson) | \|Im\| engine |
 |---|---|---|---|---|---|---|
 | S1 | 192 | 1.278776731177026 | 1.278776731177026 | 6.79e-17 | 3.39e-18 | 0.0e+00 |
 | S2 | 192 | -1.305694731842586 | -1.305694731842586 | 1.58e-16 | 5.53e-23 | 0.0e+00 |
@@ -38,13 +60,13 @@
 
 ## T4. Basin
 
-| basin (phi_c,i in [-22,-18], dPhi in [-0.25,0.25], Omega_r, Omega_sigma in [0,0.3]) | pass / 60 |
+| basin (phi_c,i in [-22,-18], dPhi in [-0.25,0.25], Omega_r, Omega_sigma in [0,0.3]) | pass / 60 (FP-2b: / 20) |
 |---|---|
 | 801x41 | 60 |
 | 8001x121 | 60 |
 | 16001x241 | 60 |
 | all grids + 50 digits | 60 |
-| FP-2b: 20 Halton points, 801x41 | 20 |
+| FP-2b: first Halton points, 801x41 | 20 |
 | range min phidot_c over basin | 0.07568 |
 | range min Dhat over basin | 0.7827 |
 
@@ -73,7 +95,15 @@
 | mu0 | 1/13 | [1.542, 1.542] | ghost/gradient+negative cs2: 7; fold (D_c -> 0): 3; no real X (speed limit): 2; pass: 1 |
 | clock stops | folds 35, cusps 0 |  | fold = D_c -> 0 event; cusp = Num -> 0 event |
 
-## T7. 96-node regularity (50 digits)
+## T7. Refined 1D edges (fine-tuning)
+
+| model | parameter | fiducial | pass window (refined) | window / fiducial | relative width | bracket resolution | coarse re-sweep pass (geomspace 1/3..3) | failure below \| above |
+|---|---|---|---|---|---|---|---|---|
+| FP-1 | V0 | 1 | [0.842445, 1.15408] | [0.8424, 1.1541] | 0.3116 | 5.0e-04 | 2/15 (M12: 1/15) | superluminal \| window \|t - t_B\| <= 20 not reached |
+| FP-2 | h0 | 0.318491 | [0.299205, 0.352889] | [0.9394, 1.1080] | 0.1686 | 5.0e-04 | 1/15 | ghost/gradient+negative cs2 \| fold (D_c -> 0) |
+| FP-2 | mu0 | 1.5 | [1.37233, 1.55796] | [0.9149, 1.0386] | 0.1238 | 5.0e-04 | 1/15 | fold (D_c -> 0) \| ghost/gradient+negative cs2 |
+
+## T8. 96-node regularity (50 digits)
 
 | centre | components | principal part (96 nodes) | (48 nodes) | series truncation | t_c - t_B | contour radius |
 |---|---|---|---|---|---|---|
@@ -84,7 +114,7 @@
 | fp2 Hdot=0 #2 | 32 | 1.92e-60 | 6.45e-57 | 0 | 1.5572 | 0.1 |
 | fp2 t_B | 32 | 3.89e-60 | 1.09e-47 | 1.8e-60 | 0.0000 | 0.1 |
 
-## T8. Lambda_sc^(3,4) and E_B,max
+## T9. Lambda_sc^(3,4) and E_B,max
 
 | model (grid t x k x q) | E_B,max^(3) [GeV] | E_B,max^(4) [GeV] | Lambda3_min/H_B (1e15) | Lambda4_min/H_B (1e15) | Lambda3(t_B)/H_B (1e15) | E_B,max^(3) far | UV slope R3 / R4, IR slope R3 |
 |---|---|---|---|---|---|---|---|
@@ -97,7 +127,7 @@
 | FP-2 transferred to the M12 normalisation | 7.5361e+15 |  |  |  |  |  |  |
 | FP-2b transferred to the M12 normalisation | 8.4562e+15 |  |  |  |  |  |  |
 
-## T9. Scale ordering H_B < M_H <= Lambda_sc
+## T10. Scale ordering H_B < M_H <= Lambda_sc
 
 | model | E_B [GeV] | M_H,min/H_B | Lambda_sc,min/H_B | H_B < M_H <= Lambda_sc | T_b/Lambda_min | one-loop max |
 |---|---|---|---|---|---|---|
@@ -117,7 +147,7 @@
 | FP-2b | 1e+15 | 2.1239 | 14.03 | yes | 61.7 | 1.05e-10 |
 | FP-2b | 1e+16 | 2.1239 | 4.56 | yes | 19 | 1.19e-08 |
 
-## T10. Closing energies of the scale ordering
+## T11. Closing energies of the scale ordering
 
 | model | M_H,min (global) | M_H (at t_B) | E_B: ordering closes | E_B: 3x hierarchy | E_B,max | Lambda_min/M_H (1e15) |
 |---|---|---|---|---|---|---|
@@ -126,88 +156,117 @@
 | FP-2b | 2.1239 | 2.0738 | 5.4837e+16 | 4.9753e+15 | 1.9822e+15 | 6.6073 |
 | FP-1 (M12 registry) | 14.0026 |  | 3.0998e+15 | 3.5621e+14 | 6.2735e+15 |  |
 
-## T11. Heavy mediator: R_4/2, chi_H, M_H,eff^2, UV
+## T12. Heavy mediator: R_4/2, chi_H, M_H,eff^2, UV
 
-| model | mass scale | M [H_B] | R_4/2 sup | R_4/2 pointwise | |J~dd|/(M^2 J~) | max chi_H | min M_H,eff^2 |
+| model | mass scale | M [H_B] | R_4/2 sup | R_4/2 pointwise | \|J~dd\|/(M^2 J~) | max chi_H | min M_H,eff^2 |
 |---|---|---|---|---|---|---|---|
 | FP-1 | Lambda_sc,min(1e+13) | 119.1 | 2.340e-03 | 1.580e+01 | 9.419e-02 | 8.780e-04 | 1.399e+04 |
 | FP-1 | Lambda_sc,min(1e+14) | 37.66 | 2.341e-02 | 1.580e+02 | 9.420e-01 | 2.777e-03 | 1219 |
 | FP-1 | Lambda_sc,min(1e+15) | 11.9 | 2.343e-01 | 1.581e+03 | 9.430e+00 | 8.785e-03 | -58.26 |
 | FP-1 | Lambda_sc,min(1e+16) | 3.745 | 2.367e+00 | 1.598e+04 | 9.528e+01 | 2.793e-02 | -186 |
 | FP-1 | M_H,min | 14.14 | 1.660e-01 | 1.121e+03 | 6.683e+00 | 7.396e-03 | 0 |
-| FP-1 | eps_X = 2 c2 |X| (max) |  | nan |  |  | J~ zero crossings: 1 |  |
+| FP-1 | eps_X = 2 c2 \|X\| (max) |  | n/a |  |  | J~ zero crossings: 1 |  |
 | FP-2 | Lambda_sc,min(1e+13) | 131.9 | 3.707e-05 | 7.850e-05 | 1.348e-04 | 1.366e-03 | 1.739e+04 |
 | FP-2 | Lambda_sc,min(1e+14) | 41.73 | 3.704e-04 | 7.845e-04 | 1.347e-03 | 4.319e-03 | 1732 |
 | FP-2 | Lambda_sc,min(1e+15) | 13.24 | 3.678e-03 | 7.790e-03 | 1.337e-02 | 1.361e-02 | 166.1 |
 | FP-2 | Lambda_sc,min(1e+16) | 4.322 | 3.453e-02 | 7.314e-02 | 1.256e-01 | 4.171e-02 | 9.369 |
 | FP-2 | M_H,min | 3.051 | 6.928e-02 | 1.467e-01 | 2.519e-01 | 5.907e-02 | 1.776e-15 |
-| FP-2 | eps_X = 2 c2 |X| (max) |  | 8.69 |  |  | J~ zero crossings: 0 |  |
+| FP-2 | eps_X = 2 c2 \|X\| (max) |  | 8.69 |  |  | J~ zero crossings: 0 |  |
 | FP-2b | Lambda_sc,min(1e+13) | 139.9 | 2.386e-05 | 4.786e-05 | 9.587e-05 | 1.647e-03 | 1.956e+04 |
 | FP-2b | Lambda_sc,min(1e+14) | 44.25 | 2.385e-04 | 4.783e-04 | 9.582e-04 | 5.206e-03 | 1953 |
 | FP-2b | Lambda_sc,min(1e+15) | 14.03 | 2.370e-03 | 4.754e-03 | 9.524e-03 | 1.641e-02 | 192.4 |
 | FP-2b | Lambda_sc,min(1e+16) | 4.56 | 2.245e-02 | 4.503e-02 | 9.020e-02 | 5.051e-02 | 16.28 |
 | FP-2b | M_H,min | 2.124 | 1.035e-01 | 2.076e-01 | 4.158e-01 | 1.084e-01 | 8.882e-16 |
-| FP-2b | eps_X = 2 c2 |X| (max) |  | 5.53 |  |  | J~ zero crossings: 0 |  |
+| FP-2b | eps_X = 2 c2 \|X\| (max) |  | 5.53 |  |  | J~ zero crossings: 0 |  |
 | FP-2 | UV: K_UV = 1 - 2 sqrt(2c2) J~ = -2 P_X |  | min 1.03616 | t_B 1.60990 | identity 7.1e-15 | c_UV^2 = 1 |  |
 | FP-2b | UV: K_UV = 1 - 2 sqrt(2c2) J~ = -2 P_X |  | min 1.02519 | t_B 1.73910 | identity 4.0e-15 | c_UV^2 = 1 |  |
 
-## T12. Screened Hessian, Ward identity and one loop
+## T13. Screened Hessian, Ward identity and one loop
 
-| model | bare V_PhiPhi(t_B) | screened m_eff^2(t_B) | m_eff^2 > 0 on t - t_B in | min |C_phi| | Ward | one loop at 1e15 GeV |
+| model | bare V_PhiPhi(t_B) | screened m_eff^2(t_B) | m_eff^2 > 0 on t - t_B in | min \|C_phi\| | Ward | one loop at 1e15 GeV |
 |---|---|---|---|---|---|---|
 | FP-1 | -172.1267 | 30.5603 | [-0.224, 0.316] | 2.990e-05 | 1.87e-13 | dDBI 4.8e-12; dKeff 6.8e-12; dV 4.3e-13; grav 3.4e-14 |
 | FP-2 | -9.2688 | 0.3333 | [-1.614, 0.402] | 1.461e-01 | 5.88e-15 | dKeff 1.2e-10; dPphiX 1.3e-10; dV 5.3e-13; dc2 1.2e-10; grav 4.2e-14 |
 | FP-2b | -4.7512 | 1.0221 | [-0.555, 0.566] | 3.567e-04 | n/a | dKeff 1.0e-10; dPphiX 9.4e-11; dV 5.9e-13; dc2 1.0e-10; grav 4.7e-14 |
 
-## T13. Minimal matter and transfer
+## T14. Minimal matter and transfer
 
-| model | max |local order| at t_B, Hdot = 0 | max |Phi_B + Psi_B| (zeta_i = 1) [min, max over runs] |
+| model | max \|local order\| at t_B, Hdot = 0 | max \|Phi_B + Psi_B\| (zeta_i = 1) [min, max over runs] |
 |---|---|---|
-| FP-2 | n/a |  |
-| FP-1 | n/a |  |
+| FP-2 | 1.78e-04 | k=0.01: [71.47, 71.47]; k=1: [6.851, 6.851] |
+| FP-1 | 1.36e-03 | k=0.01: [141.8, 141.8]; k=1: [6.335, 6.335] |
 | FP-1 (M12 registry) | 3.36e-05 | k=1 max 6.335 |
-| FP-2 transfer |T_zeta - 1| | slope n/a | k^2 coefficient n/a |
-| FP-1 transfer |T_zeta - 1| | slope n/a | k^2 coefficient n/a |
+| FP-2 transfer \|T_zeta - 1\| | slope 1.9885 | k^2 coefficient 1814 |
+| FP-1 transfer \|T_zeta - 1\| | slope 1.9865 | k^2 coefficient 2173 |
 
-## T14. In-in f_NL (i-epsilon)
+## T15. In-in f_NL (i-epsilon)
 
 | model | shape | kappa | t_start | f_NL(t_e=20) | f_NL(t_e=160) | t_e -> inf (eps=0.1) | eps = 0.2/0.1/0.05 at t_e=20 | eps -> 0 (t_e=20) | eps -> 0, t_e -> inf | boundary share |
 |---|---|---|---|---|---|---|---|---|---|---|
+| FP-1 | equil | 1 | -217.6 | -467.53 | -5458.1 | -6120.3 | [-477.82, -467.53, -463.18] | -458.83 | -6131.2 | 2.52e-09 |
+| FP-1 | equil | 0.003 | -1.185e+05 | 20.664 | 11.688 | 10.144 | [31.634, 20.664, 15.1] | 9.5359 | 3.1901 | 7.89e-08 |
+| FP-2 | equil | 1 | -259.8 | -171.36 | -3118.8 | -3490.3 | [-171.33, -171.36, -171.71] | -172.05 | -3491.2 | 1.01e-03 |
+| FP-2 | squeezed | 1 | -396.7 | 6.4836 | -50.007 | -50.943 |  | n/a | n/a | 9.16e-03 |
+| FP-2 | folded | 1 | -400.7 | -9.9816 | -34.611 | 28.335 |  | n/a | n/a | 1.93e-03 |
+| FP-2 | equil | 0.003 | -1.415e+05 | 8.3575 | 1.1579 | -0.047964 | [16.07, 8.3575, 5.0966] | 1.8357 | -2.2996 | 2.28e-03 |
+| FP-2 | squeezed | 0.003 | -2.164e+05 | 13.606 | 8.6905 | 7.8713 |  | n/a | n/a | 2.63e-03 |
+| FP-2 | folded | 0.003 | -2.191e+05 | 7.8221 | 3.2103 | 2.4409 |  | n/a | n/a | 4.01e-03 |
+| FP-2b | equil | 1 | -261.7 | -161.03 | -2830.4 | -3133.7 |  | n/a | n/a | 3.44e-04 |
+| FP-2b | equil | 0.003 | -1.424e+05 | 7.8317 | 1.0611 | -0.073864 |  | n/a | n/a | 1.29e-03 |
 | FP-1 (M12 registry) | equil | 0.003 |  |  |  | -1.4667 |  |  |  |  |
 
-## T15. Tensor Bogoliubov I3
+## T16. Tensor Bogoliubov I3
 
-| model | I3 (60 k) | I3 (120 k) | k_peak | max ||alpha|^2 - |beta|^2 - 1| |
+| model | I3 (60 k) | I3 (120 k) | k_peak | max \|\|alpha\|^2 - \|beta\|^2 - 1\| |
 |---|---|---|---|---|
+| FP-1 | 0.287301 | 0.287302 | 2.662 | 2.9e-08 |
+| FP-2 | 0.00888172 | 0.00888177 | 0.7414 | 9.6e-09 |
+| FP-2b | 0.00759771 | 0.00759589 | 0.6481 | 9.5e-09 |
 | FP-1 (M12 registry) |  | 0.287279 |  |  |
 
-## T16. 20-cycle coupled plug-in
+## T17. 20-cycle coupled plug-in
 
-| model | cycles | stress tests | max Friedmann residual | phi_c' range | cycle spread Delta ln a | max exit dPhi | 2x2-Newton vs clock |dH| | free Radau C2 drift |
+| model | cycles | stress tests | max Friedmann residual | phi_c' range | cycle spread Delta ln a | max exit dPhi | 2x2-Newton vs clock \|dH\| | free Radau C2 drift |
 |---|---|---|---|---|---|---|---|---|
-| FP-2 | None/20 | None/7 | n/a | n/a | n/a | n/a | n/a | n/a |
-| FP-1 | None/20 | None/7 | n/a | n/a | n/a | n/a | n/a | n/a |
+| FP-2 | 20/20 | 7/7 | 1.20e-14 | [0.0757, 0.5763] | 6.5e-07 | 4.567e-07 | 9.6e-10 | 3.9e-11 |
+| FP-1 | 20/20 | 7/7 | 8.92e-14 | [0.0458, 2.5293] | 5.2e-07 | 3.350e-07 | 1.8e-08 | 2.2e-11 |
 | FP-1 (M12 registry) | 20/20 | 7/7 | 1.46e-15 |  |  |  |  |  |
 
-## T17. Plug-in stress tests
+## T18. Plug-in stress tests
 
 | model | Omega_r | Omega_sigma | dPhi | outcome | Friedmann | min phi_c' | min Dhat |
 |---|---|---|---|---|---|---|---|
+| FP-2 | 0.3 | 0 | 0 | bounce | 7.6e-15 | 0.0757 | 0.7827 |
+| FP-2 | 0 | 0.3 | 0 | bounce | 9.7e-15 | 0.0757 | 0.7827 |
+| FP-2 | 0.3 | 0.3 | 0 | bounce | 8.1e-15 | 0.0757 | 0.7827 |
+| FP-2 | 0.15 | 0.15 | 0.1 | bounce | 9.7e-15 | 0.0757 | 0.7827 |
+| FP-2 | 0.3 | 0.1 | -0.1 | bounce | 8.5e-15 | 0.0757 | 0.7827 |
+| FP-2 | 0.1 | 0.3 | 0.2 | bounce | 8.2e-15 | 0.0757 | 0.7827 |
+| FP-2 | 0.2 | 0.2 | -0.2 | bounce | 1.2e-14 | 0.0757 | 0.7827 |
+| FP-1 | 0.3 | 0 | 0 | bounce | 7.5e-14 | 0.0458 | 7.3580 |
+| FP-1 | 0 | 0.3 | 0 | bounce | 8.4e-14 | 0.0458 | 7.3580 |
+| FP-1 | 0.3 | 0.3 | 0 | bounce | 8.8e-14 | 0.0458 | 7.3580 |
+| FP-1 | 0.15 | 0.15 | 0.1 | bounce | 7.7e-14 | 0.0458 | 7.3580 |
+| FP-1 | 0.3 | 0.1 | -0.1 | bounce | 8.4e-14 | 0.0458 | 7.3580 |
+| FP-1 | 0.1 | 0.3 | 0.2 | bounce | 8.5e-14 | 0.0458 | 7.3580 |
+| FP-1 | 0.2 | 0.2 | -0.2 | bounce | 8.9e-14 | 0.0458 | 7.3580 |
 
-## T18. Head-to-head
+## T19. Head-to-head
 
 | item | B1+K (M11) | FP-1 (M12 registry) | FP-1 (M13 recomputed) | FP-2 (fiducial) | FP-2b | note |
 |---|---|---|---|---|---|---|
-| action | reconstructed: V_ek(Phi), mu2(phi_c), V_c(phi_c), Phibar(phi_c) from a chosen a(t) + profiles c_Phi^2(t), Kap(t) | closed form: mu0 sech^4, DBI(L4), -3mu0h0/5 sech^5 - V0 sech(c Phi) - kap/2 sech^6 (Phi - lam phi_c)^2 | same | closed form: heavy-mediator image -X/2 + c2 X^2 + sg sqrt(2 c2 kap) X U - kap U^2/2 | FP-2 form, constants of Part 2 search |  |
+| action | reconstructed: V_ek(Phi), mu2(phi_c), V_c(phi_c), Phibar(phi_c) from a chosen a(t) + profiles c_Phi^2(t), Kap(t) | closed form: mu0 sech^4, DBI(L4), -3mu0h0/5 sech^5 - V0 sech(c Phi) - kap/2 sech^6 (Phi - lam phi_c)^2 | same | P = -X/2 + c2 X^2 + sg sqrt(2 c2 kap) X U + (kap/2) U^2 + (3/5) mu0 h0 sech^5 + V0 sech(c Phi) = -X/2 + J~^2/2 + ..., U = sech^4 (Phi - lam phi_c) | FP-2 form, constants of Part 2 search | registry text for FP-2: "closed form: heavy-mediator image -X/2 + c2 X^2 + sg sqrt(2 c2 kap) X U - kap U^2/2" (potential terms listed as -V) |
 | constant parameters | 4 profile constants + 4 reconstructed functions | 7 (mu0, h0, V0, c, L4, kap, lam) + E_B | same | 8 (mu0, h0, V0, c, c2, kap, lam, sg) + E_B | same 8 (c2 = 11.22, kap = 4.511, lam = 0.7268, h0 = 0.325, V0 = 0.1892) |  |
 | zero-reconstruction | NO (inverse problem) | YES (forward ODE from ekpyrotic initial data) | YES (M13 audit CLEAN) | YES (M13 audit CLEAN) | YES |  |
 | min G_S (8001x121) | 2.689 | 3.155 | 3.155 | 2.192 | 2.071 |  |
 | min F_S (8001x121) | 0.6794 | 3.152 | 3.152 | 0.1177 | 0.05539 |  |
 | c_s^2 range (8001x121) | [0.09706, 0.9999] | [n/a, 0.9996] | [0.2183, 0.99961284] | [0.04612, 0.97988425] | [0.02343, 0.96724387] |  |
-| 50-digit min 1 - c_s^2 | n/a | 0.0003872 | n/a | 0.02012 | 0.03276 | M12 value parsed from the registry row text |
-| min phi_c' (clock) | n/a | 8.588e-09 | 0.04584 | 0.07568 | 0.07445 |  |
+| min 1 - c_s^2 (50 digits; FP-1 M13 column: double precision on 8001x121) | n/a | 0.0003872 | 0.0003872 | 0.02012 | 0.03276 | M12 value parsed from the registry row text |
+| min phi_c' (clock), whole forward run (M12 definition) | n/a | 8.588e-09 | 8.588e-09 | 1.641e-08 | 1.675e-08 | attained at the initial point of the forward run |
+| min phi_c' (clock), \|t - t_B\| <= 20 | n/a | n/a | 0.04584 | 0.07568 | 0.07445 |  |
 | c_Phi^2(t_B) | n/a | n/a | n/a | 0.04439 | 0.07291 |  |
 | screened m_eff^2(t_B) (bare V_PhiPhi) | n/a | 30.56 | 30.56 (-172.1) | 0.3333 (-9.269) | 1.022 (-4.751) |  |
+| thinnest 1D pass window (refined; relative width of the parameter) | n/a | V0 1/15 coarse | V0: 0.3116 | mu0: 0.1238 | n/a | fine-tuning measure, not a pass/fail criterion |
 | basin (pass / tried) | n/a | pass (M12) | n/a | 60/60 | 20/20 |  |
 | E_B,max (M13 definition) [GeV] | n/a | n/a | 1.417e+15 | 1.764e+15 | 1.982e+15 |  |
 | E_B,max (M12 normalisation) [GeV] | 1.238e+16 | 6.273e+15 | 6.273e+15 | 7.536e+15 | 8.456e+15 | M13 values x (M12/M13 on FP-1) |
@@ -217,25 +276,25 @@
 | Lambda_min/M_H,min at 1e15 | n/a | 1.791 | 0.8418 | 4.34 | 6.607 |  |
 | R_4/2 sup (heavy mediator) | n/a | n/a | 0.166 | 0.06928 | 0.1035 |  |
 | one-loop max at 1e15 | n/a | 1.32e-11 | 6.804e-12 | 1.278e-10 | 1.047e-10 |  |
-| f_NL^equil (kappa = 0.003, t_e -> inf) | -1.975 | -1.467 | n/a | n/a | n/a | M11/M12 engines vs M13 i-epsilon engine |
-| tensor I3 | n/a | 0.2873 | n/a | n/a | n/a |  |
-| plug-in cycles / stress | n/a | 20/7 | None/None | None/None | n/a |  |
-| M12 / M13 scorecard | 40/52 PASS | 62/69 PASS | n/a | 61/73 PASS | n/a |  |
+| f_NL^equil (kappa = 0.003, t_e -> inf) | -1.975 | -1.467 | 3.19 | -2.3 | -0.07386 | M11/M12 engines vs M13 i-epsilon engine |
+| tensor I3 | n/a | 0.2873 | 0.2873 | 0.008882 | 0.007596 |  |
+| plug-in cycles / stress | n/a | 20/7 | 20/7 | 20/7 | n/a |  |
+| M12 / M13 scorecard | 40/52 PASS | 62/69 PASS | n/a | 66/73 PASS | n/a |  |
 
-## T19. Grand Scorecard 2026
+## T20. Grand Scorecard 2026
 
 | category | quantity | FP-2 prediction | observation / criterion | z | status | FP-1 (M12) | source | note |
 |---|---|---|---|---|---|---|---|---|
-| theory | ghost-free: min G_S (8001x121, |t| <= 20, k/k_B in [1e-4, 1e2]) | 2.19153 | > 0 |  | PASS | 3.155 (PASS) | M13 |  |
+| theory | ghost-free: min G_S (8001x121, \|t\| <= 20, k/k_B in [1e-4, 1e2]) | 2.19153 | > 0 |  | PASS | 3.155 (PASS) | M13 |  |
 | theory | gradient-stable: min F_S (8001x121) | 0.117719 | > 0 |  | PASS | 3.152 (PASS) | M13 |  |
 | theory | max c_s^2 (8001x121; 50-digit min 1 - c_s^2 = 2.0116e-02) | 0.979884 | < 1 (subluminal) |  | PASS | 0.9996 (PASS) | M13 |  |
 | theory | min c_s^2 (8001x121) | 0.0461195 | > 0 |  | PASS |  | M13 |  |
-| theory | ghost-free: min G_S (16001x241, |t| <= 20, k/k_B in [1e-4, 1e2]) | 2.19153 | > 0 |  | PASS | 3.155 (PASS) | M13 |  |
+| theory | ghost-free: min G_S (16001x241, \|t\| <= 20, k/k_B in [1e-4, 1e2]) | 2.19153 | > 0 |  | PASS | 3.155 (PASS) | M13 |  |
 | theory | gradient-stable: min F_S (16001x241) | 0.117719 | > 0 |  | PASS | 3.152 (PASS) | M13 |  |
 | theory | max c_s^2 (16001x241; 50-digit min 1 - c_s^2 = 2.0116e-02) | 0.979884 | < 1 (subluminal) |  | PASS | 0.9996 (PASS) | M13 |  |
 | theory | min c_s^2 (16001x241) | 0.0461195 | > 0 |  | PASS |  | M13 |  |
-| theory | constraint determinant min Dhat (|t| <= 20) | 0.782676 | > 0 (no pole of the constraint) |  | PASS | 9.137e-08 (PASS) | M13 |  |
-| theory | clock: min phi_c' (cusp test) | 0.0756841 | > 0 |  | PASS | 8.588e-09 (PASS) | M13 |  |
+| theory | constraint determinant min Dhat (\|t\| <= 20) | 0.782676 | > 0 (no pole of the constraint) |  | PASS | 9.137e-08 (PASS) | M13 |  |
+| theory | clock: min phi_c' over the whole forward run (cusp test; M12 definition) | 1.64116e-08 | > 0 |  | PASS | 8.588e-09 (PASS) | M13 | minimum at the initial point t - t_B = -6.093e+07; FP-1 recomputed by M13: 8.588047e-09; \|t - t_B\| <= 20: FP-2 0.07568 |
 | theory | clock fold: min D_c over the whole forward run | 7.72697e-07 | > 0 |  | PASS | 0 (PASS) | M13 |  |
 | theory | screened Hessian m_eff^2 at t_B (bare V_PhiPhi = -9.269) | 0.333316 | > 0 |  | PASS | 30.56 (PASS) | M13 |  |
 | theory | S3/S4/constraint principal parts at t_B and both Hdot = 0 (50 digits, 96-node contour) | 3.88548e-60 | 0 (no pole) |  | PASS | 9.368e-53 (PASS) | M13 |  |
@@ -246,9 +305,9 @@
 | theory | covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S3 (384 GL nodes) | 9.00139e-17 | < 1e-12 |  | PASS | 1.024e-16 (PASS) | M13 |  |
 | theory | covariant 50-digit FD vs SymPy (P(phi_c, Phi, X) test family): S4 (384 GL nodes) | 1.07501e-16 | < 1e-12 |  | PASS | 4.119e-16 (PASS) | M13 |  |
 | theory | Ward identity W3_000(k -> 0) = 27 L0 | 5.88007e-15 | < 1e-10 |  | PASS |  | M13 |  |
-| strong coupling | E_B,max^(3) (min_{|t|<=2} Lambda^(3) >= 10 H_B), M13 definition | 1.76418e+15 | >= 1e15 GeV |  | PASS | 1.4165e+15 (M13 def.) | M13 |  |
+| strong coupling | E_B,max^(3) (min_{\|t\|<=2} Lambda^(3) >= 10 H_B), M13 definition | 1.76418e+15 | >= 1e15 GeV |  | PASS | 1.4165e+15 (M13 def.) | M13 |  |
 | strong coupling | E_B,max^(3), transferred to the M12 normalisation (x FP-1 ratio) | 7.82913e+15 | >= 1e15 GeV |  | PASS | 6.286e+15 (PASS) | M13 x ratio |  |
-| strong coupling | E_B,max^(4) (min_{|t|<=2} Lambda^(4) >= 10 H_B), M13 definition | 3.276e+15 | >= 1e15 GeV |  | PASS | 2.7271e+15 (M13 def.) | M13 |  |
+| strong coupling | E_B,max^(4) (min_{\|t\|<=2} Lambda^(4) >= 10 H_B), M13 definition | 3.276e+15 | >= 1e15 GeV |  | PASS | 2.7271e+15 (M13 def.) | M13 |  |
 | strong coupling | E_B,max^(4), transferred to the M12 normalisation (x FP-1 ratio) | 7.53611e+15 | >= 1e15 GeV |  | PASS | 6.273e+15 (PASS) | M13 x ratio |  |
 | strong coupling | T_b/Lambda_min at E_B = 1e+14 GeV (M13 definition) | 207.607 | <= 1 (hot bounce) |  | **CONDITIONAL** | 109.3 (CONDITIONAL) | M13 | cold bounce + delayed reheating T_rh <= Lambda_min |
 | strong coupling | T_b/Lambda_min at E_B = 1e+15 GeV (M13 definition) | 65.4195 | <= 1 (hot bounce) |  | **CONDITIONAL** | 34.56 (CONDITIONAL) | M13 | cold bounce + delayed reheating T_rh <= Lambda_min |
@@ -264,74 +323,78 @@
 | scales | H_B < M_H <= Lambda_sc at E_B = 1e+15 (heavy-mediator UV completion) | 1 < 3.05 <= 13.2 | ordered |  | PASS | 1 < 14.0 <= 25.1 (PASS) | M13 |  |
 | scales | E_B where H_B < M_H <= Lambda_sc closes (M13 definition) | 2.13541e+16 | vs E_B,max = 1.7642e+15 (M13) |  | PASS | 7.0889e+14 (M13 def.) | M13 |  |
 | heavy mediator | R_4/2 = sup J~dot^2/(M_H^2 J~^2) (dropped -(dJ~)^2/(2 M_H^4) vs kept J~^2/2) | 0.0692845 | << 1 |  | PASS |  | M13 |  |
-| heavy mediator | R_4/2 pointwise max where |J~| > 1% max | 0.14674 | < 1 |  | PASS |  | M13 |  |
-| heavy mediator | max chi_H = |J~|/M_H (M_Pl = 1) | 0.059074 | << 1 |  | PASS |  | M13 |  |
+| heavy mediator | R_4/2 pointwise max where \|J~\| > 1% max | 0.14674 | < 1 |  | PASS |  | M13 |  |
+| heavy mediator | max chi_H = \|J~\|/M_H (M_Pl = 1) | 0.059074 | << 1 |  | PASS |  | M13 |  |
 | heavy mediator | min M_H,eff^2 = M_H^2 - kap sech^8 phi_c at M_H = M_H,min (lower edge of the allowed M_H window) | 1.77636e-15 | >= 0 |  | PASS |  | M13 | zero by construction: M_H,min = sqrt(kap max sech^8) |
 | heavy mediator | min M_H,eff^2 at M_H = Lambda_sc,min(1e15) (upper edge of the window) | 166.073 | > 0 |  | PASS |  | M13 |  |
 | heavy mediator | tree-level X^3: absent in the heavy-mediator completion (J~ linear in X); radiative c3 X^3/(c2 X^2) ~ loop x eps_X at 1e15 | 1.11093e-09 | << 1 |  | PASS |  | M13 |  |
-| heavy mediator | eps_X = 2 c2 |X| max (= X^3/X^2 ratio of a DBI-like completion with c3 = 2 c2^2) | 8.68959 | < 1 (only if not heavy-mediator) |  | **CONDITIONAL** |  | M13 | FP-2 is not a small-X EFT: it is valid only in the heavy-mediator completion, not as a truncated DBI/X-expansion |
+| heavy mediator | eps_X = 2 c2 \|X\| max (= X^3/X^2 ratio of a DBI-like completion with c3 = 2 c2^2) | 8.68959 | < 1 (only if not heavy-mediator) |  | **CONDITIONAL** |  | M13 | FP-2 is not a small-X EFT: it is valid only in the heavy-mediator completion, not as a truncated DBI/X-expansion |
 | heavy mediator | UV (E > M_H): Phi kinetic coefficient -2 P_X = 1 - 2 sqrt(2 c2) J~ (min) ; c_UV^2 = 1 exactly | 1.03616 | > 0 (ghost-free, luminal) |  | PASS |  | M13 |  |
-| matter coupling | minimal test fluids (w = 1/3, 1/15; k = 1, 0.01): local order at t_B and Hdot = 0 | n/a | finite (order 0) |  | **PATHOLOGY** | n/a (M13 recomputed) | M13 |  |
-| cycles | plug-in Friedmann constraint (constraint-exact, 20 cycles + 7 stress tests) | n/a | < 1e-11 |  | **PATHOLOGY** | 1.46e-15 (PASS) | M13 |  |
-| cycles | plug-in phi_c' > 0, no fold (20 cycles + 7 stress) | n/a | > 0 |  | **PATHOLOGY** | 0.02848 (PASS) | M13 | cycles None/20, stress None/7 |
+| matter coupling | minimal test fluids (w = 1/3, 1/15; k = 1, 0.01): local order at t_B and Hdot = 0 | 0.000178449 | finite (order 0) |  | PASS | 0.00136 (M13 recomputed) | M13 |  |
+| cycles | plug-in Friedmann constraint (constraint-exact, 20 cycles + 7 stress tests) | 1.20221e-14 | < 1e-11 |  | PASS | 1.46e-15 (PASS) | M13 |  |
+| cycles | plug-in phi_c' > 0, no fold (20 cycles + 7 stress) | 0.0756781 | > 0 |  | PASS | 0.02848 (PASS) | M13 | cycles 20/20, stress 7/7 |
 | theory | basin: 60 Halton initial data on 3 grids + 50 digits | 60 | 60/60 |  | PASS |  | M13 |  |
-| CMB | n_s (entropic module tuned to 0.9743) vs P-ACT-LB | 0.974294 | 0.9743+-0.0034 | -0.002 | PASS | 0.974294 (PASS) | transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift) | kind: fit |
-| CMB | n_s (entropic module tuned to 0.9649) vs Planck 2018 | 0.964894 | 0.9649+-0.0042 | -0.001 | PASS | 0.964894 (PASS) | transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift) | kind: fit |
+| CMB | n_s (entropic module tuned to 0.9743) vs P-ACT-LB | 0.974295 | 0.9743+-0.0034 | -0.001 | PASS | 0.974294 (PASS) | transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift) | kind: fit |
+| CMB | n_s (entropic module tuned to 0.9649) vs Planck 2018 | 0.964895 | 0.9649+-0.0042 | -0.001 | PASS | 0.964894 (PASS) | transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift) | kind: fit |
 | CMB | alpha_s vs P-ACT-LB | 0 | 0.0062+-0.0052 | -1.192 | PASS | 0 (PASS) | inherited (exact power law of the entropic module) |  |
 | CMB | alpha_s vs Planck 2018 | 0 | -0.0045+-0.0067 | 0.672 | PASS | 0 (PASS) | inherited (exact power law of the entropic module) |  |
 | CMB | f_NL^local (entropic conversion, r_dec -> 1) | -1.25 | -0.9+-5.1 | -0.069 | PASS | -1.25 (PASS) | inherited (bounce-independent conversion) |  |
-| CMB | f_NL^equil (bounce, kappa = 0.003, t_e -> inf, eps -> 0; M13 i-epsilon in-in) | n/a | -26+-47 |  | **INFO** | -1.467 (PASS) | M13 | FP-1 with the same M13 engine: n/a (z = n/a) |
-| theory | perturbativity max |f_NL| Delta_zeta at E_B,max (kappa = 0.003) | n/a | << 1 |  | **CONDITIONAL** | 0.0008923 (PASS) | M13 |  |
+| CMB | f_NL^equil (bounce, kappa = 0.003, t_e -> inf, eps -> 0; M13 i-epsilon in-in) | -2.29956 | -26+-47 | 0.504 | PASS | -1.467 (PASS) | M13 | FP-1 with the same M13 engine: 3.19 (z = 0.621) |
+| theory | perturbativity max \|f_NL\| Delta_zeta at E_B,max (kappa = 0.003) | 7.20399e-09 | << 1 |  | PASS | 0.0008923 (PASS) | M13 |  |
 | GW170817 | c_T^2 - 1 | 0 | (-3e-15, +7e-16) on c_T - 1 | 0.000 | PASS | 0 (PASS) | exact: no tensor operator in the FP-2 action |  |
 | Cassini/LLR/MICROSCOPE | PPN gamma - 1 today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1) | 0 | 2.1e-05+-2.3e-05 | -0.913 | PASS | 0 (PASS) | inherited late-time bound (M12 10^(-103.7)) |  |
 | Cassini/LLR/MICROSCOPE | PPN beta - 1 today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1) | 0 | -4.1e-05+-7.8e-05 | 0.526 | PASS | 0 (PASS) | inherited late-time bound (M12 10^(-103.7)) |  |
 | Cassini/LLR/MICROSCOPE | WEP eta today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1) | 0 | -1.5e-15+-2.7e-15 | 0.546 | PASS | 0 (PASS) | inherited late-time bound (M12 10^(-103.7)) |  |
-| BBN/N_eff | Omega_GW h^2 one bounce (E_B = 1e+14), I3-ratio transfer | 1.48467e-21 | <= 1.232e-06 |  | PASS | 1.485e-21 (PASS) | M13 I3 ratio x M12 | f_peak = 2.9e+07 Hz |
+| BBN/N_eff | Omega_GW h^2 one bounce (E_B = 1e+14), I3-ratio transfer | 4.58976e-23 | <= 1.232e-06 |  | PASS | 1.485e-21 (PASS) | M13 I3 ratio x M12 | f_peak = 8.09e+06 Hz |
 | BBN/N_eff | Regime A (dN = 0) (E_B = 1e+14) | 7 | bounce must survive m -> inf |  | **FALSIFIED** | 7 (FALSIFIED) | inherited (cyclic embedding, model-independent) |  |
 | BGV | lambda_past (E_B = 1e+14) | 1.85144e+48 | finite => past-incomplete |  | **CONDITIONAL** | 1.851e+48 (CONDITIONAL) | inherited |  |
 | cycles | T_rh/Lambda_min (E_B = 1e+14), Lambda-ratio transfer | 0.358686 | <= 1 |  | PASS | 0.399 (PASS) | M12 x Lambda_FP1/Lambda_FP2 (M13) |  |
 | cycles | dN_cyc (E_B = 1e+14) | 61.6457 | > 0 (Regime B) |  | PASS | 61.65 (PASS) | inherited |  |
-| BBN/N_eff | Omega_GW h^2 one bounce (E_B = 1e+15), I3-ratio transfer | 6.78477e-17 | <= 1.232e-06 |  | PASS | 6.785e-17 (PASS) | M13 I3 ratio x M12 | f_peak = 4.25e+08 Hz |
+| BBN/N_eff | Omega_GW h^2 one bounce (E_B = 1e+15), I3-ratio transfer | 2.09747e-18 | <= 1.232e-06 |  | PASS | 6.785e-17 (PASS) | M13 I3 ratio x M12 | f_peak = 1.18e+08 Hz |
 | BBN/N_eff | Regime A (dN = 0) (E_B = 1e+15) | 28 | bounce must survive m -> inf |  | **FALSIFIED** | 28 (FALSIFIED) | inherited (cyclic embedding, model-independent) |  |
 | BGV | lambda_past (E_B = 1e+15) | 1.23942e+49 | finite => past-incomplete |  | **CONDITIONAL** | 1.239e+49 (CONDITIONAL) | inherited |  |
 | cycles | T_rh/Lambda_min (E_B = 1e+15), Lambda-ratio transfer | 0.377156 | <= 1 |  | PASS | 0.4196 (PASS) | M12 x Lambda_FP1/Lambda_FP2 (M13) |  |
 | cycles | dN_cyc (E_B = 1e+15) | 63.1785 | > 0 (Regime B) |  | PASS | 63.18 (PASS) | inherited |  |
 | N_eff | N_eff vs Planck 2018 (Regime B, E_B = 1e15, one bounce) | 3.044 | 2.99+-0.17 | 0.318 | PASS | 3.044 (PASS) | M13 I3 ratio x M12 dN_eff |  |
 | N_eff | N_eff vs P-ACT-LB 2025 (Regime B, E_B = 1e15, one bounce) | 3.044 | 2.86+-0.13 | 1.415 | PASS | 3.044 (PASS) | M13 I3 ratio x M12 dN_eff |  |
-| CMB | r_0.05 (relic tensors) | 1.81863e-71 | < 0.036 (BK18) |  | PASS | 1.819e-71 (PASS) | M13 I3 ratio x M12 |  |
-| **รวม** | CONDITIONAL 6, FALSIFIED 2, INFO 1, PASS 61, PATHOLOGY 3 |  |  | max |z| 1.415 |  | M12 FP-1: PASS 62 / 69 |  |  |
+| CMB | r_0.05 (relic tensors) | 5.6222e-73 | < 0.036 (BK18) |  | PASS | 1.819e-71 (PASS) | M13 I3 ratio x M12 |  |
+| **รวม** | CONDITIONAL 5, FALSIFIED 2, PASS 66 |  |  | max \|z\| 1.415 |  | M12 FP-1: PASS 62 / 69 |  |  |
 
-## T20. Convergence table
+## T21. Convergence table
 
-| quantity | value a | value b | rel. difference | note |
+| quantity | value a | value b | rel. difference (or residual / error drop) | note |
 |---|---|---|---|---|
 | 50-digit covariant FD rel. error S2: 192 vs 384 GL nodes | 5.53474735e-23 | 5.53474735e-23 | 0.00e+00 | Richardson (h, h/2); both << 1e-12 |
-| S2: single h vs Richardson (384 nodes) | 1.576866219e-16 | 5.53474735e-23 | 1.00e+00 |  |
+| S2: single h vs Richardson (384 nodes) | 1.576866219e-16 | 5.53474735e-23 | b/a = 3.5e-07 |  |
 | 50-digit covariant FD rel. error S3: 192 vs 384 GL nodes | 9.001389187e-17 | 9.001389187e-17 | 0.00e+00 | Richardson (h, h/2); both << 1e-12 |
-| S3: single h vs Richardson (384 nodes) | 4.515082266e-11 | 9.001389187e-17 | 1.00e+00 |  |
+| S3: single h vs Richardson (384 nodes) | 4.515082266e-11 | 9.001389187e-17 | b/a = 2.0e-06 |  |
 | 50-digit covariant FD rel. error S4: 192 vs 384 GL nodes | 1.075012491e-16 | 1.075012491e-16 | 0.00e+00 | Richardson (h, h/2); both << 1e-12 |
-| S4: single h vs Richardson (384 nodes) | 7.69611539e-11 | 1.075012491e-16 | 1.00e+00 |  |
-| covariant <-> ADM pointwise identity (40 digits) | 3.104553519e-52 | 0 | 1.00e+00 |  |
-| jets vs SymPy series (35 digits) | 5.724883308e-36 | 0 | 1.00e+00 |  |
-| background DOP853 vs Radau: max |dH| | 5.425596361e-09 | 0 | 1.00e+00 |  |
-| minisuperspace EL residual (40 digits, 52 checks) | 3.25133563e-45 | 0 | 1.00e+00 |  |
+| S4: single h vs Richardson (384 nodes) | 7.69611539e-11 | 1.075012491e-16 | b/a = 1.4e-06 |  |
+| covariant <-> ADM pointwise identity (40 digits) | 3.104553519e-52 | 0 | residual (exact value 0): 3.10e-52 |  |
+| jets vs SymPy series (35 digits) | 5.724883308e-36 | 0 | residual (exact value 0): 5.72e-36 |  |
+| background DOP853 vs Radau: max \|dH\| | 5.425596361e-09 | 0 | residual (exact value 0): 5.43e-09 |  |
+| minisuperspace EL residual (40 digits, 52 checks) | 3.25133563e-45 | 0 | residual (exact value 0): 3.25e-45 |  |
 | min G_S: 8001x121 vs 16001x241 | 2.191532881 | 2.191532881 | 0.00e+00 |  |
 | min F_S: 8001x121 vs 16001x241 | 0.1177186486 | 0.1177186486 | 0.00e+00 |  |
 | max c_s^2: 8001x121 vs 16001x241 | 0.9798842516 | 0.9798842876 | 3.67e-08 |  |
 | 50-digit min 1 - c_s^2: top-20 vs top-400 | 0.02011571851 | 0.02011571851 | 0.00e+00 |  |
 | basin pass: 801x41 vs 16001x241 | 60 | 60 | 0.00e+00 |  |
-| fp2 principal parts: 96 vs 48 nodes (absolute) | 3.885484739e-60 | 2.66083482e-33 | 1.00e+00 |  |
+| fp2 principal parts: 96 vs 48 nodes (absolute) | 3.885484739e-60 | 2.66083482e-33 | b/a = 6.8e+26 |  |
 | fp2 E_B,max^(3): 1x vs 2x strong-coupling grid | 1.764179817e+15 | 1.763687666e+15 | 2.79e-04 |  |
 | fp2 E_B,max^(4): 1x vs 2x strong-coupling grid | 3.276004374e+15 | 3.274890617e+15 | 3.40e-04 |  |
-| fp2 tensor I3: 60 vs 120 k | n/a | n/a | n/a |  |
-| fp2 plug-in: clock vs 2x2-Newton integrator, max |dH| | n/a | 0 | n/a |  |
-| fp1 principal parts: 96 vs 48 nodes (absolute) | 4.53104445e-46 | 3.982594661e-21 | 1.00e+00 |  |
+| fp2 tensor I3: 60 vs 120 k | 0.008881724425 | 0.008881774421 | 5.63e-06 |  |
+| fp2 plug-in: clock vs 2x2-Newton integrator, max \|dH\| | 9.61332014e-10 | 0 | residual (exact value 0): 9.61e-10 |  |
+| fp1 principal parts: 96 vs 48 nodes (absolute) | 4.53104445e-46 | 3.982594661e-21 | b/a = 8.8e+24 |  |
 | fp1 E_B,max^(3): 1x vs 2x strong-coupling grid | 1.416527296e+15 | 1.416545752e+15 | 1.30e-05 |  |
 | fp1 E_B,max^(4): 1x vs 2x strong-coupling grid | 2.727119455e+15 | 2.727438086e+15 | 1.17e-04 |  |
-| fp1 tensor I3: 60 vs 120 k | n/a | n/a | n/a |  |
-| fp1 plug-in: clock vs 2x2-Newton integrator, max |dH| | n/a | 0 | n/a |  |
-| f_NL^equil FP-2 kappa = 1, t_e = 20: DOP853 vs Radau | n/a | n/a | n/a |  |
-| f_NL^equil FP-2 kappa = 1, t_e = 20: 1x vs 2x source grid | n/a | n/a | n/a |  |
-| f_NL^equil FP-2 kappa = 1, t_e = 20: 40 vs 60 damping e-folds | n/a | n/a | n/a |  |
-| f_NL^equil FP-2 kappa = 0.003, t_e = 20: 40 vs 60 damping e-folds | n/a | n/a | n/a |  |
+| fp1 tensor I3: 60 vs 120 k | 0.2873014096 | 0.2873021354 | 2.53e-06 |  |
+| fp1 plug-in: clock vs 2x2-Newton integrator, max \|dH\| | 1.789472263e-08 | 0 | residual (exact value 0): 1.79e-08 |  |
+| f_NL^equil FP-2 kappa = 1, t_e = 20: DOP853 vs Radau | -171.3644223 | -171.3644209 | 8.29e-09 |  |
+| f_NL^equil FP-2 kappa = 1, t_e = 20: 1x vs 2x source grid | -171.3644223 | -171.3644175 | 2.81e-08 |  |
+| f_NL^equil FP-2 kappa = 1, t_e = 20: 40 vs 60 damping e-folds | -171.3644223 | -171.3644813 | 3.44e-07 |  |
+| f_NL^equil FP-2 kappa = 0.003, t_e = 20: 40 vs 60 damping e-folds | 8.357500309 | 8.357561822 | 7.36e-06 |  |
+| fp2.equil.k1, t_e = 20: eps = 0.1 vs eps -> 0 | -171.3644223 | -172.0465616 | 3.96e-03 | eps-extrapolation uncertainty 2.1e-01 |
+| fp2.equil.k0.003, t_e = 20: eps = 0.1 vs eps -> 0 | 8.357500309 | 1.835694957 | 7.80e-01 | eps-extrapolation uncertainty 4.0e-01 |
+| fp1.equil.k1, t_e = 20: eps = 0.1 vs eps -> 0 | -467.5329247 | -458.8309353 | 1.86e-02 | eps-extrapolation uncertainty 5.3e-01 |
+| fp1.equil.k0.003, t_e = 20: eps = 0.1 vs eps -> 0 | 20.66383689 | 9.535904141 | 5.39e-01 | eps-extrapolation uncertainty 5.3e-02 |
 

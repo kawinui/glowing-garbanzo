@@ -1,3 +1,19 @@
 [     0.0s] M13 run: parts [5] quick False
 [     0.0s] PART 5: head-to-head, Grand Scorecard 2026, convergence, verdict
-[     0.2s]   zero-reconstruction static audit (final source): CLEAN; 56635 AST nodes; imports 19; forbidden-name hits []; M8-M12 imports []
+[     0.2s]   zero-reconstruction static audit (final source): CLEAN; 57344 AST nodes; imports 19; forbidden-name hits []; M8-M12 imports []
+[     3.7s]   clock speed over the whole forward run (M12 definition): fp1 min phidot_c = 8.5880e-09 at t - t_B = -1.164e+08 (initial point), |t - t_B| <= 20: 0.04584; fp2 min phidot_c = 1.6412e-08 at t - t_B = -6.093e+07 (initial point), |t - t_B| <= 20: 0.07568; fp2b min phidot_c = 1.6746e-08 at t - t_B = -5.971e+07 (initial point), |t - t_B| <= 20: 0.07445
+[    14.5s]   FP-2b on 8001 x 121: min G_S 2.07106, min F_S 0.0553947, c_s^2 in [0.0234327, 0.96724387], 50-digit min 1 - c_s^2 3.2756e-02; min phidot_c 0.07445, min Dhat 0.7376, c_Phi^2(t_B) 0.0729; basin (20 Halton initial data, 801 x 41) 20/20
+[    35.6s]   refined 1D edge fp2 h0: pass window [0.299205, 0.352889] = fiducial x [0.9394, 1.1080] (relative width 0.1686; bracket resolution 5.0e-04); fails below: ghost/gradient+negative cs2, above: fold (D_c -> 0); coarse M13 re-sweep 1/15
+[    57.4s]   refined 1D edge fp2 mu0: pass window [1.37233, 1.55796] = fiducial x [0.9149, 1.0386] (relative width 0.1238; bracket resolution 5.0e-04); fails below: fold (D_c -> 0), above: ghost/gradient+negative cs2; coarse M13 re-sweep 1/15
+[    66.8s]   refined 1D edge fp1 V0: pass window [0.842445, 1.15408] = fiducial x [0.8424, 1.1541] (relative width 0.3116; bracket resolution 5.0e-04); fails below: superluminal, above: window |t - t_B| <= 20 not reached; coarse M13 re-sweep 2/15
+[    68.8s]   fp2 UV completion above M_H: min_{|t|<=20} K_UV = 1 - 2 sqrt(2 c2) J~ = 1.03616 (t_B: 1.60990); |K_UV + 2 P_X| <= 7.1e-15; c_UV^2 = 1
+[    70.6s]   fp2b UV completion above M_H: min_{|t|<=20} K_UV = 1 - 2 sqrt(2 c2) J~ = 1.02519 (t_B: 1.73910); |K_UV + 2 P_X| <= 4.0e-15; c_UV^2 = 1
+[    80.1s]   prototype tanh switch-on (no i-epsilon), FP-1 kappa = 1, t_e = 20: f_NL(t_i) = {'-20.0': '2207', '-100.0': '-3.204e+05', '-400.0': '-1.871e+07'}  [not converged in t_i; replaced by i-epsilon]
+[    80.1s]   window sensitivity: criterion at t_B only gives E_B,max = 2.9432e+16 (FP-1), 6.6036e+15 (FP-2), 7.2763e+15 (FP-2b) GeV; FP-2/FP-1 = 0.2244; Lambda3(t_B, 1e15): FP-2/FP-1 = 0.4111
+[    80.1s]   Lambda_sc normalisation (M12 / M13 on FP-1): E_B,max^(3) x 4.4378, ^(4) x 2.3004; Lambda_min(1e15) x 2.1061 (cubic), 1.6083 (quartic); E-ratio vs Lambda-ratio^2: 4.4378 / 4.4355
+[    80.1s]   E_B,max (M13 definition): FP-1 1.4165e+15, FP-2 1.7642e+15, FP-2b 1.9822e+15 GeV; FP-2/FP-1 = 1.2454; transferred to the M12 normalisation: FP-1 6.2735e+15 (= M12), FP-2 7.5361e+15, FP-2b 8.4562e+15 GeV
+[    80.1s]   Grand Scorecard 2026 (FP-2 fiducial): 73 rows; {'PASS': 66, 'CONDITIONAL': 5, 'FALSIFIED': 2}; max |z| (observational) = 1.415
+[    80.1s]   criteria 22/22; failed: []
+[    80.1s]   VERDICT: FP-2 FULL NONLINEAR VERIFIED
+[    80.1s] PART 5 done (80s)
+[    80.1s] M13 run finished

@@ -51,13 +51,20 @@ def f(x, fmt='%.4g'):
         return s
     if isinstance(x, (list, tuple)):
         return '[' + ', '.join(f(y, fmt) for y in x) + ']'
+    if isinstance(x, str) and x.strip().lower() == 'nan':
+        return 'n/a'
     return str(x).replace('|', '\\|')
 
 
+def _esc(s):
+    # escape the pipes of a table-cell text (|t|, |z|, ...) so that it stays one markdown cell; already escaped pipes are kept
+    return re.sub(r'(?<!\\)\|', r'\\|', s)
+
+
 def table(head, rows):
-    out = ['| ' + ' | '.join(head) + ' |', '|' + '|'.join(['---'] * len(head)) + '|']
+    out = ['| ' + ' | '.join(_esc(h) for h in head) + ' |', '|' + '|'.join(['---'] * len(head)) + '|']
     for r in rows:
-        out.append('| ' + ' | '.join(c if isinstance(c, str) else f(c) for c in r) + ' |')
+        out.append('| ' + ' | '.join(_esc(c) if isinstance(c, str) else f(c) for c in r) + ' |')
     return '\n'.join(out)
 
 
@@ -325,15 +332,24 @@ def T_score():
 
 
 def T_conv():
-    rows = [[r['item'], f(r['value_a'], '%.10g'), f(r['value_b'], '%.10g'), f(r['rel'], '%.2e'), r.get('note', '')] for r in get('p5.convergence', [])]
-    return table(['quantity', 'value a', 'value b', 'rel. difference', 'note'], rows)
+    rows = []
+    for r in get('p5.convergence', []):
+        a_, b_ = r.get('value_a'), r.get('value_b')
+        if isinstance(b_, (int, float)) and b_ == 0 and isinstance(a_, (int, float)):
+            d_ = 'residual (exact value 0): %s' % f(abs(a_), '%.2e')          # a residual against an exact identity: absolute size
+        elif 'principal parts' in r['item'] or 'single h vs Richardson' in r['item']:
+            d_ = 'b/a = %s' % (f(abs(b_ / a_), '%.1e') if a_ else 'n/a')  # refinement: ratio of the errors, not a relative difference
+        else:
+            d_ = f(r.get('rel'), '%.2e')
+        rows.append([r['item'], f(a_, '%.10g'), f(b_, '%.10g'), d_, r.get('note', '')])
+    return table(['quantity', 'value a', 'value b', 'rel. difference (or residual / error drop)', 'note'], rows)
 
 
 TABLES = dict(verdict=T_verdict, identities=T_identities, fd=T_fd, basin=T_basin, box=T_box, edges=T_edges, edges_fine=T_edges_fine, regularity=T_regularity,
               lambda_sc=T_lambda, scales=T_scales, closing=T_closing, R42=T_R42, hessian=T_hessian, matter=T_matter, fnl=T_fnl, tensor=T_tensor,
               plugin=T_plugin, stress=T_stress, h2h=T_h2h, score=T_score, conv=T_conv)
 TITLES = dict(verdict='Executive Verdict', identities='Symbolic identities and cross-checks', fd='50-digit covariant FD (S1-S4)', basin='Basin',
-              box='5D box', edges='1D edges / folds', regularity='96-node regularity (50 digits)', lambda_sc='Lambda_sc^(3,4) and E_B,max',
+              box='5D box', edges='1D edges / folds', edges_fine='Refined 1D edges (fine-tuning)', regularity='96-node regularity (50 digits)', lambda_sc='Lambda_sc^(3,4) and E_B,max',
               scales='Scale ordering H_B < M_H <= Lambda_sc', closing='Closing energies of the scale ordering', R42='Heavy mediator: R_4/2, chi_H, M_H,eff^2, UV',
               hessian='Screened Hessian, Ward identity and one loop', matter='Minimal matter and transfer', fnl='In-in f_NL (i-epsilon)',
               tensor='Tensor Bogoliubov I3', plugin='20-cycle coupled plug-in', stress='Plug-in stress tests', h2h='Head-to-head',
@@ -357,6 +373,7 @@ def _registry():
     R['reg.m12.fp2_status'] = M['m12.fp2_status']
     R['reg.m12.headline'] = M['m12.headline']
     R['reg.obs.fnl_eq'] = [M['obs.fnl_eq.val'], M['obs.fnl_eq.err']]
+    R['reg.m12.phidot_min'] = M['m12.fid.phidot_min']
     for k_, v_ in M.items():
         if k_.startswith('m12.edge.'):
             R['reg.' + k_] = v_
@@ -390,7 +407,7 @@ def texts():
                'ภายใต้นิยามของ M12 (min บน |t| ≤ 2) ค่า c2 ที่ใหญ่และ c_Φ²(t_B) = %s ไม่ได้ทำให้หน้าต่าง E_B แคบลง. '
                '**แต่ที่ t_B เอง c2 กดค่า cutoff ลงจริง:** Λ3(t_B)/H_B ของ FP-2/FP-1 = %s. ถ้าใช้เกณฑ์เฉพาะที่ t_B (Λ(t_B) ≥ 10H_B) '
                'จะได้ E_B,max = %s (FP-2) เทียบ %s GeV (FP-1), อัตราส่วน %s. ค่าที่จำกัดหน้าต่างจริงคือขอบ |t| = 2 ซึ่ง FP-2 สูงกว่า' % (
-                   f(r, '%.4f'), f(get('p3.sc.fp2.g1.L3min.1e+15'), '%.4g'), f(get('p3.sc.fp1.g1.L3min.1e+15'), '%.4g'), f(get('p2.fid.cphi2_tB'), '%.4f'),
+                   f(r, '%.4f'), f(get('p3.sc.fp2.g1.L3min.1e+15'), '%.4g'), f(get('p3.sc.fp1.g1.L3min.1e+15'), '%.4g'), f(get('p2.fid.cphi2_tB'), '%.5f'),
                    f(get('p5.L3tB_ratio_fp2_fp1'), '%.4f'), f(get('p5.EBmax_tBonly.fp2'), '%.4e'), f(get('p5.EBmax_tBonly.fp1'), '%.4e'),
                    f(get('p5.EB_tBonly_ratio_fp2_fp1'), '%.4f'))
                if not get('p5.Q2_crushed') else
@@ -438,7 +455,7 @@ def texts():
     X['trap_e'] = ('c_π = ∞ เป็นสมบัติของ cuscuton (0 DOF, ไม่มีโหมดแพร่) — ไม่ใช่สัญญาณ; เหนือ M_H: K_UV = 1 − 2√(2c2)J̃ = −2P_X มีค่าต่ำสุด %s '
                    '(identity %s), c_UV² = 1 ตรง ๆ → %s' % (f(get('p3.uv.fp2/Kuv_min'), '%.5f'), f(get('p3.uv.fp2/identity'), '%.1e'),
                                                          'ไม่มี superluminality/ghost ใน UV' if c.get('UV_luminal_ghost_free') else '**มีปัญหาใน UV**'))
-    X['conditions'] = '; '.join(get('p5.conditions', [])) or 'ไม่มี'
+    X['conditions'] = ('\n\n' + '\n'.join('- ' + c_ for c_ in get('p5.conditions', []))) if get('p5.conditions', []) else 'ไม่มี'
     hits = get('p5.part1_audit_name_hit', [])
     X['audit_note'] = ('รอบ Part 1 (revision ก่อนหน้า) รายงาน VIOLATION เพราะชื่อของฟังก์ชัน audit เองมีคำว่า "reconstruct" อยู่ (%s). ไม่ได้มีการเรียก reconstruction จริง. '
                        'ได้เปลี่ยนชื่อเป็น `part1_static_source_audit` แล้ว audit ซ้ำบน source สุดท้ายใน Part 5: %s (%s AST nodes, forbidden hits %s, import M8–M12 %s). '
@@ -476,10 +493,28 @@ def texts():
             parts4.append('%s: P(t_e = 10) = %s → P(t_e = 160) = %s, f_NL = %s → %s' % (
                 lab, f(te['10.0'].get('P'), '%.3g'), f(te['160.0'].get('P'), '%.3g'), f(te['10.0'].get('fnl'), '%.4g'), f(te['160.0'].get('fnl'), '%.4g')))
     if parts4:
-        s4 = (' ที่ κ = 1 (k ~ k_B) โหมดไม่แข็งตัวหลัง bounce: ' + '; '.join(parts4) +
+        s4 = ('. ที่ κ = 1 (k ~ k_B) โหมดไม่แข็งตัวหลัง bounce: ' + '; '.join(parts4) +
               ' — สเปกตรัมลดลงตาม t_e จึงทำให้ f_NL = (5/6)B/ΣPP โตตาม t_e ทั้งสองโมเดล (ไม่ใช่ observable ที่อนุรักษ์); '
               'การเทียบกับ Planck จึงใช้ κ = 0.003 (สเกล CMB) เท่านั้น.')
     X['fnl_note'] = s1 + s2 + s3 + s4
+    # extra limitation bullets (all numbers from the JSON)
+    lim = []
+    sp2 = get('p4.fnl.fp2.equil.k0.003.eps0.te')
+    if isinstance(sp2, list) and len(sp2) >= 2:
+        lim.append('- **f_NL ที่ κ = 0.003 ยังลดลงตาม t_e:** ε → 0 ที่ t_e = 10…160 ได้ %s; ค่า t_e → ∞ = %s มาจากการ extrapolate (ความไม่แน่นอน ~ %s จากผลต่างสองจุดสุดท้าย) — |z| เทียบ Planck ยังเล็กกว่า 2 มาก' % (
+            f(sp2, '%.3g'), f(get('p4.fnl.fp2.equil.k0.003.eps0.inf'), '%.3g'), f(abs(sp2[-1] - sp2[-2]), '%.2g')))
+    lim.append('- **f_NL ที่ κ = 1:** ไม่ลู่เข้าตาม t_e (โหมดไม่แข็งตัวหลัง bounce) ทั้ง FP-1 และ FP-2 จึงไม่ใช้เป็น observable')
+    fe = get('p5.edges_fine', {})
+    if fe:
+        lim.append('- **fine-tuning:** ' + '; '.join('%s %s: ช่วงผ่าน [%s, %s] (กว้าง %s ของค่า fiducial)' % (
+            {'fp2': 'FP-2', 'fp1': 'FP-1'}.get(k_.split('.')[0]), k_.split('.', 1)[1], f(d['window'][0], '%.5g'), f(d['window'][1], '%.5g'),
+            f(100 * d['rel_width'], '%.1f%%')) for k_, d in sorted(fe.items()) if d.get('fiducial_pass')) +
+            ' — ตรวจเฉพาะทิศทาง 1D; กล่อง 5D ±25%% ผ่าน %s/%s' % (get('p2.box5.pass'), get('p2.box5.total')))
+    lim.append('- **นาฬิกา (clock):** min φ̇_c ของ registry M12 (%s) เป็นค่าต่ำสุดตลอดการ integrate ซึ่งเกิดที่จุดเริ่มต้นในอดีตไกล; M13 คำนวณซ้ำได้ %s (FP-1) และ %s (FP-2). '
+               'ค่าบนช่วง |t − t_B| ≤ 20 คือ %s (FP-1) และ %s (FP-2)' % (
+                   f(get('reg.m12.phidot_min'), '%.4e'), f(get('p5.min_pd_fullrun.fp1/min'), '%.4e'), f(get('p5.min_pd_fullrun.fp2/min'), '%.4e'),
+                   f(get('p2.fp1.min_phidot'), '%.4g'), f(get('p2.fid.min_phidot'), '%.4g')))
+    X['limits_extra'] = '\n'.join(lim)
     return X
 
 
@@ -501,7 +536,14 @@ def main():
             return X[body]
         key, _, fmt = body.partition('|')
         return f(get(key), fmt or '%.4g')
-    out = re.sub(r'\{\{([vtx]):([^}]+)\}\}', rep, tpl)
+    lines_ = []
+    for line in tpl.split('\n'):
+        if line.startswith('|'):
+            # inside a template table row: substituted texts must not open new cells
+            lines_.append(re.sub(r'\{\{([vx]):([^}]+)\}\}', lambda m: _esc(rep(m)), line))
+        else:
+            lines_.append(line)
+    out = re.sub(r'\{\{([vtx]):([^}]+)\}\}', rep, '\n'.join(lines_))
     with open(OUT_R, 'w') as fh:
         fh.write(out)
     left = re.findall(r'\{\{[^}]*\}\}', out)

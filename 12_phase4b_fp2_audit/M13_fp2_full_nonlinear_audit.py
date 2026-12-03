@@ -2988,6 +2988,19 @@ def run_part5(quick=False):
 
     # ---- 1. FP-2b quadratic-order audit on the 8001 x 121 grid (FP-2b found on 801 x 41 in Part 2) + basin subset
     pvb = R.get('p2.fp2b.best_pv')
+    # clock speed over the whole forward run (the M12 registry definition; M13 Parts 2-4 use |t - t_B| <= 20)
+    for nm_, pv_ in (('fp1', FP1), ('fp2', FP2), ('fp2b', pvb)):
+        if not pv_:
+            continue
+        bg_ = Background(Model('fp1' if nm_ == 'fp1' else 'fp2', pv_))
+        pdv = np.asarray(bg_.pd, dtype=float); i_ = int(np.nanargmin(pdv))
+        put('p5.min_pd_fullrun.%s' % nm_, dict(min=float(pdv[i_]), t=float(bg_.tt[i_]), t_start=float(bg_.tt[0]),
+                                               at_start=bool(i_ == 0), min_w20=float(bg_.min_pd)))
+    log('  clock speed over the whole forward run (M12 definition): ' + '; '.join(
+        '%s min phidot_c = %.4e at t - t_B = %.4g (%s), |t - t_B| <= 20: %.4g' % (
+            nm_, R['p5.min_pd_fullrun.%s' % nm_]['min'], R['p5.min_pd_fullrun.%s' % nm_]['t'],
+            'initial point' if R['p5.min_pd_fullrun.%s' % nm_]['at_start'] else 'interior', R['p5.min_pd_fullrun.%s' % nm_]['min_w20'])
+        for nm_ in ('fp1', 'fp2', 'fp2b') if 'p5.min_pd_fullrun.%s' % nm_ in R))
     if pvb:
         mb = Model('fp2', pvb)
         bgb = Background(mb)
@@ -3217,8 +3230,11 @@ def run_part5(quick=False):
         add('theory', 'min c_s^2 (%s)' % lab, s2_.get('cs2_min'), '> 0', None, 'PASS' if s2_.get('cs2_min', -1) > 0 else 'PATHOLOGY', 'M13')
     add('theory', 'constraint determinant min Dhat (|t| <= 20)', _r('p2.fid.min_Dhat'), '> 0 (no pole of the constraint)', None,
         'PASS' if _r('p2.fid.min_Dhat', -1) > 0 else 'PATHOLOGY', 'M13', fp1row('constraint determinant min Dhat/m (8001x121)'))
-    add('theory', "clock: min phi_c' (cusp test)", _r('p2.fid.min_phidot'), '> 0', None,
-        'PASS' if _r('p2.fid.min_phidot', -1) > 0 else 'PATHOLOGY', 'M13', fp1row("clock: min phi_c' (cusp test)"))
+    fr2 = _r('p5.min_pd_fullrun.fp2') or {}; fr1 = _r('p5.min_pd_fullrun.fp1') or {}
+    add('theory', "clock: min phi_c' over the whole forward run (cusp test; M12 definition)", fr2.get('min'), '> 0', None,
+        'PASS' if (fr2.get('min') or -1) > 0 else 'PATHOLOGY', 'M13', fp1row("clock: min phi_c' (cusp test)"),
+        'minimum at the initial point t - t_B = %s; FP-1 recomputed by M13: %s; |t - t_B| <= 20: FP-2 %s' % (
+            _fmt(fr2.get('t'), '%.4g'), _fmt(fr1.get('min'), '%.6e'), _fmt(_r('p2.fid.min_phidot'), '%.4g')))
     add('theory', 'clock fold: min D_c over the whole forward run', _r('p2.fid.min_Dc'), '> 0', None,
         'PASS' if _r('p2.fid.min_Dc', -1) > 0 else 'PATHOLOGY', 'M13', fp1row('clock fold: C_phi sign changes over the whole forward run'))
     add('theory', 'screened Hessian m_eff^2 at t_B (bare V_PhiPhi = %s)' % _fmt(_r('p3.hess.fp2.VPP_tB')), _r('p3.hess.fp2.meff2_tB'), '> 0',
@@ -3396,7 +3412,9 @@ def run_part5(quick=False):
     omc12 = float(re.search(r'= ([0-9.eE+-]+)\)', q12).group(1))
     H('min 1 - c_s^2 (50 digits; FP-1 M13 column: double precision on 8001x121)', None, omc12, s2f1.get('omc_min'), s2a.get('omc_50d'),
       s2bb.get('omc_50d'), 'M12 value parsed from the registry row text')
-    H("min phi_c' (clock)", None, Mx['m12.fid.phidot_min'], _r('p2.fp1.min_phidot'), _r('p2.fid.min_phidot'), _r('p5.fp2b.min_phidot'))
+    H("min phi_c' (clock), whole forward run (M12 definition)", None, Mx['m12.fid.phidot_min'], (_r('p5.min_pd_fullrun.fp1') or {}).get('min'),
+      (_r('p5.min_pd_fullrun.fp2') or {}).get('min'), (_r('p5.min_pd_fullrun.fp2b') or {}).get('min'), 'attained at the initial point of the forward run')
+    H("min phi_c' (clock), |t - t_B| <= 20", None, None, _r('p2.fp1.min_phidot'), _r('p2.fid.min_phidot'), _r('p5.fp2b.min_phidot'))
     H('c_Phi^2(t_B)', None, None, None, _r('p2.fid.cphi2_tB'), _r('p5.fp2b.cphi2_tB'))
     H('screened m_eff^2(t_B) (bare V_PhiPhi)', None, m12rows[m12q('screened Hessian m_eff^2 at t_B (bare V_PhiPhi = ')]['prediction'],
       '%s (%s)' % (_fmt(_r('p3.hess.fp1.meff2_tB')), _fmt(_r('p3.hess.fp1.VPP_tB'))), '%s (%s)' % (_fmt(_r('p3.hess.fp2.meff2_tB')), _fmt(_r('p3.hess.fp2.VPP_tB'))),
@@ -3485,7 +3503,7 @@ def run_part5(quick=False):
         ghost_gradient_subluminal_50digit=s2ok and s2a.get('omc_50d', -1) > 0,
         no_constraint_pole=_r('p2.fid.min_Dhat', -1) > 0,
         no_clock_fold=_r('p2.fid.min_Dc', -1) > 0,
-        no_cusp=_r('p2.fid.min_phidot', -1) > 0,
+        no_cusp=_r('p2.fid.min_phidot', -1) > 0 and ((_r('p5.min_pd_fullrun.fp2') or {}).get('min') or -1) > 0,
         no_tachyon_at_bounce=_r('p3.hess.fp2.meff2_tB', -1) > 0,
         S3_S4_regular_96=_r('p3.reg.fp2.max_96', 1) < 1e-30,
         covariant_FD_50digit=fdok,
@@ -3502,7 +3520,7 @@ def run_part5(quick=False):
         matter_regular=_r('p4.matter.fp2.order_absmax', 9) < 1e-2,
         fNL_planck=(R.get('p5.z.fnl_eq.fp2') is not None and abs(R['p5.z.fnl_eq.fp2']) <= 2),
         plugin_20_cycles=(_r('p4.plugin.fp2.cycles_ok') == 20 and _r('p4.plugin.fp2.stress_ok') == 7 and _r('p4.plugin.fp2.friedmann_max', 1) < 1e-11),
-        basin=(_r('p2.basin.pass_all') == 60))
+        basin=(len(_r('p2.basin.records') or []) > 0 and _r('p2.basin.pass_all') == len(_r('p2.basin.records') or [])))
     put('p5.criteria', crit)
     put('p5.criteria_list', [[k_, bool(v)] for k_, v in crit.items()])
     put('p5.criteria_pass', sum(1 for v in crit.values() if v)); put('p5.criteria_n', len(crit))
@@ -3519,6 +3537,22 @@ def run_part5(quick=False):
         conds.append('the E_B-window comparison with FP-1 depends on the window: x%.4g with the M12 window (min over |t| <= 2) but x%.4g with a '
                      't_B-only criterion (Lambda3(t_B) ratio %.4g)' % (ratio_E, R['p5.EB_tBonly_ratio_fp2_fp1'], R['p5.L3tB_ratio_fp2_fp1']))
     conds.append('outer cyclic embedding, n_s module, GW/N_eff amplitudes transferred from the M12 registry')
+    nfals = sum(1 for r_ in rows if r_['status'] == 'FALSIFIED')
+    if nfals:
+        conds.append('Regime B (dN_cyc > 0) of the outer cyclic embedding is required: %d inherited Regime A (dN = 0) rows are FALSIFIED '
+                     '(model-independent, identical for FP-1)' % nfals)
+    f1m, f1r = _r('p5.fnl_eq.fp1_M13'), _r('p5.fnl_eq.fp1_M12')
+    if f1m is not None and f1r is not None and abs(f1m - f1r) > 0.1 * max(1.0, abs(f1r)):
+        conds.append('f_NL^equil engines disagree on FP-1 (M13 i-epsilon %.4g vs M12 %.4g); the Planck verdict does not depend on it '
+                     '(|z| = %.3g, %.3g, %.3g for FP-2 M13, FP-1 M13, FP-1 M12)' % (
+                         f1m, f1r, abs(_r('p5.z.fnl_eq.fp2', float('nan'))), abs(_r('p5.z.fnl_eq.fp1_M13', float('nan'))),
+                         abs((f1r - Mx['obs.fnl_eq.val']) / Mx['obs.fnl_eq.err'])))
+    fe5 = _r('p5.edges_fine') or {}
+    thin2 = sorted((d_['rel_width'], k_.split('.', 1)[1]) for k_, d_ in fe5.items() if k_.startswith('fp2.') and d_.get('fiducial_pass'))
+    thin1 = sorted((d_['rel_width'], k_.split('.', 1)[1]) for k_, d_ in fe5.items() if k_.startswith('fp1.') and d_.get('fiducial_pass'))
+    if thin2 and thin1 and thin2[0][0] < thin1[0][0]:
+        conds.append('FP-2 is more fine-tuned than FP-1 along 1D directions: %s (FP-1 thinnest: %s); relative pass-window widths' % (
+            ', '.join('%s %.3f' % (p_, w_) for w_, p_ in thin2), ', '.join('%s %.3f' % (p_, w_) for w_, p_ in thin1)))
     put('p5.conditions', conds)
     # decisive questions
     put('p5.Q1', all(crit[k_] for k_ in ('S3_S4_regular_96', 'covariant_FD_50digit', 'matter_regular', 'fNL_planck', 'plugin_20_cycles')))
