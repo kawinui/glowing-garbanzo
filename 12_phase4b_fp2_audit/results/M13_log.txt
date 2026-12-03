@@ -74,3 +74,6 @@
 [  3370.4s]   fp1 plug-in (bounce segment, constraint-exact): cycles 20/20, stress 7/7 bounce; Friedmann <= 8.92e-14; phidot_c in [0.0458, 2.5293]; cycle spread of Delta ln a 5.2e-07; 2x2-Newton integrator vs clock: max|dH| 1.8e-08, |d Delta ln a| 2.1e-10; free Radau drift of C2 2.2e-11
 [  3370.4s] PART 4 done (3370s)
 [  3370.5s] M13 run finished
+[     0.0s] M13 run: parts [5] quick False
+[     0.0s] PART 5: head-to-head, Grand Scorecard 2026, convergence, verdict
+[     0.2s]   zero-reconstruction static audit (final source): CLEAN; 56635 AST nodes; imports 19; forbidden-name hits []; M8-M12 imports []

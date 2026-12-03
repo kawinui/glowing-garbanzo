@@ -1,0 +1,3 @@
+[     0.0s] M13 run: parts [5] quick False
+[     0.0s] PART 5: head-to-head, Grand Scorecard 2026, convergence, verdict
+[     0.2s]   zero-reconstruction static audit (final source): CLEAN; 56635 AST nodes; imports 19; forbidden-name hits []; M8-M12 imports []
