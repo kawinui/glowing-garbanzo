@@ -70,3 +70,7 @@
 [  3261.8s]   fp2 tensors: I3 = 0.00888 (60 k) / 0.00888 (120 k); k_peak = 0.741; max ||alpha|^2 - |beta|^2 - 1| = 9.6e-09
 [  3301.7s]   fp1 tensors: I3 = 0.28730 (60 k) / 0.28730 (120 k); k_peak = 2.662; max ||alpha|^2 - |beta|^2 - 1| = 2.9e-08
 [  3341.0s]   fp2b tensors: I3 = 0.00760 (60 k) / 0.00760 (120 k); k_peak = 0.648; max ||alpha|^2 - |beta|^2 - 1| = 9.5e-09
+[  3363.0s]   fp2 plug-in (bounce segment, constraint-exact): cycles 20/20, stress 7/7 bounce; Friedmann <= 1.20e-14; phidot_c in [0.0757, 0.5763]; cycle spread of Delta ln a 6.5e-07; 2x2-Newton integrator vs clock: max|dH| 9.6e-10, |d Delta ln a| 1.6e-11; free Radau drift of C2 3.9e-11
+[  3370.4s]   fp1 plug-in (bounce segment, constraint-exact): cycles 20/20, stress 7/7 bounce; Friedmann <= 8.92e-14; phidot_c in [0.0458, 2.5293]; cycle spread of Delta ln a 5.2e-07; 2x2-Newton integrator vs clock: max|dH| 1.8e-08, |d Delta ln a| 2.1e-10; free Radau drift of C2 2.2e-11
+[  3370.4s] PART 4 done (3370s)
+[  3370.5s] M13 run finished
