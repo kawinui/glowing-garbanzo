@@ -468,7 +468,18 @@ def texts():
     s3 = ('ค่า z เทียบ Planck: FP-2 (M13) %s, FP-1 (M13) %s, FP-1 (M12) %s → %s' % (
         f(z2, '%.3f'), f(z1, '%.3f'), f(zm12, '%.3f'),
         'คำตัดสินด้าน Planck ไม่ขึ้นกับว่า engine ใดถูก (|z| ≤ 2 ทั้งหมด)' if allok else '**คำตัดสินด้าน Planck ขึ้นกับ engine**'))
-    X['fnl_note'] = s1 + s2 + s3
+    s4 = ''
+    parts4 = []
+    for nm, lab in (('fp2', 'FP-2'), ('fp1', 'FP-1')):
+        te = get('p4.fnl.%s.equil.k1.te' % nm, {})
+        if isinstance(te, dict) and '10.0' in te and '160.0' in te:
+            parts4.append('%s: P(t_e = 10) = %s → P(t_e = 160) = %s, f_NL = %s → %s' % (
+                lab, f(te['10.0'].get('P'), '%.3g'), f(te['160.0'].get('P'), '%.3g'), f(te['10.0'].get('fnl'), '%.4g'), f(te['160.0'].get('fnl'), '%.4g')))
+    if parts4:
+        s4 = (' ที่ κ = 1 (k ~ k_B) โหมดไม่แข็งตัวหลัง bounce: ' + '; '.join(parts4) +
+              ' — สเปกตรัมลดลงตาม t_e จึงทำให้ f_NL = (5/6)B/ΣPP โตตาม t_e ทั้งสองโมเดล (ไม่ใช่ observable ที่อนุรักษ์); '
+              'การเทียบกับ Planck จึงใช้ κ = 0.003 (สเกล CMB) เท่านั้น.')
+    X['fnl_note'] = s1 + s2 + s3 + s4
     return X
 
 
