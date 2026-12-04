@@ -1,0 +1,189 @@
+[     0.0s][misc] M14 start: parts 1, nproc 1, quick False
+[     0.0s][misc] M14 start: parts 2,3,4, nproc 3, quick False
+[     0.0s][part2] Part 2.1: U1 (incl. polarized f_Q = 0): 144 runs, N = 512, Delta tau = 20
+[     0.0s][part1] Part 1.1: SymPy residual-0 proofs (unpolarized T^2 metric, canonical + DBI)
+[     1.3s][part1]   SymPy: Christoffel symbols / Riemann / Einstein tensor of the unpolarized T^2 metric (1.2 s)
+[    37.3s][part1]   SymPy [canon] residuals: G_thth (S+ eq.)=0, TF_xx (S-,Sx eqs.)=0, TF_xy=0, TF_yy=0, scalar EOM (x eq.)=0, block trace + e^{2tau}(3C_H + 2L/Nn) (CMC lapse eq.)=0, G_tt - T_tt - 3Nn^2 C_H=0, G_tth - T_tth - Nn Mb (C_M = E Mb)=0  (37.3 s)
+[    37.3s][part1]     d_tau Nn (free symbol) appears in 7 unreduced expressions and cancels identically
+[   149.7s][part1]   SymPy [dbi] residuals: G_thth (S+ eq.)=0, TF_xx (S-,Sx eqs.)=0, TF_xy=0, TF_yy=0, scalar EOM (x eq.)=0, block trace + e^{2tau}(3C_H + 2L/Nn) (CMC lapse eq.)=0, G_tt - T_tt - 3Nn^2 C_H=0, G_tth - T_tth - Nn Mb (C_M = E Mb)=0, c_Phi^2 = P_X/(P_X+2XP_XX) = 1+X/L4=0, C^2 - (1 + X/L4) (code Phi_tau)=0  (149.7 s)
+[   149.7s][part1]     d_tau Nn (free symbol) appears in 7 unreduced expressions and cancels identically
+[   169.0s][part1]   SymPy [geometry] residuals: K - 3e^tau (CMC)=0, sigma^2/(6H^2) - Sigma^2=0, (D Phi^2 - 3R)/(6H^2) - Omega_grad=0, C_abcd C^abcd/(48H^4) - W2 (on shell)=0  (Weyl 15.7 s)
+[   169.0s][part1]   SymPy: 22 identities, all residuals 0: True (169 s)
+[   169.0s][part1] Part 1.2: 40-digit mpmath pointwise check (60 working digits, 4 generic points x {off-, on-shell} x {canon, DBI})
+[   169.3s][part1]   mp40: worst residual 5.94e-60 over 16 point evaluations (pass < 1e-38: True)
+[   169.3s][part1] Part 1.3: Benchmark 1A (homogeneous limit, N = 64 PDE vs DOP853 rtol 1e-13)
+[   216.4s][part2] Part 2.2: U2 (pre-formed spike, Q_theta(theta*) = 0, v(theta*) > 1): 54 configurations
+[   229.6s][part1]   1A c=4 dtmax=0.001: rel diff 8.79e-14, inhom 8.9e-16, Sigma^2 0.455 -> 2.763e-07 (ODE 2.763e-07), slope -1.2487 (attractor -1.2500), C_H 1.1e-16 -> 1.0e-12 (10.0 s)
+[   229.6s][part1]   1A c=5 dtmax=0.001: rel diff 1.43e-13, inhom 8.9e-16, Sigma^2 0.455 -> 7.958e-09 (ODE 7.958e-09), slope -1.5198 (attractor -1.5200), C_H 8.9e-16 -> 1.9e-12 (10.5 s)
+[   229.6s][part1]   1A c=4 dtmax=0.0005: rel diff 1.99e-13, inhom 3.1e-15, Sigma^2 0.455 -> 2.763e-07 (ODE 2.763e-07), slope -1.2487 (attractor -1.2500), C_H 1.1e-16 -> 2.3e-12 (20.5 s)
+[   229.6s][part1]   1A c=5 dtmax=0.0005: rel diff 3.18e-13, inhom 1.1e-16, Sigma^2 0.455 -> 7.958e-09 (ODE 7.958e-09), slope -1.5198 (attractor -1.5200), C_H 8.9e-16 -> 4.3e-12 (19.3 s)
+[   229.6s][part1] Part 1.4: Benchmark 1B (polarized Q = 0, c = 4): dense amplitude scan, windows Delta tau = 2..20
+[   280.9s][part2] Part 2.3: U3 (inhomogeneous Phi, Phi-dot + unpolarized GW): momentum-constraint shear floor at the nominal dPhi = (0.1, 0.3, 0.6, 1.0) and the feasibility limit dPhi_max(c, Omega_sigma,0)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 0.10: shear floor 0.0955
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 0.30: shear floor 1.2499
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 0.60: shear floor none (no data)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 1.00: shear floor none (no data)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 0.10: shear floor 0.0704
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 0.30: shear floor 0.8457
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 0.60: shear floor none (no data)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 1.00: shear floor none (no data)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 0.10: shear floor 0.0451
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 0.30: shear floor 0.4299
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 0.60: shear floor none (no data)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 1.00: shear floor none (no data)
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 0.10: shear floor 0.1549
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 0.30: shear floor 2.6200
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 0.60: shear floor none (no data)
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 1.00: shear floor none (no data)
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 0.10: shear floor 0.1037
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 0.30: shear floor 1.6258
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 0.60: shear floor none (no data)
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 1.00: shear floor none (no data)
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 0.10: shear floor 0.0522
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 0.30: shear floor 0.6081
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 0.60: shear floor none (no data)
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 1.00: shear floor none (no data)
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.30: dPhi_max = 0.1677215576171875
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.60: dPhi_max = 0.26140136718750007
+[   281.4s][part2]   c = 4, Omega_sigma,0 = 0.90: dPhi_max = 0.417242431640625
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.30: dPhi_max = 0.13315277099609377
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.60: dPhi_max = 0.20983276367187503
+[   281.4s][part2]   c = 5, Omega_sigma,0 = 0.90: dPhi_max = 0.34730224609375004
+[   281.4s][part2]   evolving 24 U3 configurations (dPhi = (0.25, 0.5, 0.75, 0.95) x dPhi_max)
+[   311.2s][part2] Part 2.4: DBI (FP-1 kinetic term, c = 5) rows of the phase diagram: 16 runs
+[   345.4s][part2] Part 2.5: bisection of 7 regime boundaries
+[   376.9s][part1]   1B thresholds: {'supp100.T2': None, 'supp100.T4': 0.3721, 'supp100.T6': 0.8317, 'supp100.T8': 0.8972, 'supp100.T12': 0.9317, 'supp100.T16': 0.9394, 'supp100.T20': 0.9426, 'GS': 0.9345, 'fs95': None, 'KT': None, 'KT_worst': 0.9488}; Phase 3: suppressed <= 0.263, trapped >= 0.96; window matching 0.263: None
+[   376.9s][part1] Part 1.5: Benchmark 1C (vacuum, Q_theta(theta*) = 0, v0 = 1.5): N = 256..2048 + dtau/2 + Omega_grav,0 trend
+[   423.5s][part2]   POL_c4_f0      GS    : threshold 0.9418 (bracket 0.9418-0.9419, 9 evaluations)
+[   423.5s][part2]   U1_c4_f1       GS    : threshold 0.9219 (bracket 0.9219-0.9220, 9 evaluations)
+[   423.5s][part2]   U1_c4_f2       GS    : threshold 0.9282 (bracket 0.9281-0.9282, 9 evaluations)
+[   423.5s][part2]   U2_c4_v1.5     GS    : threshold 0.9373 (bracket 0.9372-0.9373, 9 evaluations)
+[   423.5s][part2]   U2_c4_v1.5     fs95  : threshold 0.9438 (bracket 0.9437-0.9438, 9 evaluations)
+[   423.5s][part2]   U1_c5_f1       GS    : threshold 0.9612 (bracket 0.9612-0.9612, 9 evaluations)
+[   423.5s][part2]   U1_c5_f2       GS    : threshold 0.9684 (bracket 0.9683-0.9684, 9 evaluations)
+[   423.5s][part2] Part 2 done: 238 runs (218 evolved), classes {'U1.c4': {'GS': 43, 'SP': 11, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'U1.c5': {'GS': 49, 'SP': 5, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'POL.c4': {'GS': 14, 'SP': 4, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'POL.c5': {'GS': 17, 'SP': 1, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'U2.c4': {'GS': 16, 'SP': 1, 'PARTIAL': 2, 'KT': 1, 'CRASH': 0, 'INFEASIBLE': 7, 'ERROR': 0}, 'U2.c5': {'GS': 20, 'SP': 0, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 7, 'ERROR': 0}, 'U3.c4': {'GS': 9, 'SP': 0, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 3, 'ERROR': 0}, 'U3.c5': {'GS': 9, 'SP': 0, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 3, 'ERROR': 0}, 'DBI.c5': {'GS': 14, 'SP': 2, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}}; SP runs 24 (strong 24); max |C_H|_inf 3.26e-03, |C_M|_inf 1.65e-01; ultralocal class agreement 212/218 (423 s)
+[   423.5s][part3] Part 3.1: convergence audit, 12 runs (cases A = U1_c5_f1, B = U1_c5_f1_O0.98000_s2_N512)
+[   450.0s][part1]   1C VAC_N256: theta_s 1.7671 v_s 1.3950 (v0 1.4934) far max v 0.5277 bounce |v-(2-v0)| med 0.0323 max 0.0361; P spike h 4.255 FWHM 0.254; |theta_s - Q_theta zero| 0.0062; C_H max 7.47e-02 C_M max 4.89e-03 (1.8 s)
+[   450.0s][part1]   1C VAC_N512: theta_s 1.7671 v_s 1.3753 (v0 1.4934) far max v 0.5277 bounce |v-(2-v0)| med 0.0324 max 0.0361; P spike h 4.254 FWHM 0.260; |theta_s - Q_theta zero| 0.0061; C_H max 2.97e-02 C_M max 3.02e-03 (2.9 s)
+[   450.0s][part1]   1C VAC_N1024: theta_s 1.7610 v_s 1.4914 (v0 1.4936) far max v 0.5277 bounce |v-(2-v0)| med 0.0324 max 0.0361; P spike h 4.256 FWHM 0.259; |theta_s - Q_theta zero| 0.0002; C_H max 7.47e-03 C_M max 1.76e-03 (6.2 s)
+[   450.0s][part1]   1C VAC_N2048: theta_s 1.7610 v_s 1.4914 (v0 1.4936) far max v 0.5277 bounce |v-(2-v0)| med 0.0324 max 0.0361; P spike h 4.256 FWHM 0.259; |theta_s - Q_theta zero| 0.0002; C_H max 8.80e-04 C_M max 8.01e-04 (18.1 s)
+[   450.0s][part1]   1C VAC_N1024_dt2: theta_s 1.7610 v_s 1.4914 (v0 1.4936) far max v 0.5277 bounce |v-(2-v0)| med 0.0324 max 0.0361; P spike h 4.256 FWHM 0.259; |theta_s - Q_theta zero| 0.0002; C_H max 7.47e-03 C_M max 1.76e-03 (13.3 s)
+[   450.0s][part1]   1C VAC_trend_S0.95: theta_s 1.7303 v_s 1.4645 (v0 1.4947) far max v 0.5011 bounce |v-(2-v0)| med 0.0981 max 0.1207; P spike h 6.553 FWHM 0.636; |theta_s - Q_theta zero| 0.0015; C_H max 7.33e-02 C_M max 6.33e-03 (11.5 s)
+[   450.0s][part1]   1C VAC_trend_S0.97: theta_s 1.7365 v_s 1.4727 (v0 1.4945) far max v 0.4875 bounce |v-(2-v0)| med 0.0551 max 0.0793; P spike h 5.808 FWHM 0.522; |theta_s - Q_theta zero| 0.0018; C_H max 3.45e-02 C_M max 4.04e-03 (10.5 s)
+[   450.0s][part1]   1C VAC_trend_S0.98: theta_s 1.7487 v_s 1.4729 (v0 1.4940) far max v 0.5038 bounce |v-(2-v0)| med 0.0544 max 0.0578; P spike h 5.184 FWHM 0.440; |theta_s - Q_theta zero| 0.0023; C_H max 1.90e-02 C_M max 2.97e-03 (8.8 s)
+[   450.1s][part1] M14 done: 88 result keys in results/M14_results.json
+[   455.7s][part3]   case A: classes ['SP', 'GS', 'GS', 'GS'], max Sigma^2(end) ['1.332e-04', '8.863e-05', '8.799e-05', '9.057e-05'], P spike h(T=4) ['3.1827', '3.1881', '3.1883', '3.1890'], ||C_H||_2(end) ['5.52e-13', '5.45e-13', '5.39e-13', '5.42e-13']
+[   455.7s][part3]   case B: classes ['SP', 'SP', 'SP', 'SP'], max Sigma^2(end) ['9.431e-01', '9.433e-01', '9.432e-01', '9.432e-01'], P spike h(T=4) ['1.7810', '1.7815', '1.7829', '1.7808'], ||C_H||_2(end) ['1.46e-09', '5.00e-08', '4.44e-08', '1.33e-06']
+[   455.7s][part3] Part 3.2: DBI vs canonical (c = 5), 12 runs, |X|/L4 at the window end = 0.01, 0.1, 0.5
+[   468.9s][part3]   U2_c5_0.95: canonical GS max 4.823e-12; DBI q=0.5 GS max 5.170e-12 (ratio 1.072), c_Phi^2 min 0.462
+[   468.9s][part3]   U1_c5_nearcrit: canonical GS max 8.863e-05; DBI q=0.5 GS max 9.501e-05 (ratio 1.072), c_Phi^2 min 0.462
+[   468.9s][part3]   U1_c5_0.98: canonical SP max 9.919e-01; DBI q=0.5 SP max 9.919e-01 (ratio 1.000), c_Phi^2 min 0.462
+[   468.9s][part3] Part 3 done: DBI verdict NO SIGNIFICANT DIFFERENCE (45 s)
+[   469.0s][part4] Part 4.0: FP-1 / FP-2 module (M13 port) validation against inputs/M13_results.json
+[   470.1s][part4]   fp2: xB 0.126159740784209 (M13 0.126159740784207), min phidot 0.075707 (M13 0.075684), s2 {'GS_min': 2.191548847681247, 'FS_min': 0.1177189139762667, 'cs2_min': 0.04619019080869227, 'cs2_max': 0.9798842567766234}
+[   470.5s][part4]   fp1: xB -0.081352120958656 (M13 -0.081352120958656), min phidot 0.045851 (M13 0.045843), s2 {'GS_min': 3.154909489563854, 'FS_min': 3.1516333082602683, 'cs2_min': 0.22117010077921623, 'cs2_max': 0.9996128323650485}
+[   470.5s][part4] Part 4.1: homogeneous bounce-entry thresholds of FP-1 / FP-2 (shear, shear+radiation, field offset)
+[   483.5s][part4]   fp1: dF threshold -7.87012 (fixed {'Om_s': 0.0, 'Om_r': 0.0})
+[   483.5s][part4]   fp1: dF threshold -0.82935 (fixed {'Om_s': 0.95, 'Om_r': 0.0})
+[   483.5s][part4]   fp2: dF threshold -7.14551 (fixed {'Om_s': 0.0, 'Om_r': 0.0})
+[   483.5s][part4]   fp2: dF threshold -0.82593 (fixed {'Om_s': 0.95, 'Om_r': 0.0})
+[   483.5s][part4]   entry probes: 30/38 pass; failures: [('fp1', 0.0, 0.0, -8.0, 'fold (D_c -> 0)'), ('fp1', 0.95, 0.0, -6.0, 'fold (D_c -> 0)'), ('fp1', 0.95, 0.0, -4.0, 'fold (D_c -> 0)'), ('fp1', 0.95, 0.0, -2.0, 'fold (D_c -> 0)'), ('fp2', 0.0, 0.0, -8.0, 'fold (D_c -> 0)'), ('fp2', 0.95, 0.0, -6.0, 'integration failure: Required step size is less than spacing between numbers.'), ('fp2', 0.95, 0.0, -4.0, 'integration failure: Required step size is less than spacing between numbers.'), ('fp2', 0.95, 0.0, -2.0, 'integration failure: Required step size is less than spacing between numbers.')]
+[   483.5s][part4] Part 4.2: post-bounce anisotropy beta = Sigma(t_B + 20) vs entry shear; CMB-critical entry shear
+[   486.3s][part4]   fp1: beta = 7.7884e-07 sqrt(Om_s) (spread 3.8e-06) -> CMB-critical entry shear Om_s = 3.331e-05 (check beta 4.495e-09 vs 4.495e-09)
+[   486.9s][part4]   fp2: beta = 1.0480e-06 sqrt(Om_s) (spread 3.8e-06) -> CMB-critical entry shear Om_s = 1.840e-05 (check beta 4.495e-09 vs 4.495e-09)
+[   486.9s][part4] Part 4.3: end-of-contraction pixel profiles (c = 5) -> FP-1 / FP-2 bounce, >= 32 pixels per case
+[   512.5s][part4]   GS (GS): max Sigma^2 8.789e-13, 34 pixels; {'fp1.rad': (34, 34, 7.301814460948999e-13, []), 'fp1.stiff': (34, 34, 7.302029903349613e-13, []), 'fp2.rad': (34, 34, 9.824855965774672e-13, []), 'fp2.stiff': (34, 34, 9.825145853233096e-13, [])}
+[   531.0s][part4]   NC_U1 (GS): max Sigma^2 8.863e-05, 33 pixels; {'fp1.rad': (33, 33, 7.370258546044147e-09, []), 'fp1.stiff': (33, 33, 7.370360751283404e-09, []), 'fp2.rad': (33, 33, 9.916950087153074e-09, []), 'fp2.stiff': (33, 33, 9.917087607923489e-09, [])}
+[   546.2s][part4]   NONGS (SP): max Sigma^2 9.519e-01, 35 pixels; {'fp1.rad': (22, 35, 1.901508994598601e-07, ['fold (D_c -> 0)']), 'fp1.stiff': (22, 35, 1.9015313857633519e-07, ['fold (D_c -> 0)']), 'fp2.rad': (22, 35, 2.5585485489279256e-07, ['integration failure: Required step size is less than spacing between numbers.']), 'fp2.stiff': (22, 35, 2.558578676200454e-07, ['integration failure: Required step size is less than spacing between numbers.'])}
+[   564.1s][part4]   U2_0.95 (GS): max Sigma^2 4.823e-12, 32 pixels; {'fp1.rad': (32, 32, 1.7104905622328633e-12, []), 'fp1.stiff': (32, 32, 1.7104905622328633e-12, []), 'fp2.rad': (32, 32, 2.301527037671543e-12, []), 'fp2.stiff': (32, 32, 2.301527037671543e-12, [])}
+[   583.1s][part4]   NC_U1_DBI (GS): max Sigma^2 9.501e-05, 33 pixels; {'fp1.rad': (33, 33, 7.780783971023292e-09, []), 'fp1.stiff': (33, 33, 7.780887048156775e-09, []), 'fp2.rad': (33, 33, 1.0469327225836337e-08, []), 'fp2.stiff': (33, 33, 1.0469465918507626e-08, [])}
+[   583.2s][part4] Part 4.4: worst pixel of each case on the 8001 x 121 grid with a 50-digit check of the top c_s^2 points
+[   589.8s][part4]   GS fp1: pass, c_s^2 in [0.21829126307944172, 0.9996128394526953], 50-digit min(1 - c_s^2) 0.00038716054765191064
+[   589.9s][part4]   GS fp2: pass, c_s^2 in [0.046119311854813265, 0.9798842735086055], 50-digit min(1 - c_s^2) 0.02011571850898789
+[   589.9s][part4]   NC_U1 fp1: pass, c_s^2 in [0.21829116435872625, 0.9996128394426338], 50-digit min(1 - c_s^2) 0.00038716055688034354
+[   589.9s][part4]   NC_U1 fp2: pass, c_s^2 in [0.04611954624672065, 0.9798842904364712], 50-digit min(1 - c_s^2) 0.02011571845700285
+[   589.9s][part4]   NONGS fp1: fold (D_c -> 0), c_s^2 in [None, None], 50-digit min(1 - c_s^2) None
+[   589.9s][part4]   NONGS fp2: integration failure: Required step size is less than spacing between numbers., c_s^2 in [None, None], 50-digit min(1 - c_s^2) None
+[   589.9s][part4]   U2_0.95 fp1: pass, c_s^2 in [0.21829126669656326, 0.9996128394533423], 50-digit min(1 - c_s^2) 0.0003871605465016907
+[   589.9s][part4]   U2_0.95 fp2: pass, c_s^2 in [0.04611948983472401, 0.9798842688383812], 50-digit min(1 - c_s^2) 0.02011572666827232
+[   589.9s][part4]   NC_U1_DBI fp1: pass, c_s^2 in [0.2182912328573441, 0.9996128394171349], 50-digit min(1 - c_s^2) 0.000387160583148671
+[   589.9s][part4]   NC_U1_DBI fp2: pass, c_s^2 in [0.04611934566074567, 0.9798842895787855], 50-digit min(1 - c_s^2) 0.020115718265840892
+[   589.9s][part4] Part 4.5: maximum survivable initial amplitude Omega_sigma^{crit,bounce} (PDE -> FP bounce + CMB)
+[   715.3s][part4]   U2_c5_v1.5.fp1: Omega_sigma^{crit,bounce} = 0.9788 (bracket 0.9785-0.9791; target max Sigma^2(end) <= 3.33e-05); verification {'fp1.rad': (34, 34, 1.8625197984832496e-09), 'fp1.stiff': (34, 34, 1.8625198008503779e-09)}
+[   729.2s][part4]   U2_c5_v1.5.fp2: Omega_sigma^{crit,bounce} = 0.9788 (bracket 0.9785-0.9791; target max Sigma^2(end) <= 1.84e-05); verification {'fp2.rad': (34, 34, 2.5060878926817054e-09), 'fp2.stiff': (34, 34, 2.506087895620963e-09)}
+[   734.4s][part4]   U1_c5_f1.fp1: Omega_sigma^{crit,bounce} = 0.9611 (bracket 0.9606-0.9615; target max Sigma^2(end) <= 3.33e-05); verification {'fp1.rad': (34, 34, 2.1544546785780955e-09), 'fp1.stiff': (34, 34, 2.1544876279002087e-09)}
+[   748.2s][part4]   U1_c5_f1.fp2: Omega_sigma^{crit,bounce} = 0.9611 (bracket 0.9606-0.9615; target max Sigma^2(end) <= 1.84e-05); verification {'fp2.rad': (34, 34, 2.898896856165854e-09), 'fp2.stiff': (34, 34, 2.8989411904789095e-09)}
+[   753.1s][part4]   POL_c5_f0.fp1: Omega_sigma^{crit,bounce} = 0.9813 (bracket 0.9808-0.9817; target max Sigma^2(end) <= 3.33e-05); verification {'fp1.rad': (35, 35, 1.5773638324870435e-09), 'fp1.stiff': (35, 35, 1.5773638331181031e-09)}
+[   767.4s][part4]   POL_c5_f0.fp2: Omega_sigma^{crit,bounce} = 0.9813 (bracket 0.9808-0.9817; target max Sigma^2(end) <= 1.84e-05); verification {'fp2.rad': (35, 35, 2.1224002044461348e-09), 'fp2.stiff': (35, 35, 2.1224002050468677e-09)}
+[   772.2s][part4]   U2_c5_v1.5_DBI.fp1: Omega_sigma^{crit,bounce} = 0.9788 (bracket 0.9785-0.9791; target max Sigma^2(end) <= 3.33e-05); verification {'fp1.rad': (33, 33, 1.9663855204207576e-09), 'fp1.stiff': (33, 33, 1.9663855226729247e-09)}
+[   786.0s][part4]   U2_c5_v1.5_DBI.fp2: Omega_sigma^{crit,bounce} = 0.9788 (bracket 0.9785-0.9791; target max Sigma^2(end) <= 1.84e-05); verification {'fp2.rad': (33, 33, 2.6458430763958257e-09), 'fp2.stiff': (33, 33, 2.6458430792489404e-09)}
+[   786.0s][part4] Part 4.7: onset of a local FP-1/FP-2 bounce failure (fold / cusp / superluminal / unmappable) vs initial amplitude, polarized vs unpolarized (c = 5)
+[   870.2s][part4]   POL_c5_f0: no bounce failure up to the largest amplitude, onset None (bracket 0.98 - None); failing pixels at the first failure: []
+[   870.2s][part4]   U1_c5_f1: bisected, onset 0.9631751251220704 (bracket 0.9631016540527344 - 0.9632485961914062); failing pixels at the first failure: [('fp1', 'rad', 'fold (D_c -> 0)'), ('fp1', 'stiff', 'fold (D_c -> 0)'), ('fp2', 'rad', 'integration failure: Required step size is less than spacing between numbers.'), ('fp2', 'stiff', 'integration failure: Required step size is less than spacing between numbers.'), ('fp1', 'rad', 'fold (D_c -> 0)'), ('fp1', 'stiff', 'fold (D_c -> 0)')]
+[   870.2s][part4]   U2_c5_v1.5: no bounce failure up to the largest amplitude, onset None (bracket 0.95 - None); failing pixels at the first failure: []
+[   870.2s][part4] Part 4.6: 3+1D ultralocal Bianchi IX + c = 5 ekpyrosis, 200 initial conditions, walls V_M (P2-D1 normalization)
+[   871.9s][part4]   SymPy: R3 - SU(2) formula = 0; formula + (3/2) a^-2 V_M(b) = 0; sigma^2/2 - 3(b+dot^2 + b-dot^2) = 0
+[   872.8s][part4]   Bianchi IX: {'n': 200, 'n_ok': 200, 'smoothed': 200, 'trapped': 0, 'walls_max': 1, 'walls_mean': 0.215, 'cons_max': 8.987952604400107e-10, 'Sig2_end_max': 9.433523598443146e-06, 'infeasible': 0}
+[   872.8s][part4] Part 4 done (404 s)
+[   872.9s][part4] M14 done: 112 result keys in results/M14_results.json
+[     0.0s][misc] M14 start: parts 5, nproc 4, quick False
+[     6.9s][part5] Part 5.0: case A constraint localisation: N 256 max|C_M| 1.45e-04 at tau 7.25 theta 3.976 (apex theta 4.148), Sigma^2 there at tau_end 0.000, S_x tail onset tau 7.749999999999877; N 512 max|C_M| 1.42e-05 at tau 7.25 theta 4.013 (apex theta 4.136), Sigma^2 there at tau_end 0.000, S_x tail onset tau None; N 1024 max|C_M| 1.04e-06 at tau 7.50 theta 4.019 (apex theta 4.136), Sigma^2 there at tau_end 0.000, S_x tail onset tau None; N 2048 max|C_M| 6.95e-08 at tau 7.75 theta 4.022 (apex theta 4.139), Sigma^2 there at tau_end 0.000, S_x tail onset tau None
+[    13.6s][part5] Part 5.0: case B constraint localisation: N 256 max|C_M| 9.40e-02 at tau 10.00 theta 1.939 (apex theta 0.687), Sigma^2 there at tau_end 0.572, S_x tail onset tau 5.999999999999915; N 512 max|C_M| 1.38e-01 at tau 14.50 theta 1.951 (apex theta 0.699), Sigma^2 there at tau_end 0.579, S_x tail onset tau 6.749999999999899; N 1024 max|C_M| 1.02e-01 at tau 12.75 theta 1.951 (apex theta 0.693), Sigma^2 there at tau_end 0.577, S_x tail onset tau 8.249999999999867; N 2048 max|C_M| 1.50e-01 at tau 16.75 theta 1.954 (apex theta 0.699), Sigma^2 there at tau_end 0.575, S_x tail onset tau 9.749999999999835
+[    13.6s][part5] Part 5: scorecard 10/19, verdict: UNPOLARIZED SPIKE OBSTRUCTION / REDUCED BASIN
+[    13.6s][part5] M14 done: 126 result keys in results/M14_results.json
+[     0.0s][misc] M14 start: parts 5, nproc 4, quick False
+[     7.3s][part5] Part 5.0: case A constraint localisation: N 256 max|C_M| 1.45e-04 at tau 7.25 theta 3.976 (apex theta 4.148), Sigma^2 there at tau_end 0.000, S_x tail onset tau 7.749999999999877; N 512 max|C_M| 1.42e-05 at tau 7.25 theta 4.013 (apex theta 4.136), Sigma^2 there at tau_end 0.000, S_x tail onset tau None; N 1024 max|C_M| 1.04e-06 at tau 7.50 theta 4.019 (apex theta 4.136), Sigma^2 there at tau_end 0.000, S_x tail onset tau None; N 2048 max|C_M| 6.95e-08 at tau 7.75 theta 4.022 (apex theta 4.139), Sigma^2 there at tau_end 0.000, S_x tail onset tau None
+[    14.8s][part5] Part 5.0: case B constraint localisation: N 256 max|C_M| 9.40e-02 at tau 10.00 theta 1.939 (apex theta 0.687), Sigma^2 there at tau_end 0.572, S_x tail onset tau 5.999999999999915; N 512 max|C_M| 1.38e-01 at tau 14.50 theta 1.951 (apex theta 0.699), Sigma^2 there at tau_end 0.579, S_x tail onset tau 6.749999999999899; N 1024 max|C_M| 1.02e-01 at tau 12.75 theta 1.951 (apex theta 0.693), Sigma^2 there at tau_end 0.577, S_x tail onset tau 8.249999999999867; N 2048 max|C_M| 1.50e-01 at tau 16.75 theta 1.954 (apex theta 0.699), Sigma^2 there at tau_end 0.575, S_x tail onset tau 9.749999999999835
+[    14.8s][part5] Part 5: scorecard 10/19, verdict: UNPOLARIZED SPIKE OBSTRUCTION / REDUCED BASIN
+[    14.9s][part5] M14 done: 126 result keys in results/M14_results.json
+[     0.0s][misc] M14 start: parts 2, nproc 4, quick False
+[     0.0s][part2] Part 2.1: U1 (incl. polarized f_Q = 0): 144 runs, N = 512, Delta tau = 20
+[   169.1s][part2] Part 2.2: U2 (pre-formed spike, Q_theta(theta*) = 0, v(theta*) > 1): 54 configurations
+[   218.9s][part2] Part 2.3: U3 (inhomogeneous Phi, Phi-dot + unpolarized GW): momentum-constraint shear floor at the nominal dPhi = (0.1, 0.3, 0.6, 1.0) and the feasibility limit dPhi_max(c, Omega_sigma,0)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 0.10: shear floor 0.0955
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 0.30: shear floor 1.2499
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 0.60: shear floor none (no data)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.30, dPhi = 1.00: shear floor none (no data)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 0.10: shear floor 0.0704
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 0.30: shear floor 0.8457
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 0.60: shear floor none (no data)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.60, dPhi = 1.00: shear floor none (no data)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 0.10: shear floor 0.0451
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 0.30: shear floor 0.4299
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 0.60: shear floor none (no data)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.90, dPhi = 1.00: shear floor none (no data)
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 0.10: shear floor 0.1549
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 0.30: shear floor 2.6200
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 0.60: shear floor none (no data)
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.30, dPhi = 1.00: shear floor none (no data)
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 0.10: shear floor 0.1037
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 0.30: shear floor 1.6258
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 0.60: shear floor none (no data)
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.60, dPhi = 1.00: shear floor none (no data)
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 0.10: shear floor 0.0522
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 0.30: shear floor 0.6081
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 0.60: shear floor none (no data)
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.90, dPhi = 1.00: shear floor none (no data)
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.30: dPhi_max = 0.1677215576171875
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.60: dPhi_max = 0.26140136718750007
+[   219.3s][part2]   c = 4, Omega_sigma,0 = 0.90: dPhi_max = 0.417242431640625
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.30: dPhi_max = 0.13315277099609377
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.60: dPhi_max = 0.20983276367187503
+[   219.3s][part2]   c = 5, Omega_sigma,0 = 0.90: dPhi_max = 0.34730224609375004
+[   219.3s][part2]   evolving 24 U3 configurations (dPhi = (0.25, 0.5, 0.75, 0.95) x dPhi_max)
+[   243.9s][part2] Part 2.4: DBI (FP-1 kinetic term, c = 5) rows of the phase diagram: 16 runs
+[   268.1s][part2] Part 2.5: bisection of 7 regime boundaries
+[   321.0s][part2]   POL_c4_f0      GS    : threshold 0.9418 (bracket 0.9418-0.9419, 9 evaluations)
+[   321.0s][part2]   U1_c4_f1       GS    : threshold 0.9219 (bracket 0.9219-0.9220, 9 evaluations)
+[   321.0s][part2]   U1_c4_f2       GS    : threshold 0.9282 (bracket 0.9281-0.9282, 9 evaluations)
+[   321.0s][part2]   U2_c4_v1.5     GS    : threshold 0.9373 (bracket 0.9372-0.9373, 9 evaluations)
+[   321.0s][part2]   U2_c4_v1.5     fs95  : threshold 0.9438 (bracket 0.9437-0.9438, 9 evaluations)
+[   321.0s][part2]   U1_c5_f1       GS    : threshold 0.9612 (bracket 0.9612-0.9612, 9 evaluations)
+[   321.0s][part2]   U1_c5_f2       GS    : threshold 0.9684 (bracket 0.9683-0.9684, 9 evaluations)
+[   321.0s][part2] Part 2 done: 238 runs (218 evolved), classes {'U1.c4': {'GS': 43, 'SP': 11, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'U1.c5': {'GS': 49, 'SP': 5, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'POL.c4': {'GS': 14, 'SP': 4, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'POL.c5': {'GS': 17, 'SP': 1, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}, 'U2.c4': {'GS': 16, 'SP': 1, 'PARTIAL': 2, 'KT': 1, 'CRASH': 0, 'INFEASIBLE': 7, 'ERROR': 0}, 'U2.c5': {'GS': 20, 'SP': 0, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 7, 'ERROR': 0}, 'U3.c4': {'GS': 9, 'SP': 0, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 3, 'ERROR': 0}, 'U3.c5': {'GS': 9, 'SP': 0, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 3, 'ERROR': 0}, 'DBI.c5': {'GS': 14, 'SP': 2, 'PARTIAL': 0, 'KT': 0, 'CRASH': 0, 'INFEASIBLE': 0, 'ERROR': 0}}; SP runs 24 (strong 24); max |C_H|_inf 3.26e-03, |C_M|_inf 1.65e-01; ultralocal class agreement 212/218 (321 s)
+[   321.2s][part2] M14 done: 127 result keys in results/M14_results.json
+[     0.0s][misc] M14 start: parts 5, nproc 4, quick False
+[     6.7s][part5] Part 5.0: case A constraint localisation: N 256 max|C_M| 1.45e-04 at tau 7.25 theta 3.976 (apex theta 4.148), Sigma^2 there at tau_end 0.000, S_x tail onset tau 7.749999999999877; N 512 max|C_M| 1.42e-05 at tau 7.25 theta 4.013 (apex theta 4.136), Sigma^2 there at tau_end 0.000, S_x tail onset tau None; N 1024 max|C_M| 1.04e-06 at tau 7.50 theta 4.019 (apex theta 4.136), Sigma^2 there at tau_end 0.000, S_x tail onset tau None; N 2048 max|C_M| 6.95e-08 at tau 7.75 theta 4.022 (apex theta 4.139), Sigma^2 there at tau_end 0.000, S_x tail onset tau None
+[    13.4s][part5] Part 5.0: case B constraint localisation: N 256 max|C_M| 9.40e-02 at tau 10.00 theta 1.939 (apex theta 0.687), Sigma^2 there at tau_end 0.572, S_x tail onset tau 5.999999999999915; N 512 max|C_M| 1.38e-01 at tau 14.50 theta 1.951 (apex theta 0.699), Sigma^2 there at tau_end 0.579, S_x tail onset tau 6.749999999999899; N 1024 max|C_M| 1.02e-01 at tau 12.75 theta 1.951 (apex theta 0.693), Sigma^2 there at tau_end 0.577, S_x tail onset tau 8.249999999999867; N 2048 max|C_M| 1.50e-01 at tau 16.75 theta 1.954 (apex theta 0.699), Sigma^2 there at tau_end 0.575, S_x tail onset tau 9.749999999999835
+[    13.4s][part5] Part 5: scorecard 10/19, verdict: UNPOLARIZED SPIKE OBSTRUCTION / REDUCED BASIN
+[    13.5s][part5] M14 done: 126 result keys in results/M14_results.json

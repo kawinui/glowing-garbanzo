@@ -72,6 +72,8 @@ constraint ที่ติดตามตลอด free evolution (ไม่ม�
 
 {{t:b1B}}
 
+{{x:b1B_note}}
+
 ### 3.3 Benchmark 1C — vacuum unpolarized spike (V = 0, Q_θ(θ*) = 0, v₀ = 1.5)
 
 {{t:b1C}}
@@ -106,6 +108,12 @@ constraint ที่ติดตามตลอด free evolution (ไม่ม�
 
 {{t:counts}}
 
+### 4.6b กลไกของ SP / PARTIAL / KT: PDE เทียบ ultralocal Bianchi I
+
+โปรไฟล์เริ่มต้นเดียวกันถูก evolve แบบ ultralocal (แต่ละ pixel เป็น Bianchi I ไม่มี gradient) ที่หน้าต่างเดียวกัน. "apex ultralocal" = worst pixel ค้าง Kasner (Ω_σ ≥ 0.3) ทั้งใน PDE และ ultralocal → การค้างเป็นผลแบบ homogeneous ไม่ได้มาจาก spike/gradient; "gradient/spike เป็นตัวขัดขวาง" = ค้างเฉพาะใน PDE.
+
+{{t:attr}}
+
 ### 4.7 constraint และ ultralocal Bianchi I
 
 {{t:cons}}
@@ -117,6 +125,12 @@ constraint ที่ติดตามตลอด free evolution (ไม่ม�
 ### 5.1 การลู่เข้า
 
 {{t:conv}}
+
+### 5.1b ตำแหน่งและเวลาของ constraint violation (rerun ข้อมูลเริ่มต้นเดียวกันด้วย snapshot ทุก Δτ = 0.25)
+
+spectral tail = สัดส่วนกำลังใน 1/4 บนของ wavenumber ที่กริดแยกได้; tail ที่เกิน 10⁻⁸ คือสัญญาณว่าโครงสร้างเริ่มแคบกว่าที่กริดแยกได้.
+
+{{t:convloc}}
 
 ### 5.2 DBI vs canonical
 
@@ -193,3 +207,5 @@ cd 13_phase4b_oh8_unpolarized_bkl
 python3 M14_OH8_unpolarized_bkl_ekpyrotic.py --parts 1,2,3,4,5 --nproc 4   # แต่ละ part เขียน results/partials/part_part<n>.json
 python3 M14_report_tables.py                                                # -> results/M14_tables.md และ REPORT_M14_OH8_UNPOLARIZED_BKL.md
 ```
+
+{{x:runlog}}

@@ -22,22 +22,26 @@ PRED_TH = {'GS': 'GS → ไม่ใช่ GS (Ω_σ^max(end) ≥ 10⁻⁴)', '
 
 
 def get(key, default=None):
+    """value at key ('a/b/c' walks into dicts/lists); a key that is absent is logged in MISSING, a stored null is not"""
     parts = key.split('/')
-    v = R.get(parts[0], None)
+    if parts[0] not in R:
+        MISSING.append(key)
+        return default
+    v = R[parts[0]]
     for p in parts[1:]:
-        if isinstance(v, dict):
-            v = v.get(p, None)
+        if isinstance(v, dict) and p in v:
+            v = v[p]
         elif isinstance(v, list):
             try:
                 v = v[int(p)]
             except (ValueError, IndexError):
-                v = None
+                MISSING.append(key)
+                return default
         else:
-            v = None
-    if v is None:
-        MISSING.append(key)
-        return default
-    return v
+            if v is not None:
+                MISSING.append(key)
+            return default
+    return default if v is None else v
 
 
 def f(x, fmt='%.4g'):
@@ -126,6 +130,8 @@ CRIT_TH = {
         'ความซื่อสัตย์ต่อขอบเขต 3+1D: 1+1D + ultralocal Bianchi IX ไม่ครอบคลุม 3D twist และ spike ที่ชนกัน',
     'Local bounce failure not over a wider amplitude range than polarized (onset of fold / cusp / superluminality)':
         'local bounce failure (fold / cusp / superluminality) ไม่เกิดในช่วงแอมพลิจูดที่กว้างกว่า polarized',
+    'Spike-punctured apex not caused by spikes / gradients (unpolarized SP apex also Kasner-trapped ultralocally)':
+        'apex ของ SPIKE-PUNCTURED ไม่ได้เกิดจาก spike/gradient (apex ของ unpolarized SP ค้าง Kasner แม้ evolve แบบ ultralocal)',
 }
 
 
@@ -177,25 +183,58 @@ def T_1A():
                   'd ln Ω_σ/dτ (ODE)', '12/c² − 2', '‖C_H‖_∞(end)', '‖C_M‖_∞(end)'], rows)
 
 
+def _b1_runs():
+    return [r for r in (get('p1.1B.runs', []) or []) if r.get('cls') not in ('INFEASIBLE', 'ERROR', None)]
+
+
+def b1_thr(key, fmt='%.4f'):
+    """1B threshold; a missing crossing is spelled out from the scan itself (never reached vs never failed)"""
+    v = (get('p1.1B.thr', {}) or {}).get(key)
+    if v is not None:
+        return f(v, fmt)
+    rs = _b1_runs()
+    if not rs:
+        return 'n/a'
+    top = f(max(r['Om0'] for r in rs), '%.2f')
+    if key.startswith('supp100.T'):
+        T = key[len('supp100.T'):]
+        ys = [(r.get('max_at') or {}).get(T) / r['max0'] for r in rs if (r.get('max_at') or {}).get(T) is not None and r.get('max0')]
+        if ys and min(ys) > 1e-2:
+            return 'ไม่มี (ไม่มีแอมพลิจูดใดถูกกดถึง 100×)'
+        if ys and max(ys) <= 1e-2:
+            return '> %s (ถูกกดถึง 100× ทุกแอมพลิจูด)' % top
+    if key == 'KT' and all(r.get('f_K', 0) < 0.5 for r in rs):
+        return '> %s (ไม่เกิด f_K ≥ 0.5 ในการสแกน)' % top
+    if key == 'fs95' and all(r.get('f_s', 1) >= 0.95 for r in rs):
+        return '> %s (f_s ≥ 0.95 ทุกแอมพลิจูด)' % top
+    return 'n/a'
+
+
 def T_1B():
     t_ = get('p1.1B.thr', {}) or {}
     rows = []
     for T in ('2', '4', '6', '8', '12', '16', '20'):
-        rows.append(['ขอบ suppression ≥ 100× ที่ Δτ = %s' % T, f(t_.get('supp100.T%s' % T), '%.4f'),
+        rows.append(['ขอบ suppression ≥ 100× ที่ Δτ = %s' % T, b1_thr('supp100.T%s' % T),
                      'Phase 3: Ω_σ^max,0 ≤ %s' % f(reg('p3.oh8.sup_max'), '%.3f')])
-    rows.append(['ขอบ GS (Ω_σ^max(τ=20) < 10⁻⁴)', f(t_.get('GS'), '%.4f'), ''])
-    rows.append(['ขอบ f_s ≥ 0.95', f(t_.get('fs95'), '%.4f'), ''])
-    rows.append(['ขอบ KT (f_K ≥ 0.5, นิยามตาม spec)', f(t_.get('KT'), '%.4f'),
+    rows.append(['ขอบ GS (Ω_σ^max(τ=20) < 10⁻⁴)', b1_thr('GS'),
+                 'ประมาณจากกริด %d จุด (interpolation แบบ log); bisection ของตระกูลเดียวกัน POL_c4_f0 (ตาราง 4.5) = %s' % (
+                     len(_b1_runs()), f(thr('POL_c4_f0', 'GS').get('thr'), '%.4f'))])
+    rows.append(['ขอบ f_s ≥ 0.95', b1_thr('fs95'), ''])
+    rows.append(['ขอบ KT (f_K ≥ 0.5, นิยามตาม spec)', b1_thr('KT'),
                  'Phase 3: ≥ %s' % f(reg('p3.oh8.trapped_min'), '%.2f')])
-    rows.append(['ขอบ "worst pixel ค้าง Kasner" (Ω_σ^max(end) ≥ 0.3)', f(t_.get('KT_worst'), '%.4f'), 'การอ่านแบบที่สอง (ไม่ใช่เกณฑ์ผ่าน)'])
-    rows.append(['หน้าต่าง Δτ ที่ขอบ suppression = 0.263', f(get('p1.1B.window_match_sup'), '%.3f'), 'Phase 3 sup_max'])
+    rows.append(['ขอบ "worst pixel ค้าง Kasner" (Ω_σ^max(end) ≥ 0.3)', b1_thr('KT_worst'), 'การอ่านแบบที่สอง (ไม่ใช่เกณฑ์ผ่าน)'])
+    w_ = get('p1.1B.window_match_sup')
+    rows.append(['หน้าต่าง Δτ ที่ขอบ suppression = 0.263', f(w_, '%.3f') if w_ is not None else 'ไม่มีหน้าต่างใดใน [2, 20]', 'Phase 3 sup_max'])
     out = table(['ปริมาณ (polarized, c = 4)', 'M14', 'อ้างอิง'], rows)
     cw = get('p1.1B.cls_windows', {}) or {}
     if cw:
         rr = []
         for T, row in cw.items():
             cnt = row.get('counts', {})
-            rr.append([T.replace('T', 'Δτ = '), f(row.get('GS'), '%.4f'), f(row.get('fs95'), '%.4f'), f(row.get('notKT'), '%.4f'),
+            nb = 'ไม่เปลี่ยนในการสแกน'
+            rr.append([T.replace('T', 'Δτ = '), f(row.get('GS'), '%.4f') if row.get('GS') is not None else nb,
+                       f(row.get('fs95'), '%.4f') if row.get('fs95') is not None else nb,
+                       f(row.get('notKT'), '%.4f') if row.get('notKT') is not None else nb,
                        '%s/%s/%s/%s' % (cnt.get('GS'), cnt.get('SP'), cnt.get('PARTIAL'), cnt.get('KT'))])
         out += '\n\n' + table(['หน้าต่างจำแนก', 'ขอบ GS', 'ขอบ fs95', 'ขอบ KT', 'จำนวน GS/SP/PARTIAL/KT'], rr)
     cm = get('p1.1B.cons_max', {}) or {}
@@ -207,7 +246,7 @@ def T_1B():
 def T_1C():
     va = get('p1.1C', {}) or {}
     rows = []
-    for nm, x in va.items():
+    for nm, x in sorted(va.items(), key=lambda kv: (kv[0].startswith('VAC_trend'), (kv[1] or {}).get('N') or 0, kv[0])):
         if 'v_spike' not in x:
             rows.append([nm, x.get('status', 'n/a')] + [''] * 10)
             continue
@@ -263,8 +302,14 @@ def T_U2():
                      CLS_TH.get(s.get('cls'), s.get('cls')), f(s.get('max_end'), '%.2e'), f(s.get('apex_end'), '%.2e'),
                      f(s.get('f_s'), '%.3f'), f(s.get('f_K'), '%.3f'), f(s.get('slope_apex'), '%.3f'), f(s.get('P_spike_h_max'), '%.3f'),
                      f(s.get('n_seeds_v_gt1')), f(s.get('CM_inf_max'), '%.1e')])
-    return table(['c', 'v(θ*)', 'Ω_grad,0', 'Ω_σ(θ*),0', 'class', 'Ω_σ^max(end)', 'Ω_σ(θ*)(end)', 'f_s', 'f_K',
-                  'd ln Ω_σ(θ*)/dτ (4 τ สุดท้าย)', 'max ความสูง spike ของ P', '# seed v > 1', 'max ‖C_M‖_∞'], rows)
+    out = table(['c', 'v(θ*)', 'Ω_grad,0', 'Ω_σ(θ*),0', 'class', 'Ω_σ^max(end)', 'Ω_σ(θ*)(end)', 'f_s', 'f_K',
+                 'd ln Ω_σ(θ*)/dτ (4 τ สุดท้าย)', 'max ความสูง spike ของ P', '# seed v > 1', 'max ‖C_M‖_∞'], rows)
+    inf = [s for s in runs if s.get('cls') == 'INFEASIBLE']
+    if inf:
+        out += '\n\nเหตุผลของ INFEAS. (ข้อความจาก solver ข้อมูลเริ่มต้น): ' + '; '.join(sorted(set(
+            'c = %s, v = %s, Ω_σ(θ*) = %s: %s' % (f(s.get('c'), '%g'), f(s.get('v'), '%g'), f(s.get('Om_star'), '%.2f'),
+                                                   str(s.get('status', '')).replace('infeasible: ', '')) for s in inf)))
+    return out
 
 
 def T_U3():
@@ -286,6 +331,11 @@ def T_U3():
                                                                            f(oa.get('x_att'), '%.3f'))])
     out += '\n\n' + table(['c', 'Ω_σ^max,0', 'δΦ/δΦ_max', 'δΦ', 'class', 'Ω_σ^max(end)', 'f_s', 'shear floor',
                            'y²/y²_shape (min, max)', 'สัดส่วน pixel นอก ×2', 'x = Φ̇/(√6 H)'], rows)
+    inf = [s for s in runs if s.get('cls') == 'INFEASIBLE']
+    if inf:
+        out += '\n\nเหตุผลของ INFEAS. (ข้อความจาก solver ข้อมูลเริ่มต้น): ' + '; '.join(
+            'c = %s, Ω_σ,0 = %s, δΦ/δΦ_max = %s: %s' % (f(s.get('c'), '%g'), f(s.get('Om0'), '%.2f'), f(s.get('frac'), '%g'),
+                                                         str(s.get('status', '')).replace('infeasible: ', '')) for s in inf)
     return out
 
 
@@ -354,7 +404,7 @@ def T_conv():
                          f(b['wall_s'][i], '%.0f')])
         out.append('**เคส %s** (%s)\n\n' % (tag, src.get('source')) +
                    table(['N', 'class', 'max ความสูง spike ของ P', 'max_τ ‖C_H‖₂', 'max_τ ‖C_M‖₂', 'max_τ ‖C_H‖_∞', 'max_τ ‖C_M‖_∞', 'เวลา (s)'], rows))
-        Tk = [k for k in b if k.startswith('T')]
+        Tk = sorted((k for k in b if k.startswith('T') and isinstance(b[k], dict)), key=lambda k: float(k[1:]))
         rr = []
         for T in Tk:
             for q in ('max_Sig2', 'apex_Sig2', 'P_spike_h', 'P_max', 'W2_apex', 'CH_2', 'CM_2'):
@@ -442,7 +492,10 @@ def T_pixmap():
     pm = get('p4.pixmap', {}) or {}
     rows = []
     for case, d in pm.items():
-        head = [case, d.get('source'), f(d.get('n_pix')), f(d.get('Sig2_max'), '%.3e'), f(d.get('Omg_max'), '%.2e'),
+        src = d.get('source')
+        src_s = ('%s%s' % (src.get('name'), (' (DBI |X|/L₄ = %s)' % f(src.get('q_dbi'))) if src.get('kin') == 'dbi' else '')
+                 if isinstance(src, dict) else f(src))
+        head = [case, src_s, f(d.get('n_pix')), f(d.get('Sig2_max'), '%.3e'), f(d.get('Omg_max'), '%.2e'),
                 '[%s, %s]' % (f(d.get('dF_min'), '%.4f'), f(d.get('dF_max'), '%.4f')), f(d.get('x_min'), '%.3f')]
         for key, s in (d.get('summary') or {}).items():
             rows.append(head + [key, '%s/%s' % (s.get('n_pass'), s.get('n')), s.get('worst_cls'), f(s.get('min_Dhat_min'), '%.4f'),
@@ -470,7 +523,9 @@ def T_fine():
         s2 = d.get(s2k, {}) if s2k else {}
         rows.append([key, s2k[3:] if s2k else 'n/a', d.get('cls'), f(d.get('Om_s'), '%.3e'), f(d.get('dF'), '%.4f'), f(d.get('min_Dhat'), '%.4f'),
                      f(d.get('min_pd'), '%.5f'), f(s2.get('GS_min'), '%.5f'), f(s2.get('FS_min'), '%.5f'), f(s2.get('cs2_min'), '%.5f'),
-                     f(s2.get('cs2_max'), '%.6f'), '%s/%s/%s' % (s2.get('n_ghost'), s2.get('n_grad'), s2.get('n_super')),
+                     f(s2.get('cs2_max'), '%.6f'),
+                     'n/a' if all(s2.get(k_) is None for k_ in ('n_ghost', 'n_grad', 'n_super')) else
+                     '/'.join(f(s2.get(k_)) for k_ in ('n_ghost', 'n_grad', 'n_super')),
                      f(s2.get('omc_50d'), '%.3e')])
     return table(['เคส.โมเดล', 'กริด (t × k)', 'ผล', 'Ω_σ pixel แย่สุด', 'δΦ_entry', 'min D̂_c', 'min φ̇_c', 'G_S min', 'F_S min',
                   'c_s² min', 'c_s² max', '# ghost/gradient/superluminal', '50 หลัก: min(1 − c_s²)'], rows)
@@ -500,7 +555,16 @@ def T_onset():
     out = table(['family (c = 5)', 'ช่วงที่ค้น', 'สถานะ', 'แอมพลิจูดเริ่มล้ม (onset)', 'bracket [ผ่าน, ล้ม]', '# PDE run', 'pixel ที่ล้มครั้งแรก (โมเดล/Ω_grad: ผล)'],
                 rows)
     fl = get('p5.flags', {}) or {}
-    out += '\n\nที่มาของ flag fold/cusp: %s → **%s**' % (f(fl.get('fold_source')), 'กว้างกว่า polarized' if fl.get('fold_or_cusp') else 'ไม่กว้างกว่า polarized')
+
+    def _on(v_, k_):
+        return '%s (%s)' % (f(v_, '%.4f'), {'onset': 'onset จาก bisection', 'lower bound': 'ขอบล่าง: ไม่ล้มจนถึงค่านี้'}.get(k_, f(k_)))
+    if fl.get('onset_pol') is not None or fl.get('onset_unpol'):
+        src = 'polarized POL_c5_f0 %s เทียบ unpolarized %s' % (
+            _on(fl.get('onset_pol'), fl.get('onset_pol_kind')),
+            '; '.join('%s %s' % (k_, _on(v_, (fl.get('onset_unpol_kind') or {}).get(k_))) for k_, v_ in (fl.get('onset_unpol') or {}).items()))
+    else:
+        src = f(fl.get('fold_source'))
+    out += '\n\nที่มาของ flag fold/cusp: %s → **%s**' % (src, 'กว้างกว่า polarized' if fl.get('fold_or_cusp') else 'ไม่กว้างกว่า polarized')
     return out
 
 
@@ -521,11 +585,15 @@ def T_bix():
     return out
 
 
+def _amp(s):
+    return s.get('Om0') if s.get('Om0') is not None else s.get('Om_star')
+
+
 def _grid_bracket(runs, pred):
-    ok = sorted([s for s in runs if s.get('cls') not in ('INFEASIBLE', 'ERROR', None)], key=lambda s: s.get('Om0', s.get('Om_star')))
+    ok = sorted([s for s in runs if s.get('cls') not in ('INFEASIBLE', 'ERROR', None)], key=_amp)
     lo = hi = None
     for s in ok:
-        o = s.get('Om0', s.get('Om_star'))
+        o = _amp(s)
         if pred(s):
             lo = o
         elif hi is None:
@@ -533,34 +601,58 @@ def _grid_bracket(runs, pred):
     return lo, hi
 
 
+def _grid_cell(runs, pred):
+    """bracket of a regime boundary from a plain amplitude grid (no bisection)"""
+    amps = [_amp(s) for s in runs if s.get('cls') not in ('INFEASIBLE', 'ERROR', None)]
+    if not amps:
+        return 'n/a'
+    lo, hi = _grid_bracket(runs, pred)
+    if hi is None:
+        return '> %s (ทุกจุดในกริดผ่าน)' % f(max(amps), '%.4g')
+    if lo is None:
+        return '< %s (จุดแรกของกริดไม่ผ่าน)' % f(hi, '%.4g')
+    return 'ระหว่าง %s (ผ่าน) และ %s (ไม่ผ่าน), กริด' % (f(lo, '%.4g'), f(hi, '%.4g'))
+
+
+def _slope_cell(key):
+    sl = get('p2.slopes', {}) or {}
+    out = []
+    for grp_, lab in (('GS', 'GS'), ('nonGS', 'SP/PARTIAL/KT')):
+        d = sl.get('%s.%s' % (key, grp_))
+        if d:
+            out.append('%s (%s run): apex %s / generic %s' % (lab, f(d.get('n')), f(d.get('apex_med'), '%.4f'), f(d.get('generic_med'), '%.4f')))
+    return '; '.join(out) or 'n/a'
+
+
 def T_h2h():
-    att = {4: 12 / 16 - 2, 5: 12 / 25 - 2}
     dbi = get('p2.dbi.runs', []) or []
+    # DBI |X|/L4 = 0.5, U1 family: Part 2 grid plus the Part 3 near-critical / 0.98 comparison runs (same family and q)
     d_u1 = [s for s in dbi if s.get('fam') == 'U1' and s.get('q_dbi') == 0.5]
-    lo, hi = _grid_bracket(d_u1, lambda s: s['cls'] == 'GS')
-    lo2, hi2 = _grid_bracket(d_u1, lambda s: s['cls'] in ('GS', 'SP'))
+    d_u1 += [blk['q0.5'] for blk in (get('p3.dbi', {}) or {}).values() if (blk.get('q0.5') or {}).get('fam') == 'U1']
     cb = get('p4.crit_bounce', {}) or {}
-    sl = get('p2.slopes.U2', {}) or {}
 
     def crit(k):
         return '%s / %s' % (f((cb.get(k + '.fp1') or {}).get('thr'), '%.4f'), f((cb.get(k + '.fp2') or {}).get('thr'), '%.4f'))
     bsum = get('p4.bix.summary', {}) or {}
     rows = [
-        ['ขอบ GLOBALLY SMOOTHED (Ω_σ^max,0)', '≤ %s' % f(reg('p3.oh8.sup_max'), '%.3f'), thr_s('POL_c4_f0', 'GS'), thr_s('U1_c4_f1', 'GS'),
-         thr_s('U1_c5_f1', 'GS'), thr_s('U2_c5_v1.5', 'GS'), 'GS ≤ %s, ไม่ใช่ GS ≥ %s (กริด, |X|/L₄ = 0.5)' % (f(lo, '%.2f'), f(hi, '%.2f')),
+        ['ขอบ GLOBALLY SMOOTHED (Ω_σ^max,0)', '≤ %s (ขอบ suppression ของ Phase 3; ตัวแปรเวลา/หน้าต่างต่างจาก M14, ดู 3.2)' % f(reg('p3.oh8.sup_max'), '%.3f'),
+         thr_s('POL_c4_f0', 'GS'), thr_s('U1_c4_f1', 'GS'),
+         thr_s('U1_c5_f1', 'GS'), thr_s('U2_c5_v1.5', 'GS'), _grid_cell(d_u1, lambda s: s['cls'] == 'GS'),
          '%s/%s IC ถูกกดเรียบ' % (bsum.get('smoothed'), bsum.get('n_ok'))],
         ['ขอบ SP → PARTIAL (f_s = 0.95)', 'n/a (Phase 3 ไม่มี SP)', thr_s('POL_c4_f0', 'fs95'), thr_s('U1_c4_f1', 'fs95'),
-         thr_s('U1_c5_f1', 'fs95'), thr_s('U2_c5_v1.5', 'fs95'), 'f_s ≥ 0.95 ≤ %s, < 0.95 ≥ %s' % (f(lo2, '%.2f'), f(hi2, '%.2f')), 'n/a (ultralocal)'],
+         thr_s('U1_c5_f1', 'fs95'), thr_s('U2_c5_v1.5', 'fs95'), _grid_cell(d_u1, lambda s: s['cls'] in ('GS', 'SP')), 'n/a (ultralocal)'],
         ['ขอบ KASNER-TRAPPED (f_K ≥ 0.5)', '≥ %s' % f(reg('p3.oh8.trapped_min'), '%.2f'), thr_s('POL_c4_f0', 'notKT'), thr_s('U1_c4_f1', 'notKT'),
-         thr_s('U1_c5_f1', 'notKT'), thr_s('U2_c5_v1.5', 'notKT'), 'n/a', '%s IC ค้าง Kasner' % bsum.get('trapped')],
-        ['อัตราการกด d ln Ω_σ/dτ (attractor 12/c² − 2)', f(reg('nb.oh8.ekp.H7.slope_s'), '%.4f') + ' (Bianchi IX, c = 4)', f(att[4], '%.4f'),
-         f(att[4], '%.4f'), f(att[5], '%.4f'), 'apex %s / generic %s (median U2)' % (f(sl.get('apex_med'), '%.3f'), f(sl.get('generic_med'), '%.3f')),
-         'n/a', 'n/a'],
+         thr_s('U1_c5_f1', 'notKT'), thr_s('U2_c5_v1.5', 'notKT'), _grid_cell(d_u1, lambda s: s['cls'] != 'KT'),
+         '%s IC ค้าง Kasner' % bsum.get('trapped')],
+        ['อัตราการกด d ln Ω_σ/dτ ช่วง 4 หน่วยสุดท้ายของ τ, median (attractor 12/c² − 2 = %s ที่ c = 4, %s ที่ c = 5)' % (
+            f(12 / 16 - 2, '%.4f'), f(12 / 25 - 2, '%.4f')),
+         f(reg('nb.oh8.ekp.H7.slope_s'), '%.4f') + ' (Bianchi IX, c = 4)', _slope_cell('POL_c4'), _slope_cell('U1_c4'), _slope_cell('U1_c5'),
+         _slope_cell('U2_c5'), _slope_cell('U1_c5_dbi0.5'), 'n/a'],
         ['Ω_σ^{crit,bounce} (FP-1 / FP-2)', 'n/a', crit('POL_c5_f0') + ' (POL c = 5)', 'n/a', crit('U1_c5_f1'), crit('U2_c5_v1.5'),
-         crit('U2_c5_v1.5_DBI'), 'n/a'],
+         crit('U2_c5_v1.5_DBI') + ' (ตระกูล U2, v = 1.5)', 'n/a'],
     ]
     return table(['ปริมาณ', 'Phase 3 polarized (Q = 0, c = 4)', 'M14 polarized (Q = 0, c = 4)', 'Unpolarized U1 (c = 4)',
-                  'Unpolarized U1 canonical (c = 5)', 'Unpolarized U2 spike (c = 5)', 'Unpolarized DBI (FP-1 kinetic, c = 5)',
+                  'Unpolarized U1 canonical (c = 5)', 'Unpolarized U2 spike (c = 5)', 'Unpolarized U1 DBI (FP-1 kinetic, |X|/L₄ = 0.5, c = 5)',
                   '3+1D ultralocal Bianchi IX (c = 5)'], rows)
 
 
@@ -571,6 +663,10 @@ def T_cons():
             ['free evolution: max_τ ‖·‖_∞', f(c.get('CH_inf_max'), '%.2e'), f(c.get('CM_inf_max'), '%.2e'), 'ไม่มี constraint projection'],
             ['free evolution: max_τ ‖·‖₂', f(c.get('CH_2_max'), '%.2e'), f(c.get('CM_2_max'), '%.2e'), ''],
             ['run ที่ล่ม (CRASH)', f(c.get('n_crash')), '', '']]
+    for k, d in (get('p5.cons_by_class', {}) or {}).items():
+        rows.append(['แยกตาม class: %s (%s run) max_τ ‖·‖_∞' % (k, f(d.get('n'))), f(d.get('CH_inf_max'), '%.2e'), f(d.get('CM_inf_max'), '%.2e'),
+                     'แย่สุด: %s' % d.get('worst')])
+        rows.append(['แยกตาม class: %s ที่ τ สุดท้าย ‖·‖_∞' % k, f(d.get('CH_inf_end'), '%.2e'), f(d.get('CM_inf_end'), '%.2e'), ''])
     out = table(['ช่วง', '‖C_H‖', '‖C_M‖', 'หมายเหตุ'], rows)
     out += '\n\nultralocal Bianchi I เทียบ PDE: class ตรงกัน %s/%s; median |Δ log₁₀ Σ²| ใน run GS: median %s, max %s dex (Phase 3: %s dex)' % (
         f(ul.get('class_agree')), f(ul.get('n')), f(ul.get('dex_med_GS_median'), '%.3f'), f(ul.get('dex_med_GS_max'), '%.3f'),
@@ -580,6 +676,51 @@ def T_cons():
         out += '\n\n' + table(['run ที่ ultralocal ไม่ตรง', 'PDE', 'ultralocal', 'PDE max', 'ultralocal max'],
                               [[d[0], d[1], d[2], f(d[3], '%.3e'), f(d[4], '%.3e')] for d in dis[:20]])
     return out
+
+
+def T_convloc():
+    loc = get('p5.conv_loc', {}) or {}
+    rows = []
+    for tag, blk in loc.items():
+        for N, o in sorted(blk.items(), key=lambda kv: int(kv[0])):
+            pk, en = o.get('peak') or {}, o.get('end') or {}
+            rows.append([tag, N, f(pk.get('CM_inf'), '%.3e'), f(pk.get('tau'), '%.2f'), f(pk.get('th_CM'), '%.3f'), f(pk.get('th_apex'), '%.3f'),
+                         f(en.get('th_CM'), '%.3f'), f(en.get('Sig2_at_CM'), '%.3f'), f(en.get('P_at_CM'), '%.2f'), f(en.get('CM_inf'), '%.2e'),
+                         f(o.get('onset_tail_Sx_1e8'), '%.2f'), f(o.get('tail_Sx_max'), '%.1e')])
+    return table(['เคส', 'N', 'max_τ ‖C_M‖_∞ (dsnap 0.25)', 'τ ที่ max', 'θ ที่ max', 'θ ของ apex (max Σ²) ณ เวลานั้น',
+                  'θ ของ max |C_M| ที่ τ สุดท้าย', 'Ω_σ ที่จุดนั้น (τ สุดท้าย)', 'P ที่จุดนั้น', '‖C_M‖_∞ ที่ τ สุดท้าย',
+                  'τ ที่ spectral tail ของ S× > 10⁻⁸', 'max tail ของ S×'], rows)
+
+
+MECH_TH = {'ultralocal': 'ultralocal (Kasner trapping แบบ homogeneous)', 'gradient-driven': 'gradient/spike เป็นตัวขัดขวาง',
+           'gradient-assisted': 'gradient ช่วยให้เรียบขึ้น', 'same class': 'class เดียวกัน'}
+
+
+def T_attr():
+    s = get('p5.sp_summary', {}) or {}
+    att = get('p5.sp_attr', []) or []
+    fs = s.get('first_sp_grid', {}) or {}
+    head = table(['ปริมาณ', 'ค่า'], [
+        ['run SP ตามนิยาม spec (apex Ω_σ ≥ 0.3 หรือความโค้งไม่ถูกกด) ทั้งหมด', f(s.get('n_sp_strong'))],
+        ['— ใน polarized (f_Q = 0)', f(s.get('n_sp_strong_pol'))],
+        ['— ใน unpolarized', f(s.get('n_sp_strong_unpol'))],
+        ['unpolarized SP ที่ apex ค้าง Kasner แม้ไม่มี gradient (ultralocal)', f(s.get('n_unpol_apex_ultralocal'))],
+        ['unpolarized SP ที่ apex ค้าง Kasner เพราะ gradient/spike (ultralocal ไม่ค้าง)', f(s.get('n_unpol_apex_gradient'))],
+        ['run ที่ bulk แย่กว่า ultralocal (gradient ขัดขวาง) / ดีกว่า (gradient ช่วย)',
+         '%s / %s' % (f(s.get('n_bulk_gradient_driven')), f(s.get('n_bulk_gradient_assisted')))],
+        ['run ที่ PDE เป็น GS แต่ ultralocal ไม่เป็น GS (gradient ช่วยกดเรียบ pixel ที่ ultralocal ค้าง)',
+         '%d: %s' % (len([d for d in (get('p2.ul_disagree', []) or []) if d[1] == 'GS']),
+                     ', '.join('%s (PDE %s, ultralocal %s)' % (d[0], f(d[3], '%.1e'), f(d[4], '%.2f'))
+                               for d in (get('p2.ul_disagree', []) or []) if d[1] == 'GS') or '—')],
+        ['แอมพลิจูด Ω_σ,0 แรกบนกริด U1 ที่พบ SP: c = 4 polarized / unpolarized',
+         '%s / %s' % (f(fs.get('c4.POL'), '%.2f'), f(fs.get('c4.U1'), '%.2f'))],
+        ['แอมพลิจูด Ω_σ,0 แรกบนกริด U1 ที่พบ SP: c = 5 polarized / unpolarized',
+         '%s / %s' % (f(fs.get('c5.POL'), '%.2f'), f(fs.get('c5.U1'), '%.2f'))]])
+    rows = [[a['name'], a['fam'], CLS_TH.get(a['cls'], a['cls']), f(a['max_end'], '%.3f'), f(a['f_s'], '%.4f'), f(a['f_K'], '%.4f'),
+             CLS_TH.get(a['ul_cls'], a['ul_cls']), f(a['ul_max'], '%.3f'), MECH_TH.get(a['apex'], a['apex']), MECH_TH.get(a['bulk'], a['bulk'])]
+            for a in att]
+    return head + '\n\n' + table(['run', 'ตระกูล', 'class PDE', 'max Ω_σ (PDE)', 'f_s', 'f_K', 'class ultralocal', 'max Ω_σ (ultralocal)',
+                                  'กลไกที่ apex', 'กลไกของ bulk'], rows)
 
 
 def T_scope():
@@ -602,7 +743,8 @@ def T_scope():
 
 TABLES = dict(score=T_score, proofs=T_proofs, b1A=T_1A, b1B=T_1B, b1C=T_1C, u1=T_U1, u2=T_U2, u3=T_U3, dbi_rows=T_DBI_rows,
               thr=T_thr, cmp=T_cmp, counts=T_counts, conv=T_conv, dbi_cmp=T_dbi_cmp, port=T_port, entry=T_entry, cmb=T_cmb,
-              pixmap=T_pixmap, ddlna=T_ddlna, fine=T_fine, crit=T_crit, onset=T_onset, bix=T_bix, h2h=T_h2h, cons=T_cons, scope=T_scope)
+              pixmap=T_pixmap, ddlna=T_ddlna, fine=T_fine, crit=T_crit, onset=T_onset, bix=T_bix, h2h=T_h2h, cons=T_cons, scope=T_scope,
+              attr=T_attr, convloc=T_convloc)
 TITLES = dict(score='Scorecard', proofs='SymPy residual-0 และ mpmath 40 หลัก', b1A='Benchmark 1A: homogeneous limit (PDE vs DOP853)',
               b1B='Benchmark 1B: polarized Q = 0, c = 4 เทียบ Phase 3', b1C='Benchmark 1C: vacuum unpolarized spike',
               u1='Phase diagram U1 (รวม polarized f_Q = 0)', u2='Phase diagram U2 (spike ที่ก่อตัวแล้ว)',
@@ -612,7 +754,9 @@ TITLES = dict(score='Scorecard', proofs='SymPy residual-0 และ mpmath 40 �
               port='FP-1/FP-2 port validation (เทียบ M13)', entry='bounce-entry probes (homogeneous)', cmb='β ↔ shear ขาเข้า และขอบ CMB',
               pixmap='แผนที่ pixel → bounce (Ω_σ(θ), Ω_grad(θ), δΦ(θ))', ddlna='δ(Δ ln a(θ)) ข้าม bounce: apex เทียบพื้นหลัง', fine='worst pixel บนกริดละเอียด + 50 หลัก',
               crit='Ω_σ^{crit,bounce} (แอมพลิจูดเริ่มต้นสูงสุดที่รอด bounce + CMB)', onset='จุดเริ่มเกิด local bounce failure (polarized vs unpolarized)', bix='3+1D ultralocal Bianchi IX + ekpyrosis c = 5',
-              h2h='ตารางเปรียบเทียบหัวชนหัว', cons='constraint และ ultralocal', scope='ขอบเขตของ claim OH-8')
+              h2h='ตารางเปรียบเทียบหัวชนหัว', cons='constraint และ ultralocal', scope='ขอบเขตของ claim OH-8',
+              attr='กลไกของ SP / PARTIAL / KT: PDE เทียบ ultralocal Bianchi I (โปรไฟล์เดียวกัน)',
+              convloc='ตำแหน่งและเวลาของ constraint violation ในเคสการลู่เข้า (dsnap 0.25)')
 
 
 # ------------------------------------------------------------------------------------------ texts
@@ -623,18 +767,39 @@ def texts():
     cmpd = get('p2.cmp', {}) or {}
     red = {k: (cmpd.get(k, {}) or {}) for k in ('c4.GS', 'c5.GS')}
     why = []
+    def lb(row, k):
+        return str(row.get('%s_status' % k, '')).startswith('lower bound')
     if fl.get('reduced_basin'):
-        why.append('ขอบ GS ของ unpolarized ต่ำกว่า polarized เกินค่าคลาดเคลื่อน 0.01: c = 4 Δ = %s / %s, c = 5 Δ = %s / %s (f_Q = 1 / 2)' % (
-            f(red['c4.GS'].get('d_f1'), '%+.4f'), f(red['c4.GS'].get('d_f2'), '%+.4f'), f(red['c5.GS'].get('d_f1'), '%+.4f'),
-            f(red['c5.GS'].get('d_f2'), '%+.4f')))
+        why.append('ขอบ GS ของ unpolarized ต่ำกว่า polarized เกินค่าคลาดเคลื่อน 0.01: c = 4 Δ = %s / %s, c = 5 Δ %s %s / %s (f_Q = 1 / 2)%s' % (
+            f(red['c4.GS'].get('d_f1'), '%+.4f'), f(red['c4.GS'].get('d_f2'), '%+.4f'), '≤' if lb(red['c5.GS'], 'POL') else '=',
+            f(red['c5.GS'].get('d_f1'), '%+.4f'), f(red['c5.GS'].get('d_f2'), '%+.4f'),
+            (' — ที่ c = 5 polarized ยังเป็น GS ถึงจุดสูงสุดของกริด (%s) จึงเป็นขอบล่าง และการหดเป็นค่าอย่างน้อย' %
+             f(red['c5.GS'].get('POL'), '%.2f')) if lb(red['c5.GS'], 'POL') else ''))
     if fl.get('sp_strong_unpol'):
         why.append('มี run unpolarized ที่เป็น SPIKE-PUNCTURED โดย apex ค้าง Kasner (Ω_σ(θ*) ≥ 0.3) %s run' % fl.get('sp_strong_unpol'))
+    def onset_s(v_, kind):
+        return ('≥ %s (ไม่ล้มถึงแอมพลิจูดสูงสุดที่ทดสอบ)' % f(v_, '%.4f')) if kind == 'lower bound' else f(v_, '%.4f')
     if fl.get('fold_or_cusp'):
         why.append('local bounce failure (fold / cusp / superluminality / integration failure) เริ่มที่แอมพลิจูดเริ่มต้นต่ำกว่า polarized: '
-                   'polarized %s vs unpolarized %s' % (f(fl.get('onset_pol'), '%.4f'), '; '.join('%s %s' % (k, f(v, '%.4f'))
-                                                                                            for k, v in (fl.get('onset_unpol') or {}).items())))
+                   'polarized %s vs unpolarized %s' % (onset_s(fl.get('onset_pol'), fl.get('onset_pol_kind')), '; '.join(
+                       '%s %s' % (k, onset_s(v, (fl.get('onset_unpol_kind') or {}).get(k))) for k, v in (fl.get('onset_unpol') or {}).items())))
     X['verdict'] = '**%s**' % v + ((' — เหตุผล: ' + '; '.join(why) + '.') if why else
                                     ' — ไม่พบ basin ที่หดเกินค่าคลาดเคลื่อน, ไม่พบ SP ที่ apex ค้าง Kasner และไม่พบ fold/cusp ที่ pixel แย่สุด.')
+    ss = get('p5.sp_summary', {}) or {}
+    if ss.get('n_sp_strong'):
+        fs = ss.get('first_sp_grid', {}) or {}
+        X['verdict'] += (' **กลไกของ SP (ตาราง 4.6b):** unpolarized SP %s run — apex ค้าง Kasner แม้ evolve แบบ ultralocal (ไม่มี gradient) %s run, '
+                         'ค้างเพราะ gradient/spike %s run; polarized (f_Q = 0) ก็เป็น SP %s run; แอมพลิจูด Ω_σ,0 แรกบนกริด U1 ที่พบ SP: '
+                         'c = 4 polarized %s / unpolarized %s, c = 5 polarized %s / unpolarized %s.' % (
+                             f(ss.get('n_sp_strong_unpol')), f(ss.get('n_unpol_apex_ultralocal')), f(ss.get('n_unpol_apex_gradient')),
+                             f(ss.get('n_sp_strong_pol')), f(fs.get('c4.POL'), '%.2f'), f(fs.get('c4.U1'), '%.2f'), f(fs.get('c5.POL'), '%.2f'),
+                             f(fs.get('c5.U1'), '%.2f')))
+        if ss.get('n_sp_strong_unpol') and not ss.get('n_unpol_apex_gradient'):
+            X['verdict'] += (' ดังนั้น apex ที่ค้าง Kasner ทุก run เป็น pixel ที่หลุดจาก basin ของ attractor แบบ homogeneous (สัดส่วนสนามสเกลาร์ต่ำ; '
+                             'ultralocal ให้ผลเดียวกัน) ไม่ได้ถูกสร้างโดย spike — ผลเฉพาะของ unpolarized คือการเลื่อนขอบ GS (ตาราง 4.5–4.6).')
+        elif ss.get('n_unpol_apex_gradient'):
+            X['verdict'] += (' มี %s run ที่ apex ค้าง Kasner เฉพาะเมื่อมี gradient (ultralocal ไม่ค้าง) — เป็นหลักฐานโดยตรงว่า spike/gradient '
+                             'ขัดขวางการกดเรียบ.' % f(ss.get('n_unpol_apex_gradient')))
     if v.startswith('UNPOLARIZED'):
         X['verdict'] += ' ผลนี้เป็นผล 1+1D (T²-symmetric) **ไม่ใช่บทพิสูจน์ BKL 3+1D**'
     # q1: vacuum benchmark + polarized consistency
@@ -649,17 +814,43 @@ def texts():
                'ขอบ KT (f_K ≥ 0.5) = %s เทียบ Phase 3 ≥ %s → %s' % (
                    'ผ่าน' if get('p1.1C.pass') else '**ไม่ผ่าน**', f((hi or {}).get('v_spike'), '%.4f'), f((hi or {}).get('v_far_max'), '%.4f'),
                    f((hi or {}).get('bounce_res_med'), '%.4f'), f((hi or {}).get('P_spike_h'), '%.3f'), f((hi or {}).get('dist_Qzero'), '%.4f'),
-                   f(t1.get('supp100.T2'), '%.3f'), f(t1.get('supp100.T20'), '%.3f'), f(reg('p3.oh8.sup_max'), '%.3f'), f(t1.get('KT'), '%.3f'),
+                   b1_thr('supp100.T2', '%.3f'), b1_thr('supp100.T20', '%.3f'), f(reg('p3.oh8.sup_max'), '%.3f'), b1_thr('KT', '%.3f'),
                    f(reg('p3.oh8.trapped_min'), '%.2f'),
                    'สอดคล้อง' if get('p1.1B.trapped_consistent') else '**ไม่สอดคล้อง** (ภายในตระกูลข้อมูลเริ่มต้นและหน้าต่าง τ = 20 ของ M14)'))
+    X['q1'] += ('; ถ้านิยาม trapped ด้วย worst pixel (max Ω_σ ≥ 0.3) ได้ขอบ %s เทียบ Phase 3 %s → %s (|Δ| ≤ 0.03)' % (
+        f(t1.get('KT_worst'), '%.4f'), f(reg('p3.oh8.trapped_min'), '%.2f'),
+        'สอดคล้อง' if get('p5.trapped_worst_consistent') else 'ไม่สอดคล้อง'))
     # q2: basin shrink + SP
     sp = get('p2.sp_runs', []) or []
-    X['q2'] = ('ขอบ GS: c = 4 polarized %s vs unpolarized f_Q = 1: %s, f_Q = 2: %s, U2 (spike v = 1.5): %s; c = 5 polarized %s vs %s, %s, U2 %s. '
-               'run SP ทั้งหมด %d (apex ค้าง Kasner %d, unpolarized %d)' % (
-                   f(red['c4.GS'].get('POL'), '%.4f'), f(red['c4.GS'].get('U1_f1'), '%.4f'), f(red['c4.GS'].get('U1_f2'), '%.4f'),
-                   f(red['c4.GS'].get('U2'), '%.4f'), f(red['c5.GS'].get('POL'), '%.4f'), f(red['c5.GS'].get('U1_f1'), '%.4f'),
-                   f(red['c5.GS'].get('U1_f2'), '%.4f'), f(red['c5.GS'].get('U2'), '%.4f'), len(sp), len(get('p2.sp_strong_runs', []) or []),
-                   len(get('p2.sp_strong_runs_unpol', []) or [])))
+    def tv(row, k):
+        return ('≥ ' if lb(row, k) else '') + f(row.get(k), '%.4f')
+    X['q2'] = ('ขอบ GS (bisection ที่ N = 512; "≥" = ยังเป็น GS ถึงจุดสูงสุดของกริด): c = 4 polarized %s vs unpolarized f_Q = 1: %s, f_Q = 2: %s, '
+               'U2 (spike v = 1.5): %s; c = 5 polarized %s vs %s, %s, U2 %s. run SP ทั้งหมด %d (apex ค้าง Kasner %d, unpolarized %d)' % (
+                   tv(red['c4.GS'], 'POL'), tv(red['c4.GS'], 'U1_f1'), tv(red['c4.GS'], 'U1_f2'), tv(red['c4.GS'], 'U2'),
+                   tv(red['c5.GS'], 'POL'), tv(red['c5.GS'], 'U1_f1'), tv(red['c5.GS'], 'U1_f2'), tv(red['c5.GS'], 'U2'),
+                   len(sp), len(get('p2.sp_strong_runs', []) or []), len(get('p2.sp_strong_runs_unpol', []) or [])))
+    if ss:
+        fs = ss.get('first_sp_grid', {}) or {}
+        X['q2'] += ('; polarized (f_Q = 0) เป็น SP %s run; แอมพลิจูดแรกที่พบ SP บนกริด: c = 4 %s (polarized) / %s (unpolarized), '
+                    'c = 5 %s / %s; apex ของ unpolarized SP ที่ ultralocal ก็ค้าง Kasner: %s/%s run' % (
+                        f(ss.get('n_sp_strong_pol')), f(fs.get('c4.POL'), '%.2f'), f(fs.get('c4.U1'), '%.2f'), f(fs.get('c5.POL'), '%.2f'),
+                        f(fs.get('c5.U1'), '%.2f'), f(ss.get('n_unpol_apex_ultralocal')), f(ss.get('n_sp_strong_unpol'))))
+        pk = [a_ for a_ in (get('p5.sp_attr', []) or []) if a_.get('cls') in ('PARTIAL', 'KT')]
+        if pk:
+            X['q2'] += ('; run ที่เป็น PARTIAL/KT %d run: %s — ultralocal (ไม่มี gradient) ของข้อมูลเดียวกันได้ %s%s' % (
+                len(pk), ', '.join('%s (%s, f_s = %s, f_K = %s)' % (a_['name'], a_['cls'], f(a_.get('f_s'), '%.2f'), f(a_.get('f_K'), '%.2f'))
+                                   for a_ in pk),
+                ', '.join(sorted(set(str(a_.get('ul_cls')) for a_ in pk))),
+                (' ทุก run (การค้างเป็นแบบ homogeneous; gradient ทำให้ PDE เรียบกว่า ultralocal ใน %d run)' %
+                 sum(1 for a_ in pk if a_.get('bulk') == 'gradient-assisted')) if all(a_.get('apex') == 'ultralocal' for a_ in pk) else ''))
+        dl = [red[k_].get(d_) for k_ in ('c4.GS', 'c5.GS') for d_ in ('d_f1', 'd_f2') if red[k_].get(d_) is not None]
+        if dl:
+            X['q2'] += ('. ขนาดการหดของ basin GS: |Δ| = %s–%s ใน Ω_σ,0 (U1 เทียบ polarized; ที่ c = 5 เป็นค่าอย่างน้อย)' % (
+                f(min(abs(x_) for x_ in dl), '%.4f'), f(max(abs(x_) for x_ in dl), '%.4f')))
+        if ss.get('n_sp_strong_unpol'):
+            X['q2'] += ('. **ตอบ:** มี SPIKE-PUNCTURED regime จริงที่ Ω_σ,0 สูงกว่าขอบ GS' +
+                        (' แต่ pixel ที่ค้าง Kasner เกิดใน polarized ด้วย (%s run)' % f(ss.get('n_sp_strong_pol')) if ss.get('n_sp_strong_pol') else
+                         ' และไม่เกิดใน polarized'))
     # q3: DBI
     X['q3'] = ('DBI vs canonical (ข้อมูลเริ่มต้นเดียวกัน, c = 5): **%s**; อัตราส่วน Ω_σ^max(DBI)/Ω_σ^max(canonical) ที่ |X|/L₄ = 0.5 อยู่ในช่วง %s '
                '(เกณฑ์: < 0.5 = ช่วย, > 2 = แย่ลง)' % (f(get('p3.dbi.verdict')), f(get('p3.dbi.ratio_range_q0.5'), '%.4f')))
@@ -674,21 +865,62 @@ def texts():
         parts.append('%s (max Ω_σ = %s): %d/%d pixel-model ผ่าน, β สูงสุด %s' % (case, f(d.get('Sig2_max'), '%.2e'), ps, tot, f(bm, '%.2e')))
     cb = get('p4.crit_bounce', {}) or {}
     cbs = '; '.join('%s = %s' % (k, f(d.get('thr'), '%.4f')) for k, d in cb.items())
+    fam_c = {}
+    for kc, dc in cb.items():
+        if dc.get('thr') is not None:
+            fam_c.setdefault(kc.rsplit('.', 1)[0], []).append(dc['thr'])
+    fam_c = {kc: min(xs) for kc, xs in fam_c.items()}
+    pol_c = fam_c.get('POL_c5_f0')
+    cmp_c = []
+    for kc, thc in fam_c.items():
+        if kc == 'POL_c5_f0':
+            continue
+        gs_ = (R.get('p2.thr.%s.GS' % kc) or {}).get('thr')
+        cmp_c.append('%s %s%s%s' % (kc, ('%+.4f เทียบ polarized' % (thc - pol_c)) if pol_c is not None else '',
+                                    ' (คนละตระกูลข้อมูลเริ่มต้น)' if kc.startswith('U2') else '',
+                                    (', ต่างจากขอบ GS ของตัวเองที่ N = 512 %+.4f' % (thc - gs_)) if gs_ is not None else ''))
+    if cmp_c:
+        cbs += ' (min ของ FP-1/FP-2: %s)' % '; '.join(cmp_c)
     ddl = get('p5.ddlna', {}) or {}
-    dds = '; '.join('%s: apex − พื้นหลัง %s, spread %s' % (case, f(max((abs(v.get('apex_minus_median') or 0) for k, v in ddl.items()
-                                                                       if k.startswith(case + '.')), default=None), '%.2e'),
-                                                       f(max((v.get('spread_max') or 0 for k, v in ddl.items() if k.startswith(case + '.')),
-                                                             default=None), '%.2e')) for case in pm)
+
+    def dd_case(case):
+        ap = [abs(v['apex_minus_median']) for k, v in ddl.items() if k.startswith(case + '.') and v.get('apex_minus_median') is not None]
+        sp_ = [v['spread_max'] for k, v in ddl.items() if k.startswith(case + '.') and v.get('spread_max') is not None]
+        return '%s: apex − พื้นหลัง %s, spread %s' % (case, f(max(ap), '%.2e') if ap else 'n/a (apex ไม่ข้าม bounce)',
+                                                     f(max(sp_), '%.2e') if sp_ else 'n/a')
+    dds = '; '.join(dd_case(case) for case in pm)
     on = get('p4.onset', {}) or {}
     ons = '; '.join('%s: %s' % (k, ('onset %s' % f(d.get('onset'), '%.4f')) if d.get('onset') is not None else d.get('status')) for k, d in on.items())
     X['q4'] = ('%s. ขอบ CMB (β proxy): Ω_σ,entry วิกฤต FP-1 = %s, FP-2 = %s. Ω_σ^{crit,bounce} (initial amplitude สูงสุดที่รอดทั้ง bounce และ CMB): %s. '
                'แอมพลิจูดที่เริ่มเกิด local bounce failure: %s. |δ(Δ ln a(θ))| เทียบ ~10⁻⁵: %s' % (
                    '; '.join(parts), f(get('p4.cmb/fp1/Om_s_crit'), '%.3e'), f(get('p4.cmb/fp2/Om_s_crit'), '%.3e'), cbs or 'n/a',
                    ons or 'n/a', dds or 'n/a'))
+    # 1B: the shortest window cannot reach 100x suppression at any amplitude (attractor-rate bound)
+    r1b = get('p1.1B.runs', []) or []
+    sup2 = [r['max_at']['2'] / r['max0'] for r in r1b if (r.get('max_at') or {}).get('2') is not None and r.get('max0')]
+    c1b = r1b[0].get('c') if r1b else None
+    if sup2 and c1b:
+        X['b1B_note'] = ('หมายเหตุ: ที่หน้าต่าง Δτ = 2 ไม่มีแอมพลิจูดใดในการสแกน (%d ค่า, Ω_σ,0 = %s–%s) ที่กด Ω_σ^max ได้ถึง 100×: อัตราส่วนที่ดีที่สุด = %s '
+                         '(≈ %s×) ซึ่งอยู่ระดับเดียวกับการกดตามอัตรา attractor e^{Δτ(12/c² − 2)} = %s (≈ %s×) ที่ c = %s; ขอบ 0.263 ของ Phase 3 จึงไม่ใช่ขอบ "กด 100× ภายใน '
+                         'Δ ln|H| = 2" ของ M14 (ตัวแปรเวลา/หน้าต่างต่างกัน) — ตัวเลขทั้งสองเทียบกันตรง ๆ ไม่ได้ และ 1B ข้อนี้รายงานว่าไม่ผ่านตามเกณฑ์ที่ตั้งไว้' % (
+                             len(r1b), f(min(r['Om0'] for r in r1b), '%.2f'), f(max(r['Om0'] for r in r1b), '%.2f'), f(min(sup2), '%.4f'),
+                             f(1.0 / min(sup2), '%.0f'), f(math.exp(2.0 * (12.0 / c1b ** 2 - 2.0)), '%.4f'),
+                             f(math.exp(-2.0 * (12.0 / c1b ** 2 - 2.0)), '%.0f'), f(c1b, '%g')))
+    else:
+        X['b1B_note'] = ''
+    X['q1'] += '. ' + X['b1B_note'] if X['b1B_note'] else ''
     X['conditions'] = ('(i) β ของ CMB ใช้ proxy β := Σ(t_B + 20) ของ pixel (สมมติฐานเงื่อนไข: ไม่ได้ transfer ถึง last scattering); '
                        '(ii) ผลจำแนกที่หน้าต่าง Δτ = %s; (iii) ตระกูลข้อมูลเริ่มต้น U1/U2/U3 ที่สร้างให้สอดคล้อง constraint '
                        '(Ω_grad,0 = %s, potential แบบ shape rule); (iv) 1+1D T²-symmetric เท่านั้น' % (
                            f(get('p1.settings/TAU_END'), '%g'), f(get('p1.settings/G0'), '%g')))
+    co = get('p5.conv_obs', {}) or {}
+    cs = []
+    for tag, o in co.items():
+        cs.append('เคส %s: class ที่ N = 256→2048 = %s, max Ω_σ(%s) ต่างกันระหว่าง N = 1024/2048 %s (relative), '
+                  'max_τ ‖C_M‖_∞ (N = 2048)/(N = 256) = %s' % (tag, '/'.join(o.get('cls') or []), (o.get('T_last') or '').replace('T', 'τ = '),
+                                                             f(o.get('max_Sig2_rel_finest'), '%.1e'), f(o.get('CM_inf_max_trend'), '%.2g')))
+    if cs:
+        X['conditions'] += '; (v) การลู่เข้า (ตาราง 5.1): ' + '; '.join(cs)
     lim = []
     dm = get('p2.u3.dphi_max', []) or []
     if dm:
@@ -696,18 +928,77 @@ def texts():
                    '; '.join('c = %s, Ω_σ,0 = %s → δΦ_max = %s' % (f(d['c'], '%g'), f(d['Om0'], '%.2f'), f(d.get('dphi_max'), '%.4f')) for d in dm) +
                    ' — แอมพลิจูด nominal ที่ใหญ่กว่านี้สร้างข้อมูลที่สอดคล้อง constraint ไม่ได้ (ไม่ได้ "โยนโปรไฟล์ที่ละเมิด constraint")')
     if not get('p1.1B.trapped_consistent'):
-        lim.append('- **1B ไม่ reproduce ขอบ trapped ของ Phase 3 ที่ %s:** M14 ได้ KT (f_K ≥ 0.5) = %s และ "worst pixel ค้าง Kasner" = %s '
-                   '— ตระกูลข้อมูลเริ่มต้นและหน้าต่างเวลาต่างจาก Phase 3 จึงเทียบตัวเลขตรง ๆ ไม่ได้' % (
-                       f(reg('p3.oh8.trapped_min'), '%.2f'), f(t1.get('KT'), '%.4f'), f(t1.get('KT_worst'), '%.4f')))
+        lim.append('- **Benchmark 1B ไม่ reproduce ตัวเลขของ Phase 3 ตามเกณฑ์ที่ตั้งไว้:** (a) ขอบ Kasner-trapped ตามนิยาม spec (f_K ≥ 0.5 โดยปริมาตร): '
+                   '%s เทียบ Phase 3 ≥ %s; ถ้าอ่าน "trapped" เป็น worst pixel (Ω_σ^max(end) ≥ 0.3) ได้ %s ซึ่ง%sกับ Phase 3 (|Δ| ≤ 0.03) — '
+                   'ตัวเลข Phase 3 จึงน่าจะตรงกับการอ่านแบบ worst pixel มากกว่า (ไม่ได้ตรวจกับโค้ด Phase 3); (b) ขอบ suppression %s ของ Phase 3 '
+                   'ไม่ถูก reproduce ที่หน้าต่างใดใน Δτ ∈ [2, 20] (M14: %s ที่ Δτ = 4 ถึง %s ที่ Δτ = 20; ที่ Δτ = 2 %s) — ตัวแปรเวลาและหน้าต่างของ '
+                   'Phase 3 ต่างจาก Δ ln|H| ของ M14 จึงเทียบตรง ๆ ไม่ได้' % (
+                       b1_thr('KT'), f(reg('p3.oh8.trapped_min'), '%.2f'), b1_thr('KT_worst'),
+                       'สอดคล้อง' if get('p5.trapped_worst_consistent') else 'ไม่สอดคล้อง', f(reg('p3.oh8.sup_max'), '%.3f'),
+                       b1_thr('supp100.T4'), b1_thr('supp100.T20'), b1_thr('supp100.T2')))
+    ob = co.get('B') or {}
+    cvb = (get('p3.conv', {}) or {}).get('B') or {}
+    if ob and ob.get('CM_inf_max_trend') is not None and ob['CM_inf_max_trend'] > 0.5:
+        lb = (get('p5.conv_loc', {}) or {}).get('B') or {}
+        Ns_ = sorted(lb, key=int)
+        ons = [(lb[n].get('onset_tail_Sx_1e8')) for n in Ns_]
+        dif = [b - a for a, b in zip(ons, ons[1:]) if a is not None and b is not None]
+        kk = (math.log(2.0) / (sum(dif) / len(dif))) if dif and sum(dif) > 0 else None
+        t8 = ((cvb.get('T8') or {}).get('CM_inf') or {}).get('order')
+        lim.append('- **SP case ไม่ลู่เข้าใน constraint:** เคส B (%s) มี max_τ ‖C_M‖_∞ = %s และ max_τ ‖C_H‖_∞ = %s ที่ N = %s '
+                   '(ไม่ลดลงตาม N) ขณะที่ class (%s) และ max Ω_σ ที่ τ สุดท้ายลู่เข้า (ต่างกัน %s ระหว่าง N = 1024/2048); ที่ τ = 8 '
+                   '‖C_M‖_∞ ยังลู่เข้าด้วยอันดับ %s. ตาราง 5.1b: |C_M| สูงสุดอยู่ที่ θ = %s ไม่ใช่ที่ apex ที่ค้าง Kasner (θ = %s); จุดนั้นยังมี '
+                   'Ω_σ(τ สุดท้าย) = %s และ P = %s; spectral tail ของ S× เกิน 10⁻⁸ ที่ τ = %s (N = %s) — การเพิ่ม N สองเท่าเลื่อนออกเพียง %s '
+                   '(อัตราแคบลงประมาณ k = ln 2/Δτ ≈ %s ต่อหน่วย τ) ซึ่งเป็นลักษณะของโครงสร้าง spike ที่แคบลงแบบ exponential จนกริด N ≤ 2048 '
+                   'ตามไม่ทันภายในหน้าต่าง Δτ = %s. ดังนั้นตัวเลขของ run SP ช่วงปลายหน้าต่างมี error ของ constraint ที่ไม่ได้ควบคุม '
+                   '(class SP และ apex รองรับด้วย ultralocal แต่ค่า Ω_σ ที่จุด spike ที่สองไม่ใช่ผลที่ลู่เข้า)' % (
+                       (get('p3.case_B', {}) or {}).get('source'), f(cvb.get('CM_inf_max'), '%.2e'), f(cvb.get('CH_inf_max'), '%.2e'),
+                       f(cvb.get('N'), '%d'), '/'.join(ob.get('cls') or []), f(ob.get('max_Sig2_rel_finest'), '%.1e'), f(t8, '%.2f'),
+                       f([(lb[n].get('peak') or {}).get('th_CM') for n in Ns_], '%.3f'),
+                       f([(lb[n].get('peak') or {}).get('th_apex') for n in Ns_], '%.3f'),
+                       f([(lb[n].get('end') or {}).get('Sig2_at_CM') for n in Ns_], '%.3f'),
+                       f([(lb[n].get('end') or {}).get('P_at_CM') for n in Ns_], '%.1f'), f(ons, '%.2f'), ', '.join(Ns_), f(dif, '%.2f'),
+                       f(kk, '%.2f'), f(get('p1.settings/TAU_END'), '%g')))
+    pm_ = get('p4.pixmap', {}) or {}
+    bcmb = reg('m6.beta_bound')
+    for case in ('NC_U1', 'NC_U2'):
+        sm = (pm_.get(case) or {}).get('summary') or {}
+        bm = max((s.get('beta_max') or 0) for s in sm.values()) if sm else None
+        if bm is not None and bcmb is not None and bm >= bcmb:
+            lim.append('- **GS ≠ ผ่าน CMB:** โปรไฟล์ %s (max Ω_σ = %s < 10⁻⁴ จึงเป็น GS) ให้ β สูงสุด %s ≥ %s; ต้องมี Ω_σ,entry < %s (FP-1) / %s (FP-2) '
+                       'ที่ทุก pixel จึงผ่าน CMB proxy' % (case, f((pm_.get(case) or {}).get('Sig2_max'), '%.2e'), f(bm, '%.2e'), f(bcmb, '%.2e'),
+                                                      f(get('p4.cmb/fp1/Om_s_crit'), '%.2e'), f(get('p4.cmb/fp2/Om_s_crit'), '%.2e')))
     lim.append('- **β proxy:** Σ(t_B + 20) ไม่ใช่ |β| ที่ last scattering; ค่าเกณฑ์ Ω_σ,entry วิกฤตจึงเป็นเงื่อนไข')
     lim.append('- **separate universe ระหว่าง bounce:** แต่ละ pixel ข้าม bounce แยกกัน (ไม่มี gradient coupling ระหว่าง bounce)')
     lim.append('- **1+1D ≠ 3+1D:** ไม่มี twist, ไม่มี spike ที่ชนกันในหลายทิศทาง; Bianchi IX ที่ใช้เป็น ultralocal')
     X['limits'] = '\n'.join(lim)
+    # run history (results/M14_log.txt is append-only): which run produced each stored part
+    runs_ = []
+    lp = os.path.join(os.path.dirname(RES), 'M14_log.txt')
+    if os.path.exists(lp):
+        for ln in open(lp, encoding='utf-8'):
+            if 'M14 start: parts ' in ln:
+                body = ln.split('M14 start: parts ', 1)[1]
+                runs_.append((body.split(', nproc')[0].strip(), body.split('nproc ')[1].split(',')[0].strip() if 'nproc ' in body else '?'))
+    if runs_:
+        last = {}
+        for i_, (pp, _) in enumerate(runs_, 1):
+            for p_ in pp.split(','):
+                last[p_.strip()] = i_
+        X['runlog'] = ('ประวัติการรันใน `results/M14_log.txt` (บันทึกต่อท้าย, เรียงตามเวลา): %s. ค่าใน `results/M14_results.json` มาจากการรันครั้งล่าสุดของแต่ละ part: %s. '
+                       'Part 5 (วิเคราะห์จากผลที่เก็บไว้ + rerun เคสลู่เข้าแบบ snapshot ถี่) ถูกรันซ้ำหลังแก้ตรรกะ onset ของ fold และรูปแบบตัวเลขใน scorecard; '
+                       'Part 2 ถูกรันซ้ำหลังแก้การรวม slope ให้แยกตาม c (เดิมรวม median ของ c = 4 กับ c = 5) — ทุก run ถูก evolve ใหม่และได้ค่าตรงกับการรันก่อนหน้า '
+                       'ทุกค่า (เทียบ part_part2.json ทั้งไฟล์; ต่างเฉพาะคีย์ slope ที่แก้) จึงไม่ได้รัน Part 3/4 ที่ใช้ขอบจาก Part 2 ซ้ำ' % (
+                           ' → '.join('ครั้งที่ %d: parts %s (nproc %s)' % (i_, pp, np_) for i_, (pp, np_) in enumerate(runs_, 1)),
+                           ', '.join('Part %s ← ครั้งที่ %d' % (k_, last[k_]) for k_ in sorted(last))))
+    else:
+        X['runlog'] = ''
     ok_all = v.startswith('OH-8')
     X['next'] = ('แนะนำ **Working Paper v2.1** ก่อน (รวมผล OH-8 1+1D unpolarized + ขอบเขต Ω_σ^{crit,bounce} เข้า paper) แล้วจึง Mission 10 (OH-6)'
                  if ok_all else
-                 'แนะนำ **Working Paper v2.1** เพื่อบันทึกข้อจำกัดนี้ (ลด claim OH-8 เป็น "basin ลดลง/มีเงื่อนไข" พร้อม Ω_σ^{crit,bounce}) ก่อนไป Mission 10 (OH-6); '
-                 'OH-6 (3D lattice) เป็นปัญหาแยกที่ไม่ได้รับผลจากข้อสรุปนี้')
+                 'แนะนำ **Working Paper v2.1** เพื่อบันทึกข้อจำกัดนี้ (ลด claim OH-8 เป็น "basin ลดลง/มีเงื่อนไข" พร้อม Ω_σ^{crit,bounce} '
+                 'และเงื่อนไข CMB ต่อ pixel) ก่อนไป Mission 10 (OH-6 3D lattice continuum limit); M14 ไม่ได้ทดสอบคำถามของ OH-6 '
+                 'และข้อจำกัด 1+1D ≠ 3+1D ในหัวข้อ 8 ยังเปิดอยู่')
     return X
 
 

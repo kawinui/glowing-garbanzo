@@ -2856,6 +2856,25 @@ OM_U1 = (0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 0.9, 0.95, 0.98)
 OM_U2 = (0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.9, 0.95)
 
 
+def slope_table(runs):
+    """Median late-time slope d ln Sigma^2 / d tau (linear fit over the last 4 units of tau) per family, c, kinetic term and
+    class group (GS / nonGS): apex pixel (U2: theta*, otherwise max Sigma^2) vs generic (median pixel); attractor 12/c^2 - 2."""
+    grp = {}
+    for s_ in runs:
+        if s_.get('cls') not in ('GS', 'SP', 'PARTIAL', 'KT') or s_.get('slope_apex') is None or s_.get('slope_med') is None:
+            continue
+        key = '%s_c%g%s.%s' % (s_['fam'], s_['c'], ('_dbi%g' % s_['q_dbi']) if s_.get('kin') == 'dbi' else '',
+                               'GS' if s_['cls'] == 'GS' else 'nonGS')
+        grp.setdefault(key, (float(s_['c']), []))[1].append((s_['slope_apex'], s_['slope_med']))
+    out = {}
+    for k_, (c_, v_) in sorted(grp.items()):
+        ap, ge = [x_[0] for x_ in v_], [x_[1] for x_ in v_]
+        out[k_] = dict(n=len(v_), apex_med=float(np.median(ap)), generic_med=float(np.median(ge)),
+                       apex_range=[float(min(ap)), float(max(ap))], generic_range=[float(min(ge)), float(max(ge))],
+                       attractor=12.0 / c_ ** 2 - 2.0)
+    return out
+
+
 def run_part2(a):
     t0 = time.time()
     seeds = (1,) if QUICK[0] else (1, 2)
@@ -2986,10 +3005,9 @@ def run_part2(a):
                  s_['ul']['%g' % qT(TAU_END)]['ul_max']) for s_ in ok
                 if s_.get('ul', {}).get('%g' % qT(TAU_END)) and s_['ul']['%g' % qT(TAU_END)]['ul_cls'] != s_['cls']]
     put('p2.ul_disagree', disagree)
-    # spike vs generic slopes (U2: apex fixed at theta*)
-    sl = [(s_['slope_apex'], s_['slope_med']) for s_ in U2 if s_.get('cls') not in ('INFEASIBLE', 'ERROR') and s_.get('slope_apex') is not None]
-    put('p2.slopes.U2', dict(apex_med=float(np.median([x_[0] for x_ in sl])) if sl else None,
-                             generic_med=float(np.median([x_[1] for x_ in sl])) if sl else None))
+    # spike (apex pixel) vs generic (median pixel) late-time slopes, separately for every family, c and class group
+    # (pooling c = 4 with c = 5 would mix two attractor rates 12/c^2 - 2)
+    put('p2.slopes', slope_table(allr))
     put('p2.wall_s', time.time() - t0)
     log('Part 2 done: %d runs (%d evolved), classes %s; SP runs %d (strong %d); max |C_H|_inf %.2e, |C_M|_inf %.2e; '
         'ultralocal class agreement %d/%d (%.0f s)' % (len(allr), len(ok), cnt, len(sp_runs), len(R['p2.sp_strong_runs']),
@@ -3663,10 +3681,63 @@ def run_part4(a):
 # ==============================================================================================
 # 18. Part 5: head-to-head, OH-8 scorecard, verdict
 # ==============================================================================================
+def conv_loc_task(args):
+    """Localisation of the constraint violation of a U1 / POL convergence case (the same initial data as run_case's U1 branch):
+    dense snapshots (dsnap 0.25) record the grid point of max |C_M|, P, e^P Q_theta and Sigma^2 there, the theta of the largest
+    Sigma^2 (apex), and the spectral tail (power in the top quarter of the resolved wavenumbers) of S_x, S_-, P and Q."""
+    cfg, N = args
+    prm = dict(c=float(cfg.get('c', 4.0)), V0=3.0, kin=cfg.get('kin', 'canon'), L4=float(cfg.get('L4', 1.0)))
+    sol = Solver(N, prm, sigma_ko=cfg.get('sigma_ko', 0.05), cfl=cfg.get('cfl', 0.4), dtmax=cfg.get('dtmax', 0.01))
+    fQ = 0.0 if cfg['fam'] == 'POL' else cfg['fQ']
+    P, Q, Sm, Sx, Spb = make_profiles(N, cfg['fam'], cfg.get('seed', 1), cfg['Om0'], fQ, mmax=cfg.get('mmax', 3), eps=cfg.get('eps', 0.3))
+    a_t = 0.05
+    u1, info = build_id(sol, P, Q, a_t * Sm, a_t * Sx, a_t * Spb, g0=cfg.get('g0', 0.05))
+    A = math.sqrt(cfg['Om0'] / (u1[SP] ** 2 + u1[SM] ** 2 + u1[SX] ** 2).max())
+    u0, info = build_id(sol, P, Q, A * u1[SM], A * u1[SX], A * a_t * Spb, E0=info['E0'])
+    rows = []
+
+    def tail(fv):
+        c_ = np.abs(np.fft.rfft(fv - fv.mean())) ** 2
+        k_ = len(c_)
+        return float(c_[3 * k_ // 4:].sum() / max(c_.sum(), 1e-300))
+
+    def diag(s, u, t):
+        d = diag_full(s, u, t, None)
+        J, m = s.fields(u, t, full=True)
+        CM = constraints_point(J, t, s.prm, NPB, m)[1]
+        i = int(np.argmax(np.abs(CM)))
+        Sg = u[SP] ** 2 + u[SM] ** 2 + u[SX] ** 2
+        rows.append(dict(tau=float(t), CM_inf=d['CM_inf'], CH_inf=d['CH_inf'], th_CM=float(s.th[i]), th_apex=d['th_max'],
+                         Sig2_at_CM=float(Sg[i]), P_at_CM=float(u[PP][i]), ePQ1_at_CM=float(np.exp(u[PP][i]) * J['Q1'][i]),
+                         P_max=d['P_max'], max_Sig2=d['max_Sig2'], tail_Sx=tail(u[SX]), tail_Sm=tail(u[SM]), tail_P=tail(u[PP]),
+                         tail_Q=tail(u[QQ])))
+        return d
+    u, tau, snaps, status = sol.evolve(u0, 0.0, cfg.get('tau_end', TAU_END), 0.25, diag)
+    k = int(np.argmax([r_['CM_inf'] for r_ in rows]))
+    on = next((r_['tau'] for r_ in rows if r_['tail_Sx'] > 1e-8), None)
+    return dict(N=N, status=status, peak=rows[k], end=rows[-1], onset_tail_Sx_1e8=on,
+                tail_Sx_max=max(r_['tail_Sx'] for r_ in rows), CM_inf_end=rows[-1]['CM_inf'],
+                series={q: [r_[q] for r_ in rows[::4]] for q in ('tau', 'CM_inf', 'th_CM', 'Sig2_at_CM', 'P_at_CM', 'tail_Sx')})
+
+
 def run_part5(a):
     load_merged()
     g = R.get
     sc = []
+    # 5.0 localisation of the convergence-case constraint violation (the case whose max_t norms do not converge is analysed;
+    # the same initial data as Part 3; dsnap 0.25 so the time maxima can exceed the dsnap 0.5 values of Part 3 slightly)
+    loc = {}
+    for tag in ('A', 'B'):
+        cfgc = (g('p3.case_%s' % tag) or {}).get('cfg')
+        Ns_ = ((g('p3.conv') or {}).get(tag) or {}).get('N') or []
+        if cfgc and Ns_ and cfgc.get('fam') in ('U1', 'POL'):
+            outs = pmap_fork(conv_loc_task, [(cfgc, int(N_)) for N_ in Ns_], NPROC[0])
+            loc[tag] = {str(o_['N']): o_ for o_ in outs}
+            log('Part 5.0: case %s constraint localisation: %s' % (tag, '; '.join(
+                'N %s max|C_M| %.2e at tau %.2f theta %.3f (apex theta %.3f), Sigma^2 there at tau_end %.3f, S_x tail onset tau %s' % (
+                    k_, o_['peak']['CM_inf'], o_['peak']['tau'], o_['peak']['th_CM'], o_['peak']['th_apex'], o_['end']['Sig2_at_CM'],
+                    o_['onset_tail_Sx_1e8']) for k_, o_ in loc[tag].items())))
+    put('p5.conv_loc', loc)
 
     def crit(name, ok, value, note=''):
         sc.append(dict(criterion=name, ok=bool(ok), value=value, note=note))
@@ -3675,9 +3746,13 @@ def run_part5(a):
     crit('Benchmark 1A homogeneous limit rel. diff < 1e-10', g('p1.1A.pass'), g('p1.1A.rel_max'))
     crit('Benchmark 1B polarized suppression boundary: Phase 3 value 0.263 reproduced at some window Delta tau in [2, 20]',
          g('p1.1B.window_match_sup') is not None, g('p1.1B.window_match_sup'), 'window-dependent (>= 100x suppression)')
+    ktw = (g('p1.1B.thr') or {}).get('KT_worst')
+    # second definition, reported beside the gate (the gate itself stays the volume definition f_K >= 0.5)
+    put('p5.trapped_worst_consistent', bool(ktw is not None and abs(ktw - reg('p3.oh8.trapped_min')) <= 0.03))
     crit('Benchmark 1B polarized Kasner-trapped threshold (f_K >= 0.5) vs Phase 3 (|diff| <= 0.03)',
-         g('p1.1B.trapped_consistent'), dict(KT=(g('p1.1B.thr') or {}).get('KT'), KT_worst=(g('p1.1B.thr') or {}).get('KT_worst')),
-         'Phase 3: %.2f' % reg('p3.oh8.trapped_min'))
+         g('p1.1B.trapped_consistent'), dict(KT=(g('p1.1B.thr') or {}).get('KT'), KT_worst=ktw),
+         'Phase 3: %.2f; worst-pixel definition (max Omega_sigma >= 0.3): %s, |diff| <= 0.03: %s' % (
+             reg('p3.oh8.trapped_min'), ('%.4f' % ktw) if ktw is not None else 'n/a', R['p5.trapped_worst_consistent']))
     crit('Benchmark 1C vacuum unpolarized spike (v* > 1 kept, v -> 2 - v elsewhere)', g('p1.1C.pass'), g('p1.1C.spike_formed'))
     cv = g('p3.conv') or {}
     FLOOR = 1e-10            # double-precision round-off floor of the discrete constraint norms
@@ -3702,14 +3777,46 @@ def run_part5(a):
                                    ('floor %.1e (round-off / time step) at every N' % fl_ if at_floor else
                                     ('order %.2f' % o_ if o_ is not None else 'n/a')))))
     put('p5.conv_orders', co)
+    # what does converge in each case: class across N, the classification observable at the last snapshot, and the trend of
+    # the time-maximum constraint norms (finest / coarsest)
+    obs = {}
+    for tag in ('A', 'B'):
+        b_ = cv.get(tag) or {}
+        if not b_.get('N'):
+            continue
+        Ts = sorted((k_ for k_ in b_ if k_.startswith('T') and isinstance(b_[k_], dict)), key=lambda k_: float(k_[1:]))
+        ms = ((b_.get(Ts[-1]) or {}).get('max_Sig2') or {}).get('values') if Ts else None
+        obs[tag] = dict(cls=b_.get('cls'), cls_stable_from_N512=len(set((b_.get('cls') or [])[1:])) == 1, T_last=Ts[-1] if Ts else None,
+                        max_Sig2_last=ms,
+                        max_Sig2_rel_finest=(abs(ms[-1] - ms[-2]) / abs(ms[-1])) if ms and len(ms) > 1 and ms[-1] else None,
+                        **{'%s_trend' % q: (b_[q][-1] / b_[q][0]) if b_.get(q) and b_[q][0] else None
+                           for q in ('CH_2_max', 'CM_2_max', 'CH_inf_max', 'CM_inf_max')})
+    put('p5.conv_obs', obs)
     gate = [c_ for c_ in co if c_['q'] in ('CH_2_max', 'CM_2_max')]
     crit('4-resolution convergence of max_t ||H||_2, ||M||_2 (order >= 3 above the round-off / time-step floor)',
-         bool(gate) and all(c_['ok'] for c_ in gate), [(c_['case'], c_['q'], c_['status']) for c_ in gate])
+         bool(gate) and all(c_['ok'] for c_ in gate), [(c_['case'], c_['q'], c_['status']) for c_ in gate],
+         '; '.join('case %s: class %s, max Sigma^2(%s) rel. diff N1024/N2048 %s, max_t |M|_inf finest/coarsest %s' % (
+             t_, o_['cls'], o_['T_last'], ('%.1e' % o_['max_Sig2_rel_finest']) if o_['max_Sig2_rel_finest'] is not None else 'n/a',
+             ('%.2g' % o_['CM_inf_max_trend']) if o_['CM_inf_max_trend'] is not None else 'n/a') for t_, o_ in obs.items()))
     cons = g('p2.cons') or {}
     crit('Initial data constraint-consistent (< 1e-11)', max(cons.get('CH_inf_0', 1), cons.get('CM_inf_0', 1)) < 1e-11,
          [cons.get('CH_inf_0'), cons.get('CM_inf_0')])
     crit('Free-evolution constraints monitored (no projection), max |H|_inf, |M|_inf', True,
          [cons.get('CH_inf_max'), cons.get('CM_inf_max')], 'reported, not a pass/fail gate')
+    # constraint maxima split by class (the largest transients sit in the sharpest SP spikes at N = 512)
+    cbc = {}
+    for s_ in (g('p2.u1.runs') or []) + (g('p2.u2.runs') or []) + (g('p2.u3.runs') or []) + (g('p2.dbi.runs') or []):
+        if s_.get('cls') in ('INFEASIBLE', 'ERROR', None):
+            continue
+        k_ = 'GS' if s_['cls'] == 'GS' else 'non-GS'
+        d_ = cbc.setdefault(k_, dict(n=0, CH_inf_max=0.0, CM_inf_max=0.0, CH_2_max=0.0, CM_2_max=0.0, CH_inf_end=0.0, CM_inf_end=0.0,
+                                     worst=None))
+        d_['n'] += 1
+        for q in ('CH_inf_max', 'CM_inf_max', 'CH_2_max', 'CM_2_max', 'CH_inf_end', 'CM_inf_end'):
+            d_[q] = max(d_[q], s_[q])
+        if d_['CM_inf_max'] == s_['CM_inf_max']:
+            d_['worst'] = s_['name']
+    put('p5.cons_by_class', cbc)
     cmpd = g('p2.cmp') or {}
     red = []
     for c in (4, 5):
@@ -3724,17 +3831,61 @@ def run_part5(a):
     sps = g('p2.sp_strong_runs_unpol') or []
     crit('No spec-literal spike-punctured unpolarized run (apex Omega_sigma >= 0.3 or curvature not suppressed)', len(sps) == 0,
          len(sps), 'weak SP (1e-4 <= max < 0.3, curvature suppressed): %d' % (len(g('p2.sp_runs') or []) - len(g('p2.sp_strong_runs') or [])))
+    # Attribution of every SP / PARTIAL / KT run: the same initial profile evolved ultralocally (each pixel as Bianchi I,
+    # no spatial gradients) at the fiducial window.  apex: worst pixel Kasner (>= OM_KASNER) in both -> 'ultralocal'
+    # (homogeneous Kasner trapping of a low-scalar-fraction pixel); only in the PDE -> 'gradient-driven' (spikes / gradients
+    # obstruct); only ultralocally -> 'gradient-assisted'.  bulk: class rank PDE vs ultralocal.
+    rank = {'GS': 0, 'SP': 1, 'PARTIAL': 2, 'KT': 3}
+    att = []
+    for s_ in (g('p2.u1.runs') or []) + (g('p2.u2.runs') or []) + (g('p2.u3.runs') or []) + (g('p2.dbi.runs') or []):
+        if s_.get('cls') not in ('SP', 'PARTIAL', 'KT'):
+            continue
+        u_ = (s_.get('ul') or {}).get('%g' % qT(TAU_END))
+        if not u_:
+            continue
+        pk, uk = s_['max_end'] >= OM_KASNER, u_['ul_max'] >= OM_KASNER
+        apex = ('ultralocal' if (pk and uk) or (not pk and not uk) else ('gradient-driven' if pk else 'gradient-assisted'))
+        rp, ru = rank[s_['cls']], rank.get(u_['ul_cls'], 0)
+        bulk = 'same class' if rp == ru else ('gradient-driven' if rp > ru else 'gradient-assisted')
+        att.append(dict(name=s_['name'], fam=s_.get('fam'), c=s_.get('c'), cls=s_['cls'], sp_strong=bool(s_.get('sp_strong')),
+                        max_end=s_['max_end'], f_s=s_.get('f_s'), f_K=s_.get('f_K'), ul_cls=u_['ul_cls'], ul_max=u_['ul_max'],
+                        apex=apex, bulk=bulk))
+    put('p5.sp_attr', att)
+    unp_strong = [a_ for a_ in att if a_['sp_strong'] and a_['fam'] != 'POL']
+    # first SP amplitude on the U1 grid (either seed): polarized f_Q = 0 vs unpolarized f_Q > 0, same seeds and grid
+    sp_on = {}
+    for c in (4.0, 5.0):
+        for lab, sel in (('POL', lambda s_: s_['fQ'] == 0), ('U1', lambda s_: s_['fQ'] > 0)):
+            om = [s_['Om0'] for s_ in (g('p2.u1.runs') or []) if s_.get('c') == c and sel(s_) and s_.get('sp_strong')]
+            sp_on['c%g.%s' % (c, lab)] = min(om) if om else None
+    put('p5.sp_summary', dict(n_sp_strong=len([a_ for a_ in att if a_['sp_strong']]), n_sp_strong_unpol=len(unp_strong),
+                              n_sp_strong_pol=len([a_ for a_ in att if a_['sp_strong'] and a_['fam'] == 'POL']),
+                              n_unpol_apex_ultralocal=sum(1 for a_ in unp_strong if a_['apex'] == 'ultralocal'),
+                              n_unpol_apex_gradient=sum(1 for a_ in unp_strong if a_['apex'] == 'gradient-driven'),
+                              n_bulk_gradient_driven=sum(1 for a_ in att if a_['bulk'] == 'gradient-driven'),
+                              n_bulk_gradient_assisted=sum(1 for a_ in att if a_['bulk'] == 'gradient-assisted'),
+                              first_sp_grid=sp_on))
+    crit('Spike-punctured apex not caused by spikes / gradients (unpolarized SP apex also Kasner-trapped ultralocally)',
+         all(a_['apex'] == 'ultralocal' for a_ in unp_strong),
+         dict(ultralocal=R['p5.sp_summary']['n_unpol_apex_ultralocal'], gradient=R['p5.sp_summary']['n_unpol_apex_gradient']),
+         'first SP amplitude on the U1 grid: %s' % sp_on)
     crit('DBI comparison (c = 5)', True, g('p3.dbi.verdict'), 'reported')
     pm = g('p4.pixmap') or {}
-    gs_ok = all(v_.get('summary', {}).get('%s.stiff' % m_, {}).get('n_pass') == v_.get('summary', {}).get('%s.stiff' % m_, {}).get('n')
-                for k_, v_ in pm.items() if k_ in ('GS', 'NC_U1', 'NC_U2') for m_ in ('fp1', 'fp2'))
-    crit('FP-1 & FP-2: every pixel of the GS / near-critical profiles crosses the bounce', gs_ok, None)
+    # GS / near-critical profiles = every mapped profile except the deliberately non-GS one
+    gs_cases = [k_ for k_ in pm if k_ != 'NONGS']
+    mk_ = [(m_, gm_) for m_ in ('fp1', 'fp2') for gm_ in ('rad', 'stiff')]
+    sm_ = {(k_, m_, gm_): pm[k_].get('summary', {}).get('%s.%s' % (m_, gm_), {}) for k_ in gs_cases for m_, gm_ in mk_}
+    gs_ok = bool(gs_cases) and all(d_.get('n') is not None and d_.get('n_pass') == d_.get('n') for d_ in sm_.values())
+    crit('FP-1 & FP-2: every pixel of the GS / near-critical profiles crosses the bounce', gs_ok,
+         {k_: ', '.join('%s.%s %s/%s' % (m_, gm_, sm_[(k_, m_, gm_)].get('n_pass'), sm_[(k_, m_, gm_)].get('n')) for m_, gm_ in mk_)
+          for k_ in gs_cases})
     worst = {k_: {m_: v_.get('summary', {}).get('%s.stiff' % m_, {}).get('worst_cls') for m_ in ('fp1', 'fp2')} for k_, v_ in pm.items()}
     crit('Worst spike pixel: no local fold / cusp / superluminality (all mapped cases)',
          all(c_ == 'pass' for w_ in worst.values() for c_ in w_.values() if c_ is not None), worst)
     bmax = {k_: max((v_.get('summary', {}).get('%s.stiff' % m_, {}).get('beta_max') or 0) for m_ in ('fp1', 'fp2')) for k_, v_ in pm.items()}
     crit('CMB |beta| < 4.5e-9 for the GS / near-critical profiles',
-         all(bmax.get(k_, 0) < reg('m6.beta_bound') for k_ in ('GS', 'NC_U1', 'NC_U2') if k_ in bmax), bmax)
+         all(bmax[k_] < reg('m6.beta_bound') for k_ in gs_cases), {k_: bmax[k_] for k_ in gs_cases},
+         'non-GS reference profile: %s' % ', '.join('%s %.3e' % (k_, v_) for k_, v_ in bmax.items() if k_ not in gs_cases))
     # e-fold spread across the bounce: spike apex vs the smooth background of the same profile (median pixel), and the
     # largest pixel-to-pixel spread; compared with the curvature-perturbation scale 1e-5
     dd = {}
@@ -3751,7 +3902,7 @@ def run_part5(a):
                                                      spread_max=float(np.max(np.abs(vals - med))),
                                                      max_abs_vs_fiducial=float(np.max(np.abs(vals))))
     put('p5.ddlna', dd)
-    gsk = [v_ for k_, v_ in dd.items() if k_.split('.')[0] in ('GS', 'NC_U1', 'NC_U2')]
+    gsk = [v_ for k_, v_ in dd.items() if k_.split('.')[0] in gs_cases]
     crit('Spike apex vs background e-folds |delta(Delta ln a)| < 1e-5 (GS / near-critical profiles)',
          bool(gsk) and all(abs(v_['apex_minus_median'] or 0) < 1e-5 and v_['spread_max'] < 1e-5 for v_ in gsk),
          dict(apex_max=max((abs(v_['apex_minus_median'] or 0) for v_ in gsk), default=None),
@@ -3762,18 +3913,27 @@ def run_part5(a):
     on = g('p4.onset') or {}
 
     def onset_val(d_):
+        """(value, kind): 'onset' = bisected first failure; 'lower bound' = no failure up to the largest amplitude tested."""
         if not d_:
-            return None
+            return None, None
         if d_.get('onset') is not None:
-            return d_['onset']
+            return d_['onset'], 'onset'
         if str(d_.get('status', '')).startswith('no bounce failure'):
-            return d_['range'][1]
-        return None
-    pol_on = onset_val(on.get('POL_c5_f0'))
-    unp_on = {k_: onset_val(v_) for k_, v_ in on.items() if k_ != 'POL_c5_f0'}
-    if pol_on is not None and any(v_ is not None for v_ in unp_on.values()):
-        fold_wider = any(v_ is not None and v_ < pol_on - res_tol for v_ in unp_on.values())
-        fold_src = 'onset bisection: polarized %s vs unpolarized %s' % (pol_on, unp_on)
+            return d_['range'][1], 'lower bound'
+        return None, None
+    pol_on, pol_kind = onset_val(on.get('POL_c5_f0'))
+    unp = {k_: onset_val(v_) for k_, v_ in on.items() if k_ != 'POL_c5_f0'}
+    unp_on = {k_: v_[0] for k_, v_ in unp.items()}
+    unp_kind = {k_: v_[1] for k_, v_ in unp.items()}
+    # only a bisected unpolarized onset can show a wider failure range (a lower bound cannot); the polarized value may be
+    # an onset or a lower bound (then the polarized onset is at least that amplitude)
+    if pol_on is not None and any(k_ == 'onset' for k_ in unp_kind.values()):
+        fold_wider = any(unp_kind[k_] == 'onset' and v_ < pol_on - res_tol for k_, v_ in unp_on.items())
+        fold_src = 'onset bisection: polarized %.4f (%s) vs unpolarized %s' % (
+            pol_on, pol_kind, ', '.join('%s %.4f (%s)' % (k_, v_, unp_kind[k_]) for k_, v_ in unp_on.items() if v_ is not None))
+    elif pol_on is not None and unp_on:
+        fold_wider = False
+        fold_src = 'onset bisection: no unpolarized failure within the tested ranges (%s)' % unp_on
     else:
         fold_wider = not all(c_ == 'pass' for w_ in worst.values() for c_ in w_.values() if c_ is not None)
         fold_src = 'mapped profiles (no onset bisection available)'
@@ -3781,7 +3941,7 @@ def run_part5(a):
          not fold_wider, dict(POL=pol_on, **unp_on), fold_src)
     obstruction = reduced or len(sps) > 0 or fold_wider
     put('p5.flags', dict(reduced_basin=reduced, sp_strong_unpol=len(sps), fold_or_cusp=fold_wider, fold_source=fold_src,
-                         onset_pol=pol_on, onset_unpol=unp_on))
+                         onset_pol=pol_on, onset_pol_kind=pol_kind, onset_unpol=unp_on, onset_unpol_kind=unp_kind))
     put('p5.verdict', 'UNPOLARIZED SPIKE OBSTRUCTION / REDUCED BASIN' if obstruction else 'OH-8 1+1D UNPOLARIZED VERIFIED')
     put('p5.scorecard', sc)
     put('p5.n_criteria', len(sc))
