@@ -16862,57 +16862,64 @@
    },
    {
     "table": "convergence_M12",
-    "row": "50-digit series centres (`centres`): tru",
+    "row": "50-digit series centres (`centres`): truncation |c_K| R^K at R = 0.05 (H, mu~2)",
     "col": "item",
-    "before": "(centres)",
-    "after": "(`centres`)"
+    "before": "plain word",
+    "after": "code span (`centres`)"
    },
    {
     "table": "convergence_M12",
-    "row": "50-digit series centres (`centres_hp`): ",
+    "row": "50-digit series centres (`centres_hp`): truncation |c_K| R^K at R = 0.05 (H, mu~2)",
     "col": "item",
-    "before": "(centres_hp)",
-    "after": "(`centres_hp`)"
+    "before": "identifier typeset as a math subscript",
+    "after": "code span (`centres_hp`)"
    },
    {
     "table": "M12_criteria",
     "row": "19 rows",
     "col": "name",
     "before": "raw keys with underscores replaced by blanks",
-    "after": "readable labels; raw key kept as code"
+    "after": "readable labels (raw key kept in the registry)"
    },
    {
     "table": "gates (v2.0)",
-    "row": "fresh notebook rerun reproduces every pa",
-    "col": "detail/name",
+    "row": "fresh notebook rerun reproduces every parsed Step 1-6 / Phase 2 value exactly",
+    "col": "detail",
     "before": "{}",
     "after": "0 mismatches"
    },
    {
     "table": "gates (v2.0)",
-    "row": "M12 Grand Scorecard: 62/69 PASS, 0 TENSI",
-    "col": "detail/name",
-    "before": "{'PASS': 62, 'CONDITIONAL': 5, 'FALSIFIED': 2, 'TENSION': 0,",
-    "after": "62 PASS, 5 CONDITIONAL, 2 FALSIFIED, 0 TENSION, 0 PATHOLOGY,"
+    "row": "M12 Grand Scorecard: 62/69 PASS, 0 TENSION, 0 PATHOLOGY (5 CONDITIONAL, 2 FALSIFIED = Regime A)",
+    "col": "detail",
+    "before": "{'PASS': 62, 'CONDITIONAL': 5, 'FALSIFIED': 2, 'TENSION': 0, 'PATHOLOGY': 0, 'INFO': 0}",
+    "after": "62 PASS, 5 CONDITIONAL, 2 FALSIFIED, 0 TENSION, 0 PATHOLOGY, 0 INFO"
    },
    {
     "table": "gates (v2.0)",
-    "row": "FP-2 verified at quadratic order on 1600",
-    "col": "detail/name",
-    "before": "",
-    "after": ""
+    "row": "FP-2 verified at quadratic order on 16001x241 (`pass_all`, c_s^2 < 1); quadratic order only",
+    "col": "name",
+    "before": "identifier typeset as a math subscript",
+    "after": "code span `pass_all`"
    },
    {
     "table": "gates (v2.0)",
-    "row": "M12 regularity: 96-node contour principa",
-    "col": "detail/name",
+    "row": "FP-2 verified at quadratic order on 16001x241 (`pass_all`, c_s^2 < 1); quadratic order only",
+    "col": "name",
+    "before": "em dash",
+    "after": "semicolon"
+   },
+   {
+    "table": "gates (v2.0)",
+    "row": "M12 regularity: 96-node contour principal parts <= 9.4e-53 (48-node 3.0e-38 is aliasing, unchanged at 70 digits)",
+    "col": "detail",
     "before": "9.367523650573145e-53",
     "after": "9.37e-53"
    },
    {
     "table": "gates (v2.0)",
-    "row": "FP-1 minimal matter REGULAR at t_B and b",
-    "col": "detail/name",
+    "row": "FP-1 minimal matter REGULAR at t_B and both Hdot = 0 (|local order| <= 3.4e-5)",
+    "col": "detail",
     "before": "(3.3591250174960416e-05, 'm=8,k=0.01', 't=0')",
     "after": "max |local order| = 3.36e-05 at m = 8, k = 0.01, t = 0"
    }
@@ -19851,17 +19858,17 @@
   {
    "name": "v2.0 registry identical in the snapshot and in the M13 / M14 inputs",
    "ok": true,
-   "detail": "sha256 65dcac48e5d67124..."
+   "detail": "sha256 prefix 65dcac48e5d67124"
   },
   {
    "name": "M13 results identical in 12_ and in the M14 inputs",
    "ok": true,
-   "detail": "sha256 9185424112c9e2db..."
+   "detail": "sha256 prefix 9185424112c9e2db"
   },
   {
    "name": "M14 results hash recorded by Module 0 unchanged",
    "ok": true,
-   "detail": "sha256 299a8db4a0d8125d..."
+   "detail": "sha256 prefix 299a8db4a0d8125d"
   },
   {
    "name": "v2.0 registry: 1120 metrics, all finite, each with a source",
@@ -19996,7 +20003,7 @@
   {
    "name": "every hashed source exists and is listed in SHA256SUMS.txt",
    "ok": true,
-   "detail": "41 files"
+   "detail": "43 files"
   }
  ],
  "notes": [
@@ -20017,16 +20024,16 @@
  "source_modes": {
   "steps_1_6_phase2": "notebook log 11_working_paper_v2/sources/notebooks_audit_fast.log (530 lines)",
   "phase3": "07_phase3_frontier_breakthrough/ not in this pack: values parsed from 00_handoff_and_reports/PHASE3_FRONTIER_REPORT.md",
-  "v2_0_registry": "read-only snapshot 14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/v2_master_metrics.json (sha256 65dcac48e5d67124...), extracted from the v2.0 bundle; byte-identical to the copies consumed by M13 and M14",
-  "M13": "source alias 'M13:<path>' = 12_phase4b_fp2_audit/results/M13_results.json (sha256 9185424112c9e2db...), JSON path after the colon",
-  "M14": "source alias 'M14:<path>' = 13_phase4b_oh8_unpolarized_bkl/results/M14_results.json (sha256 299a8db4a0d8125d...), JSON path after the colon",
+  "v2_0_registry": "read-only snapshot 14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/v2_master_metrics.json (sha256 prefix 65dcac48e5d67124), extracted from the v2.0 bundle; byte-identical to the copies consumed by M13 and M14",
+  "M13": "source alias 'M13:<path>' = 12_phase4b_fp2_audit/results/M13_results.json (sha256 prefix 9185424112c9e2db), JSON path after the colon",
+  "M14": "source alias 'M14:<path>' = 13_phase4b_oh8_unpolarized_bkl/results/M14_results.json (sha256 prefix 299a8db4a0d8125d), JSON path after the colon",
   "M0": "source alias 'M0:<path>' = 14_working_paper_v2_1/results/reconcile_m12_m13.json (Module 0, reconcile_m12_m13.py), JSON path after the colon",
   "derived": "source 'derived: <formula>' = computed in verify_v2_1_provenance.py from registered keys",
   "absent_from_workspace": "08_phase3b_deep_dives/; 09_working_paper_v1/ (v1.0.1 engine build_paper_v1.py, sha256 7fb05a1c...); 10_phase4_first_principles/ (M12 script and results); 11_working_paper_v2/ (only this snapshot); OBSERVATIONAL_BENCHMARKS_2026.md (its values enter through the obs.* keys of v2_master_metrics.json)"
  },
  "environment": {
   "python": "3.13.18",
-  "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
   "numpy": "2.5.3",
   "scipy": "1.18.1",
   "sympy": "1.14.0",
@@ -20106,10 +20113,12 @@
   "13_phase4b_oh8_unpolarized_bkl/results/M14_tables.md": "00530a4b6f40d6220165b612ff307ab6992a19e24498858ca9f91ead118da90f",
   "13_phase4b_oh8_unpolarized_bkl/results/M14_log.txt": "3d11f126c03f73692a22e1bf8b771ea16f1598e8e0af7de019e5f6bbe5f9d8a3",
   "14_working_paper_v2_1/reconcile_m12_m13.py": "e8b44d18fd3c845785170c5843568ef9c4dd0d709e4988e7379965a20107fa16",
-  "14_working_paper_v2_1/verify_v2_1_provenance.py": "dcc7c907dfcad35cddd7aa9f228fa3533eb3c4becafb01824991972e72f00d74",
+  "14_working_paper_v2_1/verify_v2_1_provenance.py": "20afdfb3411ff06e42e948d1e97381fe164c7c6e713cd5c9e8f8d80d2c17fde0",
+  "14_working_paper_v2_1/make_paper_figures_v2_1.py": "a0c1eb784e8902d5fcdd22afdc29fbd7163a06866c2329e181fdf5adba8935c5",
   "14_working_paper_v2_1/tools/extract_v2_0_bundle.py": "1ced72e7dfc4f23bdcaf6a6b7805d0ae81eac3dae007ff3f7bef3b91625d5cc8",
   "14_working_paper_v2_1/results/reconcile_m12_m13.json": "c2fb96c39fb27cc3c496b92a2af94111cf01c84930a6a0d9309908381a5238bc",
-  "14_working_paper_v2_1/results/RECONCILE_M12_M13.md": "5cef082ad0b6624fd0785f3d21fa4364102f0c90e3cba2a6f1ccf7ee1050e24b"
+  "14_working_paper_v2_1/results/RECONCILE_M12_M13.md": "5cef082ad0b6624fd0785f3d21fa4364102f0c90e3cba2a6f1ccf7ee1050e24b",
+  "14_working_paper_v2_1/templates/paper_v2_1_en.md.tmpl": "38e1af25441624932356064693b288886e6a05017f8c83143b6b2515cfb4e2f7"
  },
  "n_gates": 32,
  "n_gates_ok": 32

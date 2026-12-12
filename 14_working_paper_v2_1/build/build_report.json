@@ -1,0 +1,999 @@
+{
+ "placeholders_used": 486,
+ "registry_size": 4337,
+ "tables": [
+  "convergence",
+  "convergence_m13",
+  "criteria",
+  "criteria_m13",
+  "crosschecks",
+  "edges",
+  "errata",
+  "finetune",
+  "fixlog",
+  "gates_prov",
+  "head6",
+  "head_m12",
+  "heavy",
+  "lattice",
+  "m14conv",
+  "m14crit",
+  "m14gs",
+  "m14pix",
+  "oh_ledger",
+  "p2d1",
+  "phase3",
+  "reconcile",
+  "scales",
+  "scorecard_m12",
+  "scorecard_m13",
+  "scorecard_m14",
+  "twin",
+  "zscores"
+ ],
+ "latex_status": "compiled with pdflatex (2 passes, 53 pages, 1143 kB)",
+ "pdf": {
+  "pages": 53,
+  "bytes": 1171431,
+  "figures": [
+   {
+    "printed": "Figure 1",
+    "file": "fig1_roots_trunk_phase3",
+    "aux_page": 6,
+    "pdf_page": 6
+   },
+   {
+    "printed": "Figure 2",
+    "file": "fig2_lqc_gw_and_backreaction",
+    "aux_page": 7,
+    "pdf_page": 7
+   },
+   {
+    "printed": "Figure 3",
+    "file": "fig3_dhost_quartic_and_matter",
+    "aux_page": 8,
+    "pdf_page": 8
+   },
+   {
+    "printed": "Figure 4",
+    "file": "fig4_cuscuton_to_fp1_escape",
+    "aux_page": 13,
+    "pdf_page": 13
+   },
+   {
+    "printed": "Figure 5",
+    "file": "fig5_strong_coupling_scales_1loop",
+    "aux_page": 14,
+    "pdf_page": 14
+   },
+   {
+    "printed": "Figure 6",
+    "file": "fig8_fp2_heavy_mediator_audit",
+    "aux_page": 19,
+    "pdf_page": 19
+   },
+   {
+    "printed": "Figure 7",
+    "file": "fig9_oh8_unpolarized_bkl_and_bounce",
+    "aux_page": 23,
+    "pdf_page": 23
+   },
+   {
+    "printed": "Figure 8",
+    "file": "fig6_fp1_cyclic_hessian_bgv",
+    "aux_page": 24,
+    "pdf_page": 24
+   },
+   {
+    "printed": "Figure 9",
+    "file": "fig7_grand_scorecard_2026",
+    "aux_page": 27,
+    "pdf_page": 27
+   }
+  ],
+  "figure_pages": {
+   "fig1_roots_trunk_phase3": 6,
+   "fig2_lqc_gw_and_backreaction": 7,
+   "fig3_dhost_quartic_and_matter": 8,
+   "fig4_cuscuton_to_fp1_escape": 13,
+   "fig5_strong_coupling_scales_1loop": 14,
+   "fig6_fp1_cyclic_hessian_bgv": 24,
+   "fig7_grand_scorecard_2026": 27,
+   "fig8_fp2_heavy_mediator_audit": 19,
+   "fig9_oh8_unpolarized_bkl_and_bounce": 23
+  },
+  "references_page": 51,
+  "pdf_figure_pages": {
+   "fig1_roots_trunk_phase3": 6,
+   "fig2_lqc_gw_and_backreaction": 7,
+   "fig3_dhost_quartic_and_matter": 8,
+   "fig4_cuscuton_to_fp1_escape": 13,
+   "fig5_strong_coupling_scales_1loop": 14,
+   "fig6_fp1_cyclic_hessian_bgv": 24,
+   "fig7_grand_scorecard_2026": 27,
+   "fig8_fp2_heavy_mediator_audit": 19,
+   "fig9_oh8_unpolarized_bkl_and_bounce": 23
+  },
+  "overfull_pt_max": 4.09064,
+  "n_overfull": 28,
+  "n_underfull": 0
+ },
+ "md_lines": 1234,
+ "tex_lines": 1475,
+ "th_lines": 301,
+ "citations": 41,
+ "gates": [
+  {
+   "name": "table oh_ledger: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table head_m12: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table scorecard_m12: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{8}"
+  },
+  {
+   "name": "table zscores: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{9}"
+  },
+  {
+   "name": "table criteria: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{4}"
+  },
+  {
+   "name": "table edges: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table scales: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table convergence: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table phase3: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table lattice: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table p2d1: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table head6: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{8}"
+  },
+  {
+   "name": "table finetune: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{8}"
+  },
+  {
+   "name": "table heavy: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table criteria_m13: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{4}"
+  },
+  {
+   "name": "table twin: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table scorecard_m13: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{9}"
+  },
+  {
+   "name": "table convergence_m13: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table reconcile: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table m14gs: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table m14pix: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{8}"
+  },
+  {
+   "name": "table m14crit: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table m14conv: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table scorecard_m14: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table errata: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table fixlog: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table crosschecks: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table gates_prov: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "structure: 11 numbered sections + appendices A/B/C + references",
+   "ok": true,
+   "detail": "(11, 3)"
+  },
+  {
+   "name": "Section 6 title: twin first-principles solutions FP-1 (DBI-EFT) and FP-2/FP-2b (heavy-mediator completion)",
+   "ok": true,
+   "detail": "Twin First-Principles Solutions: FP-1 (DBI-EFT) and FP-2/FP-2b (Heavy-Mediator Completion)"
+  },
+  {
+   "name": "Section 7 title: unpolarized 1+1D BKL spikes and bounce-entry survivability (OH-8; M14)",
+   "ok": true,
+   "detail": "Unpolarized 1+1D BKL Spikes and Bounce-Entry Survivability (OH-8; mission M14)"
+  },
+  {
+   "name": "Appendix B: master errata and reconciliation ledger",
+   "ok": true,
+   "detail": "Master Errata and Reconciliation Ledger"
+  },
+  {
+   "name": "every generated table is used exactly once and every used table exists",
+   "ok": true,
+   "detail": "set()"
+  },
+  {
+   "name": "evidence tag [PROVEN THEOREM] used",
+   "ok": true,
+   "detail": "18"
+  },
+  {
+   "name": "evidence tag [VERIFIED CONSTRUCTION] used",
+   "ok": true,
+   "detail": "66"
+  },
+  {
+   "name": "evidence tag [EXACT-JET NUMERICAL EVIDENCE] used",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "evidence tag [CONDITIONAL ASSUMPTION] used",
+   "ok": true,
+   "detail": "30"
+  },
+  {
+   "name": "evidence tag [OPEN LIMIT] used",
+   "ok": true,
+   "detail": "14"
+  },
+  {
+   "name": "every core section 2-10 carries at least one evidence tag",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "limitations: the seven M12 (FP-1) items and the six M13 (FP-2) items are present",
+   "ok": true,
+   "detail": "[7, 6]"
+  },
+  {
+   "name": "FP-2 limitation present: eps_X >= 1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "FP-2 limitation present: Lambda_3(t_B) suppressed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "FP-2 limitation present: narrower 1D windows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "FP-2 limitation present: f_NL and Lambda_sc normalisation seams",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "FP-2 limitation present: outer cycle transferred",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "gamma-crossing defined completely (Theta~(t_gamma) = 0 and N(t_gamma) = 0)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no placeholder wording, no ellipsis",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "PPN/WEP wording: 'predict 0 (the GR value)'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no straight double quote in the English template (curly quotes are typeset as `` '')",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "template: 9 figures, each of the nine figure files exactly once",
+   "ok": true,
+   "detail": "['fig1_roots_trunk_phase3', 'fig2_lqc_gw_and_backreaction', 'fig3_dhost_quartic_and_matter', 'fig4_cuscuton_to_fp1_escape', 'fig5_strong_coupling_scales_1loop', 'fig8_fp2_heavy_mediator_audit', 'fig9_oh8_unpolarized_bkl_and_bounce', 'fig6_fp1_cyclic_hessian_bgv', 'fig7_grand_scorecard_2026']"
+  },
+  {
+   "name": "template: no hard-coded figure number (in-text references are {{FIG:name}} placeholders)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "template: every figure placeholder names one of the nine figures",
+   "ok": true,
+   "detail": "set()"
+  },
+  {
+   "name": "Figure 1 (fig1_roots_trunk_phase3) is referenced in the text",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "Figure 2 (fig2_lqc_gw_and_backreaction) is referenced in the text",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "Figure 3 (fig3_dhost_quartic_and_matter) is referenced in the text",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "Figure 4 (fig4_cuscuton_to_fp1_escape) is referenced in the text",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "Figure 5 (fig5_strong_coupling_scales_1loop) is referenced in the text",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "Figure 6 (fig8_fp2_heavy_mediator_audit) is referenced in the text",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "Figure 7 (fig9_oh8_unpolarized_bkl_and_bounce) is referenced in the text",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "Figure 8 (fig6_fp1_cyclic_hessian_bgv) is referenced in the text",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "Figure 9 (fig7_grand_scorecard_2026) is referenced in the text",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "every 'Section n(.m)' cross-reference resolves",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "cross-reference: Section 6.3 is the strong-coupling subsection",
+   "ok": true,
+   "detail": "Vertices, strong coupling, scale ordering and one loop"
+  },
+  {
+   "name": "cross-reference: Section 6.6 is the M12/M13 reconciliation",
+   "ok": true,
+   "detail": "Reconciliation of M12 and M13"
+  },
+  {
+   "name": "cross-reference: Section 10 is the ledger, claim scope and limitations",
+   "ok": true,
+   "detail": "Ledger, Claim Scope, Limitations and the Roadmap beyond Phase 4B"
+  },
+  {
+   "name": "citation bijection: every bibliography entry cited, every citation resolved",
+   "ok": true,
+   "detail": "41"
+  },
+  {
+   "name": "paper_v2_1_en.md: no unresolved {{placeholder}}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.md: no NaN/None/inf token outside math and code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_en.md: balanced $ delimiters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "9 figures referenced in the Markdown, all present",
+   "ok": true,
+   "detail": "['figures/fig1_roots_trunk_phase3.png', 'figures/fig2_lqc_gw_and_backreaction.png', 'figures/fig3_dhost_quartic_and_matter.png', 'figures/fig4_cuscuton_to_fp1_escape.png', 'figures/fig5_strong_coupling_scales_1loop.png', 'figures/fig8_fp2_heavy_mediator_audit.png', 'figures/fig9_oh8_unpolarized_bkl_and_bounce.png', 'figures/fig6_fp1_cyclic_hessian_bgv.png', 'figures/fig7_grand_scorecard_2026.png']"
+  },
+  {
+   "name": "Markdown: figure captions numbered 1-9 in order of appearance",
+   "ok": true,
+   "detail": "[1, 2, 3, 4, 5, 6, 7, 8, 9]"
+  },
+  {
+   "name": "LaTeX: every figure placeholder became a tied Figure~\\ref{fig:name}",
+   "ok": true,
+   "detail": "(19, 19)"
+  },
+  {
+   "name": "paper_v2_1_en.tex: no unresolved {{placeholder}}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.tex: no NaN/None/inf token outside math and code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_en.tex: pure ASCII LaTeX",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_en.tex: balanced $ delimiters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "LaTeX tables: no raw ASCII symbol (mu2, Dhat, phi_c, Hdot, <=, ->, 1e+15, \\_, ...) and no truncation",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "LaTeX running text: no raw ASCII symbol outside math",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "LaTeX: no '^' outside math or code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 3: no *word* left outside math and code in the LaTeX (italics typeset with \\textit)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 3: the five tree words of the introduction are italic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: no space before ~\\cite",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "fix 5: abstract prints ($-2.5\\sigma$ for SPHEREx)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: abstract has no doubled math delimiter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: no inline $$ anywhere in the LaTeX body",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: no empty braces or Python tuple outside code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 5: no Python repr (dict, list, empty braces) in the Markdown outside code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 5: criteria tables use readable labels, no raw key (41 rows)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 5: M11 verdict at full length (m11.headline) with balanced parentheses",
+   "ok": true,
+   "detail": "227"
+  },
+  {
+   "name": "fix 5: identifiers escaped as code (pass_all, centres_hp, verify_v2_1_provenance.py)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: the fix log is printed at full length (every row label is a complete registry label; dict detail complete)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 1: Section 6.3 says 'a factor 1.973 below the M11 value (0.507 of M11)'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 1: 0.507 = 1/1.973 (registry)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2: 9 figures as \\begin{figure}[htbp], no figure*",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "fix 2: every figure height-limited (width=\\textwidth,height=0.78\\textheight,keepaspectratio)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2: placeins loaded and float fractions set (top 0.9, bottom 0.8, text 0.07, floatpage 0.75)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2: \\FloatBarrier before the appendices and before the References",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2 (.tex): all 9 figure environments precede the bibliography",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig1_roots_trunk_phase3.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig2_lqc_gw_and_backreaction.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig3_dhost_quartic_and_matter.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig4_cuscuton_to_fp1_escape.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig5_strong_coupling_scales_1loop.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig8_fp2_heavy_mediator_audit.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig9_oh8_unpolarized_bkl_and_bounce.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig6_fp1_cyclic_hessian_bgv.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure file present: figures/fig7_grand_scorecard_2026.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{figure}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{longtable}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{itemize}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{enumerate}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{equation*}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{abstract}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{thebibliography}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced braces in LaTeX",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no table row starts with '[' (it would be read as the optional argument of \\\\)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 4 (.md): 206 cross-check rows, tolerance and max rel. diff. with 2 significant figures",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (.md): max rel. diff. <= tolerance on every printed row",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (.tex): 206 cross-check rows parsed from the LaTeX, 2 significant figures",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (.tex): max rel. diff. <= tolerance on every printed row",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "M12 19/19 criteria stated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M11 erratum 36/108 stated (published 34/108)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M13 22/22 criteria and 66/73 scorecard stated (recounted from the scorecard rows)",
+   "ok": true,
+   "detail": "66/73"
+  },
+  {
+   "name": "M13 scorecard: 0 TENSION, 5 CONDITIONAL, 2 FALSIFIED (inherited Regime A)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M14 10/19 criteria stated with the verdict",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "OH-8 status printed in Section 7 reconstructs the registry status d.oh8.status_v2_1",
+   "ok": true,
+   "detail": "0.961"
+  },
+  {
+   "name": "OH-8 ledger row carries the v2.1 status",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "FP-2 limits stated: eps_X 8.69 and Lambda_3(t_B) ratio 0.411",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reconciliation stated: M12 -1.4667 vs M13 +3.1901, |z| 0.522 / 0.621, difference 0.099 sigma",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reconciliation: background 11/11 agree",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "z-rule stated and every z row (v2.0 + M13) obeys it",
+   "ok": true,
+   "detail": "60"
+  },
+  {
+   "name": "z rows: 48 of v2.0 + FP-2 rows + 1 FP-1 (M13) = all rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "derived: max of the 96-node principal parts equals the registry maximum m13.p3.reg.fp2.max_96",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "derived: one r_0.05 row in the M13 scorecard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pdflatex: no undefined references or citations after two passes",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "pdflatex: no overfull box wider than 10 pt",
+   "ok": true,
+   "detail": "4.09064"
+  },
+  {
+   "name": "pdflatex: 0 LaTeX / package / class / pdfTeX warnings",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "PDF written (> 300 kB)",
+   "ok": true,
+   "detail": "1171431"
+  },
+  {
+   "name": "fix 2 (.aux): 9 figure labels and the References label read back",
+   "ok": true,
+   "detail": "(9, 51)"
+  },
+  {
+   "name": "fix 2 (.aux): Figures 1-9 are placed on pages before the References",
+   "ok": true,
+   "detail": "{'fig1': 6, 'fig2': 7, 'fig3': 8, 'fig4': 13, 'fig5': 14, 'fig6': 24, 'fig7': 27, 'fig8': 19, 'fig9': 23}"
+  },
+  {
+   "name": "(.aux): the LaTeX figure numbers equal the Markdown numbers (order of appearance)",
+   "ok": true,
+   "detail": "{'fig1': 1, 'fig2': 2, 'fig3': 3, 'fig4': 4, 'fig5': 5, 'fig6': 8, 'fig7': 9, 'fig8': 6, 'fig9': 7}"
+  },
+  {
+   "name": "fix 2 (.aux): figure pages in numerical order",
+   "ok": true,
+   "detail": "[6, 7, 8, 13, 14, 19, 23, 24, 27]"
+  },
+  {
+   "name": "fix 2 (PDF): each of the 9 figure files is drawn on exactly one page",
+   "ok": true,
+   "detail": "{'fig1': [6], 'fig2': [7], 'fig3': [8], 'fig4': [13], 'fig5': [14], 'fig8': [19], 'fig9': [23], 'fig6': [24], 'fig7': [27]}"
+  },
+  {
+   "name": "fix 2 (PDF): the References heading found in the PDF text on the .aux page",
+   "ok": true,
+   "detail": "(51, 51)"
+  },
+  {
+   "name": "fix 2 (PDF): no figure after the References (figure page < References page)",
+   "ok": true,
+   "detail": "{'fig1': 6, 'fig2': 7, 'fig3': 8, 'fig4': 13, 'fig5': 14, 'fig8': 19, 'fig9': 23, 'fig6': 24, 'fig7': 27}"
+  },
+  {
+   "name": "fix 2 (PDF): .aux and PDF agree on every figure page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 3 (PDF): no *word* in the PDF text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 1 (PDF): 'a factor 1.973 below the M11 value (0.507 of M11)' in the PDF text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5 (PDF): no 'n/a' for a known value and no '...' in the PDF text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition: figure references by name, each one of the nine figures (numbers as printed in the English edition)",
+   "ok": true,
+   "detail": "set()"
+  },
+  {
+   "name": "Thai edition: no straight double quote",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_complete_th.md: no unresolved {{placeholder}}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_complete_th.md: no NaN/None/inf token outside math and code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_complete_th.md: balanced $ delimiters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'ดิน'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'ราก'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'ลำต้น'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'กิ่ง'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'ผล'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'OH-1'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'OH-8'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'OH-11'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'FP-1'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'FP-2'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'FP-2b'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'M13'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'M14'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'Phase 4B'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers '1+1D'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'Appendix'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition: OH-8 status of v2.1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition: reconciliation numbers (M12 -1.4667, M13 +3.1901, 0.099 sigma)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition: fix 1 wording (a factor 1.973 below the M11 value, 0.507 of M11)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition: background agreement 11/11 and leading hypothesis H4 stated",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "n_gates": 174,
+ "n_gates_ok": 174
+}

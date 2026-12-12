@@ -9,9 +9,9 @@
 
 - **steps_1_6_phase2**: notebook log 11_working_paper_v2/sources/notebooks_audit_fast.log (530 lines)
 - **phase3**: 07_phase3_frontier_breakthrough/ not in this pack: values parsed from 00_handoff_and_reports/PHASE3_FRONTIER_REPORT.md
-- **v2_0_registry**: read-only snapshot 14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/v2_master_metrics.json (sha256 65dcac48e5d67124...), extracted from the v2.0 bundle; byte-identical to the copies consumed by M13 and M14
-- **M13**: source alias 'M13:<path>' = 12_phase4b_fp2_audit/results/M13_results.json (sha256 9185424112c9e2db...), JSON path after the colon
-- **M14**: source alias 'M14:<path>' = 13_phase4b_oh8_unpolarized_bkl/results/M14_results.json (sha256 299a8db4a0d8125d...), JSON path after the colon
+- **v2_0_registry**: read-only snapshot 14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/v2_master_metrics.json (sha256 prefix 65dcac48e5d67124), extracted from the v2.0 bundle; byte-identical to the copies consumed by M13 and M14
+- **M13**: source alias 'M13:<path>' = 12_phase4b_fp2_audit/results/M13_results.json (sha256 prefix 9185424112c9e2db), JSON path after the colon
+- **M14**: source alias 'M14:<path>' = 13_phase4b_oh8_unpolarized_bkl/results/M14_results.json (sha256 prefix 299a8db4a0d8125d), JSON path after the colon
 - **M0**: source alias 'M0:<path>' = 14_working_paper_v2_1/results/reconcile_m12_m13.json (Module 0, reconcile_m12_m13.py), JSON path after the colon
 - **derived**: source 'derived: <formula>' = computed in verify_v2_1_provenance.py from registered keys
 - **absent_from_workspace**: 08_phase3b_deep_dives/; 09_working_paper_v1/ (v1.0.1 engine build_paper_v1.py, sha256 7fb05a1c...); 10_phase4_first_principles/ (M12 script and results); 11_working_paper_v2/ (only this snapshot); OBSERVATIONAL_BENCHMARKS_2026.md (its values enter through the obs.* keys of v2_master_metrics.json)
@@ -22,9 +22,9 @@
 |:---:|:---|:---:|:---|
 | 1 | v2.0 snapshot: every file matches SNAPSHOT_SOURCE.json (path, bytes, sha256) | PASS | 18 files |
 | 2 | v2.0 snapshot: files listed in the v2.0 SHA256SUMS.txt match it | PASS | 6 listed files |
-| 3 | v2.0 registry identical in the snapshot and in the M13 / M14 inputs | PASS | sha256 65dcac48e5d67124... |
-| 4 | M13 results identical in 12_ and in the M14 inputs | PASS | sha256 9185424112c9e2db... |
-| 5 | M14 results hash recorded by Module 0 unchanged | PASS | sha256 299a8db4a0d8125d... |
+| 3 | v2.0 registry identical in the snapshot and in the M13 / M14 inputs | PASS | sha256 prefix 65dcac48e5d67124 |
+| 4 | M13 results identical in 12_ and in the M14 inputs | PASS | sha256 prefix 9185424112c9e2db |
+| 5 | M14 results hash recorded by Module 0 unchanged | PASS | sha256 prefix 299a8db4a0d8125d |
 | 6 | v2.0 registry: 1120 metrics, all finite, each with a source | PASS | 1120 |
 | 7 | v2.0 cross-checks: 67/67 recomputed (stored max rel. diff reproduced, within tolerance) | PASS | 67/67 |
 | 8 | >= 85 cross-phase checks (67 inherited + new M12/M13/M14), all passed | PASS | 206/206 (67 inherited + 139 new) |
@@ -51,7 +51,7 @@
 | 29 | registry v2.1: every numeric metric finite, every metric with a source, no NaN strings | PASS | 4337 metrics |
 | 30 | cross-check table text: tolerance and max rel. diff printed with 2 significant figures, max rel. diff <= tolerance parsed row by row | PASS | 206 rows, 0 violations |
 | 31 | 12_ (M13) and 13_ (M14) folders unmodified (git status clean) | PASS | git status clean |
-| 32 | every hashed source exists and is listed in SHA256SUMS.txt | PASS | 41 files |
+| 32 | every hashed source exists and is listed in SHA256SUMS.txt | PASS | 43 files |
 
 ## Cross-phase checks
 
@@ -271,14 +271,15 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 | table | row | column | before | after |
 |:---|:---|:---|:---|:---|
 | head_to_head_M12 | verdict | M11 | 120 characters, unbalanced parenthesis | 227 characters (m11.headline) |
-| convergence_M12 | 50-digit series centres (`centres`): tru | item | (centres) | (`centres`) |
-| convergence_M12 | 50-digit series centres (`centres_hp`):  | item | (centres_hp) | (`centres_hp`) |
-| M12_criteria | 19 rows | name | raw keys with underscores replaced by blanks | readable labels; raw key kept as code |
-| gates (v2.0) | fresh notebook rerun reproduces every pa | detail/name | {} | 0 mismatches |
-| gates (v2.0) | M12 Grand Scorecard: 62/69 PASS, 0 TENSI | detail/name | {'PASS': 62, 'CONDITIONAL': 5, 'FALSIFIED': 2, 'TENSION': 0, | 62 PASS, 5 CONDITIONAL, 2 FALSIFIED, 0 TENSION, 0 PATHOLOGY, |
-| gates (v2.0) | FP-2 verified at quadratic order on 1600 | detail/name |  |  |
-| gates (v2.0) | M12 regularity: 96-node contour principa | detail/name | 9.367523650573145e-53 | 9.37e-53 |
-| gates (v2.0) | FP-1 minimal matter REGULAR at t_B and b | detail/name | (3.3591250174960416e-05, 'm=8,k=0.01', 't=0') | max \|local order\| = 3.36e-05 at m = 8, k = 0.01, t = 0 |
+| convergence_M12 | 50-digit series centres (`centres`): truncation \|c_K\| R^K at R = 0.05 (H, mu~2) | item | plain word | code span (`centres`) |
+| convergence_M12 | 50-digit series centres (`centres_hp`): truncation \|c_K\| R^K at R = 0.05 (H, mu~2) | item | identifier typeset as a math subscript | code span (`centres_hp`) |
+| M12_criteria | 19 rows | name | raw keys with underscores replaced by blanks | readable labels (raw key kept in the registry) |
+| gates (v2.0) | fresh notebook rerun reproduces every parsed Step 1-6 / Phase 2 value exactly | detail | {} | 0 mismatches |
+| gates (v2.0) | M12 Grand Scorecard: 62/69 PASS, 0 TENSION, 0 PATHOLOGY (5 CONDITIONAL, 2 FALSIFIED = Regime A) | detail | {'PASS': 62, 'CONDITIONAL': 5, 'FALSIFIED': 2, 'TENSION': 0, 'PATHOLOGY': 0, 'INFO': 0} | 62 PASS, 5 CONDITIONAL, 2 FALSIFIED, 0 TENSION, 0 PATHOLOGY, 0 INFO |
+| gates (v2.0) | FP-2 verified at quadratic order on 16001x241 (`pass_all`, c_s^2 < 1); quadratic order only | name | identifier typeset as a math subscript | code span `pass_all` |
+| gates (v2.0) | FP-2 verified at quadratic order on 16001x241 (`pass_all`, c_s^2 < 1); quadratic order only | name | em dash | semicolon |
+| gates (v2.0) | M12 regularity: 96-node contour principal parts <= 9.4e-53 (48-node 3.0e-38 is aliasing, unchanged at 70 digits) | detail | 9.367523650573145e-53 | 9.37e-53 |
+| gates (v2.0) | FP-1 minimal matter REGULAR at t_B and both Hdot = 0 (\|local order\| <= 3.4e-5) | detail | (3.3591250174960416e-05, 'm=8,k=0.01', 't=0') | max \|local order\| = 3.36e-05 at m = 8, k = 0.01, t = 0 |
 
 ## Auditor notes (anomalies and caveats, not hidden)
 
@@ -307,7 +308,7 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 ```
 {
  "python": "3.13.18",
- "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+ "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
  "numpy": "2.5.3",
  "scipy": "1.18.1",
  "sympy": "1.14.0",
@@ -317,7 +318,7 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 }
 ```
 
-## Hashed sources (41 files; see SHA256SUMS.txt)
+## Hashed sources (43 files; see SHA256SUMS.txt)
 
 - `12_phase4b_fp2_audit/M13_fp2_full_nonlinear_audit.py`  `53cdf2e1a0d46537…`
 - `12_phase4b_fp2_audit/M13_report_tables.py`  `9a25fcce214f4b42…`
@@ -355,8 +356,10 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/v2_master_metrics.json`  `65dcac48e5d67124…`
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/verify_v2_provenance.py`  `22f2ccc72b141fe6…`
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/SNAPSHOT_SOURCE.json`  `0873f89b8c367c67…`
+- `14_working_paper_v2_1/make_paper_figures_v2_1.py`  `a0c1eb784e8902d5…`
 - `14_working_paper_v2_1/reconcile_m12_m13.py`  `e8b44d18fd3c8457…`
 - `14_working_paper_v2_1/results/RECONCILE_M12_M13.md`  `5cef082ad0b6624f…`
 - `14_working_paper_v2_1/results/reconcile_m12_m13.json`  `c2fb96c39fb27cc3…`
+- `14_working_paper_v2_1/templates/paper_v2_1_en.md.tmpl`  `38e1af2544162493…`
 - `14_working_paper_v2_1/tools/extract_v2_0_bundle.py`  `1ced72e7dfc4f23b…`
-- `14_working_paper_v2_1/verify_v2_1_provenance.py`  `dcc7c907dfcad35c…`
+- `14_working_paper_v2_1/verify_v2_1_provenance.py`  `20afdfb3411ff06e…`

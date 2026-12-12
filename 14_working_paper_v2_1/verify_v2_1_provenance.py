@@ -302,8 +302,9 @@ for r in conv12:
         pat = f"({tok})"
         if pat in r["item"]:
             r["item"] = r["item"].replace(pat, f"(`{tok}`)")
-            FIXLOG.append(dict(table="convergence_M12", row=r["item"][:40], col="item",
-                               before=pat, after=f"(`{tok}`)"))
+            FIXLOG.append(dict(table="convergence_M12", row=r["item"], col="item",
+                               before=("identifier typeset as a math subscript" if "_" in tok else "plain word"),
+                               after=f"code span (`{tok}`)"))
             break
 TABLES["convergence_M12"] = conv12
 
@@ -344,7 +345,7 @@ CRIT_LABEL = {
 TABLES["M12_criteria"] = [dict(criterion=CRIT_LABEL[r["name"]], key=r["name"], passed=r["passed"])
                           for r in TV["M12_criteria"]]
 FIXLOG.append(dict(table="M12_criteria", row="19 rows", col="name",
-                   before="raw keys with underscores replaced by blanks", after="readable labels; raw key kept as code"))
+                   before="raw keys with underscores replaced by blanks", after="readable labels (raw key kept in the registry)"))
 TABLES["M13_criteria"] = [dict(criterion=CRIT_LABEL[n], key=n, passed=bool(ok)) for n, ok in R13["p5.criteria_list"]]
 
 
@@ -395,9 +396,13 @@ gates20 = []
 for r in V20["gates"]:
     det = fmt_detail(r["name"], r["detail"])
     name = r["name"].replace("(pass_all,", "(`pass_all`,").replace(" — ", "; ")
-    if det != r["detail"] or name != r["name"]:
-        FIXLOG.append(dict(table="gates (v2.0)", row=r["name"][:40], col="detail/name",
-                           before=str(r["detail"])[:60], after=det[:60]))
+    if det != r["detail"]:                    # full strings: the fix log itself is never truncated
+        FIXLOG.append(dict(table="gates (v2.0)", row=name, col="detail", before=str(r["detail"]), after=det))
+    if "(pass_all," in r["name"]:
+        FIXLOG.append(dict(table="gates (v2.0)", row=name, col="name",
+                           before="identifier typeset as a math subscript", after="code span `pass_all`"))
+    if " — " in r["name"]:
+        FIXLOG.append(dict(table="gates (v2.0)", row=name, col="name", before="em dash", after="semicolon"))
     gates20.append(dict(name=name, ok=r["ok"], detail=det))
 TABLES["gates_v2_0"] = gates20
 
@@ -933,11 +938,11 @@ gate("v2.0 snapshot: files listed in the v2.0 SHA256SUMS.txt match it", snap_lis
      f"{n_listed} listed files")
 same_reg = [sha(P_V20), sha(D13 / "inputs" / "v2_master_metrics.json"), sha(D14 / "inputs" / "v2_master_metrics.json")]
 gate("v2.0 registry identical in the snapshot and in the M13 / M14 inputs", len(set(same_reg)) == 1 and same_reg[0] == V20_SHA,
-     f"sha256 {same_reg[0][:16]}...")
+     f"sha256 prefix {same_reg[0][:16]}")
 gate("M13 results identical in 12_ and in the M14 inputs", sha(P_M13) == sha(D14 / "inputs" / "M13_results.json") == M13_SHA,
-     f"sha256 {M13_SHA[:16]}...")
+     f"sha256 prefix {M13_SHA[:16]}")
 gate("M14 results hash recorded by Module 0 unchanged", sha(P_M14) == M14_SHA == REC["inputs"]["M14_results.json"]["sha256"],
-     f"sha256 {M14_SHA[:16]}...")
+     f"sha256 prefix {M14_SHA[:16]}")
 fin = all((not isinstance(v, float)) or math.isfinite(v) for v in MV.values())
 gate("v2.0 registry: 1120 metrics, all finite, each with a source", fin and N_V20 == 1120 and set(MV) == set(SV), N_V20)
 gate("v2.0 cross-checks: 67/67 recomputed (stored max rel. diff reproduced, within tolerance)",
@@ -1053,10 +1058,10 @@ NOTES = list(V20["notes"]) + [
 ]
 SOURCE_MODES = dict(V20["source_modes"])
 SOURCE_MODES.update({
-    "v2_0_registry": f"read-only snapshot {REL(P_V20)} (sha256 {V20_SHA[:16]}...), extracted from the v2.0 bundle; "
+    "v2_0_registry": f"read-only snapshot {REL(P_V20)} (sha256 prefix {V20_SHA[:16]}), extracted from the v2.0 bundle; "
                      "byte-identical to the copies consumed by M13 and M14",
-    "M13": f"source alias 'M13:<path>' = {REL(P_M13)} (sha256 {M13_SHA[:16]}...), JSON path after the colon",
-    "M14": f"source alias 'M14:<path>' = {REL(P_M14)} (sha256 {M14_SHA[:16]}...), JSON path after the colon",
+    "M13": f"source alias 'M13:<path>' = {REL(P_M13)} (sha256 prefix {M13_SHA[:16]}), JSON path after the colon",
+    "M14": f"source alias 'M14:<path>' = {REL(P_M14)} (sha256 prefix {M14_SHA[:16]}), JSON path after the colon",
     "M0": f"source alias 'M0:<path>' = {REL(P_REC)} (Module 0, reconcile_m12_m13.py), JSON path after the colon",
     "derived": "source 'derived: <formula>' = computed in verify_v2_1_provenance.py from registered keys",
     "absent_from_workspace": "; ".join(SNAPSRC["absent_from_workspace"]),

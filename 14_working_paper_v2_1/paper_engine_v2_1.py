@@ -21,7 +21,10 @@ regression only.  v2.1 corrections handled here:
   * figures: \begin{figure}[htbp], width=\textwidth,height=0.78\textheight,keepaspectratio, \label{fig:<name>};
   * *italic* outside math -> \textit{...} (v2.0 printed the asterisks);
   * no space before ~\cite (v2.0 printed " ~\cite");
-  * \FloatBarrier before \appendix and before the bibliography (placeins), float fractions in the preamble.
+  * \FloatBarrier before \appendix and before the bibliography (placeins), float fractions in the preamble;
+  * table numbers keep a printed unit mantissa ("1.0e-12" -> 1.0x10^-12, two significant figures; v2.0 dropped it);
+  * multi-letter identifiers with underscores (pass_all, centres_hp) are set as escaped code, not as math subscripts;
+  * a sign in front of a number in a table cell is a math minus (v2.0 printed a hyphen).
 """
 import ast
 import hashlib
@@ -222,7 +225,9 @@ def _texify_v1(t):
         def k(x):
             keep.append(x)
             return f"\x07{len(keep) - 1}\x07"
-        s = _NUM.sub(lambda m: "0" if float(m.group(1)) == 0.0 else k("$" + ("" if float(m.group(1)) == 1.0 else m.group(1).lstrip("+") + "{\\times}") + "10^{" + ("-" if m.group(2) == "-" else "")
+        # v2.0 dropped a unit mantissa ("1.0e-12" -> 10^{-12}); v2.1 keeps a printed "1.0" so that two significant figures survive (fix 4)
+        s = _NUM.sub(lambda m: "0" if float(m.group(1)) == 0.0 else k("$" + ("" if (float(m.group(1)) == 1.0 and not (V21 and "." in m.group(1)))
+                                                                             else m.group(1).lstrip("+") + "{\\times}") + "10^{" + ("-" if m.group(2) == "-" else "")
                                  + m.group(3) + "}$"), s)
 
         def unwrap(x):
@@ -266,9 +271,22 @@ def texify_cell(c):
 
 
 def _escape_cell(s):
-    """escape &, %, #, _ outside $...$ (the converter emits $...$ for every symbol)."""
+    """escape &, %, #, _ outside $...$ (the converter emits $...$ for every symbol).  v2.1: a sign in front of a number is a
+    math minus (v2.0 printed a hyphen): -12.3 -> $-$12.3, -$4{\\times}10^{-5}$ -> $-4{\\times}10^{-5}$; the minus of a '+-' pair
+    is left to the \\pm operator."""
+    if V21:
+        s = re.sub(r"(?<![\w$\\.+])-\$(?=\d)", "$-", s)
     segs = re.split(r"(\$[^$]*\$|\\texttt\{(?:[^{}]|\{\})*\}|\\allowbreak\{\})", s)
-    return "".join(x if (x.startswith("$") or x.startswith("\\texttt") or x.startswith("\\allowbreak")) else _esc_text(x).replace("{", "\\{").replace("}", "\\}") for x in segs)
+    out = []
+    for x in segs:
+        if x.startswith("$") or x.startswith("\\texttt") or x.startswith("\\allowbreak"):
+            out.append(x)
+            continue
+        x = _esc_text(x).replace("{", "\\{").replace("}", "\\}")
+        if V21:
+            x = re.sub(r"(?<![\w$\\.+])-(?=\d)", "$-$", x)
+        out.append(x)
+    return "".join(out)
 
 
 def _ops(x):
@@ -485,7 +503,79 @@ def _table_block(lines):
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", ln.strip())[1:-1]]
         rows.append(cells)
     head, body = rows[0], [r for r in rows[2:]]
-    return table_to_tex(head, body)
+    return (table_to_tex_v21 if V21 else table_to_tex)(head, body)
+
+
+# v2.1 column-width model.  The v2.0 model (table_to_tex2 of the snapshot, used unchanged in v2.0 mode) measures the Markdown
+# source: a formula counted its LaTeX commands letter by letter and was split at the spaces inside it, so math-heavy columns of
+# the 7- and 8-column scorecards were given too much minimum width, the minima summed above the text width and every column was
+# scaled down below its longest word ("CONDITIONAL", "MICROSCOPE" overfull).  v2.1 measures printed glyphs instead.
+_REL = {"=", "<", ">", "+", "-", "\\le", "\\ge", "\\pm", "\\to", "\\sim", "\\approx", "\\simeq", "\\ll", "\\gg", "\\neq"}
+
+
+def _glyphs(w):
+    """printed glyphs of a piece of cell source: a command is one glyph (formatting commands none), braces, script markers and
+    $ none; capitals count 1.62 (the v2.0 weight)."""
+    w = re.sub(r"\\(?:rm|mathrm|text|left|right|displaystyle)(?![A-Za-z])|\\[,!;: ]", "", w)
+    w = re.sub(r"\\[A-Za-z]+", "x", w)
+    w = re.sub(r"[{}$^_`]", "", w)
+    return sum(1.62 if ch.isupper() else 1.0 for ch in w)
+
+
+def _words21(c):
+    """unbreakable pieces of a cell as TeX sets them: text breaks at spaces, '/' and after '+-' (a break after \\pm); a formula
+    breaks only after a top-level relation or binary operator; numbers in e-notation keep the v2.0 allowance for the exponent."""
+    words = []
+    for seg in re.split(r"(\$[^$]*\$)", c):
+        if len(seg) > 1 and seg.startswith("$") and seg.endswith("$"):
+            depth, cur = 0, ""
+            for t in re.findall(r"\\[A-Za-z]+|\\.|.", seg[1:-1]):
+                depth += (t == "{") - (t == "}")
+                cur += t
+                if depth == 0 and t in _REL:
+                    words.append(cur)
+                    cur = ""
+            words.append(cur)
+        else:
+            seg = re.sub(r"(\d+(?:\.\d+)?)[eE]([+-]?)0*(\d+)", lambda m: m.group(1) + "xxxx10" + m.group(2) + m.group(3), seg)
+            words += re.split(r"[\s/]+|(?<=\+-)", seg)
+    return [w for w in words if w] or [""]
+
+
+def table_to_tex_v21(head, body):
+    """table_to_tex2 of v2.0 with the v2.1 width measure (_glyphs/_words21); layout, fonts, \\mbox rule and output otherwise
+    the same."""
+    n = len(head)
+    rows = [[texify_cell(c) for c in (r + [""] * n)[:n]] for r in body]
+    hd = [texify_cell(c) for c in head]
+    raw = [head] + [(r + [""] * n)[:n] for r in body]
+    CH = 0.0068
+    wts, minw = [], []
+    for j in range(n):
+        lens = [sum(_glyphs(w) for w in _words21(r[j])) + max(len(_words21(r[j])) - 1, 0) for r in raw]
+        words = [_glyphs(w) for r in raw[1:] for w in _words21(r[j])] + [1.45 * _glyphs(w) + 2 for w in _words21(raw[0][j])]
+        wts.append(max(4.0, 0.55 * min(max(lens), 90) + 0.45 * (sum(lens) / len(lens))))
+        minw.append((min(max(words), 24) + 4.2) * CH)
+    tot = sum(wts)
+    fr = [max(minw[j], 0.97 * wts[j] / tot) for j in range(n)]
+    ex = sum(fr) - 0.985
+    if ex > 0:
+        free = [max(f - m, 0) for f, m in zip(fr, minw)]
+        fs = sum(free) or 1.0
+        fr = [f - min(ex, fs) * fx / fs for f, fx in zip(fr, free)]
+    if sum(fr) > 0.985:
+        fr = [f * 0.985 / sum(fr) for f in fr]
+    cols = "".join(r">{\raggedright\arraybackslash}p{\dimexpr " + f"{f:.4f}" + r"\textwidth-5pt\relax}" for f in fr)
+    tb = [r"{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}", r"\begin{longtable}{" + cols + "}", r"\hline",
+          " & ".join(r"\textbf{" + inline(c) + "}" for c in hd) + r" \\ \hline", r"\endhead"]
+
+    def cellx(c):
+        x = inline(c)
+        return r"\mbox{" + x + "}" if re.fullmatch(r"[+-]?[\d.]+|[+-]?\d+(\.\d+)?\$\{\\times\}10\^\{-?\d+\}\$|\$.*\$", c) and len(c) < 24 else x
+    for r in rows:
+        tb.append(" & ".join(cellx(c) for c in r) + r" \\")
+    tb += [r"\hline", r"\end{longtable}", "}"]
+    return "\n".join(tb).replace("\x04", r"\allowbreak{}")
 
 
 def md2tex(md, meta):
