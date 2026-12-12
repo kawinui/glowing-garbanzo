@@ -1,0 +1,6 @@
+build/*.so
+build/*.srcsha256
+results/raw/*
+!results/raw/plans/
+__pycache__/
+*.pyc

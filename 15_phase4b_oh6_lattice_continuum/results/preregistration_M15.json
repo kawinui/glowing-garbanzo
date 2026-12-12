@@ -1,0 +1,163 @@
+{
+ "created_utc": "2026-12-12T14:09:59+00:00",
+ "git_head_at_creation": "9c382ca0c0ce8df40898810a4499aa705df1036a",
+ "statement": "Fixed before any production Monte Carlo result was generated or analysed. Code may later receive bug fixes (each listed in the report); the estimators, grids, fit forms and systematic rules recorded here are not changed after production results are seen.",
+ "source_sha256": {
+  "src/su2u1_higgs_3d.c": "c2742ddc9b7def815f0c2b8779b5061659b53b90773512803feaa7ee36639ee4",
+  "m15_kernel.py": "0661cbef8a42d47c504c41aeb5ffef0a984afb55ff7c1f983b95f3faa9eac58f",
+  "m15_lattice_map.py": "b6f6b42a34a5015635fa42a0bc8c298156e425a878882bd381a8f1dffdd2c3b0",
+  "m15_dr.py": "4865ef17989a2c211d2d0a05e14d18a986cd55d28d7daa6f3d5d5300f3a3095f",
+  "m15_mc.py": "97ff3e5a00e94e888aedc8de1320e5a29fe011d3b6e52621ed715822c6a6e968",
+  "m15_stats.py": "886028c979a0f081e3f8d08574364ce1a8e89a6f1a76121b0f181318b82d2c30",
+  "m15_analysis.py": "c29c73b3dba28c5cfe0aed29f6f7895e0815ba9f23461296aa018f750171ea54",
+  "tools/plan_production.py": "89abe1d73c65283cb98a01f989c5c057789c9b09dac0b176c8fcae2aabca89df"
+ },
+ "dimensional_reduction": {
+  "central": "KLRS 1996 one-loop on-shell->MS-bar at mu0 = m_Z; two-loop SM running (Buttazzo App. B); mu_4D = 2 pi T exp(-gamma_E); KLRS superheavy+heavy reduction; U(1) KLRS-literal g3'^2 = g'^2 T",
+  "inputs": {
+   "mH": 125.2,
+   "mW": 80.3692,
+   "mZ": 91.188,
+   "mt": 172.57,
+   "alphas": 0.118,
+   "GF": 1.1663788e-05
+  },
+  "input_err": {
+   "mH": 0.11,
+   "mW": 0.0133,
+   "mZ": 0.002,
+   "mt": 0.29,
+   "alphas": 0.0009,
+   "GF": 0.0
+  },
+  "x_phys": 0.3122,
+  "z_phys": 0.3106,
+  "T_ref": 160.0,
+  "mu4D_scan": "c_mu in [1, 4] (mu_4D in [pi T, 4 pi T]); sigma_mu = max |T_c(c_mu) - T_c(central)|",
+  "matching_variants": "NNLO MS-bar inputs (Buttazzo Sec. 3) and KLRS matching at mu0 = M_t: sigma_match = max |Delta T_c| over the two, combined in quadrature with the SM-input propagation (source 5)",
+  "one_loop_running": "diagnostic only (not in the budget)",
+  "inversion": "SU(2): y(T) with u1_f2m = False against y_c^cont(z = 0); SU(2)xU(1): u1_f2m = True against y_c^cont(z_phys)",
+  "x_correction": "dy_c/dx from the beta_G = 8 pairs x = 0.30 vs x_phys (L = 12, 16, 20); literature slope -0.27 as cross-check; applied only to DR variants whose x differs"
+ },
+ "monte_carlo": {
+  "N_meas_per_run": 20000,
+  "N_therm": 3000,
+  "n_or": 4,
+  "measure_every_update": true,
+  "grid_3B": {
+   "6": [
+    12,
+    16,
+    20
+   ],
+   "8": [
+    12,
+    16,
+    20,
+    24
+   ],
+   "12": [
+    18,
+    24,
+    30
+   ],
+   "16": [
+    24,
+    32,
+    40
+   ]
+  },
+  "ext_3B": {
+   "6": [
+    24,
+    28
+   ],
+   "8": [
+    28
+   ]
+  },
+  "grid_3C": {
+   "8": [
+    16,
+    20
+   ],
+   "12": [
+    24,
+    30
+   ],
+   "16": [
+    32,
+    40
+   ]
+  },
+  "y_centres": {
+   "6": -0.113,
+   "8": -0.094,
+   "10": -0.092,
+   "12": -0.092,
+   "13": -0.09,
+   "14": -0.09,
+   "16": -0.09,
+   "18": -0.09
+  },
+  "x_shift_of_centres": -0.0032765714285714256,
+  "spacing_rule": "h = min(0.02, 1.5/sqrt((Lg2)^3*3.5)) rounded",
+  "grid_3A": {
+   "12": [
+    -0.014,
+    0.005,
+    5,
+    [
+     "hot"
+    ],
+    50000
+   ],
+   "16": [
+    -0.011,
+    0.003,
+    5,
+    [
+     "hot"
+    ],
+    50000
+   ],
+   "20": [
+    -0.0098,
+    0.002,
+    3,
+    [
+     "hot",
+     "cold"
+    ],
+    20000
+   ],
+   "24": [
+    -0.0092,
+    0.0015,
+    3,
+    [
+     "hot",
+     "cold"
+    ],
+    20000
+   ]
+  },
+  "seeds": "sha256('M15-prod|'+tag)[:12]"
+ },
+ "analysis": {
+  "primary_observable": "chi = (4L/beta_G)^3 Var(Rbar^2): peak of the FS (MBAR) curve; secondary: slope -d<phi^dag phi>/dy (identical by the fluctuation-dissipation identity, evaluated by finite differences as a code check) and chi_L (hopping)",
+  "errors": "blocked jackknife, 20 blocks per run (deleted simultaneously in all runs of an ensemble); tau_int Madras-Sokal (c = 6); N_eff = N/(2 tau); FS weights N_k/g_k, g_k = 2 tau_k",
+  "B4": "1 - <O^4>/(3<O^2>^2), O = Rbar^2 (CLB form): min over y; crossover test V(2/3 - B4min) ~ const",
+  "L_to_infinity": "per beta_G: y_c(L) = y_inf + c/(L g^2)^3 over all volumes (primary); alternative = weighted mean of the two largest volumes; sigma_L = |primary - alternative|",
+  "continuum": "y_inf(beta_G) = y_cont + c1/beta_G (primary, linear) and + c2/beta_G^2 (quadratic); sigma_a = |linear - quadratic|; flag SYSTEMATIC LIMIT if chi2/dof(linear) > 3",
+  "u1_shift": "Delta y_c = y_c(SU2xU1) - y_c(SU2) at matched (beta_G, L); continuum by the same rules",
+  "dim6": "delta y = 0.0027 (top-induced phi^6, 24 c, c ~ 1.1e-4) converted with dy/dT",
+  "zscores": "z_obs = (T_c - 159.5)/sigma_M15; z_comb = (T_c - 159.5)/sqrt(sigma_M15^2 + 1.5^2); PASS <= 2, TENSION 2-5, FALSIFIED > 5",
+  "flags": "TENSION/SYSTEMATIC LIMIT if |z_comb| > 2, chi2/dof(continuum) > 3, or |T_c(SU2) - T_c(SU2xU1)| > 2 sigma (combined statistical+lattice)",
+  "fs_validation": "leave-one-run-out: reweight the other runs to y_k and compare <O>, chi with run k"
+ },
+ "kernel_build": {
+  "flags": "-std=c99 -O3 -fopenmp -ffp-contract=off",
+  "src_sha256": "c2742ddc9b7def815f0c2b8779b5061659b53b90773512803feaa7ee36639ee4"
+ }
+}

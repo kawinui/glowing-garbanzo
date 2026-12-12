@@ -1,0 +1,161 @@
+{
+ "source": "arXiv abstract pages (arxiv.org/abs/<id>), fetched 2026-12-12 with User-Agent m15-bibliographic-fetch/1.0; parsed as text only",
+ "papers": {
+  "1307.3536": {
+   "arxiv_id": "1307.3536",
+   "title": "Investigating the near-criticality of the Higgs boson",
+   "authors": [
+    "Buttazzo, Dario",
+    "Degrassi, Giuseppe",
+    "Giardino, Pier Paolo",
+    "Giudice, Gian F.",
+    "Sala, Filippo",
+    "Salvio, Alberto",
+    "Strumia, Alessandro"
+   ],
+   "date": "2013/07/12",
+   "doi": "10.1007/JHEP12(2013)089",
+   "journal_ref": null,
+   "report_no": "CERN-PH-TH-2013-166, FTUAM-13-20, IFT-UAM/CSIC-13-081, IFUP-TH",
+   "abs_html_sha256": "c2b843ed4f25711722466e58b869019db1f69c57b2bf41e90492beac9bd2d724",
+   "eprint_sha256": "b9a29cf5574670b57d32f4e75c87c150ded1815afee067a79435c7848313a1ec"
+  },
+  "1508.07161": {
+   "arxiv_id": "1508.07161",
+   "title": "The Standard Model cross-over on the lattice",
+   "authors": [
+    "D'Onofrio, Michela",
+    "Rummukainen, Kari"
+   ],
+   "date": "2015/08/28",
+   "doi": "10.1103/PhysRevD.93.025003",
+   "journal_ref": "Phys. Rev. D 93, 025003 (2016)",
+   "report_no": "HIP-2015-30/TH",
+   "abs_html_sha256": "5d656218c3bb04dac4ac1cf1c4ebed7bf9f2fc37b54c0ed0250312d09e61c348",
+   "eprint_sha256": "8669a67051336ca0c61d240799ff6d983e3f4d1cdf097b0c3ab01c07eebcd286"
+  },
+  "hep-lat/9504001": {
+   "arxiv_id": "hep-lat/9504001",
+   "title": "Exact relation of lattice and continuum parameters in three-dimensional SU(2)+Higgs theories",
+   "authors": [
+    "Laine, M."
+   ],
+   "date": "1995/04/05",
+   "doi": "10.1016/0550-3213(95)00356-W",
+   "journal_ref": "Nucl.Phys. B451 (1995) 484-504",
+   "report_no": "HU-TFT-95-23",
+   "abs_html_sha256": "1e82c8f9fb3a79ecdfdc25379697f1c532f385dcdc5da94aae11aa2d3be8b59d",
+   "eprint_sha256": "795ac24afdbd2fc8d35d03148f6f467ca4322413ec7482da366465f3b6a5ae6f"
+  },
+  "hep-lat/9510020": {
+   "arxiv_id": "hep-lat/9510020",
+   "title": "The Electroweak Phase Transition: A Non-Perturbative Analysis",
+   "authors": [
+    "Kajantie, K.",
+    "Laine, M.",
+    "Rummukainen, K.",
+    "Shaposhnikov, M."
+   ],
+   "date": "1995/10/12",
+   "doi": "10.1016/0550-3213(96)00052-1",
+   "journal_ref": "Nucl.Phys. B466 (1996) 189-258",
+   "report_no": "CERN-TH/95-263, HD-THEP-95-44, HU-TFT-95-57, IUHET-318",
+   "abs_html_sha256": "dc262d28f8836445adb0f71f232863b02da85eee66fbb62ba7ad8418a1369cee",
+   "eprint_sha256": "aa15944a72930219ddd38f7db182d2fd1c326e766a956f6741f59028f3412ec7"
+  },
+  "hep-lat/9612006": {
+   "arxiv_id": "hep-lat/9612006",
+   "title": "A Non-Perturbative Analysis of the Finite T Phase Transition in SU(2)xU(1) Electroweak Theory",
+   "authors": [
+    "Kajantie, K.",
+    "Laine, M.",
+    "Rummukainen, K.",
+    "Shaposhnikov, M."
+   ],
+   "date": "1996/12/06",
+   "doi": "10.1016/S0550-3213(97)00164-8",
+   "journal_ref": "Nucl.Phys.B493:413-438,1997",
+   "report_no": "BI-TP 96/54, CERN-TH/96-334, HD-THEP-96-48",
+   "abs_html_sha256": "e06c898ea7ce30203decc91983710c60b7ee7392c39996feb533f3cbd5d8f0f8",
+   "eprint_sha256": "f53b46c67bf33b2985efd424812981f7f5acc90db2c4ab97fa5e8aaec13f0af1"
+  },
+  "hep-lat/9705003": {
+   "arxiv_id": "hep-lat/9705003",
+   "title": "Lattice-continuum relations for 3d SU(N)+Higgs theories",
+   "authors": [
+    "Laine, M.",
+    "Rajantie, A."
+   ],
+   "date": "1997/05/02",
+   "doi": "10.1016/S0550-3213(97)00709-8",
+   "journal_ref": "Nucl.Phys. B513 (1998) 471-489",
+   "report_no": "HD-THEP-97-16",
+   "abs_html_sha256": "653d62df61955daada9133bdc2a7a7d01838de4db591e6ca4892ca4d8e5c5cd6",
+   "eprint_sha256": "4ae3d9cfbde79168a8668cf6722c0396055ff86ae451020ef266b331066c2389"
+  },
+  "hep-lat/9805013": {
+   "arxiv_id": "hep-lat/9805013",
+   "title": "The universality class of the electroweak theory",
+   "authors": [
+    "Rummukainen, K.",
+    "Tsypin, M.",
+    "Kajantie, K.",
+    "Laine, M.",
+    "Shaposhnikov, M."
+   ],
+   "date": "1998/05/13",
+   "doi": "10.1016/S0550-3213(98)00494-5",
+   "journal_ref": "Nucl.Phys. B532 (1998) 283-314",
+   "report_no": "CERN-TH/98-08, NORDITA-98/30HE",
+   "abs_html_sha256": "ce7f5b54090dc900485540e34fa8a13435c9322d99625b03dfafd697b17b2748",
+   "eprint_sha256": "45286bb36a04862d2d4a8fb7efac1df5379e35786e598ab74688d480f66e1d24"
+  },
+  "hep-ph/0211440": {
+   "arxiv_id": "hep-ph/0211440",
+   "title": "Two-loop Renormalization Group Equations in General Gauge Field Theories",
+   "authors": [
+    "Luo, Mingxing",
+    "Wang, Huawen",
+    "Xiao, Yong"
+   ],
+   "date": "2002/11/28",
+   "doi": "10.1103/PhysRevD.67.065019",
+   "journal_ref": "Phys.Rev. D67 (2003) 065019",
+   "report_no": "Phys. Rev. D67, 065019 (2003)",
+   "abs_html_sha256": "a49d5aba08cac74c6d3dd3a97108fdaf6daf0b4d2faa8af46c1b28fd5d66b6c3",
+   "eprint_sha256": "6457c93d4fe766403e5cd91a2552439ebc199a51d242da615bc4d57c7db79007"
+  },
+  "hep-ph/9508379": {
+   "arxiv_id": "hep-ph/9508379",
+   "title": "Generic Rules for High Temperature Dimensional Reduction and Their Application to the Standard Model",
+   "authors": [
+    "Kajantie, K.",
+    "Laine, M.",
+    "Rummukainen, K.",
+    "Shaposhnikov, M."
+   ],
+   "date": "1995/08/27",
+   "doi": "10.1016/0550-3213(95)00549-8",
+   "journal_ref": "Nucl.Phys.B458:90-136,1996",
+   "report_no": "CERN-TH/95-226, HU-TFT-95-50, IUHET-312",
+   "abs_html_sha256": "57929b0625e2b3be1672901467c7668e5b5dd8d43f51ac6150f7ddf97ad1f14a",
+   "eprint_sha256": "d5ecba8c3bf54c48bddafa451a1f5f1b8ba58f48c934450515e258e4f744f949"
+  },
+  "hep-ph/9605288": {
+   "arxiv_id": "hep-ph/9605288",
+   "title": "Is There a Hot Electroweak Phase Transition at $m_H\\gsim m_W$?",
+   "authors": [
+    "Kajantie, K.",
+    "Laine, M.",
+    "Rummukainen, K.",
+    "Shaposhnikov, M."
+   ],
+   "date": "1996/05/12",
+   "doi": "10.1103/PhysRevLett.77.2887",
+   "journal_ref": "Phys.Rev.Lett.77:2887-2890,1996",
+   "report_no": "CERN-TH/96-126, HD-THEP-96-15, IUHET-333",
+   "abs_html_sha256": "fa3114975a51b85799503eb708bf0a08345fd49da889589f91d7b4d48147850a",
+   "eprint_sha256": "384743b3efdde06907412aa93864349854a07bb876ef399f260e5f3379ece00e"
+  }
+ }
+}
