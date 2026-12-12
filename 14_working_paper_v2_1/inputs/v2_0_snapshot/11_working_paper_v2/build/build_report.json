@@ -1,0 +1,355 @@
+{
+ "placeholders_used": 298,
+ "registry_size": 1120,
+ "tables": [
+  "convergence",
+  "criteria",
+  "crosschecks",
+  "edges",
+  "errata",
+  "gates_prov",
+  "head5",
+  "head_m12",
+  "lattice",
+  "oh_ledger",
+  "p2d1",
+  "phase3",
+  "scales",
+  "scorecard_m12",
+  "zscores"
+ ],
+ "latex_status": "compiled with pdflatex (2 passes, 32 pages, 795 kB)",
+ "pdf_pages": 32,
+ "md_lines": 702,
+ "tex_lines": 853,
+ "th_lines": 154,
+ "gates": [
+  {
+   "name": "table oh_ledger: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table errata: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table head5: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table head_m12: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table scorecard_m12: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{8}"
+  },
+  {
+   "name": "table zscores: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{9}"
+  },
+  {
+   "name": "table criteria: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{4}"
+  },
+  {
+   "name": "table edges: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{5}"
+  },
+  {
+   "name": "table scales: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table convergence: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table crosschecks: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table gates_prov: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{4}"
+  },
+  {
+   "name": "table phase3: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "table lattice: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{7}"
+  },
+  {
+   "name": "table p2d1: rectangular (every row has the header's column count)",
+   "ok": true,
+   "detail": "{6}"
+  },
+  {
+   "name": "structure: 10 numbered sections + appendices A/B/C + references",
+   "ok": true,
+   "detail": "(10,)"
+  },
+  {
+   "name": "evidence tag [PROVEN THEOREM] used",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "name": "evidence tag [VERIFIED CONSTRUCTION] used",
+   "ok": true,
+   "detail": "42"
+  },
+  {
+   "name": "evidence tag [EXACT-JET NUMERICAL EVIDENCE] used",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "evidence tag [CONDITIONAL ASSUMPTION] used",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "name": "evidence tag [OPEN LIMIT] used",
+   "ok": true,
+   "detail": "11"
+  },
+  {
+   "name": "every core section 2-9 carries at least one evidence tag",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "M12 limitations: the seven stated limitations + FP-2 quadratic-order caveat are present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "gamma-crossing defined completely (Theta~(t_gamma) = 0 and N(t_gamma) = 0)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no v1.0.1 placeholder wording ('ready to be written as a technical paper')",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "PPN/WEP wording: 'predict 0 (the GR value)'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "citation bijection: every bibliography entry cited, every citation resolved",
+   "ok": true,
+   "detail": "36"
+  },
+  {
+   "name": "paper_v2_en.md: no unresolved {{placeholder}}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_en.md: no NaN/None/inf token",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_en.md: balanced $ delimiters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "7 figures referenced in the Markdown, all present",
+   "ok": true,
+   "detail": "['figures/fig1_roots_trunk_phase3.png', 'figures/fig2_lqc_gw_and_backreaction.png', 'figures/fig3_dhost_quartic_and_matter.png', 'figures/fig4_cuscuton_to_fp1_escape.png', 'figures/fig5_strong_coupling_scales_1loop.png', 'figures/fig6_fp1_cyclic_hessian_bgv.png', 'figures/fig7_grand_scorecard_2026.png']"
+  },
+  {
+   "name": "paper_v2_en.tex: no unresolved {{placeholder}}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_en.tex: no NaN/None/inf token",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_en.tex: pure ASCII LaTeX",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_en.tex: balanced $ delimiters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "LaTeX tables: no raw ASCII symbol (mu2, Dhat, phi_c, Hdot, <=, ->, 1e+15, ...) and no truncation",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "LaTeX running text: no raw ASCII symbol outside math",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "7 figures included in the LaTeX, all present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{figure*}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{longtable}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{itemize}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{enumerate}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{equation*}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{abstract}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced \\begin/\\end{thebibliography}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "balanced braces in LaTeX",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M12 19/19 criteria stated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M11 erratum 36/108 stated (published 34/108)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "z-rule stated and every z row obeys it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_complete_th.md: no unresolved {{placeholder}}",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_complete_th.md: no NaN/None/inf token",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_complete_th.md: balanced $ delimiters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers '\u0e14\u0e34\u0e19'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers '\u0e23\u0e32\u0e01'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers '\u0e25\u0e33\u0e15\u0e49\u0e19'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers '\u0e01\u0e34\u0e48\u0e07'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers '\u0e1c\u0e25'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'OH-1'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'OH-11'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'FP-1'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'FP-2'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thai edition covers 'Phase 4B'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pdflatex: no undefined references or citations after two passes",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "pdflatex: no overfull box wider than 10 pt",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "PDF written (> 300 kB)",
+   "ok": true,
+   "detail": "814765"
+  }
+ ],
+ "n_gates": 65,
+ "citations": 36
+}

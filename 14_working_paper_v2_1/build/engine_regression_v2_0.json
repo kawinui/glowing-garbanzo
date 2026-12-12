@@ -1,0 +1,40 @@
+{
+ "byte_identical": {
+  "paper_v2_en.tex": true,
+  "paper_v2_en.md": true,
+  "paper_v2_complete_th.md": true
+ },
+ "sha256_rebuilt_vs_v2_0": {
+  "paper_v2_en.tex": [
+   "08ce90c968639f4574779ca0de92b1224b6986f8a2a604d98532baee1ba876de",
+   "08ce90c968639f4574779ca0de92b1224b6986f8a2a604d98532baee1ba876de"
+  ],
+  "paper_v2_en.md": [
+   "838f80e45c87f17b686a8de90cfe3c3a0f0b4ec0bcbeb71d8069b8f6e4e6bfcc",
+   "838f80e45c87f17b686a8de90cfe3c3a0f0b4ec0bcbeb71d8069b8f6e4e6bfcc"
+  ],
+  "paper_v2_complete_th.md": [
+   "7293584ad6d589738485421e5ba5859949a1b4b671236ae5cdba065ecb8d792d",
+   "7293584ad6d589738485421e5ba5859949a1b4b671236ae5cdba065ecb8d792d"
+  ]
+ },
+ "tex_text_lines": 378,
+ "tex_text_lines_differing": 0,
+ "tex_tables": [
+  15,
+  15
+ ],
+ "tex_table_rows_equal": true,
+ "tex_table_numbers_equal": true,
+ "tex_table_lines_differing": 0,
+ "tex_table_lines": 491,
+ "md_text_lines": 302,
+ "md_text_lines_differing": 0,
+ "md_table_lines_equal": true,
+ "md_table_lines": [
+  401,
+  401
+ ],
+ "first_text_diffs": [],
+ "first_md_diffs": []
+}

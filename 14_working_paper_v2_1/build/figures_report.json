@@ -1,0 +1,211 @@
+{
+ "fig1_roots_trunk_phase3": {
+  "origin": "v2.0 vector figure, unchanged",
+  "note": "Phase 3 roots and trunk (OH-3, OH-6, OH-8 polarized bands); v2.0 figure unchanged",
+  "source": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/paper_v2_en.pdf",
+  "source_sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+  "page": 5,
+  "xobject": "/Im1",
+  "ptex_filename": "./figures/fig1_roots_trunk_phase3.pdf",
+  "bbox": [
+   0.0,
+   0.0,
+   504.0,
+   388.8
+  ],
+  "boxes_audited": 65,
+  "audit": "inherited from the v2.0 build (snapshot build/figures_report.json)",
+  "overlaps": 0,
+  "bytes_pdf": 32994,
+  "sha256_pdf": "bccba69a33924019f17b394f083fc09394e9799d5de30cb3952ecba1c931e44a",
+  "bytes_png": 271077,
+  "sha256_png": "ec99ce7c17d4f30cb8616e3a9bb06cb3ea52f92f0912e724ce8d3d97f44daee5",
+  "size_pt": [
+   504.0,
+   388.8
+  ]
+ },
+ "fig2_lqc_gw_and_backreaction": {
+  "origin": "v2.0 vector figure, unchanged",
+  "note": "LQC GW and back-reaction (v1.0.1 Fig. 1); v2.0 figure unchanged",
+  "source": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/paper_v2_en.pdf",
+  "source_sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+  "page": 7,
+  "xobject": "/Im2",
+  "ptex_filename": "./figures/fig2_lqc_gw_and_backreaction.pdf",
+  "bbox": [
+   0.0,
+   0.0,
+   504.0,
+   223.2
+  ],
+  "boxes_audited": 45,
+  "audit": "inherited from the v2.0 build (snapshot build/figures_report.json)",
+  "overlaps": 0,
+  "bytes_pdf": 33548,
+  "sha256_pdf": "3863360ebf49e8bc7f7874efb3324a779844110bed20c41745ee733cfe9a06d6",
+  "bytes_png": 219677,
+  "sha256_png": "464892580a8dc9ddd9539ec116ff166ad74cfadc6714e393f43f95e5e05a8714",
+  "size_pt": [
+   504.0,
+   223.2
+  ]
+ },
+ "fig3_dhost_quartic_and_matter": {
+  "origin": "v2.0 vector figure, unchanged",
+  "note": "DHOST Ia quartic floor and matter; v2.0 figure unchanged",
+  "source": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/paper_v2_en.pdf",
+  "source_sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+  "page": 8,
+  "xobject": "/Im3",
+  "ptex_filename": "./figures/fig3_dhost_quartic_and_matter.pdf",
+  "bbox": [
+   0.0,
+   0.0,
+   504.0,
+   237.6
+  ],
+  "boxes_audited": 46,
+  "audit": "inherited from the v2.0 build (snapshot build/figures_report.json)",
+  "overlaps": 0,
+  "bytes_pdf": 27617,
+  "sha256_pdf": "796664166af11e02415e8c2d11ce22583d9a74d827fe96532422d8f2ced2c11c",
+  "bytes_png": 161577,
+  "sha256_png": "063ee3545264ccf18ee52f7396bd2c86ff7ab24ca7fed3a40c42d9680a6e65fd",
+  "size_pt": [
+   504.0,
+   237.6
+  ]
+ },
+ "fig4_cuscuton_to_fp1_escape": {
+  "origin": "composite: v2.0 vector figure (top, unchanged) + v2.1 panel row (bottom)",
+  "note": "v2.0 panels (a)-(c) + v2.1 row: (d) FP-1/FP-2/FP-2b sound-speed ranges and basins, (e) FP-2 one-dimensional sweeps with refined windows (M13)",
+  "source": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/paper_v2_en.pdf",
+  "source_sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+  "page": 29,
+  "xobject": "/Im4",
+  "ptex_filename": "./figures/fig4_cuscuton_to_fp1_escape.pdf",
+  "v2_0_part_pt": [
+   504.0,
+   547.2
+  ],
+  "v2_1_row_pt": [
+   504.0,
+   183.6
+  ],
+  "boxes_audited": 126,
+  "boxes_audited_v2_0_part": 86,
+  "boxes_audited_v2_1_row": 40,
+  "insets_audited": 0,
+  "overlaps": 0,
+  "bytes_pdf": 211945,
+  "sha256_pdf": "cf9736680ea66fb3f1ffef8d740e30dfd3b26f4643748766db524100aeba4286",
+  "bytes_png": 448302,
+  "sha256_png": "f493e326a5b1a01cd15e0756dde0eb40a8b0fc8391914c66b548ef81f498e580",
+  "size_pt": [
+   504.0,
+   730.8
+  ]
+ },
+ "fig5_strong_coupling_scales_1loop": {
+  "origin": "composite: v2.0 vector figure (top, unchanged) + v2.1 panel row (bottom)",
+  "note": "v2.0 panels (a)-(b) + v2.1 row (c): FP-2/FP-2b strong-coupling and heavy-mediator scale lines; ordering window to 2.14e16 / 5.48e16 GeV (M13)",
+  "source": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/paper_v2_en.pdf",
+  "source_sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+  "page": 30,
+  "xobject": "/Im5",
+  "ptex_filename": "./figures/fig5_strong_coupling_scales_1loop.pdf",
+  "v2_0_part_pt": [
+   504.0,
+   288.0
+  ],
+  "v2_1_row_pt": [
+   504.0,
+   187.2
+  ],
+  "boxes_audited": 60,
+  "boxes_audited_v2_0_part": 42,
+  "boxes_audited_v2_1_row": 18,
+  "insets_audited": 0,
+  "overlaps": 0,
+  "bytes_pdf": 98440,
+  "sha256_pdf": "63f65e9304272a455c96fc256f799dfec190a15c23123d7d972e6900b3151d5d",
+  "bytes_png": 392729,
+  "sha256_png": "69d12a297ca31469c234c99f65e52373ac16195832169de11b5afd495368ee88",
+  "size_pt": [
+   504.0,
+   475.2
+  ]
+ },
+ "fig6_fp1_cyclic_hessian_bgv": {
+  "origin": "v2.0 vector figure, unchanged",
+  "note": "FP-1 cycles, screened Hessian and BGV; v2.0 figure unchanged",
+  "source": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/paper_v2_en.pdf",
+  "source_sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+  "page": 31,
+  "xobject": "/Im6",
+  "ptex_filename": "./figures/fig6_fp1_cyclic_hessian_bgv.pdf",
+  "bbox": [
+   0.0,
+   0.0,
+   504.0,
+   417.6
+  ],
+  "boxes_audited": 83,
+  "audit": "inherited from the v2.0 build (snapshot build/figures_report.json)",
+  "overlaps": 0,
+  "bytes_pdf": 35403,
+  "sha256_pdf": "ec57c1ec98a2bba9674e3ae186517fb642084ada0703f449423c5b5b96e39a6e",
+  "bytes_png": 250769,
+  "sha256_png": "f17cadc7c454f3a0e63c1f4f0ddf00964b59853e4ac3020e84ae55b6c947ce00",
+  "size_pt": [
+   504.0,
+   417.6
+  ]
+ },
+ "fig7_grand_scorecard_2026": {
+  "origin": "drawn (v2.1)",
+  "note": "regenerated from the registry (zscores_all, 60 rows) with FP-2 (M13), the M13 FP-1 f_NL point and the FP-2 relic r",
+  "boxes_audited": 56,
+  "insets_audited": 0,
+  "overlaps": 0,
+  "bytes_pdf": 37905,
+  "sha256_pdf": "91cf296af8e49a758aea5bb970212f687702e1fc36a3f63c8bb0d7a9389c86fd",
+  "bytes_png": 263949,
+  "sha256_png": "840a0815d1daa4a1853acfa1338f98fac7338422cdcf94311450891df319ba5c",
+  "size_pt": [
+   504.0,
+   385.2
+  ]
+ },
+ "fig8_fp2_heavy_mediator_audit": {
+  "origin": "drawn (v2.1)",
+  "note": "new: M13 strong-coupling minima vs heavy-mediator mass, E_B,max definitions, heavy-mediator diagnostics (R_4/2, chi_H, eps_X, K_UV) and refined one-dimensional windows",
+  "boxes_audited": 91,
+  "insets_audited": 0,
+  "overlaps": 0,
+  "bytes_pdf": 40958,
+  "sha256_pdf": "e2ee3ea1eddcf069ccf2c5b2079d97817555d2f23cb99b97f591bd9b31032ebd",
+  "bytes_png": 394722,
+  "sha256_png": "8bc9f2432af712c831b3990f89dffc6a2c80307da6c03daea4f2cabf9939eaa2",
+  "size_pt": [
+   504.0,
+   410.4
+  ]
+ },
+ "fig9_oh8_unpolarized_bkl_and_bounce": {
+  "origin": "drawn (v2.1)",
+  "note": "new: M14 benchmark 1C convergence, unpolarized phase boundaries (GS, critical bounce amplitude, onset), bounce-entry beta vs the CMB bound with pixel maps; inset: case A vs case B convergence",
+  "boxes_audited": 63,
+  "insets_audited": 1,
+  "overlaps": 0,
+  "bytes_pdf": 45558,
+  "sha256_pdf": "ca4f0853a195dfb497b8a4fb64855a4150f6662b43164e3488c5e70166769fe5",
+  "bytes_png": 480614,
+  "sha256_png": "06e46c4fa82ca3e3cfdbb30b468994ba05c9a615df909e45ace475f3b51867ec",
+  "size_pt": [
+   504.0,
+   424.8
+  ]
+ }
+}

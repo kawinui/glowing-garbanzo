@@ -1,0 +1,421 @@
+{
+ "schema": "reconcile_m12_m13/1",
+ "inputs": {
+  "v2.0 registry (read-only snapshot)": {
+   "path": "14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/v2_master_metrics.json",
+   "sha256": "65dcac48e5d671242d2215ba6d386ad44f349836802cfef8eab9a72515b65562"
+  },
+  "M13_results.json": {
+   "path": "12_phase4b_fp2_audit/results/M13_results.json",
+   "sha256": "9185424112c9e2db965eb0073e73e9888e01ed0bc0fdd7c2d1d718eb8f70a99e"
+  },
+  "M14_results.json": {
+   "path": "13_phase4b_oh8_unpolarized_bkl/results/M14_results.json",
+   "sha256": "299a8db4a0d8125dda7e8b7fca979306ba4b7fbee91d96b66141374e8f5b5c67"
+  },
+  "REPORT_M13": {
+   "path": "12_phase4b_fp2_audit/REPORT_M13_FP2_FULL_AUDIT.md",
+   "sha256": "41e63837f0a07e0b0c49e3e69759641eedc36885a1cf1a7d185e1ffc8167bfbc"
+  }
+ },
+ "engines": {
+  "M12 first-principles engine (in-in f_NL, outer cycles)": {
+   "path": "10_phase4_first_principles/M12_first_principles_B1K.py",
+   "present": false,
+   "expected_sha256": "2eb076c71007f375621cf2d89c36c2fb1430675ae5d9b3a0b7a61c92c2cbea65"
+  },
+  "M12 results (arrays of the f_NL fit)": {
+   "path": "10_phase4_first_principles/results/M12_results.json",
+   "present": false,
+   "expected_sha256": "e1ecb1e345fdb5d2b58bade7317c6b2126e78feec669a916f3f1c30fa8a82bc6"
+  },
+  "M9 bounded-cyclic module (outer cycle ODE)": {
+   "path": "08_phase3b_deep_dives/M9_OH10_OH7_quartic_dhost_and_bounded_cyclic.py",
+   "present": false,
+   "expected_sha256": "090f47349f1bb9df764ae6192fc072e581cc171a90f4a6713c366552df9e7993"
+  },
+  "M11 escape audit (B1+K f_NL engine)": {
+   "path": "08_phase3b_deep_dives/M11_OH10_subluminal_cuscuton_escape_audit.py",
+   "present": false,
+   "expected_sha256": "65ec49358ad2b2ef4c1757c1c4359b75213e52c3e98b2012776ef4fc9eba113a"
+  }
+ },
+ "fnl": {
+  "values": {
+   "fp1_M12": -1.4667039621580245,
+   "fp1_M13": 3.190095779290416,
+   "fp2_M13": -2.2995552974064113,
+   "fp2b_M13": -0.07386378066595249,
+   "b1k_M11": -1.9754861268442208,
+   "cuscuton_M10": -2.189231806527864
+  },
+  "sources": {
+   "fp1_M12": "v2.0 registry m12.fnl_equil_inf <- M12:part4/fnl/asym/fit/f_inf",
+   "fp1_M13": "M13_results.json p4.fnl.fp1.equil.k0.003.eps0.inf (= p5.fnl_eq.fp1_M13)"
+  },
+  "difference": 4.656799741448441,
+  "abs_ratio": 2.1750099962890204,
+  "opposite_sign": true,
+  "planck": {
+   "obs": -26.0,
+   "err": 47.0,
+   "z_fp1_M12": 0.5219850220817441,
+   "z_fp1_M13": 0.6210658676444769,
+   "z_fp2_M13": 0.5042647809062466,
+   "status_M12": "PASS",
+   "status_M13": "PASS",
+   "status_fp2": "PASS",
+   "max_abs_z": 0.6210658676444769,
+   "diff_in_sigma": 0.09908084556273278,
+   "sigma_needed_2sigma": 2.3283998707242204
+  },
+  "band": [
+   -1.4667039621580245,
+   3.190095779290416
+  ],
+  "finite_te": {
+   "t_e": [
+    10.0,
+    20.0,
+    40.0,
+    80.0,
+    160.0
+   ],
+   "fnl_eps0": [
+    10.668103471446123,
+    9.53590414092886,
+    7.974024922462959,
+    6.1108418074592254,
+    4.121687336792283
+   ],
+   "boundary_share": [
+    5.187268543269164e-07,
+    7.888544373130129e-08,
+    1.377173789843411e-08,
+    2.8198504873434646e-09,
+    6.837138762594302e-10
+   ],
+   "eps_scan_te20": [
+    31.63392611812586,
+    20.663836894104627,
+    15.099870517516743
+   ],
+   "eps0_err_te20": 0.05261450971817716,
+   "eps0_err_te160": 0.23159848076596834
+  },
+  "legacy_switch_on_k1": {
+   "-100.0": -320363.712345239,
+   "-20.0": 2207.260103561734,
+   "-400.0": -18708242.48648621
+  },
+  "perturbativity": {
+   "fp1": 1.0235816435251777e-08,
+   "fp2": 7.203992212138561e-09
+  },
+  "hypotheses": [
+   {
+    "id": "H1",
+    "hypothesis": "pure sign convention of zeta (f_NL -> -f_NL)",
+    "test": "a pure flip predicts +1.4667; M13 gives 3.1901, a residual factor |f13/f12| = 2.1750",
+    "value": 2.1750099962890204,
+    "result": "REJECTED as the sole cause"
+   },
+   {
+    "id": "H2",
+    "hypothesis": "boundary (total-derivative) term of the cubic action",
+    "test": "M13 boundary share of the in-in integral at t_e = 10..160: max 5.19e-07 (t_e = 20: 7.89e-08)",
+    "value": 5.187268543269164e-07,
+    "result": "REJECTED (boundary share << 1)"
+   },
+   {
+    "id": "H3",
+    "hypothesis": "late-time extrapolation t_e -> infinity",
+    "test": "M13 finite-t_e values (eps -> 0) for t_e = 10, 20, 40, 80, 160: 10.668, 9.536, 7.974, 6.111, 4.122; monotone towards 3.190 and never below 4.122 > -1.467",
+    "value": 4.121687336792283,
+    "result": "UNLIKELY (the M12 value lies outside the M13 sequence)"
+   },
+   {
+    "id": "H4",
+    "hypothesis": "initial-state regularisation (switch-on in t_i versus i-epsilon projection)",
+    "test": "finite eps changes f_NL(k = 0.003, t_e = 20) from 9.536 (eps -> 0) to 20.664 (eps = 0.1), rel. 0.54; the M13 prototype with a tanh switch-on at k = 1 gives -20: 2.21e+03, -100: -3.2e+05, -400: -1.87e+07 for t_i = -20, -100, -400 (no convergence in t_i)",
+    "value": 0.5385220958819393,
+    "result": "LEADING HYPOTHESIS (cannot be confirmed without the M12 engine source)"
+   }
+  ],
+  "engine_comparison": "[OPEN LIMIT] the M12 in-in engine (10_phase4_first_principles/M12_first_principles_B1K.py) is not in the workspace; the difference is recorded, H1-H3 are excluded or unlikely from stored M13 diagnostics, H4 is the leading hypothesis"
+ },
+ "background": [
+  {
+   "name": "FP-1 min G_S (8001x121)",
+   "m12_key": "m12.s2.8001x121.GS_min",
+   "m12": 3.1549095043868456,
+   "m13": 3.154909489501078,
+   "rel": 4.718286755568814e-09,
+   "tol": 1e-06,
+   "ok": true
+  },
+  {
+   "name": "FP-1 min F_S (8001x121)",
+   "m12_key": "m12.s2.8001x121.FS_min",
+   "m12": 3.151633430076379,
+   "m13": 3.151633415619452,
+   "rel": 4.5871219123588286e-09,
+   "tol": 1e-06,
+   "ok": true
+  },
+  {
+   "name": "FP-1 max c_s^2 (8001x121)",
+   "m12_key": "m12.s2.8001x121.cs2_max",
+   "m12": 0.9996128394544073,
+   "m13": 0.9996128394519626,
+   "rel": 2.445657962495688e-12,
+   "tol": 1e-06,
+   "ok": true
+  },
+  {
+   "name": "FP-1 min c_s^2 (8001x121)",
+   "m12_key": "m12.s2.8001x121.cs2_min",
+   "m12": 0.2182912623995341,
+   "m13": 0.21829125296786614,
+   "rel": 4.320680472031004e-08,
+   "tol": 1e-06,
+   "ok": true
+  },
+  {
+   "name": "FP-1 phi_B (bounce value of Phi)",
+   "m12_key": "m12.fid.phi_B",
+   "m12": -0.08135212095623394,
+   "m13": -0.08135212095865607,
+   "rel": 2.977343320516783e-11,
+   "tol": 1e-08,
+   "ok": true
+  },
+  {
+   "name": "FP-1 screened m_eff^2(t_B)",
+   "m12_key": "m12.tach.meff2_tB",
+   "m12": 30.56007536884431,
+   "m13": 30.560326288018416,
+   "rel": 8.210618294520235e-06,
+   "tol": 0.0001,
+   "ok": true
+  },
+  {
+   "name": "FP-1 bare V_PhiPhi(t_B)",
+   "m12_key": "m12.tach.VPP_tB",
+   "m12": -172.12614432970219,
+   "m13": -172.12667944933025,
+   "rel": 3.1088709186773114e-06,
+   "tol": 0.0001,
+   "ok": true
+  },
+  {
+   "name": "FP-1 tensor I_3 (120 k)",
+   "m12_key": "m12.I3",
+   "m12": 0.28727931202305457,
+   "m13": 0.28730213542153854,
+   "rel": 7.944040670107097e-05,
+   "tol": 0.0002,
+   "ok": true
+  },
+  {
+   "name": "FP-1 min phi_c' (whole forward run)",
+   "m12_key": "m12.fid.phidot_min",
+   "m12": 8.588046923897652e-09,
+   "m13": 8.588046923897654e-09,
+   "rel": 1.9263532672399855e-16,
+   "tol": 1e-09,
+   "ok": true
+  },
+  {
+   "name": "FP-1 M_H,min/H_B at the bounce",
+   "m12_key": "m12.MH_min_over_HB",
+   "m12": 14.002590702120774,
+   "m13": 14.002590702112519,
+   "rel": 5.895144983022846e-13,
+   "tol": 0.0001,
+   "ok": true
+  },
+  {
+   "name": "FP-1 E_B,max transferred (M13 x E4)",
+   "m12_key": "m12.EBmax",
+   "m12": 6273457037563274.0,
+   "m13": 6273457037563274.0,
+   "rel": 0.0,
+   "tol": 1e-09,
+   "ok": true
+  }
+ ],
+ "normalisation": {
+  "E3": 4.4378282966450495,
+  "E4": 2.30039686216233,
+  "E3_registry": 4.4378282966450495,
+  "E4_registry": 2.30039686216233,
+  "L3_ratio_1e15": 2.106069394269061,
+  "L3_ratio_sq": 4.4355282934768505,
+  "rel_E3_vs_L3sq": 0.0005182722301216076,
+  "EB_transferred": {
+   "fp1": 6273457037563274.0,
+   "fp2": 7536110183041143.0,
+   "fp2b": 8456167091572012.0
+  },
+  "note": "E_B,max scales as Lambda^2 at fixed criterion, so E3 must equal the square of the Lambda^(3) ratio at fixed E_B"
+ },
+ "outer_cycle": {
+  "module_present": false,
+  "mode": "[CONDITIONAL ASSUMPTION] no M9/M12 outer-cycle module in the workspace: Delta N_cyc, T_rh, lambda_past, Regime A/B, n_s and the GW/N_eff amplitudes of FP-2 stay the M13 transfers from the M12 registry",
+  "n_transferred": 21,
+  "transferred": [
+   {
+    "quantity": "n_s (entropic module tuned to 0.9743) vs P-ACT-LB",
+    "value": 0.9742950333625532,
+    "status": "PASS",
+    "source": "transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift)"
+   },
+   {
+    "quantity": "n_s (entropic module tuned to 0.9649) vs Planck 2018",
+    "value": 0.9648950420804189,
+    "status": "PASS",
+    "source": "transfer through the forward FP-2 bounce (k^2 coefficient ratio x M12 shift)"
+   },
+   {
+    "quantity": "alpha_s vs P-ACT-LB",
+    "value": 0.0,
+    "status": "PASS",
+    "source": "inherited (exact power law of the entropic module)"
+   },
+   {
+    "quantity": "alpha_s vs Planck 2018",
+    "value": 0.0,
+    "status": "PASS",
+    "source": "inherited (exact power law of the entropic module)"
+   },
+   {
+    "quantity": "f_NL^local (entropic conversion, r_dec -> 1)",
+    "value": -1.25,
+    "status": "PASS",
+    "source": "inherited (bounce-independent conversion)"
+   },
+   {
+    "quantity": "PPN gamma - 1 today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1)",
+    "value": 0.0,
+    "status": "PASS",
+    "source": "inherited late-time bound (M12 10^(-103.7))"
+   },
+   {
+    "quantity": "PPN beta - 1 today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1)",
+    "value": 0.0,
+    "status": "PASS",
+    "source": "inherited late-time bound (M12 10^(-103.7))"
+   },
+   {
+    "quantity": "WEP eta today (GR value; slowest non-GR operator sech^4 phi_c as in FP-1)",
+    "value": 0.0,
+    "status": "PASS",
+    "source": "inherited late-time bound (M12 10^(-103.7))"
+   },
+   {
+    "quantity": "Omega_GW h^2 one bounce (E_B = 1e+14), I3-ratio transfer",
+    "value": 4.589757912745545e-23,
+    "status": "PASS",
+    "source": "M13 I3 ratio x M12"
+   },
+   {
+    "quantity": "Regime A (dN = 0) (E_B = 1e+14)",
+    "value": 7,
+    "status": "FALSIFIED",
+    "source": "inherited (cyclic embedding, model-independent)"
+   },
+   {
+    "quantity": "lambda_past (E_B = 1e+14)",
+    "value": 1.8514381700597867e+48,
+    "status": "CONDITIONAL",
+    "source": "inherited"
+   },
+   {
+    "quantity": "T_rh/Lambda_min (E_B = 1e+14), Lambda-ratio transfer",
+    "value": 0.3586859690715571,
+    "status": "PASS",
+    "source": "M12 x Lambda_FP1/Lambda_FP2 (M13)"
+   },
+   {
+    "quantity": "dN_cyc (E_B = 1e+14)",
+    "value": 61.6456751835778,
+    "status": "PASS",
+    "source": "inherited"
+   },
+   {
+    "quantity": "Omega_GW h^2 one bounce (E_B = 1e+15), I3-ratio transfer",
+    "value": 2.097470457409657e-18,
+    "status": "PASS",
+    "source": "M13 I3 ratio x M12"
+   },
+   {
+    "quantity": "Regime A (dN = 0) (E_B = 1e+15)",
+    "value": 28,
+    "status": "FALSIFIED",
+    "source": "inherited (cyclic embedding, model-independent)"
+   },
+   {
+    "quantity": "lambda_past (E_B = 1e+15)",
+    "value": 1.2394176422888454e+49,
+    "status": "CONDITIONAL",
+    "source": "inherited"
+   },
+   {
+    "quantity": "T_rh/Lambda_min (E_B = 1e+15), Lambda-ratio transfer",
+    "value": 0.37715594910370814,
+    "status": "PASS",
+    "source": "M12 x Lambda_FP1/Lambda_FP2 (M13)"
+   },
+   {
+    "quantity": "dN_cyc (E_B = 1e+15)",
+    "value": 63.17852535765575,
+    "status": "PASS",
+    "source": "inherited"
+   },
+   {
+    "quantity": "N_eff vs Planck 2018 (Regime B, E_B = 1e15, one bounce)",
+    "value": 3.0440000000003744,
+    "status": "PASS",
+    "source": "M13 I3 ratio x M12 dN_eff"
+   },
+   {
+    "quantity": "N_eff vs P-ACT-LB 2025 (Regime B, E_B = 1e15, one bounce)",
+    "value": 3.0440000000003744,
+    "status": "PASS",
+    "source": "M13 I3 ratio x M12 dN_eff"
+   },
+   {
+    "quantity": "r_0.05 (relic tensors)",
+    "value": 5.6222000360263915e-73,
+    "status": "PASS",
+    "source": "M13 I3 ratio x M12"
+   }
+  ],
+  "direct_bounce_segment": {
+   "cycles_ok": 20,
+   "stress_ok": 7,
+   "friedmann_max": 1.2022069520986406e-14,
+   "newton_vs_clock_H": 9.61332013993399e-10,
+   "pd_range": [
+    0.07567805817193263,
+    0.5762899353227756
+   ]
+  },
+  "dN_cyc_1e15": 63.17852535765575,
+  "dN_cyc_registry": 63.17852535765575
+ },
+ "verdict": {
+  "fnl_engine": "UNRESOLVED: [OPEN LIMIT] (M12 engine absent); leading hypothesis H4 (initial-state regularisation)",
+  "fnl_observational": "ROBUST: |z| = 0.522 (M12) and 0.621 (M13) <= 2, both PASS against Planck f_NL^equil = -26 +- 47; the engine difference 4.657 is 0.099 sigma",
+  "background": "AGREE: 11/11 FP-1 background and quadratic-action quantities agree within tolerance, so the f_NL difference sits in the cubic in-in engine, not in the background",
+  "outer_cycle": "[CONDITIONAL ASSUMPTION] no M9/M12 outer-cycle module in the workspace: Delta N_cyc, T_rh, lambda_past, Regime A/B, n_s and the GW/N_eff amplitudes of FP-2 stay the M13 transfers from the M12 registry",
+  "paper_policy": "report both FP-1 values with their z, quote the band, keep the engine comparison as an open item in Appendix B"
+ },
+ "m14_port": {
+  "passed": true,
+  "fp1_xB_absdiff": 6.938893903907228e-17,
+  "fp1_min_pd_rel": 0.00018365481470359175,
+  "fp2_cphi2_rel": 9.163838611183794e-10
+ }
+}

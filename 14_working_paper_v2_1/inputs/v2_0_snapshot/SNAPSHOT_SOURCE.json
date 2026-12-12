@@ -1,0 +1,140 @@
+{
+ "schema": "v2_0_snapshot_source/1",
+ "purpose": "Read-only snapshot of the v2.0 deliverables (11_working_paper_v2/), which is not present in the current workspace. Extracted byte-exactly from the v2.0 all-files bundle and the v2.0 PDF as delivered; nothing in this folder is edited.",
+ "origin": {
+  "bundle": {
+   "name": "WORKING_PAPER_V2_ALL_FILES.md",
+   "bytes": 868347,
+   "sha256": "f1764e71cf8baffc66b8a6fa252d1c04cf24c57c4b6b43bdf784036b901305be",
+   "content": "17 text files of 11_working_paper_v2/ with per-file byte counts in the FILE headings"
+  },
+  "pdf": {
+   "name": "paper_v2_en.pdf",
+   "bytes": 814765,
+   "sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+   "pages": 32
+  }
+ },
+ "extraction": "tools/extract_v2_0_bundle.py <bundle> <outdir>: each file is cut at its FILE heading, the size is matched to the heading byte count, and the sha256 is compared with the SHA256SUMS.txt shipped inside the bundle",
+ "independent_checks": [
+  "v2_master_metrics.json sha256 65dcac48... equals 12_phase4b_fp2_audit/inputs/v2_master_metrics.json and 13_phase4b_oh8_unpolarized_bkl/inputs/v2_master_metrics.json (copied there by M13/M14 before this milestone)",
+  "build_paper_v2.py, make_paper_figures_v2.py, reproduce_v2.py, verify_v2_provenance.py and both templates match the v2.0 SHA256SUMS.txt"
+ ],
+ "absent_from_workspace": [
+  "08_phase3b_deep_dives/",
+  "09_working_paper_v1/ (v1.0.1 engine build_paper_v1.py, sha256 7fb05a1c...)",
+  "10_phase4_first_principles/ (M12 script and results)",
+  "11_working_paper_v2/ (only this snapshot)",
+  "OBSERVATIONAL_BENCHMARKS_2026.md (its values enter through the obs.* keys of v2_master_metrics.json)"
+ ],
+ "files": [
+  {
+   "path": "11_working_paper_v2/CHANGELOG_V2.md",
+   "bytes": 3208,
+   "sha256": "ecb363c8478cb828619fd4e8202daef82b209c8b0ded67a35f1ee1179efea57e",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/PROVENANCE_MANIFEST.md",
+   "bytes": 21522,
+   "sha256": "9dbd784a7cbc8774c5b1d5bea8f025aac76d56530757d92db1ab5c8ca1c3d639",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/README_REPRODUCE_V2.md",
+   "bytes": 6186,
+   "sha256": "a8cfaa7dac7fb39fcd16f4b4841ad99d54ed16377af3b830ac99842b9f320ddd",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/SHA256SUMS.txt",
+   "bytes": 11198,
+   "sha256": "d11d05ee466e965146122adfefed17a8a719f044b1bb23ad6f90e16d3fab50b7",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/build/build_report.json",
+   "bytes": 7628,
+   "sha256": "9fce138d76d8fc0e52e9ddd99a2db16d0305178db0c87af2ae227d2f3fc3dbdb",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/build/figures_report.json",
+   "bytes": 425,
+   "sha256": "10256f51400fbf6d0d705bca70680257a408fb813441865ac0d1bf6aeb78f07a",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/build/notebooks_audit_fresh.log",
+   "bytes": 47171,
+   "sha256": "82d2d57fa9feb5ede981f47ee8713f744990e74072bb4d7a6f9b376b3c3bd91b",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/build_paper_v2.py",
+   "bytes": 26431,
+   "sha256": "cd39be4abd15eeae99f08908d986b0782573009ecc6a8ee6198b5a1f65d8c440",
+   "v2_0_SHA256SUMS": "MATCH"
+  },
+  {
+   "path": "11_working_paper_v2/make_paper_figures_v2.py",
+   "bytes": 47913,
+   "sha256": "35b0f66b6fc4d052ca80b328c6f92390758d33077fe4d76885abe99cf46fb635",
+   "v2_0_SHA256SUMS": "MATCH"
+  },
+  {
+   "path": "11_working_paper_v2/paper_v2_complete_th.md",
+   "bytes": 28288,
+   "sha256": "7293584ad6d589738485421e5ba5859949a1b4b671236ae5cdba065ecb8d792d",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/paper_v2_en.md",
+   "bytes": 95008,
+   "sha256": "838f80e45c87f17b686a8de90cfe3c3a0f0b4ec0bcbeb71d8069b8f6e4e6bfcc",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/paper_v2_en.pdf",
+   "bytes": 814765,
+   "sha256": "153660e76cef0d4596edc897eac39d261d4e5cb16aba3986203110e809642f4a",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/paper_v2_en.tex",
+   "bytes": 121815,
+   "sha256": "08ce90c968639f4574779ca0de92b1224b6986f8a2a604d98532baee1ba876de",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/reproduce_v2.py",
+   "bytes": 12453,
+   "sha256": "d9745fff7748c36d49fc8c55ce330fb6d83772238fb64a512fd71f7dfb09cb6f",
+   "v2_0_SHA256SUMS": "MATCH"
+  },
+  {
+   "path": "11_working_paper_v2/templates/paper_v2_complete_th.md.tmpl",
+   "bytes": 25243,
+   "sha256": "f5875626664854a5b531939e711d30580881ae864334003df6cbef5a605fc2d4",
+   "v2_0_SHA256SUMS": "MATCH"
+  },
+  {
+   "path": "11_working_paper_v2/templates/paper_v2_en.md.tmpl",
+   "bytes": 60011,
+   "sha256": "1737d544187e830568bfb42f884c403277ca4809a93e6cd93c4d9807ccf23554",
+   "v2_0_SHA256SUMS": "MATCH"
+  },
+  {
+   "path": "11_working_paper_v2/v2_master_metrics.json",
+   "bytes": 285991,
+   "sha256": "65dcac48e5d671242d2215ba6d386ad44f349836802cfef8eab9a72515b65562",
+   "v2_0_SHA256SUMS": "not listed"
+  },
+  {
+   "path": "11_working_paper_v2/verify_v2_provenance.py",
+   "bytes": 66144,
+   "sha256": "22f2ccc72b141fe6c213ecf6a93e463cea333bfa8c161d2b75f006c62afb0fe0",
+   "v2_0_SHA256SUMS": "MATCH"
+  }
+ ]
+}
