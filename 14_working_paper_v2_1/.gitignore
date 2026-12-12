@@ -1,0 +1,15 @@
+# transient files of the v2.1 chain (never committed; reproduce_v2_1.py checks that none is left in the folder itself)
+__pycache__/
+*.pyc
+/paper_v2_1_en.aux
+/paper_v2_1_en.log
+/paper_v2_1_en.out
+/paper_v2_1_en.toc
+# copies of the pdflatex log and .aux read by the reproduction gates
+build/*.log
+build/*.aux
+# reports of the quick modes (the committed reports come from the full chain)
+build/build_report_no_pdf.json
+build/reproduce_report_smoke.json
+# overlap-audit diagnostics, written only when a figure audit fails
+build/debug_*.png

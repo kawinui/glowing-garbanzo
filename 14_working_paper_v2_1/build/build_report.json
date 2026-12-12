@@ -31,10 +31,11 @@
   "twin",
   "zscores"
  ],
- "latex_status": "compiled with pdflatex (2 passes, 53 pages, 1143 kB)",
+ "latex_status": "compiled with pdflatex (2 passes, 53 pages, 1132 kB)",
  "pdf": {
   "pages": 53,
-  "bytes": 1171431,
+  "bytes": 1159381,
+  "tex_sha256": "86c310ad8df480ce37f351e1fc6e78eee5675936f24a842c37a78a31db825603",
   "figures": [
    {
     "printed": "Figure 1",
@@ -811,7 +812,7 @@
   {
    "name": "PDF written (> 300 kB)",
    "ok": true,
-   "detail": "1171431"
+   "detail": "1159381"
   },
   {
    "name": "fix 2 (.aux): 9 figure labels and the References label read back",

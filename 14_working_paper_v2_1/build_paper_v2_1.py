@@ -25,12 +25,18 @@ Templates (templates/):
   paper_v2_1_en.tex.tmpl           GENERATED here from the .md template by the engine (preamble + body), then filled
   paper_v2_1_complete_th.md.tmpl   complete Thai edition
 Outputs: paper_v2_1_en.tex, paper_v2_1_en.pdf (pdflatex, two passes), paper_v2_1_en.md, paper_v2_1_complete_th.md,
-         build/build_report.json
+         build/build_report.json (build/build_report_no_pdf.json with --no-pdf), build/paper_v2_1_en.log and .aux (copies
+         read by the reproduction gates; not committed).
+The PDF is byte-reproducible: pdflatex runs with SOURCE_DATE_EPOCH fixed to the v2.1 release date (FORCE_SOURCE_DATE=1), so
+/CreationDate, /ModDate and the trailer /ID do not depend on the time of the build.
 Usage: python build_paper_v2_1.py [--no-pdf]
 """
 import argparse
 import ast
+import calendar
+import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -56,6 +62,8 @@ USED = E.USED
 TAGS = E.TAGS
 EVID = ("PT", "VC", "EJ", "CA", "OL")
 NAME = "paper_v2_1_en"
+RELEASE_DATE = (2026, 12, 12)      # stamped into the PDF through SOURCE_DATE_EPOCH (00:00 UTC of this date)
+SOURCE_DATE_EPOCH = str(calendar.timegm(RELEASE_DATE + (0, 0, 0)))
 FIGS = ["fig1_roots_trunk_phase3", "fig2_lqc_gw_and_backreaction", "fig3_dhost_quartic_and_matter", "fig4_cuscuton_to_fp1_escape",
         "fig5_strong_coupling_scales_1loop", "fig6_fp1_cyclic_hessian_bgv", "fig7_grand_scorecard_2026",
         "fig8_fp2_heavy_mediator_audit", "fig9_oh8_unpolarized_bkl_and_bounce"]
@@ -729,11 +737,16 @@ def main():
         tool = shutil.which("pdflatex")
         if not tool:
             raise SystemExit("pdflatex not found: the v2.1 build requires a TeX installation")
+        env = dict(os.environ, SOURCE_DATE_EPOCH=SOURCE_DATE_EPOCH, FORCE_SOURCE_DATE="1")
         for _ in range(2):
-            r = subprocess.run([tool, "-interaction=nonstopmode", "-halt-on-error", f"{NAME}.tex"], cwd=HERE, capture_output=True, text=True, timeout=900)
+            r = subprocess.run([tool, "-interaction=nonstopmode", "-halt-on-error", f"{NAME}.tex"], cwd=HERE, capture_output=True,
+                               text=True, timeout=900, env=env)
             if r.returncode != 0:
                 raise SystemExit("pdflatex FAILED:\n" + "\n".join(r.stdout.splitlines()[-40:]))
         log = (HERE / f"{NAME}.log").read_text(errors="replace")
+        BUILD.mkdir(exist_ok=True)
+        for ext in ("log", "aux"):                                       # read again by reproduce_v2_1.py (not committed)
+            shutil.copyfile(HERE / f"{NAME}.{ext}", BUILD / f"{NAME}.{ext}")
         aux = (HERE / f"{NAME}.aux").read_text(errors="replace")
         undef = re.findall(r"(?:Reference|Citation) `[^']+' (?:on page \d+ )?undefined", log)
         gate("pdflatex: no undefined references or citations after two passes", not undef, undef[:3])
@@ -785,7 +798,7 @@ def main():
         gate("fix 1 (PDF): 'a factor 1.973 below the M11 value (0.507 of M11)' in the PDF text",
              "a factor 1.973 below the M11 value (0.507 of M11)" in re.sub(r"\s+", " ", txt))
         gate("fix 5 (PDF): no 'n/a' for a known value and no '...' in the PDF text", "..." not in txt)
-        pdf_info = dict(pages=pages, bytes=pdf.stat().st_size,
+        pdf_info = dict(pages=pages, bytes=pdf.stat().st_size, tex_sha256=hashlib.sha256((HERE / f"{NAME}.tex").read_bytes()).hexdigest(),
                         figures=[dict(printed=f"Figure {FIGNUM[f]}", file=f, aux_page=figpage[f], pdf_page=pdf_figpages[f][0]) for f in fig_order],
                         figure_pages={f: figpage[f] for f in FIGS}, references_page=bib_page,
                         pdf_figure_pages={f: pdf_figpages[f][0] for f in FIGS}, overfull_pt_max=max(over) if over else 0.0,
@@ -816,7 +829,7 @@ def main():
                md_lines=md_out.count("\n"), tex_lines=tex.count("\n"), th_lines=th_out.count("\n"), citations=len(nums),
                gates=GATES, n_gates=len(GATES), n_gates_ok=sum(g["ok"] for g in GATES))
     BUILD.mkdir(exist_ok=True)
-    (BUILD / "build_report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
+    (BUILD / ("build_report_no_pdf.json" if args.no_pdf else "build_report.json")).write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     print(f"[v2.1-build] {len(USED)} registry values used of {len(M)}; {len(nums)} references; en.md {rep['md_lines']} lines, "
           f"en.tex {rep['tex_lines']} lines, th {rep['th_lines']} lines")
     if pdf_info:

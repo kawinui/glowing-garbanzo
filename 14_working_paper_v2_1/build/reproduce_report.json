@@ -1,0 +1,717 @@
+{
+ "schema": "reproduce_v2_1/1",
+ "mode": "from-cache",
+ "toolchain": {
+  "python": "3.13.18",
+  "platform": "Linux x86_64 (glibc 2.39)",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "sympy": "1.14.0",
+  "mpmath": "1.3.0",
+  "matplotlib": "3.11.2",
+  "pypdf": "6.17.0",
+  "pdftex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)"
+ },
+ "toolchain_matches_committed_run": true,
+ "n_gates": 127,
+ "n_pass": 127,
+ "errors": 0,
+ "warnings": 0,
+ "pdf": {
+  "pages": 53,
+  "references_page": 51,
+  "figures": [
+   {
+    "printed": "Figure 1",
+    "file": "fig1_roots_trunk_phase3",
+    "page": 6
+   },
+   {
+    "printed": "Figure 2",
+    "file": "fig2_lqc_gw_and_backreaction",
+    "page": 7
+   },
+   {
+    "printed": "Figure 3",
+    "file": "fig3_dhost_quartic_and_matter",
+    "page": 8
+   },
+   {
+    "printed": "Figure 4",
+    "file": "fig4_cuscuton_to_fp1_escape",
+    "page": 13
+   },
+   {
+    "printed": "Figure 5",
+    "file": "fig5_strong_coupling_scales_1loop",
+    "page": 14
+   },
+   {
+    "printed": "Figure 6",
+    "file": "fig8_fp2_heavy_mediator_audit",
+    "page": 19
+   },
+   {
+    "printed": "Figure 7",
+    "file": "fig9_oh8_unpolarized_bkl_and_bounce",
+    "page": 23
+   },
+   {
+    "printed": "Figure 8",
+    "file": "fig6_fp1_cyclic_hessian_bgv",
+    "page": 24
+   },
+   {
+    "printed": "Figure 9",
+    "file": "fig7_grand_scorecard_2026",
+    "page": 27
+   }
+  ],
+  "bytes": 1159381
+ },
+ "registry": {
+  "metrics": 4337,
+  "gates": "32/32",
+  "cross_checks": "206/206"
+ },
+ "build_gates": 174,
+ "files_compared": 70,
+ "files_changed": [],
+ "gates": [
+  {
+   "name": "SHA256SUMS.txt present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "checksums: every file listed in SHA256SUMS.txt matches the file on disk (sealed by the last full run)",
+   "ok": true,
+   "detail": "84 files, 0 mismatches"
+  },
+  {
+   "name": "checksums cover the M13 and M14 sources and results (12_, 13_) and the v2.1 folder",
+   "ok": true,
+   "detail": "12_phase4b_fp2_audit 8, 13_phase4b_oh8_unpolarized_bkl 9, 14_working_paper_v2_1 67"
+  },
+  {
+   "name": "12_phase4b_fp2_audit/results/M13_results.json loads with its Part-5 verdict (cached result; no simulation is re-run)",
+   "ok": true,
+   "detail": "639 keys; FP-2 FULL NONLINEAR VERIFIED"
+  },
+  {
+   "name": "13_phase4b_oh8_unpolarized_bkl/results/M14_results.json loads with its Part-5 verdict (cached result; no simulation is re-run)",
+   "ok": true,
+   "detail": "126 keys; UNPOLARIZED SPIKE OBSTRUCTION / REDUCED BASIN"
+  },
+  {
+   "name": "12_phase4b_fp2_audit/REPORT_M13_FP2_FULL_AUDIT.md present (mission report, read only)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "13_phase4b_oh8_unpolarized_bkl/REPORT_M14_OH8_UNPOLARIZED_BKL.md present (mission report, read only)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "single v2.0 base registry: the snapshot v2_master_metrics.json is byte-identical to the copies used by M13 and M14",
+   "ok": true,
+   "detail": "sha256 65dcac48e5d67124"
+  },
+  {
+   "name": "v2.0 snapshot: every file matches SNAPSHOT_SOURCE.json (path, bytes, sha256), none added",
+   "ok": true,
+   "detail": "18 files"
+  },
+  {
+   "name": "Python sources compile (the v2.1 chain and the read-only M13/M14 scripts)",
+   "ok": true,
+   "detail": "12 files"
+  },
+  {
+   "name": "history folders 08_ to 11_: not in the workspace, as recorded in SNAPSHOT_SOURCE.json (the v2.0 snapshot stands in)",
+   "ok": true,
+   "detail": "08_phase3b_deep_dives/, 09_working_paper_v1/, 10_phase4_first_principles/, 11_working_paper_v2/"
+  },
+  {
+   "name": "12_phase4b_fp2_audit/ unmodified before the run (no change, no new file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "13_phase4b_oh8_unpolarized_bkl/ unmodified before the run (no change, no new file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "14_working_paper_v2_1/inputs/ unmodified before the run (no change, no new file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "12_ and 13_: no commit after the final M14 commit touches them, and the files equal that commit",
+   "ok": true,
+   "detail": "final M14 commit 8f1576b, 0 later commits touching them"
+  },
+  {
+   "name": "pdflatex available",
+   "ok": true,
+   "detail": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)"
+  },
+  {
+   "name": "pdftotext available (PDF text gates)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Python modules of the chain importable (numpy, matplotlib, pypdf)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "run reconcile_m12_m13.py (Module 0): exit code 0 and success line",
+   "ok": true,
+   "detail": "[reconcile] f_NL FP-1: M12 -1.4667 vs M13 3.1901 (z 0.522 / 0.621, both PASS); engine: OPEN LIMIT (M12 engine absent); background 11/11 agree; outer cycle: CONDITIONAL (t"
+  },
+  {
+   "name": "reconcile_m12_m13.py (Module 0): 0 warnings on stderr",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "run verify_v2_1_provenance.py (provenance audit): exit code 0 and success line",
+   "ok": true,
+   "detail": "[verify v2.1] metrics 4337 (v2.0 1120, M13 1391, M14 1701, reconcile 85, derived 40); cross-checks 206/206 (67 inherited + 139 new); gates 32/32; hashed files 84"
+  },
+  {
+   "name": "verify_v2_1_provenance.py (provenance audit): 0 warnings on stderr",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "run make_paper_figures_v2_1.py (9 figures): exit code 0 and success line",
+   "ok": true,
+   "detail": "[v2.1-figures] OK: 9 figure(s); report build/figures_report.json"
+  },
+  {
+   "name": "make_paper_figures_v2_1.py (9 figures): 0 warnings on stderr",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "run tools/regress_engine_v2_0.py (engine against v2.0, byte for byte): exit code 0 and success line",
+   "ok": true,
+   "detail": "[engine-regression] tex text 378/378 lines identical; tables 15/15, rows equal True, numbers equal True, cell lines identical 491/491; md text 302/302 identical, md table"
+  },
+  {
+   "name": "tools/regress_engine_v2_0.py (engine against v2.0, byte for byte): 0 warnings on stderr",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "run build_paper_v2_1.py (md, tex, Thai, pdflatex x2): exit code 0 and success line",
+   "ok": true,
+   "detail": "[v2.1-build] 174 build gates passed; LaTeX: compiled with pdflatex (2 passes, 53 pages, 1132 kB)"
+  },
+  {
+   "name": "build_paper_v2_1.py (md, tex, Thai, pdflatex x2): 0 warnings on stderr",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "run verify_v2_1_provenance.py (seal: checksums of the regenerated files): exit code 0 and success line",
+   "ok": true,
+   "detail": "[verify v2.1] metrics 4337 (v2.0 1120, M13 1391, M14 1701, reconcile 85, derived 40); cross-checks 206/206 (67 inherited + 139 new); gates 32/32; hashed files 84"
+  },
+  {
+   "name": "verify_v2_1_provenance.py (seal: checksums of the regenerated files): 0 warnings on stderr",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "engine regression: v2.0 tex, md and Thai rebuilt byte-identically by the v2.1 engine in v2.0 mode",
+   "ok": true,
+   "detail": "paper_v2_en.tex, paper_v2_en.md, paper_v2_complete_th.md"
+  },
+  {
+   "name": "9 figures present (pdf + png, > 20 kB each)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure overlap audit: all 9 figures audited, 0 overlaps",
+   "ok": true,
+   "detail": "635 text/legend boxes"
+  },
+  {
+   "name": "figures_report.json: the recorded sha256 of every figure equals the file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figures regenerated in this run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.md: exists and every placeholder resolved, no raw evidence tag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.md: no NaN/None/inf token outside math and code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_en.md: no truncation ('...' or an ellipsis)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.tex: exists and every placeholder resolved, no raw evidence tag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.tex: no NaN/None/inf token outside math and code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_en.tex: no truncation ('...' or an ellipsis)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_complete_th.md: exists and every placeholder resolved, no raw evidence tag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_complete_th.md: no NaN/None/inf token outside math and code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "paper_v2_1_complete_th.md: no truncation ('...' or an ellipsis)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paper_v2_1_en.tex: pure ASCII",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "the five evidence classes are used in the English paper (md labels and LaTeX \\claim)",
+   "ok": true,
+   "detail": "PROVEN 18, VERIFIED 66, EXACT-JET 3, CONDITIONAL 30, OPEN 14"
+  },
+  {
+   "name": "structure: 11 numbered sections, appendices A, B, C and the References (tex and md)",
+   "ok": true,
+   "detail": "14 \\section"
+  },
+  {
+   "name": "bibliography bijection: every \\cite has a \\bibitem, every \\bibitem is cited, md lists the same number",
+   "ok": true,
+   "detail": "41 references"
+  },
+  {
+   "name": "v2.0 references kept (Kostelecky, Collins, Weinberg-Witten, D'Onofrio, Deser, Silverstein-Tong, AST)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "new v2.1 reference bergermoncrief93: listed and cited",
+   "ok": true,
+   "detail": "B. K. Berger and V. Moncrief, Numerical investigation of cosmological si"
+  },
+  {
+   "name": "new v2.1 reference garfinkle04: listed and cited",
+   "ok": true,
+   "detail": "D. Garfinkle, Numerical simulations of generic singularities, Phys. Rev."
+  },
+  {
+   "name": "new v2.1 reference lim08: listed and cited",
+   "ok": true,
+   "detail": "W. C. Lim, New explicit spike solutions --- non-local component of the g"
+  },
+  {
+   "name": "new v2.1 reference ericksonetal04: listed and cited",
+   "ok": true,
+   "detail": "J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and "
+  },
+  {
+   "name": "new v2.1 reference garfinkleetal08: listed and cited",
+   "ok": true,
+   "detail": "D. Garfinkle, W. C. Lim, F. Pretorius and P. J. Steinhardt, Evolution to"
+  },
+  {
+   "name": "LaTeX .aux of this run read (build/paper_v2_1_en.aux)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 1: phrase recomputed from the registry (E_B,max of M11 over FP-1, and its inverse) equals the required wording",
+   "ok": true,
+   "detail": "a factor 1.973 below the M11 value (0.507 of M11)"
+  },
+  {
+   "name": "fix 1 (tex): Section 6.3 says 'a factor 1.973 below the M11 value (0.507 of M11)'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 1 (md): Section 6.3 carries the same wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 1: the v2.0 wording survives only as a quotation in the errata of Appendix B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 1 (PDF): the wording is in the PDF text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2 (tex): 9 figure floats, all [htbp], none figure* or [t]",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2 (tex): every figure height-limited (width=\\textwidth,height=0.78\\textheight,keepaspectratio)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2 (tex): float fractions 0.9 / 0.8 / 0.07 / 0.75",
+   "ok": true,
+   "detail": "{'topfraction': '0.9', 'bottomfraction': '0.8', 'textfraction': '0.07', 'floatpagefraction': '0.75'}"
+  },
+  {
+   "name": "fix 2 (tex): placeins loaded, \\FloatBarrier immediately before \\appendix and before the References",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2 (tex): all 9 figure environments stand before the appendices and the References in the source",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "figure numbering: order of appearance identical in md and tex; md captions numbered 1-9",
+   "ok": true,
+   "detail": "1 2 3 4 5 8 9 6 7"
+  },
+  {
+   "name": "figure references: each figure labelled once and cited in the text by \\ref (no hard-coded number)",
+   "ok": true,
+   "detail": "19 references"
+  },
+  {
+   "name": "fix 2 (.aux): 9 figure labels and the References label read back",
+   "ok": true,
+   "detail": "References p.51"
+  },
+  {
+   "name": "fix 2 (.aux): LaTeX figure numbers equal the order of appearance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2 (.aux): Figures 1-9 on pages before the References, in numerical order",
+   "ok": true,
+   "detail": "1:p6, 2:p7, 3:p8, 4:p13, 5:p14, 6:p19, 7:p23, 8:p24, 9:p27"
+  },
+  {
+   "name": "fix 2 (PDF): each of the 9 figure files is drawn on exactly one page",
+   "ok": true,
+   "detail": "1:p6, 2:p7, 3:p8, 4:p13, 5:p14, 6:p19, 7:p23, 8:p24, 9:p27"
+  },
+  {
+   "name": "fix 2 (PDF): the References heading found once in the PDF text",
+   "ok": true,
+   "detail": "p.51 of 53"
+  },
+  {
+   "name": "fix 2 (PDF): no figure after the References (every figure page < References page)",
+   "ok": true,
+   "detail": "last figure p.27, References p.51"
+  },
+  {
+   "name": "fix 2 (PDF): each figure page prints its caption number ('Figure n:') in order of appearance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 2: .aux and PDF agree on every figure page and on the References page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 3 (tex): no *word* outside math and code; emphasis typeset with \\textit",
+   "ok": true,
+   "detail": "5 \\textit"
+  },
+  {
+   "name": "fix 3 (tex): the quoted v2.0 defect is code with its asterisks (\\texttt{*italics*}), no math or italics inside code",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 3 (PDF): no *word* in the PDF text apart from the quoted example",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (tex): 206 consistency rows, tolerances and max rel. diffs printed with 2 significant figures (exact checks: 0)",
+   "ok": true,
+   "detail": "206 rows"
+  },
+  {
+   "name": "fix 4 (tex): printed max rel. diff <= printed tolerance on every row (parsed from the table text)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (tex): printed values equal the registry values to 2 significant figures",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (md): 206 consistency rows, tolerances and max rel. diffs printed with 2 significant figures (exact checks: 0)",
+   "ok": true,
+   "detail": "206 rows"
+  },
+  {
+   "name": "fix 4 (md): printed max rel. diff <= printed tolerance on every row (parsed from the table text)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4 (md): printed values equal the registry values to 2 significant figures",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 4: every cross-check of the registry passed (ok on all rows)",
+   "ok": true,
+   "detail": "206/206"
+  },
+  {
+   "name": "fix 5: B1+K (M11) verdict printed at full length (md verbatim; tex cell with balanced parentheses, no cut)",
+   "ok": true,
+   "detail": "227 characters"
+  },
+  {
+   "name": "fix 5: identifiers typeset as code (verify_v2_1_provenance.py, pass_all, centres_hp), never as subscripted math",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: no escaped underscore outside code in the LaTeX body (every identifier is code)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fix 5: no raw {} / tuple / list / dict in any table cell (tex and md)",
+   "ok": true,
+   "detail": "761 tex rows, 817 md rows"
+  },
+  {
+   "name": "fix 5: criteria tables print readable labels, not registry keys (M12: 19, M13: 22 rows)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "fix 5: no space before ~\\cite",
+   "ok": true,
+   "detail": "35 citations"
+  },
+  {
+   "name": "fix 5: the abstract prints ($-2.5\\sigma$ for SPHEREx); no doubled $$ anywhere in the LaTeX",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "RAW lint of the engine: 0 raw identifiers / ASCII operators in table cells and in the running text",
+   "ok": true,
+   "detail": "['']"
+  },
+  {
+   "name": "no raw ASCII math outside math and code (<=, >=, +-, ->, ^, **, sqrt()",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "pdflatex log of this run read (build/paper_v2_1_en.log, written by the build)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "LaTeX: no undefined reference or citation, no 'Rerun' request after two passes",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "LaTeX: 0 overfull boxes wider than 10 pt",
+   "ok": true,
+   "detail": "28 boxes, max 4.09 pt"
+  },
+  {
+   "name": "LaTeX: 0 LaTeX / package / class / pdfTeX warnings",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "PDF regenerated in this run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "PDF page count: PDF file = pdflatex log = build report",
+   "ok": true,
+   "detail": "53 pages"
+  },
+  {
+   "name": "PDF reproducible metadata: /CreationDate = /ModDate = the v2.1 release date (SOURCE_DATE_EPOCH)",
+   "ok": true,
+   "detail": "D:20261212000000Z"
+  },
+  {
+   "name": "paper build gates all passed (build_report.json)",
+   "ok": true,
+   "detail": "174 build gates"
+  },
+  {
+   "name": "the PDF was compiled from the current LaTeX source (sha256 of paper_v2_1_en.tex recorded by the build)",
+   "ok": true,
+   "detail": "86c310ad8df480ce"
+  },
+  {
+   "name": "v2_1_master_metrics.json: no NaN/inf anywhere",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "provenance audit: every acceptance gate and every cross-phase check passed",
+   "ok": true,
+   "detail": "gates 32/32, cross-checks 206/206"
+  },
+  {
+   "name": "z-rule on every row of zscores (|z|<=2 PASS, 2<|z|<=5 TENSION, |z|>5 FALSIFIED)",
+   "ok": true,
+   "detail": "48 rows"
+  },
+  {
+   "name": "z-rule on every row of zscores_M13 (|z|<=2 PASS, 2<|z|<=5 TENSION, |z|>5 FALSIFIED)",
+   "ok": true,
+   "detail": "12 rows"
+  },
+  {
+   "name": "z-rule on every row of zscores_all (|z|<=2 PASS, 2<|z|<=5 TENSION, |z|>5 FALSIFIED)",
+   "ok": true,
+   "detail": "60 rows"
+  },
+  {
+   "name": "reconciliation (registry): f_NL^equil of FP-1 M12 -1.4667 vs M13 +3.1901, |z| 0.522 / 0.621 (both PASS), difference 0.099 sigma, background 11/11",
+   "ok": true,
+   "detail": "{'fnl_M12': '-1.4667', 'fnl_M13': '3.1901', 'z_M12': '0.522', 'z_M13': '0.621', 'dsigma': '0.099', 'background': '11/11'}"
+  },
+  {
+   "name": "reconciliation: the engine difference is an [OPEN LIMIT] with leading hypothesis H4 (initial-state regularisation)",
+   "ok": true,
+   "detail": "UNRESOLVED: [OPEN LIMIT] (M12 engine absent); leading hypothesis H4 (initial-state regular"
+  },
+  {
+   "name": "reconciliation numbers stated in the md edition (-1.4667, 3.1901, 0.522, 0.621, 0.099, 11/11, H4)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reconciliation numbers stated in the tex edition (-1.4667, 3.1901, 0.522, 0.621, 0.099, 11/11, H4)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reconciliation numbers stated in the Thai edition (-1.4667, 3.1901, 0.522, 0.621, 0.099, 11/11, H4)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "limitations kept: 7 of FP-1 (M12) and 6 of FP-2 (M13), each with its evidence class",
+   "ok": true,
+   "detail": "7 + 6"
+  },
+  {
+   "name": "M13 verdict kept: FP-2 FULL NONLINEAR VERIFIED",
+   "ok": true,
+   "detail": "FP-2 FULL NONLINEAR VERIFIED"
+  },
+  {
+   "name": "M14 verdict and OH-8 status of v2.1 kept (md and tex)",
+   "ok": true,
+   "detail": "1+1D UNPOLARIZED: REDUCED BASIN / CONDITIONAL (SP obstructio"
+  },
+  {
+   "name": "M14 scorecard kept: 19 criteria, 10 PASS = the registry score",
+   "ok": true,
+   "detail": "10/19"
+  },
+  {
+   "name": "registry tables printed in full (M12/M13 criteria, twin, M12/M13 scorecards, M14 thresholds, pixel map, convergence, z, ledger, gates)",
+   "ok": true,
+   "detail": "11 tables"
+  },
+  {
+   "name": "Thai edition covers the tree (soil, roots, trunk, branches, fruit), OH-1/8/11, FP-1/FP-2/FP-2b, M13, M14 and the appendices",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Thai edition: fix 1 wording, OH-8 status of v2.1, figure numbers resolved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "12_phase4b_fp2_audit/ unmodified after the run (no change, no new file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "13_phase4b_oh8_unpolarized_bkl/ unmodified after the run (no change, no new file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "14_working_paper_v2_1/inputs/ unmodified after the run (no change, no new file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no bytecode written by this run (14_, 12_, 13_)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "LaTeX auxiliary files removed from the paper folder",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no file of the deliverable added or removed by the run (transient files are covered by .gitignore)",
+   "ok": true,
+   "detail": "70 files"
+  },
+  {
+   "name": "byte-identical reproduction: all 70 files of 14_working_paper_v2_1/ (figures, PDF, registry, checksums) unchanged by the run",
+   "ok": true,
+   "detail": "0 changed"
+  }
+ ]
+}

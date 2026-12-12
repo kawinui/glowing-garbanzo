@@ -1066,7 +1066,7 @@ SOURCE_MODES.update({
     "derived": "source 'derived: <formula>' = computed in verify_v2_1_provenance.py from registered keys",
     "absent_from_workspace": "; ".join(SNAPSRC["absent_from_workspace"]),
 })
-ENV = {"python": platform.python_version(), "platform": platform.platform()}
+ENV = {"python": platform.python_version(), "platform": f"{platform.system()} {platform.machine()} ({' '.join(platform.libc_ver())})"}
 for mod in ("numpy", "scipy", "sympy", "mpmath", "matplotlib", "pypdf"):
     try:
         ENV[mod] = __import__(mod).__version__
@@ -1162,15 +1162,26 @@ for d, pats in ((D13, ["M13_fp2_full_nonlinear_audit.py", "M13_report_tables.py"
                        "REPORT_M14_OH8_UNPOLARIZED_BKL.md", "inputs/v2_master_metrics.json", "inputs/M13_results.json",
                        "results/M14_results.json", "results/M14_tables.md", "results/M14_log.txt"])):
     hash_files += [d / x for x in pats]
-for x in ["reconcile_m12_m13.py", "verify_v2_1_provenance.py", "make_paper_figures_v2_1.py", "build_paper_v2_1.py",
-          "reproduce_v2_1.py", "tools/extract_v2_0_bundle.py", "results/reconcile_m12_m13.json",
-          "results/RECONCILE_M12_M13.md"]:
-    hash_files.append(HERE / x)
-hash_files += sorted((HERE / "templates").glob("*.tmpl"))
+# v2.1 sources, documentation and the committed outputs (the outputs are sealed again by the final provenance pass of
+# reproduce_v2_1.py after the figures and the paper have been regenerated; this registry and the manifest are not hashed)
+V21_FILES = ["reconcile_m12_m13.py", "verify_v2_1_provenance.py", "make_paper_figures_v2_1.py", "build_paper_v2_1.py",
+             "paper_engine_v2_1.py", "reproduce_v2_1.py", "tools/extract_v2_0_bundle.py", "tools/regress_engine_v2_0.py",
+             "README_REPRODUCE_V2_1.md", "CHANGELOG_V2_1.md", ".gitignore",
+             "results/reconcile_m12_m13.json", "results/RECONCILE_M12_M13.md",
+             "paper_v2_1_en.tex", "paper_v2_1_en.pdf", "paper_v2_1_en.md", "paper_v2_1_complete_th.md",
+             "build/build_report.json", "build/figures_report.json", "build/engine_regression_v2_0.json"]
+V21_GLOBS = [("templates", "*.tmpl"), ("figures", "fig*.pdf"), ("figures", "fig*.png"), ("build/engine_regression", "*"),
+             ("build", "*__v2_0_part.pdf"), ("build", "*__v2_1_row.pdf")]
+hash_files += [HERE / x for x in V21_FILES]
+for d, pat in V21_GLOBS:
+    hash_files += sorted((HERE / d).glob(pat))
+missing = [x for x in V21_FILES if not (HERE / x).is_file()]
 hash_files = [p for p in tracked(hash_files) if "__pycache__" not in p.parts]
 HASHES = {REL(p): sha(p) for p in hash_files}
 REG["checksums"] = HASHES
-gate("every hashed source exists and is listed in SHA256SUMS.txt", len(HASHES) >= 35, f"{len(HASHES)} files")
+n_fig = sum(1 for p in HASHES if p.startswith("14_working_paper_v2_1/figures/fig"))
+gate("every hashed source exists and is listed in SHA256SUMS.txt (v2.1 sources, documentation, the 9 figures and the outputs)",
+     len(HASHES) >= 35 and not missing and n_fig == 18, f"{len(HASHES)} files" if not missing else f"missing {missing}")
 
 n_ok = sum(g_["ok"] for g_ in GATES)
 REG["n_gates"] = len(GATES)

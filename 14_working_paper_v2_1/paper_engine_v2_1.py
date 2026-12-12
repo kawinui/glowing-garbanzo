@@ -305,9 +305,11 @@ def inline(c):
 
 
 def _italic(s):
-    """*word* -> \\textit{word} outside math (fix 3); bold markers were converted before."""
-    segs = re.split(r"(\$[^$]*\$)", s)
-    return "".join(x if x.startswith("$") else re.sub(r"(?<![\w*\\])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![\w*])", r"\\textit{\1}", x) for x in segs)
+    """*word* -> \\textit{word} outside math and code (fix 3); bold markers were converted before.  A code span keeps its
+    asterisks (Appendix B quotes the v2.0 defect as `*italics*`)."""
+    segs = re.split(r"(\$[^$]*\$|\\texttt\{(?:[^{}]|\{\})*\})", s)
+    return "".join(x if x.startswith(("$", "\\texttt")) else
+                   re.sub(r"(?<![\w*\\])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![\w*])", r"\\textit{\1}", x) for x in segs)
 
 
 # ====================================================================================================== placeholders

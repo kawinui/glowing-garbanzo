@@ -467,7 +467,7 @@ Every correction made after a result was first published is listed here; v2.1 us
 
 {{TABLE:m14conv}}
 
-\textbf{Reproducibility.} The paper is regenerated from the stored results by \texttt{python reproduce\_v2\_1.py --from-cache}: checksums, the provenance audit, the M12 and M13 reconciliation, the nine figures (with an overlap audit of every newly drawn canvas), the regression of the build engine against v2.0, the paper build with its lint gates, two pdflatex passes and the placement checks of every figure. The numbers come from \texttt{v2\_1\_master\_metrics.json}; SHA-256 sums of all sources are in \texttt{SHA256SUMS.txt}, and the source of every value is listed in \texttt{PROVENANCE\_MANIFEST.md}. The mission scripts of M13 and M14 in \texttt{12\_phase4b\_fp2\_audit/} and \texttt{13\_phase4b\_oh8\_unpolarized\_bkl/} regenerate the result files (hours of compute) and are not rerun by the reproduction chain.
+\textbf{Reproducibility.} The paper is regenerated from the stored results by \texttt{python reproduce\_v2\_1.py --from-cache}: checksums, the provenance audit, the M12 and M13 reconciliation, the nine figures (with an overlap audit of every newly drawn canvas), the regression of the build engine against v2.0, the paper build with its lint gates, two pdflatex passes and the placement checks of every figure, then a second provenance pass that seals the checksums of the regenerated files; every regenerated file, the PDF included, is compared byte for byte with the committed one (the PDF carries a fixed creation date). The numbers come from \texttt{v2\_1\_master\_metrics.json}; SHA-256 sums of all sources are in \texttt{SHA256SUMS.txt}, and the source of every value is listed in \texttt{PROVENANCE\_MANIFEST.md}. The mission scripts of M13 and M14 in \texttt{12\_phase4b\_fp2\_audit/} and \texttt{13\_phase4b\_oh8\_unpolarized\_bkl/} regenerate the result files (hours of compute) and are not rerun by the reproduction chain.
 
 
 \FloatBarrier
@@ -511,7 +511,7 @@ Every correction made after a result was first published is listed here; v2.1 us
 \bibitem{bergermoncrief93} B. K. Berger and V. Moncrief, Numerical investigation of cosmological singularities, Phys. Rev. D 48, 4676 (1993), arXiv:gr-qc/9307032.
 \bibitem{garfinkle04} D. Garfinkle, Numerical simulations of generic singularities, Phys. Rev. Lett. 93, 161101 (2004), arXiv:gr-qc/0312117.
 \bibitem{lim08} W. C. Lim, New explicit spike solutions — non-local component of the generalized Mixmaster attractor, Class. Quantum Grav. 25, 045014 (2008), arXiv:0710.0628.
-\bibitem{ericksonetal04} J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and mixmaster behavior in universes with equation of state $w\ge1$, Phys. Rev. D 69, 063514 (2004), arXiv:hep-th/0312009.
+\bibitem{ericksonetal04} J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and mixmaster behavior in universes with equation of state $w\gtrsim1$, Phys. Rev. D 69, 063514 (2004), arXiv:hep-th/0312009.
 \bibitem{garfinkleetal08} D. Garfinkle, W. C. Lim, F. Pretorius and P. J. Steinhardt, Evolution to a smooth universe in an ekpyrotic contracting phase with $w>1$, Phys. Rev. D 78, 083537 (2008), arXiv:0808.0542.
 \end{thebibliography}
 

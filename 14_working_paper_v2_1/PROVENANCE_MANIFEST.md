@@ -51,7 +51,7 @@
 | 29 | registry v2.1: every numeric metric finite, every metric with a source, no NaN strings | PASS | 4337 metrics |
 | 30 | cross-check table text: tolerance and max rel. diff printed with 2 significant figures, max rel. diff <= tolerance parsed row by row | PASS | 206 rows, 0 violations |
 | 31 | 12_ (M13) and 13_ (M14) folders unmodified (git status clean) | PASS | git status clean |
-| 32 | every hashed source exists and is listed in SHA256SUMS.txt | PASS | 43 files |
+| 32 | every hashed source exists and is listed in SHA256SUMS.txt (v2.1 sources, documentation, the 9 figures and the outputs) | PASS | 84 files |
 
 ## Cross-phase checks
 
@@ -308,7 +308,7 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 ```
 {
  "python": "3.13.18",
- "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "platform": "Linux x86_64 (glibc 2.39)",
  "numpy": "2.5.3",
  "scipy": "1.18.1",
  "sympy": "1.14.0",
@@ -318,7 +318,7 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 }
 ```
 
-## Hashed sources (43 files; see SHA256SUMS.txt)
+## Hashed sources (84 files; see SHA256SUMS.txt)
 
 - `12_phase4b_fp2_audit/M13_fp2_full_nonlinear_audit.py`  `53cdf2e1a0d46537…`
 - `12_phase4b_fp2_audit/M13_report_tables.py`  `9a25fcce214f4b42…`
@@ -337,6 +337,38 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 - `13_phase4b_oh8_unpolarized_bkl/results/M14_log.txt`  `3d11f126c03f7369…`
 - `13_phase4b_oh8_unpolarized_bkl/results/M14_results.json`  `299a8db4a0d8125d…`
 - `13_phase4b_oh8_unpolarized_bkl/results/M14_tables.md`  `00530a4b6f40d622…`
+- `14_working_paper_v2_1/.gitignore`  `79e36dcd4876f220…`
+- `14_working_paper_v2_1/CHANGELOG_V2_1.md`  `7d11afe87868db0d…`
+- `14_working_paper_v2_1/README_REPRODUCE_V2_1.md`  `21a2bfdfc53ef8b6…`
+- `14_working_paper_v2_1/build/build_report.json`  `4e81358cabc80228…`
+- `14_working_paper_v2_1/build/engine_regression/v2_0_rebuilt.md`  `838f80e45c87f17b…`
+- `14_working_paper_v2_1/build/engine_regression/v2_0_rebuilt.tex`  `08ce90c968639f45…`
+- `14_working_paper_v2_1/build/engine_regression/v2_0_rebuilt_th.md`  `7293584ad6d58973…`
+- `14_working_paper_v2_1/build/engine_regression_v2_0.json`  `abaa4368fa676276…`
+- `14_working_paper_v2_1/build/fig4_cuscuton_to_fp1_escape__v2_0_part.pdf`  `e5531f10446c6645…`
+- `14_working_paper_v2_1/build/fig4_cuscuton_to_fp1_escape__v2_1_row.pdf`  `55fa5aafef859b25…`
+- `14_working_paper_v2_1/build/fig5_strong_coupling_scales_1loop__v2_0_part.pdf`  `0e23d0fe8ed802bf…`
+- `14_working_paper_v2_1/build/fig5_strong_coupling_scales_1loop__v2_1_row.pdf`  `7dd80f41ba337678…`
+- `14_working_paper_v2_1/build/figures_report.json`  `5fa4670d85912d4f…`
+- `14_working_paper_v2_1/build_paper_v2_1.py`  `50f4e15c227d7ad9…`
+- `14_working_paper_v2_1/figures/fig1_roots_trunk_phase3.pdf`  `bccba69a33924019…`
+- `14_working_paper_v2_1/figures/fig1_roots_trunk_phase3.png`  `ec99ce7c17d4f30c…`
+- `14_working_paper_v2_1/figures/fig2_lqc_gw_and_backreaction.pdf`  `3863360ebf49e8bc…`
+- `14_working_paper_v2_1/figures/fig2_lqc_gw_and_backreaction.png`  `464892580a8dc9dd…`
+- `14_working_paper_v2_1/figures/fig3_dhost_quartic_and_matter.pdf`  `796664166af11e02…`
+- `14_working_paper_v2_1/figures/fig3_dhost_quartic_and_matter.png`  `063ee3545264ccf1…`
+- `14_working_paper_v2_1/figures/fig4_cuscuton_to_fp1_escape.pdf`  `cf9736680ea66fb3…`
+- `14_working_paper_v2_1/figures/fig4_cuscuton_to_fp1_escape.png`  `f493e326a5b1a01c…`
+- `14_working_paper_v2_1/figures/fig5_strong_coupling_scales_1loop.pdf`  `63f65e9304272a45…`
+- `14_working_paper_v2_1/figures/fig5_strong_coupling_scales_1loop.png`  `69d12a297ca31469…`
+- `14_working_paper_v2_1/figures/fig6_fp1_cyclic_hessian_bgv.pdf`  `ec57c1ec98a2bba9…`
+- `14_working_paper_v2_1/figures/fig6_fp1_cyclic_hessian_bgv.png`  `f17cadc7c454f3a0…`
+- `14_working_paper_v2_1/figures/fig7_grand_scorecard_2026.pdf`  `91cf296af8e49a75…`
+- `14_working_paper_v2_1/figures/fig7_grand_scorecard_2026.png`  `840a0815d1daa4a1…`
+- `14_working_paper_v2_1/figures/fig8_fp2_heavy_mediator_audit.pdf`  `e2ee3ea1eddcf069…`
+- `14_working_paper_v2_1/figures/fig8_fp2_heavy_mediator_audit.png`  `8bc9f2432af712c8…`
+- `14_working_paper_v2_1/figures/fig9_oh8_unpolarized_bkl_and_bounce.pdf`  `ca4f0853a195dfb4…`
+- `14_working_paper_v2_1/figures/fig9_oh8_unpolarized_bkl_and_bounce.png`  `06e46c4fa82ca3e3…`
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/CHANGELOG_V2.md`  `ecb363c8478cb828…`
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/PROVENANCE_MANIFEST.md`  `9dbd784a7cbc8774…`
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/README_REPRODUCE_V2.md`  `a8cfaa7dac7fb39f…`
@@ -357,9 +389,18 @@ Max rel. diff = max_i |v_i − v_0| / |v_0| relative to the first value (absolut
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/11_working_paper_v2/verify_v2_provenance.py`  `22f2ccc72b141fe6…`
 - `14_working_paper_v2_1/inputs/v2_0_snapshot/SNAPSHOT_SOURCE.json`  `0873f89b8c367c67…`
 - `14_working_paper_v2_1/make_paper_figures_v2_1.py`  `a0c1eb784e8902d5…`
+- `14_working_paper_v2_1/paper_engine_v2_1.py`  `b237230eb231a45f…`
+- `14_working_paper_v2_1/paper_v2_1_complete_th.md`  `904ccf4d7525f833…`
+- `14_working_paper_v2_1/paper_v2_1_en.md`  `7aa1fdd6b9ac0d20…`
+- `14_working_paper_v2_1/paper_v2_1_en.pdf`  `183322fdc70c3deb…`
+- `14_working_paper_v2_1/paper_v2_1_en.tex`  `86c310ad8df480ce…`
 - `14_working_paper_v2_1/reconcile_m12_m13.py`  `e8b44d18fd3c8457…`
+- `14_working_paper_v2_1/reproduce_v2_1.py`  `8f1b639ef9250fe3…`
 - `14_working_paper_v2_1/results/RECONCILE_M12_M13.md`  `5cef082ad0b6624f…`
 - `14_working_paper_v2_1/results/reconcile_m12_m13.json`  `c2fb96c39fb27cc3…`
-- `14_working_paper_v2_1/templates/paper_v2_1_en.md.tmpl`  `38e1af2544162493…`
+- `14_working_paper_v2_1/templates/paper_v2_1_complete_th.md.tmpl`  `8d16cc4b39df8f05…`
+- `14_working_paper_v2_1/templates/paper_v2_1_en.md.tmpl`  `5be82a7984004a53…`
+- `14_working_paper_v2_1/templates/paper_v2_1_en.tex.tmpl`  `8deeba09c736e246…`
 - `14_working_paper_v2_1/tools/extract_v2_0_bundle.py`  `1ced72e7dfc4f23b…`
-- `14_working_paper_v2_1/verify_v2_1_provenance.py`  `20afdfb3411ff06e…`
+- `14_working_paper_v2_1/tools/regress_engine_v2_0.py`  `ec5c7374e81eea74…`
+- `14_working_paper_v2_1/verify_v2_1_provenance.py`  `56ee5f7bed428fc0…`

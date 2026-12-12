@@ -1075,7 +1075,7 @@ Every correction made after a result was first published is listed here; v2.1 us
 | 29 | registry v2.1: every numeric metric finite, every metric with a source, no `NaN` strings | PASS | 4337 metrics |
 | 30 | cross-check table text: tolerance and max rel. diff printed with 2 significant figures, max rel. diff <= tolerance parsed row by row | PASS | 206 rows, 0 violations |
 | 31 | `12_` (M13) and `13_` (M14) folders unmodified (git status clean) | PASS | git status clean |
-| 32 | every hashed source exists and is listed in SHA256SUMS.txt | PASS | 43 files |
+| 32 | every hashed source exists and is listed in SHA256SUMS.txt (v2.1 sources, documentation, the 9 figures and the outputs) | PASS | 84 files |
 
 **M12 convergence (DOP853 against Radau, 1x against 2x, 50-digit finite differences; 54 rows).**
 
@@ -1187,7 +1187,7 @@ Every correction made after a result was first published is listed here; v2.1 us
 | B | $\max_t\lVert\mathcal H\rVert_\infty$ | 1.96e-03; 2.14e-03; 2.69e-03; 2.99e-03 | -0.15 | 7.9e-10 | no |
 | B | $\max_t\lVert\mathcal M\rVert_\infty$ | 9.40e-02; 1.38e-01; 9.90e-02; 1.48e-01 | -0.58 | 2.7e-08 | no |
 
-**Reproducibility.** The paper is regenerated from the stored results by `python reproduce_v2_1.py --from-cache`: checksums, the provenance audit, the M12 and M13 reconciliation, the nine figures (with an overlap audit of every newly drawn canvas), the regression of the build engine against v2.0, the paper build with its lint gates, two pdflatex passes and the placement checks of every figure. The numbers come from `v2_1_master_metrics.json`; SHA-256 sums of all sources are in `SHA256SUMS.txt`, and the source of every value is listed in `PROVENANCE_MANIFEST.md`. The mission scripts of M13 and M14 in `12_phase4b_fp2_audit/` and `13_phase4b_oh8_unpolarized_bkl/` regenerate the result files (hours of compute) and are not rerun by the reproduction chain.
+**Reproducibility.** The paper is regenerated from the stored results by `python reproduce_v2_1.py --from-cache`: checksums, the provenance audit, the M12 and M13 reconciliation, the nine figures (with an overlap audit of every newly drawn canvas), the regression of the build engine against v2.0, the paper build with its lint gates, two pdflatex passes and the placement checks of every figure, then a second provenance pass that seals the checksums of the regenerated files; every regenerated file, the PDF included, is compared byte for byte with the committed one (the PDF carries a fixed creation date). The numbers come from `v2_1_master_metrics.json`; SHA-256 sums of all sources are in `SHA256SUMS.txt`, and the source of every value is listed in `PROVENANCE_MANIFEST.md`. The mission scripts of M13 and M14 in `12_phase4b_fp2_audit/` and `13_phase4b_oh8_unpolarized_bkl/` regenerate the result files (hours of compute) and are not rerun by the reproduction chain.
 
 ## References
 
@@ -1230,5 +1230,5 @@ Every correction made after a result was first published is listed here; v2.1 us
 - [37] B. K. Berger and V. Moncrief, Numerical investigation of cosmological singularities, Phys. Rev. D 48, 4676 (1993), arXiv:gr-qc/9307032.
 - [38] D. Garfinkle, Numerical simulations of generic singularities, Phys. Rev. Lett. 93, 161101 (2004), arXiv:gr-qc/0312117.
 - [39] W. C. Lim, New explicit spike solutions — non-local component of the generalized Mixmaster attractor, Class. Quantum Grav. 25, 045014 (2008), arXiv:0710.0628.
-- [40] J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and mixmaster behavior in universes with equation of state $w\ge1$, Phys. Rev. D 69, 063514 (2004), arXiv:hep-th/0312009.
+- [40] J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and mixmaster behavior in universes with equation of state $w\gtrsim1$, Phys. Rev. D 69, 063514 (2004), arXiv:hep-th/0312009.
 - [41] D. Garfinkle, W. C. Lim, F. Pretorius and P. J. Steinhardt, Evolution to a smooth universe in an ekpyrotic contracting phase with $w>1$, Phys. Rev. D 78, 083537 (2008), arXiv:0808.0542.

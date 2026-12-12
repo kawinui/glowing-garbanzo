@@ -1003,7 +1003,7 @@ M12 plug-in drift (free vs constraint-exact) & free form: Friedmann $6.8{\times}
 $f_{\mathrm{NL}}^{\mathrm{equil}}$ of FP-1: M12 vs M13 in-in engines & M12: $-$1.4667 (z = 0.522) & M13 recomputation: +3.1901 (z = 0.621); difference 4.657 = 0.099 $\sigma$; M12 engine not in the workspace: [OPEN LIMIT] & Planck verdict unchanged (both PASS); both values reported with the band [$-$1.467, 3.190]; leading hypothesis: initial-state regularisation & v2.1 (M13, Module 0) \\
 $\Lambda_{\mathrm{sc}}$ normalisation (M13 vs M12 definitions) & M13 definition: $E_{B,\max}^{(3)}$ / $E_{B,\max}^{(4)}$ of FP-1 = $1.4165{\times}10^{15}$ / $2.7271{\times}10^{15}$ GeV & transfer factors E3 = 4.4378, E4 = 2.3004 reproduce the M12 FP-1 value $6.2735{\times}10^{15}$ GeV exactly; FP-2 $7.5361{\times}10^{15}$ GeV (M12 normalisation) & window comparisons quoted in one normalisation; FP-2/\allowbreak{}FP-1 = $\times$1.245 ($|t|$ $\le$ 2 window) but $\times$0.224 ($t_B$-only criterion) & v2.1 (M13) \\
 v2.0 head-to-head table: M11 verdict cell & truncated at 120 characters (unbalanced parenthesis) & full M11 headline restored from the registry key \texttt{m11.headline} & text only; no number changes & v2.1 (typesetting) \\
-v2.0 typesetting defects (5) & ``a factor 1.973 of the M11 value''; Figs. 4-7 printed after the References; raw \texttt{\textit{italics}}; tolerances printed with 1 significant figure; raw identifiers, empty dicts and tuples in table cells & ``a factor 1.973 below the M11 value (0.507 of M11)''; \texttt{[htbp]} floats with \texttt{\textbackslash{}FloatBarrier}; \texttt{\textbackslash{}textit}; tolerances with 2 significant figures; code spans and formatted details & no change of any number & v2.1 (typesetting) \\
+v2.0 typesetting defects (5) & ``a factor 1.973 of the M11 value''; Figs. 4-7 printed after the References; raw \texttt{*italics*}; tolerances printed with 1 significant figure; raw identifiers, empty dicts and tuples in table cells & ``a factor 1.973 below the M11 value (0.507 of M11)''; \texttt{[htbp]} floats with \texttt{\textbackslash{}FloatBarrier}; \texttt{\textbackslash{}textit}; tolerances with 2 significant figures; code spans and formatted details & no change of any number & v2.1 (typesetting) \\
 OH-8 ledger status & 1+1D polarized CLOSED; 3+1D unpolarized open & 1+1D UNPOLARIZED: REDUCED BASIN / CONDITIONAL (SP obstruction above $\Omega_{\sigma}$ $\sim$ 0.961; 3+1D unpolarized open) & OH-8 is not closed: unpolarized GS basin shifts by $-$0.0116 to $-$0.0199; spike-punctured obstruction above $\Omega_{\sigma}$ $\sim$ 0.961 & v2.1 (M14) \\
 Phase 3 polarized Gowdy boundaries (M14 benchmark 1B) & suppressed $\le$ 0.263, trapped $\ge$ 0.96 (Phase 3) & not reproduced: the suppression boundary is window-dependent ($\Delta\tau$ = 4--20 gives 0.372--0.943); no Kasner-trapped run on the grid (worst-pixel definition 0.9488) & Phase 3 OH-8 numbers kept as quoted values only; the M14 thresholds define the 1+1D phase diagram & v2.1 (M14) \\
 M13 Part-1 zero-reconstruction flag & Part 1 audit reported clean = false (4 hits) & all hits are the audit function's own name; final Part-5 audit CLEAN (0 hits, 0 bad imports) & none (false positive of the self-audit) & v2.1 (M13) \\
@@ -1256,7 +1256,7 @@ v2.0 gate list & FP-1 minimal matter REGULAR at $t_B$ and both $\dot H$ = 0 ($\m
 \textbf{Provenance gates.}
 
 {\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.0520\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5635\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1074\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2621\textwidth-5pt\relax}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.0520\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5651\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1074\textwidth-5pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2605\textwidth-5pt\relax}}
 \hline
 \textbf{\#} & \textbf{Provenance gate (\texttt{verify\_v2\_1\_provenance.py})} & \textbf{Result} & \textbf{Detail} \\ \hline
 \endhead
@@ -1291,7 +1291,7 @@ v2.0 gate list & FP-1 minimal matter REGULAR at $t_B$ and both $\dot H$ = 0 ($\m
 \mbox{29} & registry v2.1: every numeric metric finite, every metric with a source, no \texttt{NaN} strings & PASS & 4337 metrics \\
 \mbox{30} & cross-check table text: tolerance and max rel. diff printed with 2 significant figures, max rel. diff $\le$ tolerance parsed row by row & PASS & 206 rows, 0 violations \\
 \mbox{31} & \texttt{12\_} (M13) and \texttt{13\_} (M14) folders unmodified (git status clean) & PASS & git status clean \\
-\mbox{32} & every hashed source exists and is listed in SHA256SUMS.txt & PASS & 43 files \\
+\mbox{32} & every hashed source exists and is listed in SHA256SUMS.txt (v2.1 sources, documentation, the 9 figures and the outputs) & PASS & 84 files \\
 \hline
 \end{longtable}
 }
@@ -1424,7 +1424,7 @@ B & $\max_t\lVert\mathcal M\rVert_\infty$ & $9.40{\times}10^{-2}$; $1.38{\times}
 \end{longtable}
 }
 
-\textbf{Reproducibility.} The paper is regenerated from the stored results by \texttt{python reproduce\_v2\_1.py --from-cache}: checksums, the provenance audit, the M12 and M13 reconciliation, the nine figures (with an overlap audit of every newly drawn canvas), the regression of the build engine against v2.0, the paper build with its lint gates, two pdflatex passes and the placement checks of every figure. The numbers come from \texttt{v2\_1\_master\_metrics.json}; SHA-256 sums of all sources are in \texttt{SHA256SUMS.txt}, and the source of every value is listed in \texttt{PROVENANCE\_MANIFEST.md}. The mission scripts of M13 and M14 in \texttt{12\_phase4b\_fp2\_audit/} and \texttt{13\_phase4b\_oh8\_unpolarized\_bkl/} regenerate the result files (hours of compute) and are not rerun by the reproduction chain.
+\textbf{Reproducibility.} The paper is regenerated from the stored results by \texttt{python reproduce\_v2\_1.py --from-cache}: checksums, the provenance audit, the M12 and M13 reconciliation, the nine figures (with an overlap audit of every newly drawn canvas), the regression of the build engine against v2.0, the paper build with its lint gates, two pdflatex passes and the placement checks of every figure, then a second provenance pass that seals the checksums of the regenerated files; every regenerated file, the PDF included, is compared byte for byte with the committed one (the PDF carries a fixed creation date). The numbers come from \texttt{v2\_1\_master\_metrics.json}; SHA-256 sums of all sources are in \texttt{SHA256SUMS.txt}, and the source of every value is listed in \texttt{PROVENANCE\_MANIFEST.md}. The mission scripts of M13 and M14 in \texttt{12\_phase4b\_fp2\_audit/} and \texttt{13\_phase4b\_oh8\_unpolarized\_bkl/} regenerate the result files (hours of compute) and are not rerun by the reproduction chain.
 
 
 \FloatBarrier
@@ -1468,7 +1468,7 @@ B & $\max_t\lVert\mathcal M\rVert_\infty$ & $9.40{\times}10^{-2}$; $1.38{\times}
 \bibitem{bergermoncrief93} B. K. Berger and V. Moncrief, Numerical investigation of cosmological singularities, Phys. Rev. D 48, 4676 (1993), arXiv:gr-qc/9307032.
 \bibitem{garfinkle04} D. Garfinkle, Numerical simulations of generic singularities, Phys. Rev. Lett. 93, 161101 (2004), arXiv:gr-qc/0312117.
 \bibitem{lim08} W. C. Lim, New explicit spike solutions --- non-local component of the generalized Mixmaster attractor, Class. Quantum Grav. 25, 045014 (2008), arXiv:0710.0628.
-\bibitem{ericksonetal04} J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and mixmaster behavior in universes with equation of state $w\ge1$, Phys. Rev. D 69, 063514 (2004), arXiv:hep-th/0312009.
+\bibitem{ericksonetal04} J. K. Erickson, D. H. Wesley, P. J. Steinhardt and N. Turok, Kasner and mixmaster behavior in universes with equation of state $w\gtrsim1$, Phys. Rev. D 69, 063514 (2004), arXiv:hep-th/0312009.
 \bibitem{garfinkleetal08} D. Garfinkle, W. C. Lim, F. Pretorius and P. J. Steinhardt, Evolution to a smooth universe in an ekpyrotic contracting phase with $w>1$, Phys. Rev. D 78, 083537 (2008), arXiv:0808.0542.
 \end{thebibliography}
 
